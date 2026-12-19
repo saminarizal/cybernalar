@@ -1,7 +1,7 @@
 # CyberNalar — Laporan Phase 1 (Project Initialization)
 
 > Tanggal: 2026-12-19 · Repo: https://github.com/saminarizal/cybernalar (Apache-2.0)
-> Status: **Kode fondasi selesai; engine Python teruji; kode .NET 11 belum pernah dikompilasi** (lingkungan pengembangan ini tidak dapat mengunduh SDK .NET maupun paket NuGet). Gate keluar Phase 1 = CI hijau di Windows/macOS + aplikasi dijalankan di T470.
+> Status: **Kode fondasi selesai; seluruh CI hijau (commit `a47fe92`)**. Sisa gate keluar Phase 1: aplikasi dijalankan interaktif di T470.
 
 ## 1. Keputusan yang masuk Phase 1
 | ID | Keputusan |
@@ -34,17 +34,22 @@
 | Engine: pytest — 22 tes (keamanan token/Host, endpoint, kapabilitas, kontrak hipotesis, **proses nyata**: handshake, listener hanya 127.0.0.1, token tidak bocor ke log, watchdog ≤ 5 dtk) | Linux, Python 3.13 | ✅ 22/22 |
 | Design token sinkron + kontras AA (40 token) | Linux | ✅ |
 | Aset merek sinkron dengan logo asli (hash + piksel) | Linux | ✅ |
-| .NET: 16 metode tes domain, 4 metode tes handshake (10 kasus), 3 tes integrasi dengan engine nyata | — | ⏳ menunggu CI (belum dikompilasi) |
-| Build MAUI Windows / Mac Catalyst | — | ⏳ menunggu CI |
+| Engine (CI `test-ai-engine`): ruff, mypy, pytest | Ubuntu, Windows, macOS arm64 — Python 3.12 | ✅ |
+| .NET (CI `build-dotnet-core`): 32 tes — domain, handshake, **integrasi .NET → engine Python nyata**; 0 skip | Ubuntu (32/32 lulus); Windows & macOS lulus | ✅ |
+| Cek design token + aset merek (CI) | Ubuntu | ✅ |
+| Build MAUI Windows: publish unpackaged `win-x64` (artefak CI, unsigned) | windows-latest | ✅ |
+| Build Mac Catalyst `maccatalyst-arm64` (Mac Catalyst SDK net11.0 27.3) | runner `xcode-27` | ✅ setelah perbaikan K9 |
 
 ## 4. Known Issues
 | ID | Masalah | Rencana |
 |---|---|---|
-| K1 | Kode C#/Razor belum pernah dikompilasi di sini (SDK .NET & NuGet diblokir di lingkungan ini) | Push → CI adalah kompilasi pertama; perbaiki sampai hijau |
-| K2 | `packages.lock.json` belum ada | CI mencetak lock file pada run pertama → commit → locked mode aktif otomatis |
-| K3 | Engine diuji lokal di Python 3.13; target bundel 3.12 | CI menjalankan 3.12 di 3 OS |
+| K1 | Kode C#/Razor tidak dapat dikompilasi di lingkungan pengembangan Claude (SDK .NET & NuGet diblokir) | **Selesai**: kompilasi pertama di CI lulus untuk semua proyek kecuali Mac Catalyst (K9) |
+| K2 | `packages.lock.json` belum ada | **Selesai**: diambil dari log CI run pertama dan di-commit; locked mode aktif di CI (run `a47fe92` lulus) |
+| K3 | Engine diuji lokal di Python 3.13; target bundel 3.12 | **Selesai**: CI lulus dengan 3.12 di 3 OS |
+| K9 | Mac Catalyst SDK .NET 11 menolak `SupportedOSPlatformVersion` 15.0 (minimum 17.0) | **Selesai**: dinaikkan ke 17.0 → CyberNalar di Mac butuh **macOS 14 Sonoma+** (ADR-0008 diperbarui) |
+| K10 | Peringatan CA1716: nama namespace `CyberNalar.Shared` memakai kata kunci VB `Shared` (sama seperti CiteNalar) | Kosmetik; dibiarkan demi konsistensi dengan CiteNalar |
 | K4 | Peringatan Starlette: `httpx` di TestClient deprecated (disarankan `httpx2`) | Kosmetik; tinjau Phase 2 |
-| K5 | Label runner `xcode-27` dan versi Xcode yang diminta Mac Catalyst SDK .NET 11 belum terbukti | Langkah pemilihan Xcode otomatis menampilkan versi yang dibutuhkan bila gagal |
+| K5 | Label runner `xcode-27` dan versi Xcode untuk Mac Catalyst SDK .NET 11 | **Selesai**: runner tersedia; pemilihan Xcode otomatis berhasil |
 | K6 | Ikon dari PNG (belum ada SVG) | Periksa ketajaman ikon kecil di taskbar T470 |
 | K7 | Aplikasi belum dijalankan interaktif | Uji di T470 (Windows) dan Mac pinjaman |
 | K8 | Font UI memakai font sistem; font logo tidak dibundel | Putuskan font UI di Phase 2 (perlu lisensi OFL) |
@@ -57,6 +62,6 @@ Root: `LICENSE`, `NOTICE`, `README.md`, `SECURITY.md`, `CHANGELOG.md`, `.gitigno
 `docs/00-phase0-report.md`, `docs/02-arsitektur.md`, `docs/08-desain-ui-ux.md`, `docs/11-risiko.md` (T1, T2 ditutup), `docs/12-roadmap-dan-checklist.md`, `docs/13-keputusan-terbuka.md` (D2, D4, D10), `docs/adr/0001`, `docs/adr/0010`.
 
 ## 7. Next
-1. Push ke `main` → jalankan CI → perbaiki sampai hijau → commit lock file.
-2. Jalankan aplikasi di T470 (Windows) dengan engine dari source.
+1. ~~Push ke `main` → CI hijau → commit lock file~~ ✅ (`8dd0057`, `a47fe92`).
+2. Jalankan aplikasi di T470 (Windows): unduh artefak `cybernalar-desktop-win-x64-dev-unsigned` dari run `build-windows`, atau build dari source; set `CYBERNALAR_ENGINE_PYTHON`/`CYBERNALAR_ENGINE_DIR` agar engine dapat dijalankan.
 3. **Phase 2:** Penugasan + otorisasi (UI + SQLite), importer SARIF 2.1.0 dengan fixture nyata, normalisasi, tabel Temuan, audit log berantai hash.

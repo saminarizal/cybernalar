@@ -2,7 +2,7 @@
   <img src="assets/brand/derived/logo-horizontal-light.png" alt="CyberNalar — Keamanan Siber yang Bernalar" width="520">
 </p>
 
-**CyberNalar** adalah aplikasi desktop *AI-Assisted Application Security Assessment* untuk Windows dan macOS.
+**CyberNalar** adalah aplikasi desktop *AI-Assisted Application Security Assessment* untuk Windows 10/11 x64 dan macOS 14+ (Apple Silicon).
 CyberNalar membantu analis mengimpor hasil pemindaian yang sah, mengorelasikan bukti, mengajukan
 hipotesis AI yang dapat dijelaskan (SHAP/LIME, model XAI-VD), dan menyerahkan keputusan akhir kepada manusia.
 
