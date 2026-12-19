@@ -1,0 +1,190 @@
+@page "/"
+@implements IDisposable
+@inject IEngineHost Engine
+@inject IEngineClient Client
+
+<h1 class="cn-h1">Ringkasan</h1>
+<p class="cn-lead">
+    Fondasi CyberNalar: aplikasi desktop dan AI Engine lokal. Modul analisis belum dibangun;
+    statusnya dibaca langsung dari engine dan ditampilkan apa adanya.
+</p>
+
+<section class="cn-card" aria-labelledby="engine-title">
+    <div class="cn-card__head">
+        <h2 id="engine-title">AI Engine lokal</h2>
+        <span class="cn-badge @StateClass">@StateLabel</span>
+    </div>
+
+    @if (_error is not null)
+    {
+        <p class="cn-alert" role="alert">@_error</p>
+    }
+
+    @if (Engine.State == EngineState.NotConfigured)
+    {
+        <p>
+            Engine belum dikonfigurasi. Pada build pengembangan, set variabel lingkungan
+            <code>CYBERNALAR_ENGINE_PYTHON</code> dan <code>CYBERNALAR_ENGINE_DIR</code>
+            (lihat <code>ai-engine/README.md</code>). Engine terbundel menyusul di Phase 8.
+        </p>
+    }
+
+    <div class="cn-actions">
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="StartAsync"
+                   Disabled="@(_busy || Engine.State is EngineState.Running or EngineState.NotConfigured)">Jalankan engine</MudButton>
+        <MudButton Variant="Variant.Outlined" OnClick="StopAsync"
+                   Disabled="@(_busy || Engine.State != EngineState.Running)">Hentikan</MudButton>
+    </div>
+
+    @if (_health is not null)
+    {
+        <dl class="cn-facts">
+            <div><dt>Versi engine</dt><dd>@_health.Version</dd></div>
+            <div><dt>API / plug-in API</dt><dd>@_health.Api / @_health.PluginApi</dd></div>
+            <div><dt>Python</dt><dd>@_health.Python</dd></div>
+            @if (_hardware is not null)
+            {
+                <div><dt>Sistem</dt><dd>@_hardware.Os @_hardware.Machine</dd></div>
+                <div><dt>CPU logis</dt><dd>@(_hardware.CpuLogical?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "tidak diketahui")</dd></div>
+                <div><dt>RAM</dt><dd>@FormatMb(_hardware.RamTotalMb)</dd></div>
+            }
+        </dl>
+    }
+</section>
+
+<section class="cn-card" aria-labelledby="modules-title">
+    <div class="cn-card__head">
+        <h2 id="modules-title">Modul</h2>
+    </div>
+    @if (_capabilities is null)
+    {
+        <p class="cn-muted">Daftar modul dibaca dari engine setelah engine berjalan.</p>
+    }
+    else
+    {
+        <table class="cn-table">
+            <thead>
+                <tr><th scope="col">Modul</th><th scope="col">Status</th><th scope="col">Fase</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var c in _capabilities)
+                {
+                    <tr>
+                        <td>
+                            @c.Title
+                            @if (c.Note is not null) { <div class="cn-muted">@c.Note</div> }
+                        </td>
+                        <td>
+                            @if (c.IsAvailable)
+                            {
+                                <span class="cn-badge cn-badge--verified">Tersedia</span>
+                            }
+                            else
+                            {
+                                <span class="cn-badge cn-badge--pending">Direncanakan</span>
+                            }
+                        </td>
+                        <td>@c.Phase</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</section>
+
+@code {
+    private bool _busy;
+    private string? _error;
+    private EngineHealth? _health;
+    private EngineHardware? _hardware;
+    private IReadOnlyList<EngineCapability>? _capabilities;
+
+    private string StateLabel => Engine.State switch
+    {
+        EngineState.Running => "Berjalan",
+        EngineState.Starting => "Memulai…",
+        EngineState.Stopped => "Berhenti",
+        EngineState.Failed => "Gagal",
+        _ => "Belum dikonfigurasi",
+    };
+
+    private string StateClass => Engine.State switch
+    {
+        EngineState.Running => "cn-badge--verified",
+        EngineState.Failed => "cn-badge--critical",
+        _ => "cn-badge--pending",
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        Engine.StateChanged += OnEngineStateChanged;
+        if (Engine.State == EngineState.Stopped)
+        {
+            await StartAsync();
+        }
+        else if (Engine.State == EngineState.Running)
+        {
+            await RefreshAsync();
+        }
+    }
+
+    private async Task StartAsync()
+    {
+        _busy = true;
+        _error = null;
+        try
+        {
+            await Engine.StartAsync();
+            await RefreshAsync();
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or TimeoutException or FormatException
+                                       or System.ComponentModel.Win32Exception or PlatformNotSupportedException)
+        {
+            _error = Engine.LastError ?? ex.Message;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task StopAsync()
+    {
+        _busy = true;
+        try
+        {
+            await Engine.StopAsync();
+            _health = null;
+            _hardware = null;
+            _capabilities = null;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task RefreshAsync()
+    {
+        try
+        {
+            _health = await Client.GetHealthAsync();
+            _hardware = await Client.GetHardwareAsync();
+            _capabilities = (await Client.GetCapabilitiesAsync()).Capabilities;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or InvalidOperationException
+                                       or CyberNalar.Infrastructure.Engine.EngineApiException)
+        {
+            _error = $"Gagal membaca status engine: {ex.Message}";
+        }
+    }
+
+    private static readonly System.Globalization.CultureInfo Id = System.Globalization.CultureInfo.GetCultureInfo("id-ID");
+
+    private static string FormatMb(long mb) =>
+        mb >= 1024 ? string.Create(Id, $"{mb / 1024.0:0.0} GB") : string.Create(Id, $"{mb} MB");
+
+    private void OnEngineStateChanged(object? sender, EventArgs e) => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Engine.StateChanged -= OnEngineStateChanged;
+}

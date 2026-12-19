@@ -1,0 +1,24 @@
+# CyberNalar — Dokumentasi Phase 0
+
+*Keamanan Siber yang Bernalar* · AI-Assisted Application Security Assessment
+
+| # | Dokumen |
+|---|---|
+| 00 | [Laporan Phase 0](00-phase0-report.md) |
+| 01 | [Visi dan ruang lingkup](01-visi-dan-ruang-lingkup.md) |
+| 02 | [Arsitektur](02-arsitektur.md) |
+| 03 | [Model data dan status](03-model-data-dan-status.md) |
+| 04 | [Importer dan format](04-importer-dan-format.md) |
+| 05 | [Desain AI dan XAI](05-desain-ai-dan-xai.md) |
+| 06 | [Prioritisasi](06-prioritisasi.md) |
+| 07 | [Keamanan dan privasi](07-keamanan-dan-privasi.md) |
+| 08 | [Desain UI/UX](08-desain-ui-ux.md) |
+| 09 | [Rencana riset](09-rencana-riset.md) |
+| 10 | [Sumber data eksternal](10-sumber-data-eksternal.md) |
+| 11 | [Risiko](11-risiko.md) |
+| 12 | [Roadmap dan checklist](12-roadmap-dan-checklist.md) |
+| 13 | [Keputusan terbuka D1–D12](13-keputusan-terbuka.md) |
+| P1 | [Laporan Phase 1](phase1-report.md) |
+| ADR | [0001](adr/0001-stack-sama-dengan-citenalar.md) · [0002](adr/0002-hanya-impor-tanpa-pemindaian.md) · [0003](adr/0003-sarif-sebagai-format-kanonik.md) · [0004](adr/0004-pemisahan-terverifikasi-dan-hipotesis.md) · [0005](adr/0005-local-first-dan-snapshot-intel.md) · [0006](adr/0006-penjelasan-wajib-llm-hanya-narasi.md) · [0007](adr/0007-skor-prioritas-transparan.md) · [0008](adr/0008-platform-yang-didukung.md) · [0009](adr/0009-masukan-tidak-tepercaya-dan-supply-chain.md) · [0010](adr/0010-ipc-engine-loopback-token.md) |
+
+Konvensi: ❓ = fakta belum diverifikasi; ⏳ = menunggu keputusan; "Direncanakan" = fitur belum dibangun.

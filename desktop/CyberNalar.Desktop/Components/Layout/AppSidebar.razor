@@ -1,0 +1,43 @@
+@* Sidebar: logo resmi (versi gelap/terang sesuai tema, tanpa diubah), navigasi, dan daftar modul
+   "Direncanakan" yang sengaja tidak bisa diklik. *@
+<nav class="cn-sidebar" aria-label="Navigasi utama">
+    <a class="cn-brand" href="" aria-label="CyberNalar — Ringkasan">
+        <img src="@(Dark ? "images/logo-horizontal-dark.png" : "images/logo-horizontal-light.png")"
+             alt="CyberNalar — Keamanan Siber yang Bernalar" />
+    </a>
+
+    <div class="cn-nav">
+        @foreach (var g in NavCatalog.Groups)
+        {
+            <div class="cn-nav__group" role="group" aria-label="@g.Title">
+                <div class="cn-nav__label">@g.Title</div>
+                @foreach (var item in g.Items)
+                {
+                    <NavLink class="cn-nav__item" href="@item.Href" Match="@(item.ExactMatch ? NavLinkMatch.All : NavLinkMatch.Prefix)">
+                        <MudIcon Icon="@item.Icon" Size="Size.Small" aria-hidden="true" />
+                        <span>@item.Title</span>
+                    </NavLink>
+                }
+            </div>
+        }
+
+        <details class="cn-planned" open>
+            <summary>
+                <MudIcon Icon="@Icons.Material.Rounded.Construction" Size="Size.Small" aria-hidden="true" />
+                <span>Direncanakan</span>
+                <span class="cn-planned__count">@NavCatalog.Planned.Count</span>
+            </summary>
+            <p class="cn-planned__note">Belum tersedia di versi ini. Daftar ini bukan menu.</p>
+            <ul>
+                @foreach (var p in NavCatalog.Planned)
+                {
+                    <li><span>@p.Title</span><span class="cn-planned__phase">Phase @p.Phase</span></li>
+                }
+            </ul>
+        </details>
+    </div>
+</nav>
+
+@code {
+    [Parameter] public bool Dark { get; set; }
+}

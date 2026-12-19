@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="CyberNalar.Domain/CyberNalar.Domain.csproj" />
+    <Project Path="CyberNalar.Application/CyberNalar.Application.csproj" />
+    <Project Path="CyberNalar.Infrastructure/CyberNalar.Infrastructure.csproj" />
+    <Project Path="CyberNalar.Shared/CyberNalar.Shared.csproj" />
+    <Project Path="CyberNalar.Desktop/CyberNalar.Desktop.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="CyberNalar.Tests/CyberNalar.Tests.csproj" />
+  </Folder>
+</Solution>

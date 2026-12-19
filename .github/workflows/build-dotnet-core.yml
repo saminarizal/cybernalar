@@ -1,0 +1,66 @@
+name: build-dotnet-core
+
+# Class library + test .NET 11 (lintas OS), termasuk integrasi nyata dengan AI Engine Python.
+on:
+  push:
+    branches: [main]
+    paths: ["desktop/**", "ai-engine/**", "design-system/**", "assets/brand/**", "scripts/**", "global.json", ".github/workflows/build-dotnet-core.yml"]
+  pull_request:
+    paths: ["desktop/**", "ai-engine/**", "design-system/**", "assets/brand/**", "scripts/**", "global.json", ".github/workflows/build-dotnet-core.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: tests (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, xcode-27]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+      - name: Prepare AI Engine
+        working-directory: ai-engine
+        run: uv sync --locked
+      - name: Set engine env (unix)
+        if: runner.os != 'Windows'
+        run: |
+          echo "CYBERNALAR_ENGINE_PYTHON=$GITHUB_WORKSPACE/ai-engine/.venv/bin/python" >> "$GITHUB_ENV"
+          echo "CYBERNALAR_ENGINE_DIR=$GITHUB_WORKSPACE/ai-engine" >> "$GITHUB_ENV"
+      - name: Set engine env (windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          "CYBERNALAR_ENGINE_PYTHON=$env:GITHUB_WORKSPACE\ai-engine\.venv\Scripts\python.exe" >> $env:GITHUB_ENV
+          "CYBERNALAR_ENGINE_DIR=$env:GITHUB_WORKSPACE\ai-engine" >> $env:GITHUB_ENV
+      - run: dotnet test desktop/CyberNalar.Tests/CyberNalar.Tests.csproj --configuration Release --logger "console;verbosity=normal"
+      - name: Print NuGet lock files that are not committed yet (bootstrap)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          for f in $(git ls-files --others --exclude-standard -- '*packages.lock.json'); do
+            echo "=====BEGIN $f"; cat "$f"; echo; echo "=====END $f"
+          done
+      - name: Vulnerable packages
+        run: dotnet list desktop/CyberNalar.Tests/CyberNalar.Tests.csproj package --vulnerable --include-transitive
+
+  brand-and-tokens:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+      - name: Design tokens in sync and WCAG AA
+        run: uv run --no-project python scripts/build_tokens.py --check
+      - name: Brand assets derived from the official logos
+        run: uv run --no-project --with pillow --with numpy --with scipy python scripts/build_brand_assets.py --check

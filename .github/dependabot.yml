@@ -1,0 +1,12 @@
+version: 2
+updates:
+  # Dependabot memperbarui pin SHA Action beserta komentar versinya.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+  - package-ecosystem: nuget
+    directory: /desktop
+    schedule: { interval: weekly }
+  - package-ecosystem: uv
+    directory: /ai-engine
+    schedule: { interval: weekly }

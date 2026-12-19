@@ -1,0 +1,39 @@
+name: test-ai-engine
+
+on:
+  push:
+    branches: [main]
+    paths: ["ai-engine/**", ".github/workflows/test-ai-engine.yml"]
+  pull_request:
+    paths: ["ai-engine/**", ".github/workflows/test-ai-engine.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: ai-engine
+
+jobs:
+  core:
+    name: engine (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, xcode-27]
+    runs-on: ${{ matrix.os }}
+    steps:
+      # Semua Action dipin ke commit SHA (ADR-0009; pelajaran insiden trivy-action, Maret 2026).
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy
+      - run: uv run pytest
+      - name: Dependency audit
+        run: uv run pip-audit --strict --progress-spinner off
+        continue-on-error: true
