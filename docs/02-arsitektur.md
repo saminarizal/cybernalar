@@ -73,7 +73,7 @@ Kontrak plug-in diberi versi (`plugin_api: 1`). Plug-in pihak ketiga **tidak** d
 | Target | Status |
 |---|---|
 | Windows 10/11 x64 | Target utama, diuji di ThinkPad T470 |
-| macOS Apple Silicon | Build via CI; uji di perangkat pinjaman (sama seperti CiteNalar) |
+| macOS 14+ Apple Silicon | Build via CI; uji di perangkat pinjaman (sama seperti CiteNalar). Minimum Mac Catalyst 17.0 = macOS 14 |
 | macOS Intel, Windows ARM64, Linux | Tidak didukung di v1 |
 
 ## 8. Hubungan dengan CiteNalar

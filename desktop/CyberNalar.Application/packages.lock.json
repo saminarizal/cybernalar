@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net11.0": {
+      "cybernalar.domain": {
+        "type": "Project"
+      },
+      "cybernalar.shared": {
+        "type": "Project"
+      }
+    }
+  }
+}
