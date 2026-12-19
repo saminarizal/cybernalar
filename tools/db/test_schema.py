@@ -1,0 +1,225 @@
+"""Uji skema SQLite CyberNalar: terapkan migrasi ke basis data sementara lalu periksa
+aturan provenance, append-only, persetujuan cloud, dan purge.
+
+Jalankan: python tools/db/test_schema.py
+"""
+from __future__ import annotations
+
+import hashlib
+import sqlite3
+import sys
+import uuid
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+MIGRATIONS = sorted((ROOT / "db" / "migrations").glob("*.sql"))
+T = "2026-12-20T02:00:00Z"
+H = "a" * 64
+
+
+def uid() -> str:
+    return str(uuid.uuid4())
+
+
+def connect() -> sqlite3.Connection:
+    con = sqlite3.connect(":memory:", isolation_level=None)
+    con.execute("PRAGMA foreign_keys = ON")
+    for m in MIGRATIONS:
+        con.executescript(m.read_text(encoding="utf-8"))
+        con.execute(
+            "INSERT INTO schema_migrations VALUES (?,?,?,?)",
+            (int(m.name[:4]), m.name, hashlib.sha256(m.read_bytes()).hexdigest(), T),
+        )
+    return con
+
+
+def expect_fail(con: sqlite3.Connection, sql: str, params: tuple, needle: str, label: str) -> None:
+    try:
+        con.execute(sql, params)
+    except sqlite3.DatabaseError as e:  # IntegrityError dan OperationalError dari RAISE
+        assert needle in str(e), f"{label}: pesan tak terduga: {e}"
+        print(f"ok  ditolak: {label}")
+        return
+    raise AssertionError(f"{label}: seharusnya ditolak")
+
+
+def main() -> int:
+    con = connect()
+    u, w, p, a, auth, asset, scope = (uid() for _ in range(7))
+    con.execute("INSERT INTO users VALUES (?,?,?,?,?,?)", (u, "Analis", H, "analyst", 1, T))
+    con.execute("INSERT INTO workspaces VALUES (?,?,?,?,?,?,?,?)", (w, 1, "WS", "/ws", 1, None, u, T))
+    con.execute(
+        "INSERT INTO projects (id,workspace_id,name,asset_owner,status,created_by,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?)",
+        (p, w, "Portal Akademik (demo)", "Biro TI", "active", u, T, T),
+    )
+    con.execute(
+        "INSERT INTO authorizations VALUES (?,?,?,?,?,?,?,?,?,?)",
+        (auth, p, "Kepala Biro TI", "auth/izin.pdf", H, "2026-12-01", "2026-12-24", u, T, None),
+    )
+    con.execute("INSERT INTO authorization_assessment_types VALUES (?,?)", (auth, "sast"))
+    con.execute(
+        "INSERT INTO assets VALUES (?,?,?,?,?,?,?,?)",
+        (asset, p, "source_repository", "portal", "github.com/org/portal", None, None, T),
+    )
+    con.execute(
+        "INSERT INTO assessment_scopes VALUES (?,?,?,?,?,?,?,?,?)",
+        (scope, p, auth, asset, "include", "path_glob", "src/**", None, T),
+    )
+    con.execute(
+        "INSERT INTO assessments (id,project_id,name,domain,created_by,created_at) VALUES (?,?,?,?,?,?)",
+        (a, p, "SAST rilis 2.4", "sast", u, T),
+    )
+    con.execute("INSERT INTO assessment_scope_links VALUES (?,?)", (a, scope))
+    src = uid()
+    con.execute(
+        "INSERT INTO assessment_sources (id,assessment_id,original_filename,stored_path,sha256,size_bytes,detected_format,support_level,tool_name,tool_version,parser_version,engine_version,processing_status,imported_by,imported_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        (src, a, "semgrep.sarif", f"imports/aa/{H}", H, 2100000, "sarif-2.1.0", "L2", "Semgrep", "1.x", "sarif-0.1", "0.1.0", "completed", u, T),
+    )
+    rr = uid()
+    con.execute(
+        "INSERT INTO raw_results VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        (rr, src, "/runs/0/results/17", "python.sqli", "error", "high", "SQLi", "src/api/user.py", 42, 5, 42, 58, '{"ruleId":"python.sqli"}', H, "in_scope", T),
+    )
+    f = uid()
+    con.execute(
+        "INSERT INTO findings VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+        (f, p, a, "FND-0142", H, "code", "SQL injection pada parameter id", None, "src/api/user.py:42", "high", T, T),
+    )
+    con.execute("INSERT INTO finding_raw_results VALUES (?,?,?,?,?,?,?)", (f, rr, "primary", T, None, None, None))
+    snap = uid()
+    con.execute("INSERT INTO intel_snapshots VALUES (?,?,?,?,?,?,?)", (snap, "mitre_cwe", "4.17", T, H, "MITRE CWE Terms of Use", 1))
+    con.execute("INSERT INTO cwe_entries VALUES (?,?,?,?)", (89, "SQL Injection", "Base", snap))
+    con.execute("INSERT INTO cwe_mappings VALUES (?,?,?,?,?)", (f, 89, "tool", 1, T))
+
+    # provenance tersambung
+    row = con.execute("SELECT json_pointer, source_sha256 FROM v_finding_provenance WHERE finding_id=?", (f,)).fetchone()
+    assert row == ("/runs/0/results/17", H), row
+    print("ok  provenance temuan → hasil mentah → berkas impor")
+
+    expect_fail(con, "UPDATE raw_results SET message='x' WHERE id=?", (rr,), "append-only", "ubah hasil mentah")
+    expect_fail(con, "UPDATE assessment_sources SET sha256=? WHERE id=?", ("b" * 64, src), "tidak dapat diubah", "ubah hash berkas impor")
+    con.execute("UPDATE assessment_sources SET withdrawn_at=? WHERE id=?", (T, src))
+    print("ok  berkas impor dapat ditarik (withdrawn_at)")
+    expect_fail(con, "DELETE FROM raw_results WHERE id=?", (rr,), "purge", "hapus hasil mentah tanpa purge")
+
+    # AI: hipotesis tegas tanpa atribusi ditolak; model cloud tanpa persetujuan ditolak
+    m_local, m_cloud = uid(), uid()
+    con.execute(
+        "INSERT INTO ai_models (id,name,version,kind,provider,locality,artifact_sha256,enabled,registered_at) VALUES (?,?,?,?,?,?,?,?,?)",
+        (m_local, "xai-vd", "0.3", "xai_vd_classifier", "local_engine", "local", H, 1, T),
+    )
+    expect_fail(
+        con,
+        "INSERT INTO ai_models (id,name,version,kind,provider,locality,enabled,registered_at) VALUES (?,?,?,?,?,?,?,?)",
+        (uid(), "gpt-oss:120b-cloud", "1", "llm_narrator", "ollama", "local", 1, T),
+        "CHECK", "model Ollama -cloud dicatat sebagai lokal",
+    )
+    con.execute(
+        "INSERT INTO ai_models (id,name,version,kind,provider,locality,endpoint_host,credential_ref,enabled,registered_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
+        (m_cloud, "router-default", "1", "llm_narrator", "9router", "remote", "vm.internal:20128", "cybernalar/9router", 1, T),
+    )
+    expect_fail(
+        con,
+        "INSERT INTO ai_analyses (id,finding_id,model_id,analysis_kind,status,label,score,explanation_method,input_fingerprint,engine_version,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+        (uid(), f, m_local, "hypothesis", "completed", "likely_true_positive", 0.81, "none", H, "0.1.0", T),
+        "CHECK", "hipotesis tegas tanpa atribusi",
+    )
+    an = uid()
+    con.execute(
+        "INSERT INTO ai_analyses (id,finding_id,model_id,analysis_kind,status,label,score,calibrated,explanation_method,input_fingerprint,seed,engine_version,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        (an, f, m_local, "hypothesis", "completed", "likely_true_positive", 0.81, 1, "shap", H, 42, "0.1.0", T),
+    )
+    con.execute("INSERT INTO ai_attributions VALUES (?,?,?,?,?,?)", (an, "shap", 1, "taint_to_sink", 0.42, None))
+    expect_fail(
+        con,
+        "INSERT INTO ai_analyses (id,finding_id,model_id,analysis_kind,status,narration_text,input_fingerprint,engine_version,created_at) VALUES (?,?,?,?,?,?,?,?,?)",
+        (uid(), f, m_cloud, "narration", "completed", "teks", H, "0.1.0", T),
+        "data_left_device", "model jarak jauh tanpa penanda data keluar",
+    )
+    expect_fail(
+        con,
+        "INSERT INTO ai_analyses (id,finding_id,model_id,analysis_kind,status,narration_text,input_fingerprint,engine_version,data_left_device,created_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
+        (uid(), f, m_cloud, "narration", "completed", "teks", H, "0.1.0", 1, T),
+        "CHECK", "data keluar tanpa persetujuan",
+    )
+    consent = uid()
+    con.execute(
+        "INSERT INTO cloud_consents VALUES (?,?,?,?,?,?,?,?,?,?)",
+        (consent, p, m_cloud, "narration", '["finding_title","cwe"]', "strict", u, T, "2027-01-20T00:00:00Z", None),
+    )
+    con.execute(
+        "INSERT INTO ai_analyses (id,finding_id,model_id,analysis_kind,status,narration_text,input_fingerprint,engine_version,data_left_device,consent_id,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+        (uid(), f, m_cloud, "narration", "completed", "teks", H, "0.1.0", 1, consent, T),
+    )
+    print("ok  narasi cloud tersimpan hanya dengan persetujuan yang berlaku")
+    expect_fail(con, "UPDATE ai_analyses SET score=0.1 WHERE id=?", (an,), "append-only", "ubah hipotesis")
+
+    # validasi manusia dan prioritas
+    d1 = uid()
+    expect_fail(
+        con,
+        "INSERT INTO risk_scores VALUES (?,?,?,?,?,?,?,?)",
+        (uid(), f, d1, "prio-v1", 92, "{}", None, T),
+        "terkonfirmasi", "skor untuk keputusan yang tidak ada",
+    )
+    con.execute(
+        "INSERT INTO validation_decisions (id,finding_id,status,reason,decided_by,decided_at,ai_analysis_seen_id) VALUES (?,?,?,?,?,?,?)",
+        (d1, f, "needs_more_evidence", "Perlu bukti reproduksi", u, T, an),
+    )
+    expect_fail(
+        con, "INSERT INTO risk_scores VALUES (?,?,?,?,?,?,?,?)", (uid(), f, d1, "prio-v1", 92, "{}", None, T),
+        "terkonfirmasi", "skor untuk temuan belum terkonfirmasi",
+    )
+    d2 = uid()
+    con.execute(
+        "INSERT INTO validation_decisions (id,finding_id,status,reason,decided_by,decided_at,supersedes_id) VALUES (?,?,?,?,?,?,?)",
+        (d2, f, "confirmed", "Input tidak diparameterisasi; direproduksi", u, "2026-12-20T02:05:00Z", d1),
+    )
+    status = con.execute("SELECT status FROM v_finding_current_validation WHERE finding_id=?", (f,)).fetchone()[0]
+    assert status == "confirmed", status
+    print("ok  status terkini = keputusan terakhir (riwayat tetap)")
+    rs = uid()
+    con.execute("INSERT INTO risk_scores VALUES (?,?,?,?,?,?,?,?)", (rs, f, d2, "prio-v1", 92, '{"severity":0.9}', None, T))
+    expect_fail(
+        con,
+        "INSERT INTO remediation_tasks (id,project_id,title,status,created_by,created_at,updated_at) VALUES (?,?,?,?,?,?,?)",
+        (uid(), p, "Prepared statement", "verified", u, T, T),
+        "CHECK", "remediasi terverifikasi tanpa bukti",
+    )
+    expect_fail(con, "UPDATE validation_decisions SET status='false_positive' WHERE id=?", (d2,), "append-only", "ubah keputusan")
+    expect_fail(
+        con,
+        "INSERT INTO application_settings VALUES (?,?,?,?,?,?)",
+        ("ai.openai_api_key", '"sk-123"', "string", 0, u, T),
+        "CHECK", "kunci API disimpan sebagai pengaturan biasa",
+    )
+
+    # audit append-only
+    con.execute(
+        "INSERT INTO audit_logs (id,occurred_at,actor_user_id,action,object_type,object_id,project_id,details_json,prev_hash,entry_hash) VALUES (?,?,?,?,?,?,?,?,?,?)",
+        (uid(), T, u, "validation.decided", "finding", f, p, "{}", "0" * 64, H),
+    )
+    expect_fail(con, "UPDATE audit_logs SET action='x'", (), "tidak dapat diubah", "ubah audit")
+    expect_fail(con, "DELETE FROM audit_logs", (), "retensi", "hapus audit")
+
+    # purge proyek: ditolak tanpa guard, berhasil dengan guard, audit tetap ada
+    expect_fail(con, "DELETE FROM projects WHERE id=?", (p,), "purge", "hapus proyek tanpa konfirmasi")
+    con.execute("BEGIN")
+    con.execute("UPDATE purge_guard SET allow_purge=1")
+    con.execute("DELETE FROM projects WHERE id=?", (p,))
+    con.execute("UPDATE purge_guard SET allow_purge=0")
+    con.execute("COMMIT")
+    left = con.execute("SELECT (SELECT count(*) FROM findings),(SELECT count(*) FROM raw_results),(SELECT count(*) FROM audit_logs)").fetchone()
+    assert left == (0, 0, 1), left
+    print("ok  purge proyek menghapus data turunan; log audit bertahan")
+
+    fk = con.execute("PRAGMA foreign_key_check").fetchall()
+    assert not fk, fk
+    assert con.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
+    tables = [r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name")]
+    print(f"ok  {len(tables)} tabel, integrity_check ok, foreign_key_check bersih")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

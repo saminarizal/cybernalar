@@ -1,0 +1,6 @@
+# ADR-0012 — SQLite dengan .NET sebagai penulis tunggal dan migrasi SQL berversi
+- **Status:** Accepted (2026-12-20)
+- **Konteks:** Data asesmen harus lokal, dapat dicadangkan sebagai satu berkas, dan menjaga provenance serta riwayat analisis. Dua proses (.NET dan Python) berpotensi menulis.
+- **Keputusan:** Satu berkas SQLite per workspace, mode WAL, `foreign_keys=ON`, tabel `STRICT`. Hanya proses .NET yang membuka koneksi tulis; engine Python tidak pernah menyentuh basis data dan mengembalikan hasil lewat IPC. Skema dikelola sebagai berkas `db/migrations/NNNN_*.sql` yang berurutan dan tidak diubah setelah dirilis; checksum dicatat di `schema_migrations`. Akses data memakai Microsoft.Data.Sqlite dengan repositori tulisan tangan (tanpa ORM) agar pemicu, view, dan `STRICT` tetap di bawah kendali. Aturan integritas yang kritis (append-only, persetujuan cloud, skor hanya untuk temuan terkonfirmasi, guard purge) ditegakkan di skema, bukan hanya di kode.
+- **Alternatif:** EF Core (ditolak: migrasi otomatis menyulitkan pemicu dan audit; lapisan tambahan); PostgreSQL lokal (ditolak: butuh server); DuckDB (ditolak: OLTP kecil dan banyak penulisan baris).
+- **Konsekuensi:** (+) integritas tetap terjaga walau ada bug di kode; satu berkas mudah dicadangkan. (−) SQL ditulis manual; pengujian skema wajib (`tools/db/test_schema.py`).

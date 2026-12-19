@@ -1,0 +1,433 @@
+erDiagram
+    schema_migrations {
+        integer version PK
+        text name
+        text checksum
+        text applied_at
+    }
+    purge_guard {
+        integer singleton PK
+        integer allow_purge
+    }
+    users {
+        text id PK
+        text display_name
+        text os_account_hash
+        text role
+        integer is_active
+        text created_at
+    }
+    workspaces {
+        text id PK
+        integer singleton
+        text name
+        text root_path
+        integer offline_mode
+        integer retention_days
+        text created_by FK
+        text created_at
+    }
+    users ||--o{ workspaces : "has"
+    projects {
+        text id PK
+        text workspace_id FK
+        text name
+        text asset_owner
+        text purpose
+        text status
+        text created_by FK
+        text created_at
+        text updated_at
+        text archived_at
+    }
+    users ||--o{ projects : "has"
+    workspaces ||--o{ projects : "has"
+    authorizations {
+        text id PK
+        text project_id FK
+        text grantor
+        text document_path
+        text document_sha256
+        text valid_from
+        text valid_until
+        text recorded_by FK
+        text recorded_at
+        text revoked_at
+    }
+    users ||--o{ authorizations : "has"
+    projects ||--o{ authorizations : "has"
+    authorization_assessment_types {
+        text authorization_id PK
+        text assessment_type PK
+    }
+    authorizations ||--o{ authorization_assessment_types : "has"
+    assets {
+        text id PK
+        text project_id FK
+        text asset_type
+        text name
+        text locator
+        text artifact_sha256
+        text description
+        text created_at
+    }
+    projects ||--o{ assets : "has"
+    assessment_scopes {
+        text id PK
+        text project_id FK
+        text authorization_id FK
+        text asset_id FK
+        text rule_type
+        text pattern_kind
+        text pattern
+        text note
+        text created_at
+    }
+    authorizations ||--o{ assessment_scopes : "has"
+    assets ||--o{ assessment_scopes : "has"
+    projects ||--o{ assessment_scopes : "has"
+    assessments {
+        text id PK
+        text project_id FK
+        text name
+        text domain
+        text purpose
+        integer is_verification
+        text status
+        text created_by FK
+        text created_at
+        text closed_at
+    }
+    users ||--o{ assessments : "has"
+    projects ||--o{ assessments : "has"
+    assessment_scope_links {
+        text assessment_id PK
+        text scope_id PK
+    }
+    assessment_scopes ||--o{ assessment_scope_links : "has"
+    assessments ||--o{ assessment_scope_links : "has"
+    assessment_sources {
+        text id PK
+        text assessment_id FK
+        text original_filename
+        text stored_path
+        text sha256
+        integer size_bytes
+        text detected_format
+        text support_level
+        text tool_name
+        text tool_version
+        text parser_version
+        text engine_version
+        text processing_status
+        text failure_reason
+        text imported_by FK
+        text imported_at
+        text withdrawn_at
+    }
+    assessments ||--o{ assessment_sources : "has"
+    users ||--o{ assessment_sources : "has"
+    raw_results {
+        text id PK
+        text source_id FK
+        text json_pointer
+        text rule_id
+        text reported_level
+        text reported_severity
+        text message
+        text location_uri
+        integer start_line
+        integer start_column
+        integer end_line
+        integer end_column
+        text raw_json
+        text raw_sha256
+        text scope_decision
+        text created_at
+    }
+    assessment_sources ||--o{ raw_results : "has"
+    findings {
+        text id PK
+        text project_id FK
+        text first_assessment_id FK
+        text display_key
+        text fingerprint
+        text finding_type
+        text title
+        text description
+        text primary_location
+        text reported_severity
+        text first_seen_at
+        text last_seen_at
+    }
+    projects ||--o{ findings : "has"
+    assessments ||--o{ findings : "has"
+    finding_raw_results {
+        text finding_id PK
+        text raw_result_id PK
+        text correlation_rule
+        text linked_at PK
+        text linked_by FK
+        text unlinked_at
+        text unlinked_by FK
+    }
+    users ||--o{ finding_raw_results : "has"
+    raw_results ||--o{ finding_raw_results : "has"
+    findings ||--o{ finding_raw_results : "has"
+    finding_evidence {
+        text id PK
+        text finding_id FK
+        text evidence_type
+        text origin
+        text raw_result_id FK
+        text stored_path
+        text sha256
+        integer size_bytes
+        text media_type
+        text summary
+        integer is_sensitive
+        text integrity_status
+        text integrity_checked_at
+        text created_by FK
+        text created_at
+    }
+    findings ||--o{ finding_evidence : "has"
+    users ||--o{ finding_evidence : "has"
+    raw_results ||--o{ finding_evidence : "has"
+    intel_snapshots {
+        text id PK
+        text source
+        text version
+        text retrieved_at
+        text sha256
+        text license
+        integer record_count
+    }
+    cwe_entries {
+        integer cwe_id PK
+        text name
+        text abstraction
+        text intel_snapshot_id FK
+    }
+    intel_snapshots ||--o{ cwe_entries : "has"
+    vulnerability_references {
+        text id PK
+        text scheme
+        text external_id
+        text title
+    }
+    vulnerability_intel {
+        text vuln_ref_id PK
+        text intel_snapshot_id PK
+        integer kev_listed
+        text kev_date_added
+        real epss_score
+        real epss_percentile
+    }
+    vulnerability_references ||--o{ vulnerability_intel : "has"
+    intel_snapshots ||--o{ vulnerability_intel : "has"
+    cwe_mappings {
+        text finding_id PK
+        integer cwe_id PK
+        text source PK
+        integer is_primary
+        text mapped_at
+    }
+    findings ||--o{ cwe_mappings : "has"
+    cwe_entries ||--o{ cwe_mappings : "has"
+    cve_mappings {
+        text finding_id PK
+        text vuln_ref_id PK
+        text source
+        text mapped_at
+    }
+    vulnerability_references ||--o{ cve_mappings : "has"
+    findings ||--o{ cve_mappings : "has"
+    ai_models {
+        text id PK
+        text name
+        text version
+        text kind
+        text provider
+        text locality
+        text endpoint_host
+        text credential_ref
+        text artifact_sha256
+        integer enabled
+        text registered_at
+    }
+    cloud_consents {
+        text id PK
+        text project_id FK
+        text model_id FK
+        text purpose
+        text data_categories
+        text redaction_profile
+        text granted_by FK
+        text granted_at
+        text expires_at
+        text revoked_at
+    }
+    ai_models ||--o{ cloud_consents : "has"
+    users ||--o{ cloud_consents : "has"
+    projects ||--o{ cloud_consents : "has"
+    ai_analyses {
+        text id PK
+        text finding_id FK
+        text model_id FK
+        text analysis_kind
+        text status
+        text label
+        real score
+        integer calibrated
+        integer abstained
+        text explanation_method
+        text narration_text
+        text input_fingerprint
+        integer seed
+        text engine_version
+        integer data_left_device
+        text consent_id FK
+        text error_code
+        text created_at
+    }
+    findings ||--o{ ai_analyses : "has"
+    ai_models ||--o{ ai_analyses : "has"
+    cloud_consents ||--o{ ai_analyses : "has"
+    ai_attributions {
+        text analysis_id PK
+        text method PK
+        integer rank PK
+        text feature
+        real weight
+        text token_span
+    }
+    ai_analyses ||--o{ ai_attributions : "has"
+    validation_decisions {
+        text id PK
+        text finding_id FK
+        text status
+        text reason
+        text decided_by FK
+        text decided_at
+        text ai_analysis_seen_id FK
+        text bulk_batch_id
+        text supersedes_id FK
+        text review_due_at
+    }
+    ai_analyses ||--o{ validation_decisions : "has"
+    validation_decisions ||--o{ validation_decisions : "has"
+    users ||--o{ validation_decisions : "has"
+    findings ||--o{ validation_decisions : "has"
+    validation_evidence {
+        text decision_id PK
+        text evidence_id PK
+    }
+    validation_decisions ||--o{ validation_evidence : "has"
+    finding_evidence ||--o{ validation_evidence : "has"
+    risk_scores {
+        text id PK
+        text finding_id FK
+        text decision_id FK
+        text formula_version
+        real score
+        text components_json
+        text intel_snapshot_id FK
+        text computed_at
+    }
+    findings ||--o{ risk_scores : "has"
+    validation_decisions ||--o{ risk_scores : "has"
+    intel_snapshots ||--o{ risk_scores : "has"
+    remediation_tasks {
+        text id PK
+        text project_id FK
+        text title
+        text guidance
+        text owner_name
+        text due_date
+        text status
+        text risk_score_id FK
+        text verification_source_id FK
+        text verification_evidence_id FK
+        text review_due_at
+        text created_by FK
+        text created_at
+        text updated_at
+        text closed_at
+    }
+    projects ||--o{ remediation_tasks : "has"
+    finding_evidence ||--o{ remediation_tasks : "has"
+    users ||--o{ remediation_tasks : "has"
+    risk_scores ||--o{ remediation_tasks : "has"
+    assessment_sources ||--o{ remediation_tasks : "has"
+    remediation_task_findings {
+        text task_id PK
+        text finding_id PK
+    }
+    remediation_tasks ||--o{ remediation_task_findings : "has"
+    findings ||--o{ remediation_task_findings : "has"
+    reports {
+        text id PK
+        text project_id FK
+        text assessment_id FK
+        text template
+        text format
+        text title
+        text output_path
+        text content_sha256
+        text metadata_json
+        text status
+        text generated_by FK
+        text generated_at
+    }
+    assessments ||--o{ reports : "has"
+    projects ||--o{ reports : "has"
+    users ||--o{ reports : "has"
+    report_items {
+        text report_id PK
+        text finding_id PK
+        text section
+        text decision_id FK
+        text risk_score_id FK
+        text ai_analysis_id FK
+    }
+    reports ||--o{ report_items : "has"
+    validation_decisions ||--o{ report_items : "has"
+    risk_scores ||--o{ report_items : "has"
+    findings ||--o{ report_items : "has"
+    ai_analyses ||--o{ report_items : "has"
+    engine_jobs {
+        text id PK
+        text kind
+        text status
+        text request_sha256
+        text contract_version
+        text related_type
+        text related_id
+        text error_code
+        text created_at
+        text finished_at
+    }
+    audit_logs {
+        integer seq PK
+        text id
+        text occurred_at
+        text actor_user_id FK
+        text action
+        text object_type
+        text object_id
+        text project_id
+        text details_json
+        text prev_hash
+        text entry_hash
+    }
+    users ||--o{ audit_logs : "has"
+    application_settings {
+        text key PK
+        text value_json
+        text value_type
+        integer is_secret_ref
+        text updated_by FK
+        text updated_at
+    }
+    users ||--o{ application_settings : "has"

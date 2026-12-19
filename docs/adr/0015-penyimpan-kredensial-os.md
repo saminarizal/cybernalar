@@ -1,0 +1,4 @@
+# ADR-0015 — Rahasia di penyimpan kredensial OS; basis data hanya menyimpan referensi
+- **Status:** Accepted (2026-12-20)
+- **Keputusan:** Kunci API dan token penyedia disimpan di Windows Credential Manager, macOS Keychain, atau Secret Service (libsecret) di Linux, melalui pustaka Devlooped.CredentialManager. Basis data dan berkas konfigurasi hanya menyimpan nama referensi (`credential_ref`). Skema menolak kunci pengaturan yang tampak seperti rahasia bila bukan referensi. Rahasia tidak pernah masuk log, audit, laporan, atau body IPC. Di Linux tanpa Secret Service, fitur penyedia jarak jauh dinonaktifkan dengan pesan yang jelas; tidak ada fallback ke berkas teks.
+- **Konsekuensi:** (+) tidak ada rahasia plaintext di disk aplikasi. (−) perilaku berbeda per OS; Linux headless tidak mendukung penyedia jarak jauh.
