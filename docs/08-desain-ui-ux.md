@@ -57,3 +57,27 @@
 
 ## 6. Aksesibilitas
 Navigasi papan ketik penuh, fokus terlihat, label pembaca layar, kontras AA, tidak ada informasi yang hanya disampaikan oleh warna.
+
+## 7. Berkas desain Figma (status 20 Des 2026)
+
+Berkas: https://www.figma.com/design/bwELeYGiG9mQt9jCYYdia2
+
+| Halaman | Isi |
+| --- | --- |
+| 01 — Foundations | Variabel warna (mode Dark/Light), tipografi Inter + JetBrains Mono, logo resmi sebagai aset |
+| 02 — Components, 03 — Security components | Komponen dengan state; badge severity, status validasi, hipotesis AI, bukti, panel temuan |
+| 05 — Wireframes | 24 wireframe low-fi dengan catatan per layar |
+| 06 — Desktop screens · hi-fi | 24 layar hi-fi mode gelap (x=100) dan terang (x=1640), satu varian state (07b), prototipe J1–J6, kartu skenario uji usability |
+
+Alur prototipe (mode gelap):
+
+| Flow | Layar |
+| --- | --- |
+| J1 · Mulai pertama kali | 01 → 02 → 03 → 04 → 05 |
+| J2 · Proyek dan izin | 06 → 07 → 07b → 08 |
+| J3 · Impor hasil | 09 → 10 → 11 → 12 |
+| J4 · Tinjau dan validasi dengan AI | 12 → 13 → 15 → 16 |
+| J5 · Remediasi dan verifikasi | 16 → 18 → 21 |
+| J6 · Laporan | 19 → 20 |
+
+Semua angka, nama proyek, dan temuan di layar adalah data contoh desain. Skenario uji usability belum dijalankan; targetnya masih hipotesis. Tindak lanjut: sinkronkan `design-system/tokens.json` dengan variabel Figma (mis. kanvas terang #F4F7FA).
