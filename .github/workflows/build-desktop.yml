@@ -1,0 +1,106 @@
+name: build-desktop
+
+# Build, uji unit/integrasi/UI headless, peluncuran asap, dan tangkapan layar aplikasi Avalonia.
+# Hasil di Windows dan macOS adalah bukti build dan uji otomatis, bukan klaim kompatibilitas
+# sebelum diuji manual di OS tersebut.
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    name: desktop (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, xcode-27]
+    runs-on: ${{ matrix.os }}
+    env:
+      DOTNET_NOLOGO: "1"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+    steps:
+      # Semua Action dipin ke commit SHA (ADR-0009).
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+      - name: Prepare security engine
+        working-directory: engines/security
+        run: uv sync --locked
+      - name: Set engine env (unix)
+        if: runner.os != 'Windows'
+        run: |
+          echo "CYBERNALAR_ENGINE_PYTHON=$GITHUB_WORKSPACE/engines/security/.venv/bin/python" >> "$GITHUB_ENV"
+          echo "CYBERNALAR_ENGINE_DIR=$GITHUB_WORKSPACE/engines/security" >> "$GITHUB_ENV"
+      - name: Set engine env (windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          "CYBERNALAR_ENGINE_PYTHON=$env:GITHUB_WORKSPACE\engines\security\.venv\Scripts\python.exe" >> $env:GITHUB_ENV
+          "CYBERNALAR_ENGINE_DIR=$env:GITHUB_WORKSPACE\engines\security" >> $env:GITHUB_ENV
+
+      - name: Build
+        run: dotnet build CyberNalar.slnx --configuration Release
+
+      - name: Unit and integration tests
+        run: dotnet test tests/CyberNalar.Tests/CyberNalar.Tests.csproj --configuration Release --no-build --logger "console;verbosity=normal"
+
+      - name: Headless UI tests and screenshots
+        shell: bash
+        env:
+          CYBERNALAR_SCREENSHOT_DIR: ${{ runner.temp }}/screenshots
+        run: dotnet test tests/CyberNalar.Desktop.Tests/CyberNalar.Desktop.Tests.csproj --configuration Release --no-build --logger "console;verbosity=normal"
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screenshots-${{ matrix.os }}
+          path: ${{ runner.temp }}/screenshots
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Smoke launch (Linux, Xvfb)
+        if: runner.os == 'Linux'
+        run: timeout 120 xvfb-run -a dotnet src/CyberNalar.Desktop/bin/Release/net10.0/CyberNalar.dll --smoke-test --data-root "$RUNNER_TEMP/smoke"
+      - name: Smoke launch (Windows, macOS)
+        if: runner.os != 'Linux'
+        shell: bash
+        run: dotnet src/CyberNalar.Desktop/bin/Release/net10.0/CyberNalar.dll --smoke-test --data-root "$RUNNER_TEMP/smoke"
+        timeout-minutes: 3
+
+      - name: Upload lock files not yet committed (bootstrap)
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: packages-lock
+          path: "**/packages.lock.json"
+          if-no-files-found: ignore
+      - name: Vulnerable packages
+        run: dotnet list CyberNalar.slnx package --vulnerable --include-transitive
+
+  design-and-contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+      - name: Design tokens in sync and WCAG AA
+        run: uv run --no-project python scripts/build_tokens.py --check
+      - name: Icons in sync with Figma export
+        run: uv run --no-project python scripts/build_icons.py --check
+      - name: Brand assets derived from the official logos
+        run: uv run --no-project --with pillow --with numpy --with scipy python scripts/build_brand_assets.py --check
+      - name: Database schema
+        run: uv run --no-project python tools/db/test_schema.py
+      - name: IPC contract v1 examples
+        run: uv run --no-project --with "jsonschema>=4.23" python contracts/ipc/v1/test_contracts.py

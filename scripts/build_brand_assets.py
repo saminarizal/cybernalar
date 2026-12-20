@@ -27,7 +27,6 @@ from scipy import ndimage
 ROOT = Path(__file__).resolve().parents[1]
 ORIGINAL = ROOT / "assets" / "brand" / "original"
 DERIVED = ROOT / "assets" / "brand" / "derived"
-DESKTOP = ROOT / "desktop" / "CyberNalar.Desktop"
 
 # Warna diambil dari piksel logo resmi (lihat design-system/tokens.json).
 NAVY = np.array([0x0B, 0x16, 0x26], dtype=np.float64)
@@ -72,8 +71,8 @@ def icon_with_transparent_canvas(img: Image.Image) -> Image.Image:
 
 def build(target_root: Path) -> dict[str, str]:
     derived = target_root / "assets" / "brand" / "derived"
-    desktop = target_root / "desktop" / "CyberNalar.Desktop"
-    for d in (derived, desktop / "wwwroot" / "images", desktop / "Resources" / "AppIcon", desktop / "Resources" / "Splash"):
+    brand = target_root / "src" / "CyberNalar.Desktop" / "Assets" / "Brand"
+    for d in (derived, brand):
         d.mkdir(parents=True, exist_ok=True)
 
     horiz_dark = trim(Image.open(ORIGINAL / "Logo Desktop.png"), (0x0B, 0x16, 0x26), margin=24)
@@ -84,16 +83,14 @@ def build(target_root: Path) -> dict[str, str]:
         derived / "logo-horizontal-dark.png": horiz_dark,
         derived / "logo-horizontal-light.png": horiz_light,
         derived / "app-icon-1024.png": icon.resize((1024, 1024), Image.Resampling.LANCZOS),
-        # UI: lebar 560 px cukup untuk sidebar 248 px pada layar 2x.
-        desktop / "wwwroot" / "images" / "logo-horizontal-dark.png": horiz_dark.resize(
+        # UI Avalonia: lebar 560 px cukup untuk lockup 168 px di sidebar dan 240 px di splash pada layar 2x.
+        brand / "logo-horizontal-dark.png": horiz_dark.resize(
             (560, round(560 * horiz_dark.height / horiz_dark.width)), Image.Resampling.LANCZOS
         ),
-        desktop / "wwwroot" / "images" / "logo-horizontal-light.png": horiz_light.resize(
+        brand / "logo-horizontal-light.png": horiz_light.resize(
             (560, round(560 * horiz_light.height / horiz_light.width)), Image.Resampling.LANCZOS
         ),
-        desktop / "wwwroot" / "images" / "app-icon-256.png": icon.resize((256, 256), Image.Resampling.LANCZOS),
-        desktop / "Resources" / "AppIcon" / "appicon.png": icon.resize((1024, 1024), Image.Resampling.LANCZOS),
-        desktop / "Resources" / "Splash" / "splash.png": icon.resize((512, 512), Image.Resampling.LANCZOS),
+        brand / "app-icon-256.png": icon.resize((256, 256), Image.Resampling.LANCZOS),
     }
     for path, image in outputs.items():
         image.save(path, format="PNG")

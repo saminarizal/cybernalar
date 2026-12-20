@@ -1,0 +1,18 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:CyberNalar.Desktop.ViewModels" xmlns:c="using:CyberNalar.Desktop.Controls"
+             x:Class="CyberNalar.Desktop.Views.SplashView" x:DataType="vm:SplashViewModel">
+  <!-- 01 · Splash Screen -->
+  <Grid RowDefinitions="*,Auto">
+    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="24">
+      <Border Width="280" Height="96" ClipToBounds="True" HorizontalAlignment="Center">
+        <c:BrandLogo />
+      </Border>
+      <StackPanel Spacing="8" HorizontalAlignment="Center" Width="320">
+        <ProgressBar IsIndeterminate="True" Height="4" MinHeight="4" CornerRadius="{DynamicResource Radius.Full}" />
+        <TextBlock Classes="label" Text="{Binding Status}" HorizontalAlignment="Center" />
+        <TextBlock Classes="body-small muted" Text="Memeriksa basis data lokal dan menyiapkan workspace" HorizontalAlignment="Center" />
+      </StackPanel>
+    </StackPanel>
+    <TextBlock Grid.Row="1" Classes="body-small muted" Text="{Binding Version}" HorizontalAlignment="Center" Margin="0,0,0,32" />
+  </Grid>
+</UserControl>

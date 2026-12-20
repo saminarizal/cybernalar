@@ -1,0 +1,72 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:CyberNalar.Desktop.ViewModels"
+        xmlns:dlg="using:CyberNalar.Desktop.ViewModels.Dialogs"
+        xmlns:c="using:CyberNalar.Desktop.Controls"
+        x:Class="CyberNalar.Desktop.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="CyberNalar"
+        Icon="avares://CyberNalar/Assets/Brand/app-icon-256.png"
+        Width="1440" Height="900" MinWidth="1100" MinHeight="700"
+        WindowStartupLocation="CenterScreen">
+  <Panel>
+    <ContentControl Content="{Binding Content}" />
+
+    <!-- Dialog modal (Modal 31:293): overlay + kartu 520, header, isi dari ViewLocator, footer bg/raised. -->
+    <Border Classes="overlay" IsVisible="{Binding Dialogs.Current, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <Border Classes="modal elevation-4" Width="560" MaxHeight="{Binding $parent[Window].Bounds.Height}"
+              HorizontalAlignment="Center" VerticalAlignment="Center" Margin="24"
+              DataContext="{Binding Dialogs.Current}" x:DataType="dlg:DialogViewModel">
+        <DockPanel>
+          <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="24,20,24,12">
+            <TextBlock Classes="h3" Text="{Binding Title}" VerticalAlignment="Center" TextWrapping="Wrap" />
+            <Button Grid.Column="1" Classes="icon ghost" Command="{Binding CancelCommand}" ToolTip.Tip="Tutup"
+                    AutomationProperties.Name="Tutup dialog">
+              <c:Icon Kind="x" Width="16" Height="16" />
+            </Button>
+          </Grid>
+          <Border DockPanel.Dock="Bottom" Classes="modal-footer">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+              <Button Content="{Binding CancelText}" Command="{Binding CancelCommand}" IsCancel="True" />
+              <Button Classes="primary" Classes.danger="{Binding IsDestructive}" Command="{Binding ConfirmCommand}" IsDefault="True"
+                      IsEnabled="{Binding !IsBusy}">
+                <TextBlock Text="{Binding ConfirmText}" />
+              </Button>
+            </StackPanel>
+          </Border>
+          <ScrollViewer Padding="24,0,24,20">
+            <StackPanel Spacing="12">
+              <c:NotificationBar Tone="error" Message="{Binding Error}" Margin="0"
+                                 IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+              <ContentControl Content="{Binding}" />
+            </StackPanel>
+          </ScrollViewer>
+        </DockPanel>
+      </Border>
+    </Border>
+
+    <!-- Toast (32:408): kanan bawah, ditutup otomatis oleh NotificationService. -->
+    <ItemsControl ItemsSource="{Binding Notifications.Toasts}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="24">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate>
+          <StackPanel Spacing="8" />
+        </ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="vm:ToastViewModel">
+          <Border Classes="toast elevation-3">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <c:Icon Kind="{Binding IconKind}" Width="16" Height="16" VerticalAlignment="Top" Margin="0,2,12,0"
+                      Classes.success="{Binding IsSuccess}" Classes.error="{Binding IsError}" Classes.info="{Binding IsInfo}" Classes.warning="{Binding IsWarning}" />
+              <TextBlock Grid.Column="1" Text="{Binding Message}" TextWrapping="Wrap" VerticalAlignment="Center" />
+              <Button Grid.Column="2" Classes="icon ghost" Width="24" Height="24" Margin="12,0,0,0" Command="{Binding DismissCommand}"
+                      ToolTip.Tip="Tutup notifikasi" AutomationProperties.Name="Tutup notifikasi">
+                <c:Icon Kind="x" Width="14" Height="14" />
+              </Button>
+            </Grid>
+          </Border>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+  </Panel>
+</Window>

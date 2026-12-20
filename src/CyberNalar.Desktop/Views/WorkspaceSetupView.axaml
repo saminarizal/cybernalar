@@ -1,0 +1,50 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:CyberNalar.Desktop.ViewModels" xmlns:c="using:CyberNalar.Desktop.Controls"
+             x:Class="CyberNalar.Desktop.Views.WorkspaceSetupView" x:DataType="vm:WorkspaceSetupViewModel">
+  <!-- 04 · Local Workspace Setup -->
+  <ScrollViewer>
+    <StackPanel Width="640" Margin="48" Spacing="20" HorizontalAlignment="Center" VerticalAlignment="Center">
+      <Border Width="168" Height="56" ClipToBounds="True" CornerRadius="6" HorizontalAlignment="Left">
+        <c:BrandLogo />
+      </Border>
+      <StackPanel Spacing="6">
+        <TextBlock Classes="overline muted" Text="LANGKAH 4 DARI 4" />
+        <TextBlock Classes="h1" Text="Siapkan workspace lokal" />
+        <TextBlock Classes="body secondary" TextWrapping="Wrap" Text="Satu workspace adalah satu berkas basis data dan satu folder berkas di perangkat ini." />
+      </StackPanel>
+      <Border Classes="card">
+        <StackPanel>
+          <c:FormField Label="Nama workspace" IsRequired="True" Hint="Hanya terlihat di perangkat ini." Error="{Binding NameError}">
+            <TextBox Text="{Binding Name}" PlaceholderText="mis. Tesis XAI-VD" AutomationProperties.Name="Nama workspace" />
+          </c:FormField>
+          <c:FormField Label="Lokasi data" IsRequired="True" Hint="Folder dibuat dengan izin hanya untuk akun Anda." Error="{Binding LocationError}">
+            <Grid ColumnDefinitions="*,8,Auto">
+              <TextBox Classes="mono" Text="{Binding Location}" AutomationProperties.Name="Lokasi data" />
+              <Button Grid.Column="2" Content="Pilih folder" Command="{Binding BrowseCommand}" />
+            </Grid>
+          </c:FormField>
+          <c:FormField Label="Retensi proyek arsip" Hint="Berlaku untuk proyek yang diarsipkan; log audit tidak ikut dihapus.">
+            <ComboBox ItemsSource="{Binding RetentionOptions}" SelectedItem="{Binding Retention}" AutomationProperties.Name="Retensi proyek arsip" />
+          </c:FormField>
+          <ToggleSwitch IsChecked="{Binding OfflineMode}" OnContent="Mode luring (disarankan)" OffContent="Mode luring (disarankan)" Margin="0,0,0,12" />
+          <c:NotificationBar Tone="info" Title="Rahasia tidak disimpan di folder ini"
+                             Message="Fase ini belum memakai kunci API. Saat integrasi tersedia, kunci disimpan di penyimpan kredensial sistem operasi, tidak di basis data atau folder workspace." />
+          <CheckBox IsChecked="{Binding Confirmed}">
+            <TextBlock TextWrapping="Wrap" Text="Saya hanya mengimpor hasil asesmen yang sudah diizinkan pemilik aset." />
+          </CheckBox>
+          <TextBlock Classes="body-small error" Text="{Binding ConfirmError}" Margin="28,4,0,0"
+                     IsVisible="{Binding ConfirmError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        </StackPanel>
+      </Border>
+      <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+        <Button Content="Kembali" Command="{Binding BackCommand}" />
+        <Button Classes="primary" Command="{Binding CreateCommand}" IsEnabled="{Binding !IsBusy}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <c:Icon Kind="check" Width="16" Height="16" />
+            <TextBlock Text="Buat workspace" />
+          </StackPanel>
+        </Button>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

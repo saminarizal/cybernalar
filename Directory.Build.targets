@@ -1,0 +1,10 @@
+<Project>
+  <!--
+    Versi paket dikunci dengan packages.lock.json. Lock file pertama dibuat oleh CI lalu di-commit;
+    sejak itu CI memakai locked mode sehingga build dapat direproduksi.
+  -->
+  <PropertyGroup>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <RestoreLockedMode Condition="'$(CI)' == 'true' And Exists('$(MSBuildProjectDirectory)/packages.lock.json')">true</RestoreLockedMode>
+  </PropertyGroup>
+</Project>

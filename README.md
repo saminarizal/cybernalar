@@ -2,13 +2,17 @@
   <img src="assets/brand/derived/logo-horizontal-light.png" alt="CyberNalar — Keamanan Siber yang Bernalar" width="520">
 </p>
 
-**CyberNalar** adalah aplikasi desktop *AI-Assisted Application Security Assessment* untuk Windows 10/11 x64 dan macOS 14+ (Apple Silicon).
-CyberNalar membantu analis mengimpor hasil pemindaian yang sah, mengorelasikan bukti, mengajukan
-hipotesis AI yang dapat dijelaskan (SHAP/LIME, model XAI-VD), dan menyerahkan keputusan akhir kepada manusia.
+**CyberNalar** adalah aplikasi desktop *AI-Assisted Application Security Assessment* yang dibangun dengan
+Avalonia UI dan .NET 10. CyberNalar membantu analis mengelola proyek asesmen yang diizinkan, mencatat aset dan
+cakupannya, mengimpor hasil pemindaian yang sah, mengorelasikan bukti, mengajukan hipotesis AI yang dapat
+dijelaskan (SHAP/LIME, model XAI-VD), dan menyerahkan keputusan akhir kepada manusia.
 
-> **Status: Phase 1 (fondasi).** Aplikasi dan engine lokal sudah berjalan, tetapi modul analisis
-> (impor, korelasi, pengayaan, hipotesis AI, validasi, laporan) **belum dibangun**. Aplikasi menampilkannya
-> sebagai "Direncanakan". Belum ada rilis.
+> **Status: fase aplikasi desktop (cabang `feat/avalonia-desktop`).** Shell, workspace lokal, proyek, aset,
+> otorisasi, cakupan, riwayat asesmen, navigasi temuan, bukti, pencarian global, preferensi, basis data lokal,
+> serta cadangan dan pemulihan sudah berfungsi. Importer hasil alat, analisis AI, validasi, remediasi, dan laporan
+> **belum dibangun**; aplikasi menampilkannya sebagai fase berikutnya dan tidak membuat data contoh.
+> Kompatibilitas OS: build dan uji otomatis berjalan di CI Linux, Windows, dan macOS; aplikasi belum diuji
+> manual di Windows maupun macOS, jadi belum ada klaim dukungan untuk keduanya. Belum ada rilis.
 
 ## Prinsip
 Berbasis bukti · validasi manusia · AI yang dapat dijelaskan · modular · local-first dan privacy-first ·
@@ -18,23 +22,43 @@ temuan terverifikasi dipisahkan dari hipotesis AI · tidak ada hasil atau metrik
 ## Struktur
 | Folder | Isi |
 |---|---|
-| `desktop/` | Solution .NET 11: Domain, Application, Infrastructure, Shared, aplikasi MAUI Blazor Hybrid, tes |
-| `ai-engine/` | AI Engine Python 3.12 (FastAPI, lokal) |
-| `design-system/` | Design token (sumber tunggal warna UI) |
+| `src/CyberNalar.Domain` | Entitas dan aturan: proyek, otorisasi, aset, kemampuan asesmen per jenis aset, cakupan, rantai audit. Tanpa dependensi. |
+| `src/CyberNalar.Application` | Use case dan port (repositori, workspace, pemeliharaan basis data, penyimpanan berkas). |
+| `src/CyberNalar.Infrastructure` | SQLite (ADO.NET, migrasi tertanam), log audit berantai hash, penyimpanan beralamat hash, cadangan AES-256-GCM, host engine. |
+| `src/CyberNalar.Desktop` | Aplikasi Avalonia (MVVM, CommunityToolkit.Mvvm, DI, Serilog): shell, layar, pustaka komponen, token tema. |
+| `engines/security` | Engine lokal Python 3.12 (FastAPI, hanya `127.0.0.1`, token sesi). |
+| `engines/ai`, `engines/risk` | Penanda modul: AI direncanakan; risiko diimplementasikan di .NET (ADR-0018). |
+| `tests/` | `CyberNalar.Tests` (unit + integrasi SQLite sungguhan), `CyberNalar.Desktop.Tests` (UI headless + tangkapan layar), `visual/figma-reference` |
+| `db/migrations` | Skema SQLite (sumber tunggal, disematkan ke Infrastructure) |
+| `contracts/ipc/v1` | Kontrak IPC desktop ↔ engine |
+| `design-system/` | Token desain dari variabel Figma dan ikon SVG |
 | `assets/brand/` | Logo resmi (`original/`, tidak diubah) dan turunannya (`derived/`) |
-| `scripts/` | Pembangun token dan aset merek |
-| `docs/` | Perencanaan Phase 0, ADR, dan laporan per fase |
+| `scripts/` | Generator token, ikon, dan aset merek |
+| `docs/` | Perencanaan, arsitektur, ADR, dan laporan per fase |
 
-## Pengembangan
-Kebutuhan: .NET SDK 11.0.100+ dengan workload MAUI, Python 3.12, [uv](https://docs.astral.sh/uv/).
+## Pengembangan lokal
+Kebutuhan: .NET SDK 10.0.100+ (lihat `global.json`), Python 3.12, [uv](https://docs.astral.sh/uv/).
 
 ```bash
-cd ai-engine && uv sync --locked && uv run pytest
-dotnet test desktop/CyberNalar.Tests/CyberNalar.Tests.csproj
-dotnet build desktop/CyberNalar.Desktop/CyberNalar.Desktop.csproj -f net11.0-windows10.0.19041.0
+dotnet build CyberNalar.slnx
+dotnet run --project src/CyberNalar.Desktop                 # jalankan aplikasi
+dotnet test tests/CyberNalar.Tests                          # unit + integrasi (SQLite sungguhan)
+dotnet test tests/CyberNalar.Desktop.Tests                  # UI headless; PNG di bin/.../screenshots
+cd engines/security && uv sync --locked && uv run pytest    # engine lokal
 ```
-Agar aplikasi dapat menjalankan engine dari source, set `CYBERNALAR_ENGINE_PYTHON` dan `CYBERNALAR_ENGINE_DIR`
-(lihat [ai-engine/README.md](ai-engine/README.md)).
+
+Opsi peluncuran: `--data-root <folder>` memakai folder data lain (mis. untuk uji), `--smoke-test` keluar
+setelah layar pertama tampil. Konfigurasi juga dibaca dari `appsettings.json` dan variabel lingkungan
+berawalan `CYBERNALAR_` (mis. `CYBERNALAR_DATA_ROOT`). Agar aplikasi menjalankan engine dari source, set
+`CYBERNALAR_ENGINE_PYTHON` dan `CYBERNALAR_ENGINE_DIR` (lihat [engines/security/README.md](engines/security/README.md)).
+
+Mengubah desain: perbarui `design-system/tokens.json` atau `design-system/icons/*.svg` dari Figma, lalu
+jalankan `python scripts/build_tokens.py` dan `python scripts/build_icons.py`. CI memeriksa keduanya sinkron.
+
+Data lokal ada di `%LOCALAPPDATA%/CyberNalar` (Windows), `~/Library/Application Support/CyberNalar` (macOS),
+atau `~/.local/share/CyberNalar` (Linux): `config/preferences.json`, `logs/*.clef` (log terstruktur), dan
+folder workspace (`workspace.db`, `files/`, `backups/`). Penjelasan kode ada di
+[docs/architecture/desktop-code.md](docs/architecture/desktop-code.md).
 
 ## Lisensi
 Kode: [Apache-2.0](LICENSE). Nama dan logo CyberNalar mengidentifikasi proyek ini dan tidak termasuk hak merek (lihat [NOTICE](NOTICE)).

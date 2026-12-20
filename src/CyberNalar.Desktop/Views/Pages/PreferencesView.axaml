@@ -1,0 +1,145 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:p="using:CyberNalar.Desktop.ViewModels.Pages" xmlns:c="using:CyberNalar.Desktop.Controls"
+             x:Class="CyberNalar.Desktop.Views.Pages.PreferencesView" x:DataType="p:PreferencesViewModel">
+  <!-- 24 · Application Preferences + basis data lokal, cadangan, pemulihan, rantai audit -->
+  <ScrollViewer>
+    <StackPanel Margin="{DynamicResource Pad.Page}" Spacing="16">
+      <c:PageHeader Title="Pengaturan" Subtitle="Tampilan berlaku untuk perangkat ini; data berlaku untuk workspace aktif" Margin="0,0,0,8" />
+      <Grid ColumnDefinitions="*,16,*">
+        <Border Classes="card" VerticalAlignment="Top">
+          <StackPanel>
+            <TextBlock Classes="h3" Text="Tampilan" Margin="0,0,0,12" />
+            <TextBlock Classes="label" Text="Tema" Margin="0,0,0,8" />
+            <StackPanel Spacing="4" Margin="0,0,0,16">
+              <RadioButton GroupName="Theme" Content="Gelap" IsChecked="{Binding IsDarkTheme}" />
+              <RadioButton GroupName="Theme" Content="Terang" IsChecked="{Binding IsLightTheme}" />
+              <RadioButton GroupName="Theme" Content="Ikuti sistem" IsChecked="{Binding IsSystemTheme}" />
+            </StackPanel>
+            <c:FormField Label="Bahasa" Hint="Antarmuka tersedia dalam Bahasa Indonesia.">
+              <ComboBox IsEnabled="False" SelectedIndex="0" AutomationProperties.Name="Bahasa">
+                <ComboBoxItem Content="Bahasa Indonesia" />
+              </ComboBox>
+            </c:FormField>
+            <c:FormField Label="Kepadatan tabel" Margin="0">
+              <ComboBox ItemsSource="{Binding Densities}" SelectedItem="{Binding SelectedDensity}" AutomationProperties.Name="Kepadatan tabel" />
+            </c:FormField>
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="2" Classes="card" VerticalAlignment="Top">
+          <StackPanel Spacing="12">
+            <TextBlock Classes="h3" Text="Workspace" />
+            <Grid ColumnDefinitions="140,*" RowDefinitions="Auto,Auto,Auto,Auto">
+              <TextBlock Classes="body-small muted" Text="Nama" Margin="0,0,0,8" />
+              <TextBlock Grid.Column="1" Text="{Binding WorkspaceName}" />
+              <TextBlock Grid.Row="1" Classes="body-small muted" Text="Folder" Margin="0,0,0,8" />
+              <SelectableTextBlock Grid.Row="1" Grid.Column="1" FontFamily="{DynamicResource Font.Mono}" FontSize="12" Text="{Binding WorkspacePath}" TextWrapping="Wrap" />
+              <TextBlock Grid.Row="2" Classes="body-small muted" Text="Retensi arsip" Margin="0,0,0,8" />
+              <TextBlock Grid.Row="2" Grid.Column="1" Classes="body-small" Text="{Binding Retention}" />
+              <TextBlock Grid.Row="3" Classes="body-small muted" Text="Mode jaringan" />
+              <TextBlock Grid.Row="3" Grid.Column="1" Classes="body-small" Text="{Binding NetworkMode}" />
+            </Grid>
+            <TextBlock Classes="body-small muted" TextWrapping="Wrap"
+                       Text="Fase ini tidak memiliki fitur jaringan; engine lokal hanya mendengarkan di 127.0.0.1." />
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <Border Classes="card">
+        <StackPanel Spacing="12">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Spacing="2">
+              <TextBlock Classes="h3" Text="Basis data lokal" />
+              <TextBlock Classes="body-small muted" Text="SQLite dengan WAL dan foreign key aktif; migrasi diverifikasi checksum-nya setiap kali dibuka" />
+            </StackPanel>
+            <Button Grid.Column="1" Classes="ghost" Content="Muat ulang" Command="{Binding RefreshCommand}" />
+          </Grid>
+          <Grid ColumnDefinitions="140,*,140,*" RowDefinitions="Auto,Auto">
+            <TextBlock Classes="body-small muted" Text="Berkas" Margin="0,0,0,8" />
+            <SelectableTextBlock Grid.Column="1" FontFamily="{DynamicResource Font.Mono}" FontSize="12" Text="{Binding Database.DatabasePath, FallbackValue=''}" TextWrapping="Wrap" />
+            <TextBlock Grid.Column="2" Classes="body-small muted" Text="Ukuran" Margin="16,0,0,8" />
+            <TextBlock Grid.Column="3" Classes="body-small" Text="{Binding DatabaseSize}" />
+            <TextBlock Grid.Row="1" Classes="body-small muted" Text="Versi skema" />
+            <TextBlock Grid.Row="1" Grid.Column="1" Classes="body-small">
+              <Run Text="{Binding Database.SchemaVersion, FallbackValue=0}" /><Run Text=" · SQLite " /><Run Text="{Binding Database.SqliteVersion, FallbackValue=''}" />
+            </TextBlock>
+            <TextBlock Grid.Row="1" Grid.Column="2" Classes="body-small muted" Text="Integritas" Margin="16,0,0,0" />
+            <c:StatusBadge Grid.Row="1" Grid.Column="3" Tone="{Binding IntegrityTone}" Text="{Binding Integrity}" />
+          </Grid>
+          <Border Classes="table-header" CornerRadius="{DynamicResource Radius.8}">
+            <Grid ColumnDefinitions="80,*,180,120">
+              <TextBlock Text="Versi" />
+              <TextBlock Grid.Column="1" Text="Migrasi" />
+              <TextBlock Grid.Column="2" Text="Diterapkan" />
+              <TextBlock Grid.Column="3" Text="Checksum" />
+            </Grid>
+          </Border>
+          <ItemsControl ItemsSource="{Binding Migrations}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="p:MigrationItemViewModel">
+                <Grid ColumnDefinitions="80,*,180,120" Margin="12,4">
+                  <TextBlock Classes="cell" FontFamily="{DynamicResource Font.Mono}" Text="{Binding Version}" />
+                  <TextBlock Grid.Column="1" Classes="cell" Text="{Binding Name}" />
+                  <TextBlock Grid.Column="2" Classes="cell" Text="{Binding Applied}" />
+                  <TextBlock Grid.Column="3" Classes="cell" FontFamily="{DynamicResource Font.Mono}" FontSize="12" Text="{Binding Checksum}" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
+      <Grid ColumnDefinitions="*,16,*">
+        <Border Classes="card" VerticalAlignment="Top">
+          <StackPanel Spacing="12">
+            <TextBlock Classes="h3" Text="Cadangan dan pemulihan" />
+            <TextBlock Classes="body-small secondary" TextWrapping="Wrap"
+                       Text="Cadangan dibuat dengan SQLite online backup ke folder backups workspace. Enkripsi opsional memakai AES-256-GCM dengan kunci dari frasa sandi (PBKDF2-SHA256)." />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button Command="{Binding CreateBackupCommand}" IsEnabled="{Binding !IsWorking}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <c:Icon Kind="download" Width="16" Height="16" />
+                  <TextBlock Text="Buat cadangan sekarang" />
+                </StackPanel>
+              </Button>
+              <Button Classes="ghost" Content="Pulihkan dari berkas…" Command="{Binding RestoreFromFileCommand}" IsEnabled="{Binding !IsWorking}" />
+            </StackPanel>
+            <TextBlock Classes="body-small muted" Text="Belum ada cadangan di folder workspace." IsVisible="{Binding !HasBackups}" />
+            <ItemsControl ItemsSource="{Binding Backups}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="p:BackupItemViewModel">
+                  <Border BorderBrush="{DynamicResource Brush.Border.Default}" BorderThickness="{DynamicResource Stroke.Top}" Padding="0,8">
+                    <Grid ColumnDefinitions="*,Auto,Auto">
+                      <StackPanel>
+                        <TextBlock FontFamily="{DynamicResource Font.Mono}" FontSize="12" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Classes="body-small muted"><Run Text="{Binding Created}" /><Run Text=" · " /><Run Text="{Binding Size}" /></TextBlock>
+                      </StackPanel>
+                      <c:StatusBadge Grid.Column="1" Tone="{Binding KindTone}" Text="{Binding Kind}" Margin="8,0" />
+                      <Button Grid.Column="2" Classes="ghost" Content="Pulihkan" CommandParameter="{Binding}"
+                              IsEnabled="{Binding !$parent[UserControl].((p:PreferencesViewModel)DataContext).IsWorking}"
+                              Command="{Binding $parent[UserControl].((p:PreferencesViewModel)DataContext).RestoreFromListCommand}" />
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="2" Classes="card" VerticalAlignment="Top">
+          <StackPanel Spacing="12">
+            <TextBlock Classes="h3" Text="Rantai audit" />
+            <TextBlock Classes="body-small secondary" TextWrapping="Wrap"
+                       Text="Setiap perubahan data menulis entri audit yang di-hash berantai (SHA-256). Verifikasi menghitung ulang seluruh rantai dari entri pertama." />
+            <c:StatusBadge Tone="{Binding AuditTone}" Text="{Binding AuditResult}" IconKind="shield"
+                           IsVisible="{Binding AuditResult, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <Button Command="{Binding VerifyAuditCommand}" IsEnabled="{Binding !IsWorking}" HorizontalAlignment="Left">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <c:Icon Kind="shield" Width="16" Height="16" />
+                <TextBlock Text="Verifikasi rantai audit" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
+        </Border>
+      </Grid>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

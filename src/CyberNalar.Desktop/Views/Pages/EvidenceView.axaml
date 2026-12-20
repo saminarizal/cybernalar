@@ -1,0 +1,57 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:p="using:CyberNalar.Desktop.ViewModels.Pages" xmlns:vm="using:CyberNalar.Desktop.ViewModels"
+             xmlns:c="using:CyberNalar.Desktop.Controls"
+             x:Class="CyberNalar.Desktop.Views.Pages.EvidenceView" x:DataType="p:EvidenceViewModel">
+  <!-- 14 · Evidence Explorer -->
+  <ScrollViewer>
+    <StackPanel Margin="{DynamicResource Pad.Page}">
+      <c:PageHeader Title="Bukti" Subtitle="Bukti hanya-baca; hash SHA-256 setiap berkas dapat diverifikasi kapan saja">
+        <Button Command="{Binding VerifyAllCommand}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <c:Icon Kind="shield" Width="16" Height="16" />
+            <TextBlock Text="Verifikasi semua hash" />
+          </StackPanel>
+        </Button>
+      </c:PageHeader>
+      <Grid ColumnDefinitions="240,12,200,12,Auto,*" Margin="0,0,0,16">
+        <ComboBox ItemsSource="{Binding ProjectOptions}" SelectedItem="{Binding SelectedProject}" AutomationProperties.Name="Filter proyek" />
+        <ComboBox Grid.Column="2" ItemsSource="{Binding TypeOptions}" SelectedItem="{Binding SelectedType}" AutomationProperties.Name="Filter jenis bukti" />
+        <CheckBox Grid.Column="4" IsChecked="{Binding OnlyFailed}" Content="Hanya integritas gagal" />
+      </Grid>
+      <c:NotificationBar Tone="info" Message="{Binding VerifySummary}" IsVisible="{Binding VerifySummary, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+      <c:EmptyState IconKind="file-text" IsVisible="{Binding IsEmpty}" Title="Belum ada bukti"
+                    Message="Bukti berasal dari hasil alat yang diimpor, atau ditambahkan analis dari halaman detail temuan (catatan dan lampiran)." />
+      <ItemsControl ItemsSource="{Binding Items}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:EvidenceItemViewModel">
+            <Border Width="280" Margin="0,0,16,16" Padding="12" CornerRadius="{DynamicResource Radius.12}"
+                    Background="{DynamicResource Brush.Bg.Raised}" BorderBrush="{DynamicResource Brush.Border.Default}" BorderThickness="1">
+              <StackPanel Spacing="8">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Classes="label-small" Text="{Binding TypeText}" />
+                  <c:StatusBadge Grid.Column="1" Tone="warning" Text="Sensitif" IsVisible="{Binding IsSensitive}" />
+                </Grid>
+                <TextBlock Classes="body-small ellipsis" Text="{Binding FindingTitle}" />
+                <TextBlock Classes="body-small muted"><Run Text="{Binding Origin}" /><Run Text=" · " /><Run Text="{Binding Created}" /></TextBlock>
+                <Border Classes="subtle">
+                  <TextBlock Classes="body-small secondary" Text="{Binding Summary}" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" />
+                </Border>
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock FontFamily="{DynamicResource Font.Mono}" FontSize="12" Foreground="{DynamicResource Brush.Text.Muted}" VerticalAlignment="Center">
+                    <Run Text="sha256 " /><Run Text="{Binding Hash}" /><Run Text=" · " /><Run Text="{Binding Size}" />
+                  </TextBlock>
+                  <c:StatusBadge Grid.Column="1" Tone="{Binding IntegrityTone}" Text="{Binding IntegrityText}" />
+                </Grid>
+                <Button Classes="ghost" Content="Buka temuan" HorizontalAlignment="Left" CommandParameter="{Binding}"
+                        Command="{Binding $parent[UserControl].((p:EvidenceViewModel)DataContext).OpenFindingCommand}" />
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

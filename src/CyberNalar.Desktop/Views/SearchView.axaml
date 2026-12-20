@@ -1,0 +1,44 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:CyberNalar.Desktop.ViewModels" xmlns:c="using:CyberNalar.Desktop.Controls"
+             x:Class="CyberNalar.Desktop.Views.SearchView" x:DataType="vm:SearchViewModel">
+  <!-- Command palette (31:409): 640, radius 16, border/strong, elevation 4 -->
+  <Border Classes="modal elevation-4" Width="640" BorderBrush="{DynamicResource Brush.Border.Strong}">
+    <DockPanel>
+      <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource Brush.Border.Default}" BorderThickness="{DynamicResource Stroke.Bottom}" Padding="20,12">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <c:Icon Kind="search" Width="20" Height="20" Foreground="{DynamicResource Brush.Text.Secondary}" Margin="0,0,12,0" />
+          <TextBox Name="QueryBox" Grid.Column="1" Text="{Binding Query}" PlaceholderText="Cari proyek, aset, asesmen, atau temuan"
+                   BorderThickness="0" Background="Transparent" Padding="0" AutomationProperties.Name="Kata kunci pencarian" />
+          <Border Grid.Column="2" Classes="kbd" Margin="12,0,0,0" Background="{DynamicResource Brush.Bg.Subtle}">
+            <TextBlock Classes="body-small secondary" FontFamily="{DynamicResource Font.Mono}" Text="Esc" />
+          </Border>
+        </Grid>
+      </Border>
+      <Border DockPanel.Dock="Bottom" Background="{DynamicResource Brush.Bg.Raised}" Padding="20,8">
+        <TextBlock Classes="body-small muted" Text="↑↓ pilih   ·   Enter buka   ·   Esc tutup" />
+      </Border>
+      <Panel MaxHeight="360" MinHeight="96">
+        <TextBlock Classes="body-small muted" Margin="20,16" Text="Ketik minimal 2 karakter. Pencarian hanya di basis data workspace ini."
+                   IsVisible="{Binding !HasSearched}" />
+        <TextBlock Classes="body secondary" Margin="20,16" Text="Tidak ada hasil untuk kata kunci ini." IsVisible="{Binding ShowEmpty}" />
+        <ListBox Name="ResultList" Classes="palette" ItemsSource="{Binding Results}" SelectedItem="{Binding Selected}"
+                 DoubleTapped="OnResultActivated" AutomationProperties.Name="Hasil pencarian">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:SearchItemViewModel">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <c:Icon Kind="{Binding Icon}" Width="16" Height="16" Foreground="{DynamicResource Brush.Text.Secondary}" Margin="0,0,12,0" />
+                <StackPanel Grid.Column="1">
+                  <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Classes="body-small muted" Text="{Binding Subtitle}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+                <Border Grid.Column="2" Classes="kbd" Background="{DynamicResource Brush.Bg.Subtle}" VerticalAlignment="Center">
+                  <TextBlock Classes="body-small secondary" Text="{Binding Kind}" />
+                </Border>
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </Panel>
+    </DockPanel>
+  </Border>
+</UserControl>

@@ -1,0 +1,16 @@
+<!-- Fon yang dibundel (OFL): Inter untuk teks, JetBrains Mono untuk kode, hash, dan path. -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <FontFamily x:Key="Font.Sans">avares://CyberNalar/Assets/Fonts#Inter</FontFamily>
+  <FontFamily x:Key="Font.Mono">avares://CyberNalar/Assets/Fonts#JetBrains Mono</FontFamily>
+  <!-- Tinggi baris tabel; ThemeService menggantinya sesuai preferensi kepadatan. -->
+  <x:Double x:Key="Size.TableRow">40</x:Double>
+  <Thickness x:Key="Pad.Control">12,0</Thickness>
+  <Thickness x:Key="Pad.Badge">8,3,10,3</Thickness>
+  <Thickness x:Key="Pad.Card">20</Thickness>
+  <Thickness x:Key="Pad.Page">32,28,32,32</Thickness>
+  <Thickness x:Key="Stroke.Hairline">1</Thickness>
+  <Thickness x:Key="Stroke.Focus">2</Thickness>
+  <Thickness x:Key="Stroke.Bottom">0,0,0,1</Thickness>
+  <Thickness x:Key="Stroke.Top">0,1,0,0</Thickness>
+  <Thickness x:Key="Stroke.Right">0,0,1,0</Thickness>
+</ResourceDictionary>

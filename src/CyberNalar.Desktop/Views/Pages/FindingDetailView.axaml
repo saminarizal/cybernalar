@@ -1,0 +1,154 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:p="using:CyberNalar.Desktop.ViewModels.Pages" xmlns:vm="using:CyberNalar.Desktop.ViewModels"
+             xmlns:c="using:CyberNalar.Desktop.Controls"
+             x:Class="CyberNalar.Desktop.Views.Pages.FindingDetailView" x:DataType="p:FindingDetailViewModel">
+  <!-- 13 · Finding Detail: fakta alat + provenance (kiri), panel detail 440 dengan validasi dan hipotesis AI terpisah (kanan) -->
+  <Panel>
+    <c:EmptyState IconKind="alert-triangle" IsVisible="{Binding NotFound}" Margin="32" VerticalAlignment="Top"
+                  Title="Temuan tidak ditemukan" Message="Temuan mungkin berasal dari workspace lain atau basis data telah dipulihkan dari cadangan.">
+      <Button Content="Kembali" Command="{Binding BackCommand}" />
+    </c:EmptyState>
+    <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding !NotFound}">
+      <ScrollViewer>
+        <StackPanel Margin="{DynamicResource Pad.Page}" Spacing="16">
+          <c:PageHeader Title="{Binding Item.Title, FallbackValue=''}" Subtitle="{Binding Seen}" Margin="0,0,0,8">
+            <Button Command="{Binding BackCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <c:Icon Kind="arrow-left" Width="16" Height="16" />
+                <TextBlock Text="Kembali ke daftar" />
+              </StackPanel>
+            </Button>
+          </c:PageHeader>
+          <Border Classes="card">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="h3" Text="Deskripsi dari alat" />
+              <SelectableTextBlock Classes="body secondary" Text="{Binding Description}" TextWrapping="Wrap" />
+            </StackPanel>
+          </Border>
+          <Border Classes="card flush">
+            <StackPanel>
+              <StackPanel Margin="20,16" Spacing="2">
+                <TextBlock Classes="h3" Text="Provenance" />
+                <TextBlock Classes="body-small muted" TextWrapping="Wrap" Text="Hasil mentah yang dikorelasikan menjadi temuan ini, dengan hash berkas sumbernya." />
+              </StackPanel>
+              <Border Classes="table-header">
+                <Grid ColumnDefinitions="200,*,120,120">
+                  <TextBlock Text="Berkas sumber" />
+                  <TextBlock Grid.Column="1" Text="JSON pointer" />
+                  <TextBlock Grid.Column="2" Text="Alat" />
+                  <TextBlock Grid.Column="3" Text="SHA-256" />
+                </Grid>
+              </Border>
+              <ItemsControl ItemsSource="{Binding Provenance}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="p:ProvenanceItemViewModel">
+                    <Border BorderBrush="{DynamicResource Brush.Border.Default}" BorderThickness="{DynamicResource Stroke.Bottom}" Padding="12,10">
+                      <Grid ColumnDefinitions="200,*,120,120">
+                        <TextBlock Classes="cell" Text="{Binding Source}" />
+                        <SelectableTextBlock Grid.Column="1" FontFamily="{DynamicResource Font.Mono}" FontSize="12" Foreground="{DynamicResource Brush.Text.Secondary}" Text="{Binding Pointer}" />
+                        <TextBlock Grid.Column="2" Classes="cell" Text="{Binding Tool}" />
+                        <TextBlock Grid.Column="3" Classes="cell" FontFamily="{DynamicResource Font.Mono}" FontSize="12" Text="{Binding Hash}" />
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+          <Border Classes="card">
+            <StackPanel Spacing="12">
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="2">
+                  <TextBlock Classes="h3" Text="Bukti" />
+                  <TextBlock Classes="body-small muted" Text="Hanya-baca; lampiran disalin ke workspace dan hash SHA-256 dicatat" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                  <Button Content="Tambah catatan" Command="{Binding AddNoteCommand}" />
+                  <Button Command="{Binding AttachFileCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <c:Icon Kind="upload" Width="16" Height="16" />
+                      <TextBlock Text="Lampirkan bukti" />
+                    </StackPanel>
+                  </Button>
+                </StackPanel>
+              </Grid>
+              <TextBlock Classes="body secondary" Text="Belum ada bukti untuk temuan ini." IsVisible="{Binding !Evidence.Count}" />
+              <ItemsControl ItemsSource="{Binding Evidence}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:EvidenceItemViewModel">
+                    <!-- Evidence card (34:282) -->
+                    <Border Width="260" Margin="0,0,12,12" Padding="12" CornerRadius="{DynamicResource Radius.12}"
+                            Background="{DynamicResource Brush.Bg.Raised}" BorderBrush="{DynamicResource Brush.Border.Default}" BorderThickness="1">
+                      <StackPanel Spacing="8">
+                        <TextBlock Classes="label-small" Text="{Binding TypeText}" />
+                        <TextBlock Classes="body-small muted" Text="{Binding Origin}" />
+                        <Border Classes="subtle">
+                          <TextBlock Classes="body-small secondary" Text="{Binding Summary}" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" />
+                        </Border>
+                        <Grid ColumnDefinitions="Auto,*,Auto">
+                          <c:Icon Kind="lock" Width="14" Height="14" Foreground="{DynamicResource Brush.Text.Muted}" Margin="0,0,6,0" />
+                          <TextBlock Grid.Column="1" FontFamily="{DynamicResource Font.Mono}" FontSize="12" Foreground="{DynamicResource Brush.Text.Muted}" VerticalAlignment="Center">
+                            <Run Text="sha256 " /><Run Text="{Binding Hash}" />
+                          </TextBlock>
+                          <c:StatusBadge Grid.Column="2" Tone="{Binding IntegrityTone}" Text="{Binding IntegrityText}" />
+                        </Grid>
+                        <Button Classes="ghost" Content="Verifikasi hash" IsVisible="{Binding CanVerify}" HorizontalAlignment="Left" CommandParameter="{Binding}"
+                                Command="{Binding $parent[UserControl].((p:FindingDetailViewModel)DataContext).VerifyCommand}" />
+                      </StackPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+
+      <!-- Finding detail panel (35:425) -->
+      <Border Grid.Column="1" Classes="drawer">
+        <ScrollViewer>
+          <StackPanel Margin="20" Spacing="16">
+            <StackPanel Spacing="4">
+              <TextBlock Classes="overline muted"><Run Text="TEMUAN · " /><Run Text="{Binding Item.Key, FallbackValue=''}" /></TextBlock>
+              <TextBlock Classes="h3" Text="{Binding Item.Title, FallbackValue=''}" TextWrapping="Wrap" />
+            </StackPanel>
+            <WrapPanel>
+              <c:StatusBadge Tone="{Binding Item.SeverityTone, FallbackValue='neutral'}" Text="{Binding Item.SeverityText, FallbackValue=''}" Margin="0,0,8,8" />
+              <c:StatusBadge Tone="{Binding Item.ValidationTone, FallbackValue='neutral'}" Text="{Binding Item.ValidationText, FallbackValue=''}" Margin="0,0,8,8" />
+            </WrapPanel>
+            <Grid ColumnDefinitions="96,*" RowDefinitions="Auto,Auto,Auto,Auto">
+              <TextBlock Classes="body-small muted" Text="CWE" Margin="0,0,0,8" />
+              <TextBlock Grid.Column="1" FontFamily="{DynamicResource Font.Mono}" FontSize="12" Text="{Binding Item.Cwe, FallbackValue=''}" />
+              <TextBlock Grid.Row="1" Classes="body-small muted" Text="Lokasi" Margin="0,0,0,8" />
+              <SelectableTextBlock Grid.Row="1" Grid.Column="1" FontFamily="{DynamicResource Font.Mono}" FontSize="12" Text="{Binding Item.Location, FallbackValue=''}" TextWrapping="Wrap" />
+              <TextBlock Grid.Row="2" Classes="body-small muted" Text="Alat" Margin="0,0,0,8" />
+              <TextBlock Grid.Row="2" Grid.Column="1" Classes="body-small" Text="{Binding Item.Tools, FallbackValue=''}" />
+              <TextBlock Grid.Row="3" Classes="body-small muted" Text="Proyek" />
+              <TextBlock Grid.Row="3" Grid.Column="1" Classes="body-small" Text="{Binding ProjectName}" TextWrapping="Wrap" />
+            </Grid>
+            <Border Classes="divider" />
+            <StackPanel Spacing="8">
+              <TextBlock Classes="h3" Text="Validasi manusia" />
+              <TextBlock Classes="body-small secondary" TextWrapping="Wrap"
+                         Text="Keputusan validasi beserta alasannya dicatat pada fase berikutnya. Status di atas berasal dari basis data dan tidak diubah oleh AI." />
+            </StackPanel>
+            <Border Classes="ai-panel">
+              <StackPanel Spacing="8">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <c:Icon Kind="sparkle" Width="16" Height="16" Foreground="{DynamicResource Brush.Ai.Text}" />
+                  <TextBlock Classes="label ai" Text="Penjelasan AI" />
+                </StackPanel>
+                <c:StatusBadge Tone="ai" IconKind="sparkle" Text="{Binding Item.HypothesisText, FallbackValue=''}" IsVisible="{Binding Item.HasHypothesis, FallbackValue=False}" />
+                <TextBlock Classes="body-small secondary" TextWrapping="Wrap"
+                           Text="Hipotesis AI, bukan bukti. Faktor SHAP/LIME ditampilkan setelah engine analisis tersedia." />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+    </Grid>
+  </Panel>
+</UserControl>

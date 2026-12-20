@@ -1,0 +1,34 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:d="using:CyberNalar.Desktop.ViewModels.Dialogs" xmlns:vm="using:CyberNalar.Desktop.ViewModels" xmlns:p="using:CyberNalar.Desktop.ViewModels.Pages" xmlns:c="using:CyberNalar.Desktop.Controls" x:Class="CyberNalar.Desktop.Views.Dialogs.AuthorizationDialogView" x:DataType="d:AuthorizationDialogViewModel">
+  <StackPanel>
+    <c:FormField Label="Pemberi izin" IsRequired="True" Hint="Nama dan jabatan.">
+      <TextBox Text="{Binding Grantor}" MaxLength="160" AutomationProperties.Name="Pemberi izin" />
+    </c:FormField>
+    <c:FormField Label="Masa berlaku" IsRequired="True" Hint="Impor ditolak di luar rentang ini.">
+      <Grid ColumnDefinitions="*,Auto,*">
+        <CalendarDatePicker SelectedDate="{Binding ValidFrom}" AutomationProperties.Name="Tanggal mulai" />
+        <TextBlock Grid.Column="1" Classes="secondary" Text="–" Margin="8,0" VerticalAlignment="Center" />
+        <CalendarDatePicker Grid.Column="2" SelectedDate="{Binding ValidUntil}" AutomationProperties.Name="Tanggal berakhir" />
+      </Grid>
+    </c:FormField>
+    <TextBlock Classes="label-small secondary" Text="Jenis asesmen yang diizinkan" Margin="0,0,0,6" />
+    <ItemsControl ItemsSource="{Binding Types}" Margin="0,0,0,12">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="p:AssessmentTypeOption">
+          <CheckBox IsChecked="{Binding IsSelected}" Content="{Binding Label}" Margin="0,0,16,0" />
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+    <Grid ColumnDefinitions="*,Auto">
+      <TextBlock Classes="body-small muted" Text="{Binding DocumentLabel}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+      <Button Grid.Column="1" Command="{Binding AttachCommand}">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <c:Icon Kind="upload" Width="16" Height="16" />
+          <TextBlock Text="Lampirkan dokumen" />
+        </StackPanel>
+      </Button>
+    </Grid>
+  </StackPanel>
+</UserControl>

@@ -1,0 +1,33 @@
+<Project>
+  <!-- Versi paket terpusat. Rentang mengambang dikunci oleh packages.lock.json per proyek. -->
+  <ItemGroup Label="UI">
+    <PackageVersion Include="Avalonia" Version="12.2.*" />
+    <PackageVersion Include="Avalonia.Desktop" Version="12.2.*" />
+    <PackageVersion Include="Avalonia.Themes.Fluent" Version="12.2.*" />
+    <PackageVersion Include="Avalonia.Skia" Version="12.2.*" />
+    <PackageVersion Include="Avalonia.HarfBuzz" Version="12.2.*" />
+    <PackageVersion Include="Avalonia.Headless.XUnit" Version="12.2.*" />
+    <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.*" />
+  </ItemGroup>
+  <ItemGroup Label="Runtime">
+    <PackageVersion Include="Microsoft.Data.Sqlite" Version="10.0.*" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="10.0.*" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.*" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration" Version="10.0.*" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.Json" Version="10.0.*" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="10.0.*" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.Binder" Version="10.0.*" />
+    <PackageVersion Include="Microsoft.Extensions.Logging" Version="10.0.*" />
+    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.*" />
+    <PackageVersion Include="Microsoft.Extensions.Options" Version="10.0.*" />
+    <PackageVersion Include="Serilog" Version="*" />
+    <PackageVersion Include="Serilog.Extensions.Logging" Version="*" />
+    <PackageVersion Include="Serilog.Sinks.File" Version="*" />
+    <PackageVersion Include="Serilog.Formatting.Compact" Version="*" />
+  </ItemGroup>
+  <ItemGroup Label="Tests">
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="*" />
+    <PackageVersion Include="xunit.v3" Version="*" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="*" />
+  </ItemGroup>
+</Project>

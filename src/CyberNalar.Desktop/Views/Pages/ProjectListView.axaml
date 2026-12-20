@@ -1,0 +1,52 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:p="using:CyberNalar.Desktop.ViewModels.Pages" xmlns:c="using:CyberNalar.Desktop.Controls"
+             x:Class="CyberNalar.Desktop.Views.Pages.ProjectListView" x:DataType="p:ProjectListViewModel">
+  <!-- 06 · Project List -->
+  <ScrollViewer>
+    <StackPanel Margin="{DynamicResource Pad.Page}">
+      <c:PageHeader Title="Proyek" Subtitle="Setiap proyek adalah satu penugasan dengan izin dan cakupannya sendiri" Margin="0,0,0,16">
+        <Button Classes="primary" Command="{Binding NewProjectCommand}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <c:Icon Kind="plus" Width="16" Height="16" />
+            <TextBlock Text="Proyek baru" />
+          </StackPanel>
+        </Button>
+      </c:PageHeader>
+      <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,16">
+        <Button Classes="chip" Classes.active="{Binding !ShowingArchived}" Command="{Binding ShowActiveCommand}">
+          <TextBlock><Run Text="Aktif · " /><Run Text="{Binding ActiveCount}" /></TextBlock>
+        </Button>
+        <Button Classes="chip" Classes.active="{Binding ShowingArchived}" Command="{Binding ShowArchivedCommand}">
+          <TextBlock><Run Text="Diarsipkan · " /><Run Text="{Binding ArchivedCount}" /></TextBlock>
+        </Button>
+      </StackPanel>
+      <c:EmptyState IconKind="folder" IsVisible="{Binding IsEmpty}" Title="Belum ada proyek di daftar ini"
+                    Message="Proyek baru dicatat bersama pemilik aset dan otorisasi asesmennya.">
+        <Button Classes="primary" Content="Proyek baru" Command="{Binding NewProjectCommand}" />
+      </c:EmptyState>
+      <ItemsControl ItemsSource="{Binding Projects}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><StackPanel Spacing="16" /></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="p:ProjectCardViewModel">
+            <Border Classes="card">
+              <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto">
+                <StackPanel VerticalAlignment="Center" Spacing="2">
+                  <TextBlock Classes="h3 ellipsis" Text="{Binding Name}" />
+                  <TextBlock Classes="body-small muted ellipsis" Text="{Binding Owner}" />
+                </StackPanel>
+                <c:StatusBadge Grid.Column="1" Tone="{Binding AuthorizationTone}" IconKind="shield" Text="{Binding AuthorizationText}" Margin="16,0,0,0" />
+                <c:StatusBadge Grid.Column="2" Tone="neutral" BorderBrush="Transparent" Foreground="{DynamicResource Brush.Text.Secondary}" Text="{Binding StatusText}" Margin="12,0,0,0" />
+                <TextBlock Grid.Column="3" Classes="body-small secondary" Text="{Binding Counts}" VerticalAlignment="Center" Margin="12,0" />
+                <Button Grid.Column="4" Content="Buka" CommandParameter="{Binding}"
+                        Command="{Binding $parent[UserControl].((p:ProjectListViewModel)DataContext).OpenCommand}"
+                        AutomationProperties.Name="{Binding Name, StringFormat='Buka proyek {0}'}" />
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

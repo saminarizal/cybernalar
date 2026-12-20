@@ -1,0 +1,60 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:p="using:CyberNalar.Desktop.ViewModels.Pages" xmlns:vm="using:CyberNalar.Desktop.ViewModels"
+             xmlns:c="using:CyberNalar.Desktop.Controls"
+             x:Class="CyberNalar.Desktop.Views.Pages.AssessmentHistoryView" x:DataType="p:AssessmentHistoryViewModel">
+  <!-- 21 · Assessment History: linimasa asesmen dari basis data -->
+  <ScrollViewer>
+    <StackPanel Margin="{DynamicResource Pad.Page}">
+      <c:PageHeader Title="Riwayat asesmen" Subtitle="Setiap asesmen tercatat dengan proyek, domain, otorisasi, dan cakupannya">
+        <Button Classes="primary" Command="{Binding NewAssessmentCommand}" IsEnabled="{Binding HasActiveProjects}"
+                ToolTip.Tip="Butuh proyek aktif dengan otorisasi yang berlaku" ToolTip.ShowOnDisabled="True">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <c:Icon Kind="plus" Width="16" Height="16" />
+            <TextBlock Text="Asesmen baru" />
+          </StackPanel>
+        </Button>
+      </c:PageHeader>
+      <Grid ColumnDefinitions="280,12,*,Auto" Margin="0,0,0,16">
+        <ComboBox ItemsSource="{Binding ProjectOptions}" SelectedItem="{Binding SelectedProject}" AutomationProperties.Name="Filter proyek" />
+        <TextBox Grid.Column="2" Text="{Binding Search}" PlaceholderText="Cari nama asesmen atau proyek" MaxWidth="360" HorizontalAlignment="Left"
+                 AutomationProperties.Name="Cari asesmen" />
+        <TextBlock Grid.Column="3" Classes="body-small muted" Text="{Binding Summary}" VerticalAlignment="Center" />
+      </Grid>
+      <c:EmptyState IconKind="history" IsVisible="{Binding IsEmpty}" Title="Tidak ada asesmen di sini"
+                    Message="Buat asesmen dari proyek yang otorisasinya berlaku. Asesmen baru disimpan sebagai draf sampai hasil alat diimpor." />
+      <ItemsControl ItemsSource="{Binding Items}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:AssessmentItemViewModel">
+            <Grid ColumnDefinitions="24,*">
+              <!-- penanda linimasa -->
+              <Panel>
+                <Border Width="2" Background="{DynamicResource Brush.Border.Default}" HorizontalAlignment="Center" />
+                <Border Width="10" Height="10" CornerRadius="{DynamicResource Radius.Full}" Background="{DynamicResource Brush.Accent.Default}"
+                        VerticalAlignment="Top" Margin="0,22,0,0" />
+              </Panel>
+              <Border Grid.Column="1" Classes="card" Margin="12,0,0,12">
+                <Grid ColumnDefinitions="*,Auto">
+                  <StackPanel Spacing="4">
+                    <TextBlock Classes="body-small muted" Text="{Binding Created}" />
+                    <TextBlock Classes="h3" Text="{Binding Name}" />
+                    <TextBlock Classes="body-small secondary"><Run Text="{Binding ProjectName}" /><Run Text=" · " /><Run Text="{Binding Kind}" /><Run Text=" · " /><Run Text="{Binding Domain}" /></TextBlock>
+                    <TextBlock Classes="body-small muted"><Run Text="{Binding Counts}" /><Run Text=" · impor terakhir: " /><Run Text="{Binding LastImport}" /></TextBlock>
+                  </StackPanel>
+                  <StackPanel Grid.Column="1" Spacing="8" HorizontalAlignment="Right">
+                    <c:StatusBadge Tone="{Binding StatusTone}" Text="{Binding StatusText}" HorizontalAlignment="Right" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <Button Classes="ghost" Content="Proyek" CommandParameter="{Binding}"
+                              Command="{Binding $parent[UserControl].((p:AssessmentHistoryViewModel)DataContext).OpenProjectCommand}" />
+                      <Button Content="Temuan" CommandParameter="{Binding}"
+                              Command="{Binding $parent[UserControl].((p:AssessmentHistoryViewModel)DataContext).OpenFindingsCommand}" />
+                    </StackPanel>
+                  </StackPanel>
+                </Grid>
+              </Border>
+            </Grid>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

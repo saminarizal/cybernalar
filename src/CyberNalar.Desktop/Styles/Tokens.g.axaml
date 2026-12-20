@@ -1,0 +1,218 @@
+<!-- DIHASILKAN oleh scripts/build_tokens.py dari design-system/tokens.json. Jangan disunting manual. -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Dark">
+      <Color x:Key="Color.Bg.Canvas">#0B1626</Color>
+      <SolidColorBrush x:Key="Brush.Bg.Canvas" Color="#0B1626" />
+      <Color x:Key="Color.Bg.Surface">#13233A</Color>
+      <SolidColorBrush x:Key="Brush.Bg.Surface" Color="#13233A" />
+      <Color x:Key="Color.Bg.Raised">#1A2D47</Color>
+      <SolidColorBrush x:Key="Brush.Bg.Raised" Color="#1A2D47" />
+      <Color x:Key="Color.Bg.Subtle">#0F1D30</Color>
+      <SolidColorBrush x:Key="Brush.Bg.Subtle" Color="#0F1D30" />
+      <Color x:Key="Color.Bg.Hover">#1F3552</Color>
+      <SolidColorBrush x:Key="Brush.Bg.Hover" Color="#1F3552" />
+      <Color x:Key="Color.Bg.Disabled">#1A2D47</Color>
+      <SolidColorBrush x:Key="Brush.Bg.Disabled" Color="#1A2D47" />
+      <Color x:Key="Color.Text.Primary">#F4F8FA</Color>
+      <SolidColorBrush x:Key="Brush.Text.Primary" Color="#F4F8FA" />
+      <Color x:Key="Color.Text.Secondary">#B7C6D6</Color>
+      <SolidColorBrush x:Key="Brush.Text.Secondary" Color="#B7C6D6" />
+      <Color x:Key="Color.Text.Muted">#8FA3B8</Color>
+      <SolidColorBrush x:Key="Brush.Text.Muted" Color="#8FA3B8" />
+      <Color x:Key="Color.Text.Disabled">#5E7189</Color>
+      <SolidColorBrush x:Key="Brush.Text.Disabled" Color="#5E7189" />
+      <Color x:Key="Color.Text.OnAccent">#0B1626</Color>
+      <SolidColorBrush x:Key="Brush.Text.OnAccent" Color="#0B1626" />
+      <Color x:Key="Color.Border.Default">#26405F</Color>
+      <SolidColorBrush x:Key="Brush.Border.Default" Color="#26405F" />
+      <Color x:Key="Color.Border.Strong">#6A86A8</Color>
+      <SolidColorBrush x:Key="Brush.Border.Strong" Color="#6A86A8" />
+      <Color x:Key="Color.Border.Focus">#3DDC97</Color>
+      <SolidColorBrush x:Key="Brush.Border.Focus" Color="#3DDC97" />
+      <Color x:Key="Color.Accent.Default">#3DDC97</Color>
+      <SolidColorBrush x:Key="Brush.Accent.Default" Color="#3DDC97" />
+      <Color x:Key="Color.Accent.Hover">#6BE5B0</Color>
+      <SolidColorBrush x:Key="Brush.Accent.Hover" Color="#6BE5B0" />
+      <Color x:Key="Color.Accent.Soft">#0F3A2B</Color>
+      <SolidColorBrush x:Key="Brush.Accent.Soft" Color="#0F3A2B" />
+      <Color x:Key="Color.Accent.Text">#3DDC97</Color>
+      <SolidColorBrush x:Key="Brush.Accent.Text" Color="#3DDC97" />
+      <Color x:Key="Color.Ai.Text">#C4B5FD</Color>
+      <SolidColorBrush x:Key="Brush.Ai.Text" Color="#C4B5FD" />
+      <Color x:Key="Color.Ai.Soft">#2A2452</Color>
+      <SolidColorBrush x:Key="Brush.Ai.Soft" Color="#2A2452" />
+      <Color x:Key="Color.Risk.Critical">#FF8A80</Color>
+      <SolidColorBrush x:Key="Brush.Risk.Critical" Color="#FF8A80" />
+      <Color x:Key="Color.Risk.CriticalBg">#3A1E27</Color>
+      <SolidColorBrush x:Key="Brush.Risk.CriticalBg" Color="#3A1E27" />
+      <Color x:Key="Color.Risk.High">#FDBA74</Color>
+      <SolidColorBrush x:Key="Brush.Risk.High" Color="#FDBA74" />
+      <Color x:Key="Color.Risk.HighBg">#3A2A1C</Color>
+      <SolidColorBrush x:Key="Brush.Risk.HighBg" Color="#3A2A1C" />
+      <Color x:Key="Color.Risk.Medium">#FACC15</Color>
+      <SolidColorBrush x:Key="Brush.Risk.Medium" Color="#FACC15" />
+      <Color x:Key="Color.Risk.MediumBg">#352E14</Color>
+      <SolidColorBrush x:Key="Brush.Risk.MediumBg" Color="#352E14" />
+      <Color x:Key="Color.Risk.Low">#93C5FD</Color>
+      <SolidColorBrush x:Key="Brush.Risk.Low" Color="#93C5FD" />
+      <Color x:Key="Color.Risk.LowBg">#1B2C4A</Color>
+      <SolidColorBrush x:Key="Brush.Risk.LowBg" Color="#1B2C4A" />
+      <Color x:Key="Color.Risk.Info">#8FA3B8</Color>
+      <SolidColorBrush x:Key="Brush.Risk.Info" Color="#8FA3B8" />
+      <Color x:Key="Color.Risk.InfoBg">#1F3552</Color>
+      <SolidColorBrush x:Key="Brush.Risk.InfoBg" Color="#1F3552" />
+      <Color x:Key="Color.Status.Success">#3DDC97</Color>
+      <SolidColorBrush x:Key="Brush.Status.Success" Color="#3DDC97" />
+      <Color x:Key="Color.Status.SuccessBg">#0F3A2B</Color>
+      <SolidColorBrush x:Key="Brush.Status.SuccessBg" Color="#0F3A2B" />
+      <Color x:Key="Color.Bg.Overlay">#B8050B14</Color>
+      <SolidColorBrush x:Key="Brush.Bg.Overlay" Color="#B8050B14" />
+      <Color x:Key="Color.Accent.Pressed">#2BB87C</Color>
+      <SolidColorBrush x:Key="Brush.Accent.Pressed" Color="#2BB87C" />
+      <Color x:Key="Color.Accent.Brand">#3DDC97</Color>
+      <SolidColorBrush x:Key="Brush.Accent.Brand" Color="#3DDC97" />
+      <Color x:Key="Color.Ai.Border">#7C6BC4</Color>
+      <SolidColorBrush x:Key="Brush.Ai.Border" Color="#7C6BC4" />
+      <Color x:Key="Color.Status.Warning">#FACC15</Color>
+      <SolidColorBrush x:Key="Brush.Status.Warning" Color="#FACC15" />
+      <Color x:Key="Color.Status.WarningBg">#352E14</Color>
+      <SolidColorBrush x:Key="Brush.Status.WarningBg" Color="#352E14" />
+      <Color x:Key="Color.Status.Error">#FF8A80</Color>
+      <SolidColorBrush x:Key="Brush.Status.Error" Color="#FF8A80" />
+      <Color x:Key="Color.Status.ErrorBg">#3A1E27</Color>
+      <SolidColorBrush x:Key="Brush.Status.ErrorBg" Color="#3A1E27" />
+      <Color x:Key="Color.Status.Info">#93C5FD</Color>
+      <SolidColorBrush x:Key="Brush.Status.Info" Color="#93C5FD" />
+      <Color x:Key="Color.Status.InfoBg">#1B2C4A</Color>
+      <SolidColorBrush x:Key="Brush.Status.InfoBg" Color="#1B2C4A" />
+    </ResourceDictionary>
+    <ResourceDictionary x:Key="Light">
+      <Color x:Key="Color.Bg.Canvas">#F4F7FA</Color>
+      <SolidColorBrush x:Key="Brush.Bg.Canvas" Color="#F4F7FA" />
+      <Color x:Key="Color.Bg.Surface">#FFFFFF</Color>
+      <SolidColorBrush x:Key="Brush.Bg.Surface" Color="#FFFFFF" />
+      <Color x:Key="Color.Bg.Raised">#F1F6F9</Color>
+      <SolidColorBrush x:Key="Brush.Bg.Raised" Color="#F1F6F9" />
+      <Color x:Key="Color.Bg.Subtle">#EEF2F6</Color>
+      <SolidColorBrush x:Key="Brush.Bg.Subtle" Color="#EEF2F6" />
+      <Color x:Key="Color.Bg.Hover">#E8EEF4</Color>
+      <SolidColorBrush x:Key="Brush.Bg.Hover" Color="#E8EEF4" />
+      <Color x:Key="Color.Bg.Disabled">#EEF2F6</Color>
+      <SolidColorBrush x:Key="Brush.Bg.Disabled" Color="#EEF2F6" />
+      <Color x:Key="Color.Text.Primary">#0B1626</Color>
+      <SolidColorBrush x:Key="Brush.Text.Primary" Color="#0B1626" />
+      <Color x:Key="Color.Text.Secondary">#4A5C70</Color>
+      <SolidColorBrush x:Key="Brush.Text.Secondary" Color="#4A5C70" />
+      <Color x:Key="Color.Text.Muted">#55667A</Color>
+      <SolidColorBrush x:Key="Brush.Text.Muted" Color="#55667A" />
+      <Color x:Key="Color.Text.Disabled">#9AA8B7</Color>
+      <SolidColorBrush x:Key="Brush.Text.Disabled" Color="#9AA8B7" />
+      <Color x:Key="Color.Text.OnAccent">#FFFFFF</Color>
+      <SolidColorBrush x:Key="Brush.Text.OnAccent" Color="#FFFFFF" />
+      <Color x:Key="Color.Border.Default">#D5DEE7</Color>
+      <SolidColorBrush x:Key="Brush.Border.Default" Color="#D5DEE7" />
+      <Color x:Key="Color.Border.Strong">#74859A</Color>
+      <SolidColorBrush x:Key="Brush.Border.Strong" Color="#74859A" />
+      <Color x:Key="Color.Border.Focus">#0A7F4F</Color>
+      <SolidColorBrush x:Key="Brush.Border.Focus" Color="#0A7F4F" />
+      <Color x:Key="Color.Accent.Default">#0A7F4F</Color>
+      <SolidColorBrush x:Key="Brush.Accent.Default" Color="#0A7F4F" />
+      <Color x:Key="Color.Accent.Hover">#086B42</Color>
+      <SolidColorBrush x:Key="Brush.Accent.Hover" Color="#086B42" />
+      <Color x:Key="Color.Accent.Soft">#E3F7EE</Color>
+      <SolidColorBrush x:Key="Brush.Accent.Soft" Color="#E3F7EE" />
+      <Color x:Key="Color.Accent.Text">#0A7F4F</Color>
+      <SolidColorBrush x:Key="Brush.Accent.Text" Color="#0A7F4F" />
+      <Color x:Key="Color.Ai.Text">#6D28D9</Color>
+      <SolidColorBrush x:Key="Brush.Ai.Text" Color="#6D28D9" />
+      <Color x:Key="Color.Ai.Soft">#F1ECFE</Color>
+      <SolidColorBrush x:Key="Brush.Ai.Soft" Color="#F1ECFE" />
+      <Color x:Key="Color.Risk.Critical">#B42318</Color>
+      <SolidColorBrush x:Key="Brush.Risk.Critical" Color="#B42318" />
+      <Color x:Key="Color.Risk.CriticalBg">#FDECEA</Color>
+      <SolidColorBrush x:Key="Brush.Risk.CriticalBg" Color="#FDECEA" />
+      <Color x:Key="Color.Risk.High">#B54708</Color>
+      <SolidColorBrush x:Key="Brush.Risk.High" Color="#B54708" />
+      <Color x:Key="Color.Risk.HighBg">#FEF0E4</Color>
+      <SolidColorBrush x:Key="Brush.Risk.HighBg" Color="#FEF0E4" />
+      <Color x:Key="Color.Risk.Medium">#8A5A00</Color>
+      <SolidColorBrush x:Key="Brush.Risk.Medium" Color="#8A5A00" />
+      <Color x:Key="Color.Risk.MediumBg">#FBF3D9</Color>
+      <SolidColorBrush x:Key="Brush.Risk.MediumBg" Color="#FBF3D9" />
+      <Color x:Key="Color.Risk.Low">#1D4ED8</Color>
+      <SolidColorBrush x:Key="Brush.Risk.Low" Color="#1D4ED8" />
+      <Color x:Key="Color.Risk.LowBg">#E8EFFD</Color>
+      <SolidColorBrush x:Key="Brush.Risk.LowBg" Color="#E8EFFD" />
+      <Color x:Key="Color.Risk.Info">#4A5C70</Color>
+      <SolidColorBrush x:Key="Brush.Risk.Info" Color="#4A5C70" />
+      <Color x:Key="Color.Risk.InfoBg">#EEF2F6</Color>
+      <SolidColorBrush x:Key="Brush.Risk.InfoBg" Color="#EEF2F6" />
+      <Color x:Key="Color.Status.Success">#0A7F4F</Color>
+      <SolidColorBrush x:Key="Brush.Status.Success" Color="#0A7F4F" />
+      <Color x:Key="Color.Status.SuccessBg">#E3F7EE</Color>
+      <SolidColorBrush x:Key="Brush.Status.SuccessBg" Color="#E3F7EE" />
+      <Color x:Key="Color.Bg.Overlay">#660B1626</Color>
+      <SolidColorBrush x:Key="Brush.Bg.Overlay" Color="#660B1626" />
+      <Color x:Key="Color.Accent.Pressed">#075A38</Color>
+      <SolidColorBrush x:Key="Brush.Accent.Pressed" Color="#075A38" />
+      <Color x:Key="Color.Accent.Brand">#0E9F63</Color>
+      <SolidColorBrush x:Key="Brush.Accent.Brand" Color="#0E9F63" />
+      <Color x:Key="Color.Ai.Border">#B9A6F5</Color>
+      <SolidColorBrush x:Key="Brush.Ai.Border" Color="#B9A6F5" />
+      <Color x:Key="Color.Status.Warning">#8A5A00</Color>
+      <SolidColorBrush x:Key="Brush.Status.Warning" Color="#8A5A00" />
+      <Color x:Key="Color.Status.WarningBg">#FBF3D9</Color>
+      <SolidColorBrush x:Key="Brush.Status.WarningBg" Color="#FBF3D9" />
+      <Color x:Key="Color.Status.Error">#B42318</Color>
+      <SolidColorBrush x:Key="Brush.Status.Error" Color="#B42318" />
+      <Color x:Key="Color.Status.ErrorBg">#FDECEA</Color>
+      <SolidColorBrush x:Key="Brush.Status.ErrorBg" Color="#FDECEA" />
+      <Color x:Key="Color.Status.Info">#1D4ED8</Color>
+      <SolidColorBrush x:Key="Brush.Status.Info" Color="#1D4ED8" />
+      <Color x:Key="Color.Status.InfoBg">#E8EFFD</Color>
+      <SolidColorBrush x:Key="Brush.Status.InfoBg" Color="#E8EFFD" />
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
+  <x:Double x:Key="Space.2">2</x:Double>
+  <x:Double x:Key="Space.4">4</x:Double>
+  <x:Double x:Key="Space.6">6</x:Double>
+  <x:Double x:Key="Space.8">8</x:Double>
+  <x:Double x:Key="Space.12">12</x:Double>
+  <x:Double x:Key="Space.16">16</x:Double>
+  <x:Double x:Key="Space.20">20</x:Double>
+  <x:Double x:Key="Space.24">24</x:Double>
+  <x:Double x:Key="Space.32">32</x:Double>
+  <x:Double x:Key="Space.40">40</x:Double>
+  <x:Double x:Key="Space.48">48</x:Double>
+  <x:Double x:Key="Space.64">64</x:Double>
+  <x:Double x:Key="Size.Control.Sm">28</x:Double>
+  <x:Double x:Key="Size.Control.Md">32</x:Double>
+  <x:Double x:Key="Size.Control.Lg">40</x:Double>
+  <x:Double x:Key="Size.Icon.Sm">16</x:Double>
+  <x:Double x:Key="Size.Icon.Md">20</x:Double>
+  <x:Double x:Key="Size.Sidebar.Expanded">248</x:Double>
+  <x:Double x:Key="Size.Sidebar.Collapsed">64</x:Double>
+  <x:Double x:Key="Size.Topbar">48</x:Double>
+  <x:Double x:Key="Size.DetailPanel">440</x:Double>
+  <x:Double x:Key="Stroke.1">1</x:Double>
+  <x:Double x:Key="Stroke.2">2</x:Double>
+  <Thickness x:Key="Pad.2">2</Thickness>
+  <Thickness x:Key="Pad.4">4</Thickness>
+  <Thickness x:Key="Pad.6">6</Thickness>
+  <Thickness x:Key="Pad.8">8</Thickness>
+  <Thickness x:Key="Pad.12">12</Thickness>
+  <Thickness x:Key="Pad.16">16</Thickness>
+  <Thickness x:Key="Pad.20">20</Thickness>
+  <Thickness x:Key="Pad.24">24</Thickness>
+  <Thickness x:Key="Pad.32">32</Thickness>
+  <Thickness x:Key="Pad.40">40</Thickness>
+  <Thickness x:Key="Pad.48">48</Thickness>
+  <Thickness x:Key="Pad.64">64</Thickness>
+  <CornerRadius x:Key="Radius.4">4</CornerRadius>
+  <CornerRadius x:Key="Radius.8">8</CornerRadius>
+  <CornerRadius x:Key="Radius.12">12</CornerRadius>
+  <CornerRadius x:Key="Radius.16">16</CornerRadius>
+  <CornerRadius x:Key="Radius.24">24</CornerRadius>
+  <CornerRadius x:Key="Radius.Full">999</CornerRadius>
+</ResourceDictionary>

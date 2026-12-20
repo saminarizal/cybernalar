@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Uji unit (Domain, Application) dan integrasi (Infrastructure dengan SQLite sungguhan, engine Python). xunit v3. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <!-- Nama method uji memakai underscore; ConfigureAwait tidak relevan di uji. -->
+    <NoWarn>$(NoWarn);CA1707;CA2007;CA1515;CA1001</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Microsoft.Extensions.Logging" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\CyberNalar.Domain\CyberNalar.Domain.csproj" />
+    <ProjectReference Include="..\..\src\CyberNalar.Application\CyberNalar.Application.csproj" />
+    <ProjectReference Include="..\..\src\CyberNalar.Infrastructure\CyberNalar.Infrastructure.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>
