@@ -1,0 +1,101 @@
+{
+ "format": 1,
+ "sources": {
+  "owasp-cheatsheets": {
+   "meta": {
+    "source_id": "owasp-cheatsheets",
+    "title": "OWASP Cheat Sheet Series",
+    "publisher": "OWASP Foundation",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "homepage": "https://cheatsheetseries.owasp.org/",
+    "kind": "guidance"
+   },
+   "versions": [
+    {
+     "version": "b719b7ef2f74",
+     "ingested_at": "2026-12-20T13:05:07Z",
+     "content_sha256": "0cbbe18c25072ccb76493ceff7b0af453b0e210bdb72b77a036f3b9b2244721c",
+     "doc_count": 144,
+     "chunk_count": 3627,
+     "status": "active"
+    }
+   ]
+  },
+  "owasp-top10-2025": {
+   "meta": {
+    "source_id": "owasp-top10-2025",
+    "title": "OWASP Top 10:2025",
+    "publisher": "OWASP Foundation",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "homepage": "https://owasp.org/Top10/2025/",
+    "kind": "guidance"
+   },
+   "versions": [
+    {
+     "version": "3a31f35346c3",
+     "ingested_at": "2026-12-20T13:05:07Z",
+     "content_sha256": "39c951b1bb73a969d3b7cb2921e492f2e937368b4f8a76a7efa99fb8698f2938",
+     "doc_count": 10,
+     "chunk_count": 109,
+     "status": "active"
+    }
+   ]
+  },
+  "mitre-cwe": {
+   "meta": {
+    "source_id": "mitre-cwe",
+    "title": "Common Weakness Enumeration (CWE)",
+    "publisher": "The MITRE Corporation",
+    "license": "CWE Terms of Use (salinan wajib memuat penanda hak cipta MITRE)",
+    "license_url": "https://cwe.mitre.org/about/termsofuse.html",
+    "homepage": "https://cwe.mitre.org/",
+    "kind": "weakness_catalog"
+   },
+   "versions": [
+    {
+     "version": "5.1",
+     "ingested_at": "2026-12-20T13:05:08Z",
+     "content_sha256": "04df2d961010cf57ccace6833be5b8f5af1636b760f4f5055af780748f838c55",
+     "doc_count": 957,
+     "chunk_count": 1697,
+     "status": "active"
+    }
+   ]
+  },
+  "nist-sp-800-218": {
+   "meta": {
+    "source_id": "nist-sp-800-218",
+    "title": "NIST SP 800-218 Secure Software Development Framework (SSDF) 1.1",
+    "publisher": "National Institute of Standards and Technology",
+    "license": "Karya pegawai NIST, tidak dilindungi hak cipta di AS (17 U.S.C. §105); dapat dilindungi di negara lain",
+    "license_url": "https://www.nist.gov/open/copyright-fair-use-and-licensing-statements-srd-data-software-and-technical-series-publications",
+    "homepage": "https://doi.org/10.6028/NIST.SP.800-218",
+    "kind": "standard"
+   },
+   "versions": [
+    {
+     "version": "sha256-617746e553a9",
+     "ingested_at": "2026-12-20T13:05:09Z",
+     "content_sha256": "1c95b89cc963fd7d127ec238da8ec32c69c554b4a8517538f4b70ca3f54b2370",
+     "doc_count": 9,
+     "chunk_count": 92,
+     "status": "active"
+    }
+   ]
+  }
+ },
+ "index": {
+  "built_at": "2026-12-20T13:05:09Z",
+  "snapshot_id": "701dee2c04762151",
+  "chunk_count": 5525,
+  "embed_model": "nomic-embed-text",
+  "dims": 768,
+  "modes": [
+   "bm25",
+   "dense",
+   "hybrid"
+  ]
+ }
+}

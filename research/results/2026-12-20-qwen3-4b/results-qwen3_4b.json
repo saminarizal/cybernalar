@@ -1,0 +1,476 @@
+{
+ "engine_version": "0.3.0",
+ "prompt_version": "cn-ai-2026.12.1",
+ "model": "qwen3:4b",
+ "dataset_manifest": {
+  "dataset": "OWASP Benchmark for Python",
+  "expected_results": "expectedresults-0.1.csv",
+  "expected_results_sha256": "6396f37c97cfd0c018db3d8750095ce6c678a083f83620cfb3e88fe27a46bb0c",
+  "test_cases": 1230,
+  "reports": {
+   "bandit.json": {
+    "tool": "Bandit",
+    "version": null,
+    "format": "bandit-json",
+    "parser": "bandit-json-1.0.0",
+    "results": 533
+   },
+   "semgrep.json": {
+    "tool": "Semgrep",
+    "version": "1.190.0",
+    "format": "semgrep-json",
+    "parser": "semgrep-json-1.0.0",
+    "results": 3526
+   }
+  },
+  "units": 3890,
+  "labels": {
+   "TP": 191,
+   "FP": 118,
+   "unscored": 3581
+  },
+  "labels_secondary": {
+   "TP": 339,
+   "FP": 269,
+   "unscored": 3282
+  },
+  "label_rule": "exact CWE match with test category (BenchmarkUtils compare); secondary: author equivalence map",
+  "preprocessing": "GPL header docstring removed from code evidence; file shown with line numbers",
+  "benchmark_commit": "f1291485808b66e20ddb6b01b10dc71b3df8c8ba",
+  "scanner_versions": {
+   "bandit": "1.9.4",
+   "semgrep": "1.190.0",
+   "semgrep_rules_commit": "bcee624f7732fd29d7fea9a3256a4aa9d3a9bbe3"
+  }
+ },
+ "kb_catalog": {
+  "format": 1,
+  "sources": {
+   "owasp-cheatsheets": {
+    "meta": {
+     "source_id": "owasp-cheatsheets",
+     "title": "OWASP Cheat Sheet Series",
+     "publisher": "OWASP Foundation",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "homepage": "https://cheatsheetseries.owasp.org/",
+     "kind": "guidance"
+    },
+    "versions": [
+     {
+      "version": "b719b7ef2f74",
+      "ingested_at": "2026-12-20T13:05:07Z",
+      "content_sha256": "0cbbe18c25072ccb76493ceff7b0af453b0e210bdb72b77a036f3b9b2244721c",
+      "doc_count": 144,
+      "chunk_count": 3627,
+      "status": "active"
+     }
+    ]
+   },
+   "owasp-top10-2025": {
+    "meta": {
+     "source_id": "owasp-top10-2025",
+     "title": "OWASP Top 10:2025",
+     "publisher": "OWASP Foundation",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "homepage": "https://owasp.org/Top10/2025/",
+     "kind": "guidance"
+    },
+    "versions": [
+     {
+      "version": "3a31f35346c3",
+      "ingested_at": "2026-12-20T13:05:07Z",
+      "content_sha256": "39c951b1bb73a969d3b7cb2921e492f2e937368b4f8a76a7efa99fb8698f2938",
+      "doc_count": 10,
+      "chunk_count": 109,
+      "status": "active"
+     }
+    ]
+   },
+   "mitre-cwe": {
+    "meta": {
+     "source_id": "mitre-cwe",
+     "title": "Common Weakness Enumeration (CWE)",
+     "publisher": "The MITRE Corporation",
+     "license": "CWE Terms of Use (salinan wajib memuat penanda hak cipta MITRE)",
+     "license_url": "https://cwe.mitre.org/about/termsofuse.html",
+     "homepage": "https://cwe.mitre.org/",
+     "kind": "weakness_catalog"
+    },
+    "versions": [
+     {
+      "version": "5.1",
+      "ingested_at": "2026-12-20T13:05:08Z",
+      "content_sha256": "04df2d961010cf57ccace6833be5b8f5af1636b760f4f5055af780748f838c55",
+      "doc_count": 957,
+      "chunk_count": 1697,
+      "status": "active"
+     }
+    ]
+   },
+   "nist-sp-800-218": {
+    "meta": {
+     "source_id": "nist-sp-800-218",
+     "title": "NIST SP 800-218 Secure Software Development Framework (SSDF) 1.1",
+     "publisher": "National Institute of Standards and Technology",
+     "license": "Karya pegawai NIST, tidak dilindungi hak cipta di AS (17 U.S.C. §105); dapat dilindungi di negara lain",
+     "license_url": "https://www.nist.gov/open/copyright-fair-use-and-licensing-statements-srd-data-software-and-technical-series-publications",
+     "homepage": "https://doi.org/10.6028/NIST.SP.800-218",
+     "kind": "standard"
+    },
+    "versions": [
+     {
+      "version": "sha256-617746e553a9",
+      "ingested_at": "2026-12-20T13:05:09Z",
+      "content_sha256": "1c95b89cc963fd7d127ec238da8ec32c69c554b4a8517538f4b70ca3f54b2370",
+      "doc_count": 9,
+      "chunk_count": 92,
+      "status": "active"
+     }
+    ]
+   }
+  },
+  "index": {
+   "built_at": "2026-12-20T13:05:09Z",
+   "snapshot_id": "701dee2c04762151",
+   "chunk_count": 5525,
+   "embed_model": "nomic-embed-text",
+   "dims": 768,
+   "modes": [
+    "bm25",
+    "dense",
+    "hybrid"
+   ]
+  }
+ },
+ "units_scored_total": 309,
+ "units_evaluated": 309,
+ "evaluation_set": "units analysed under both B and C",
+ "triage": {
+  "A_scanner_as_reported": {
+   "n": 309,
+   "tp_kept": 191,
+   "tp_filtered": 0,
+   "fp_kept": 118,
+   "fp_filtered": 0,
+   "precision_kept": 0.6181,
+   "tp_retention": 1.0,
+   "fp_filtered_rate": 0.0,
+   "f1": 0.764,
+   "mcc": 0.0,
+   "accuracy": 0.6181,
+   "ci95": {
+    "precision_kept": [
+     0.5599,
+     0.6731
+    ],
+    "tp_retention": [
+     1.0,
+     1.0
+    ],
+    "fp_filtered_rate": [
+     0.0,
+     0.0
+    ],
+    "mcc": [
+     0.0,
+     0.0
+    ],
+    "f1": [
+     0.7178,
+     0.8046
+    ]
+   }
+  },
+  "B_llm": {
+   "n": 309,
+   "tp_kept": 178,
+   "tp_filtered": 13,
+   "fp_kept": 89,
+   "fp_filtered": 29,
+   "precision_kept": 0.6667,
+   "tp_retention": 0.9319,
+   "fp_filtered_rate": 0.2458,
+   "f1": 0.7773,
+   "mcc": 0.2519,
+   "accuracy": 0.6699,
+   "ci95": {
+    "precision_kept": [
+     0.6067,
+     0.7224
+    ],
+    "tp_retention": [
+     0.8955,
+     0.9641
+    ],
+    "fp_filtered_rate": [
+     0.1727,
+     0.3243
+    ],
+    "mcc": [
+     0.1474,
+     0.3559
+    ],
+    "f1": [
+     0.7318,
+     0.8161
+    ]
+   }
+  },
+  "B_decisive_only": {
+   "coverage": 0.9806,
+   "precision_kept": 0.6704980842911877,
+   "tp_retention": 0.9308510638297872,
+   "fp_filtered_rate": 0.25217391304347825,
+   "f1": 0.779510022271715,
+   "mcc": 0.257035616775464,
+   "accuracy": 0.6732673267326733
+  },
+  "C_llm_rag": {
+   "n": 309,
+   "tp_kept": 189,
+   "tp_filtered": 2,
+   "fp_kept": 111,
+   "fp_filtered": 7,
+   "precision_kept": 0.63,
+   "tp_retention": 0.9895,
+   "fp_filtered_rate": 0.0593,
+   "f1": 0.7699,
+   "mcc": 0.1411,
+   "accuracy": 0.6343,
+   "ci95": {
+    "precision_kept": [
+     0.5728,
+     0.6846
+    ],
+    "tp_retention": [
+     0.9734,
+     1.0
+    ],
+    "fp_filtered_rate": [
+     0.019,
+     0.104
+    ],
+    "mcc": [
+     0.027,
+     0.2363
+    ],
+    "f1": [
+     0.7269,
+     0.8095
+    ]
+   }
+  },
+  "C_decisive_only": {
+   "coverage": 1.0,
+   "precision_kept": 0.63,
+   "tp_retention": 0.9895287958115183,
+   "fp_filtered_rate": 0.059322033898305086,
+   "f1": 0.769857433808554,
+   "mcc": 0.14113923190124153,
+   "accuracy": 0.6343042071197411
+  }
+ },
+ "mcnemar": {
+  "A_vs_B": {
+   "a_only_correct": 13,
+   "b_only_correct": 29,
+   "p_value": 0.01952
+  },
+  "A_vs_C": {
+   "a_only_correct": 2,
+   "b_only_correct": 7,
+   "p_value": 0.179688
+  },
+  "B_vs_C": {
+   "a_only_correct": 27,
+   "b_only_correct": 16,
+   "p_value": 0.126289
+  }
+ },
+ "grounding": {
+  "B": {
+   "records": 309,
+   "completed": 309,
+   "failed": 0,
+   "repair_rate": 0.0,
+   "hypotheses": {
+    "likely_true_positive": 261,
+    "likely_false_positive": 42,
+    "insufficient_evidence": 6
+   },
+   "citation_validity_mean": 0.8293,
+   "observed_support_mean": 0.7259,
+   "inference_grounded_rate_mean": 1.0,
+   "remediation_referenced_rate_mean": 0.0,
+   "latency_ms_median": 151778.8951,
+   "latency_ms_p90": 207481.3121,
+   "output_tokens_median": 650.0
+  },
+  "C": {
+   "records": 309,
+   "completed": 309,
+   "failed": 0,
+   "repair_rate": 0.0,
+   "hypotheses": {
+    "likely_true_positive": 300,
+    "likely_false_positive": 9
+   },
+   "citation_validity_mean": 0.9757,
+   "observed_support_mean": 0.7377,
+   "inference_grounded_rate_mean": 1.0,
+   "remediation_referenced_rate_mean": 0.9721,
+   "latency_ms_median": 226664.6237,
+   "latency_ms_p90": 320357.6697,
+   "output_tokens_median": 707.0
+  }
+ },
+ "references": {
+  "B": {
+   "analyses_citing_references": 0,
+   "references_cited": 0,
+   "cited_reference_cwe_match_rate": null
+  },
+  "C": {
+   "analyses_citing_references": 305,
+   "references_cited": 1110,
+   "cited_reference_cwe_match_rate": 0.618
+  }
+ },
+ "ranking": {
+  "A_severity_only": {
+   "average_precision": 0.5008,
+   "ndcg@10": 0.2489,
+   "precision@10": 0.2,
+   "ndcg@25": 0.3179,
+   "precision@25": 0.32,
+   "ndcg@50": 0.3635,
+   "precision@50": 0.38
+  },
+  "prio_v1_no_ai": {
+   "average_precision": 0.5412,
+   "ndcg@10": 0.4967,
+   "precision@10": 0.6,
+   "ndcg@25": 0.5384,
+   "precision@25": 0.6,
+   "ndcg@50": 0.5768,
+   "precision@50": 0.62
+  },
+  "topsis_no_ai": {
+   "average_precision": 0.5412,
+   "ndcg@10": 0.4967,
+   "precision@10": 0.6,
+   "ndcg@25": 0.5384,
+   "precision@25": 0.6,
+   "ndcg@50": 0.5768,
+   "precision@50": 0.62
+  },
+  "topsis_entropy_no_ai": {
+   "average_precision": 0.5412,
+   "ndcg@10": 0.4967,
+   "precision@10": 0.6,
+   "ndcg@25": 0.5384,
+   "precision@25": 0.6,
+   "ndcg@50": 0.5768,
+   "precision@50": 0.62
+  },
+  "topsis_with_B": {
+   "average_precision": 0.5493,
+   "ndcg@10": 0.4967,
+   "precision@10": 0.6,
+   "ndcg@25": 0.5384,
+   "precision@25": 0.6,
+   "ndcg@50": 0.5768,
+   "precision@50": 0.62
+  },
+  "D_topsis_with_C": {
+   "average_precision": 0.5419,
+   "ndcg@10": 0.4967,
+   "precision@10": 0.6,
+   "ndcg@25": 0.5384,
+   "precision@25": 0.6,
+   "ndcg@50": 0.5768,
+   "precision@50": 0.62
+  },
+  "D_topsis_entropy_with_C": {
+   "average_precision": 0.5419,
+   "ndcg@10": 0.4967,
+   "precision@10": 0.6,
+   "ndcg@25": 0.5384,
+   "precision@25": 0.6,
+   "ndcg@50": 0.5768,
+   "precision@50": 0.62
+  },
+  "paired_bootstrap_ap_difference": {
+   "D_topsis_with_C-vs-A_severity_only": {
+    "mean": 0.0404,
+    "ci95": [
+     0.0108,
+     0.077
+    ],
+    "samples": 300
+   },
+   "D_topsis_with_C-vs-topsis_no_ai": {
+    "mean": 0.0008,
+    "ci95": [
+     -0.0003,
+     0.002
+    ],
+    "samples": 300
+   },
+   "D_topsis_with_C-vs-topsis_with_B": {
+    "mean": -0.0104,
+    "ci95": [
+     -0.032,
+     -0.0031
+    ],
+    "samples": 300
+   },
+   "topsis_no_ai-vs-A_severity_only": {
+    "mean": 0.0396,
+    "ci95": [
+     0.01,
+     0.0761
+    ],
+    "samples": 300
+   },
+   "prio_v1_no_ai-vs-A_severity_only": {
+    "mean": 0.0396,
+    "ci95": [
+     0.01,
+     0.0761
+    ],
+    "samples": 300
+   }
+  }
+ },
+ "retrieval": {
+  "relevance": "chunk maps the test category CWE (cwe_ids); proxy, not human judgement",
+  "snapshot_id": "701dee2c04762151",
+  "bm25": {
+   "queries": 309.0,
+   "hit@1": 0.4951,
+   "hit@3": 0.7217,
+   "hit@5": 0.8317,
+   "hit@10": 1.0,
+   "mrr@10": 0.6449
+  },
+  "dense": {
+   "queries": 309.0,
+   "hit@1": 0.7184,
+   "hit@3": 0.9223,
+   "hit@5": 0.9223,
+   "hit@10": 0.9353,
+   "mrr@10": 0.822
+  },
+  "hybrid": {
+   "queries": 309.0,
+   "hit@1": 0.6537,
+   "hit@3": 0.9223,
+   "hit@5": 0.9353,
+   "hit@10": 0.9968,
+   "mrr@10": 0.7642
+  }
+ }
+}

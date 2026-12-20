@@ -1,0 +1,41 @@
+{
+ "dataset": "OWASP Benchmark for Python",
+ "expected_results": "expectedresults-0.1.csv",
+ "expected_results_sha256": "6396f37c97cfd0c018db3d8750095ce6c678a083f83620cfb3e88fe27a46bb0c",
+ "test_cases": 1230,
+ "reports": {
+  "bandit.json": {
+   "tool": "Bandit",
+   "version": null,
+   "format": "bandit-json",
+   "parser": "bandit-json-1.0.0",
+   "results": 533
+  },
+  "semgrep.json": {
+   "tool": "Semgrep",
+   "version": "1.190.0",
+   "format": "semgrep-json",
+   "parser": "semgrep-json-1.0.0",
+   "results": 3526
+  }
+ },
+ "units": 3890,
+ "labels": {
+  "TP": 191,
+  "FP": 118,
+  "unscored": 3581
+ },
+ "labels_secondary": {
+  "TP": 339,
+  "FP": 269,
+  "unscored": 3282
+ },
+ "label_rule": "exact CWE match with test category (BenchmarkUtils compare); secondary: author equivalence map",
+ "preprocessing": "GPL header docstring removed from code evidence; file shown with line numbers",
+ "benchmark_commit": "f1291485808b66e20ddb6b01b10dc71b3df8c8ba",
+ "scanner_versions": {
+  "bandit": "1.9.4",
+  "semgrep": "1.190.0",
+  "semgrep_rules_commit": "bcee624f7732fd29d7fea9a3256a4aa9d3a9bbe3"
+ }
+}
