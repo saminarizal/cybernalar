@@ -1,10 +1,13 @@
 using Avalonia.Headless.XUnit;
+using System.Text.Json.Nodes;
 using CyberNalar.Application.Abstractions;
+using CyberNalar.Application.Ai;
 using CyberNalar.Application.Persistence;
 using CyberNalar.Application.Services;
 using CyberNalar.Desktop.Services;
 using CyberNalar.Desktop.ViewModels;
 using CyberNalar.Desktop.ViewModels.Pages;
+using CyberNalar.Domain.Ai;
 using CyberNalar.Domain.Assessments;
 using CyberNalar.Domain.Assets;
 using CyberNalar.Domain.Scopes;
@@ -76,6 +79,18 @@ public class ScreenshotTests
             await shell.NavigateCommand.ExecuteAsync(shell.NavItems.First(n => n.Key == "settings"));
             session.Capture(Name("24-preferences"));
 
+            // Layar AI. Analisis di bawah adalah fixture uji yang ditulis langsung ke repositori (bukan keluaran model).
+            var firstFinding = findings.Items.OfType<FindingItemViewModel>().First().Id;
+            await SeedAiFixtureAsync(session, projectId, firstFinding);
+            await nav.NavigateAsync<AiAnalystViewModel>(new AiTarget(projectId, firstFinding));
+            session.Capture(Name("15-ai-analyst"));
+            await nav.NavigateAsync<AiValidationReviewViewModel>(new AiTarget(projectId, firstFinding));
+            session.Capture(Name("16-ai-validation-review"));
+            await shell.NavigateCommand.ExecuteAsync(shell.NavItems.First(n => n.Key == "knowledge"));
+            session.Capture(Name("17-knowledge-base"));
+            await nav.NavigateAsync<AiModelSettingsViewModel>(projectId);
+            session.Capture(Name("22-ai-model-settings"));
+
             shell.Search.Open();
             shell.Search.Query = "sql";
             await session.WaitForAsync(() => shell.Search.Results.Count > 0, "hasil pencarian");
@@ -92,6 +107,30 @@ public class ScreenshotTests
             await session.DisposeAsync();
             session.DeleteData();
         }
+    }
+
+    private static async Task SeedAiFixtureAsync(UiSession session, string projectId, string findingId)
+    {
+        var repo = session.Get<IAiRepository>();
+        var now = session.Get<IClock>().UtcNow;
+        var modelId = await repo.EnsureModelAsync("fixture-uji", "127.0.0.1:11434", "llm_analyst", "ollama", AiLocality.Local, "127.0.0.1:11434", now);
+        var output = new JsonObject
+        {
+            ["summary"] = "Fixture uji: string SQL disusun dari parameter permintaan.",
+            ["observed_evidence"] = new JsonArray(new JsonObject { ["evidence_id"] = "E1", ["statement"] = "Hasil alat melaporkan konstruksi query berbasis string.", ["support_ratio"] = 0.8 }),
+            ["inferences"] = new JsonArray(new JsonObject { ["statement"] = "Nilai kemungkinan berasal dari masukan pengguna.", ["confidence"] = "medium", ["based_on"] = new JsonArray("E1"), ["grounded"] = true }),
+            ["assessment"] = new JsonObject { ["hypothesis"] = "likely_true_positive", ["rationale"] = "Tidak terlihat parameterisasi.", ["based_on"] = new JsonArray("E1"), ["grounded"] = true },
+            ["remediation"] = new JsonArray(new JsonObject { ["step"] = "Gunakan query berparameter.", ["based_on"] = new JsonArray("R1"), ["referenced"] = true }),
+            ["references_used"] = new JsonArray("R1"),
+            ["missing_information"] = new JsonArray("Asal nilai masukan."),
+            ["limitations"] = new JsonArray("Fixture uji, bukan keluaran model."),
+        };
+        var grounding = new JsonObject { ["grounded"] = true, ["citation_validity"] = 1.0, ["flags"] = new JsonArray(), ["rejected_items"] = new JsonArray() };
+        await repo.SaveAnalysisAsync(new NewAiAnalysis(Guid.CreateVersion7().ToString(), findingId, null, null, projectId, modelId, "finding_analysis", "completed",
+            "likely_true_positive", "evidence_citation", output["summary"]!.GetValue<string>(), output.ToJsonString(), grounding.ToJsonString(), null, null,
+            "cn-ai-2026.12.1", new string('0', 64), "kb-fixture", new string('a', 64), 7, "0.3.0", false, null, null, 1, null, now,
+            [new AiReferenceView("R1", "chunk-1", "owasp-cheatsheets", "fixture", "Query Parameterization Cheat Sheet", "Prepared statements",
+                "https://cheatsheetseries.owasp.org/cheatsheets/Query_Parameterization_Cheat_Sheet.html", "CC BY-SA 4.0", 0.5, true)]));
     }
 
     /// <summary>Dua proyek dengan aset, cakupan, asesmen; lima temuan fixture dan satu catatan bukti.</summary>

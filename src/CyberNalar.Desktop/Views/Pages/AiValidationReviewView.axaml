@@ -1,0 +1,93 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:p="using:CyberNalar.Desktop.ViewModels.Pages" xmlns:ai="using:CyberNalar.Desktop.ViewModels.Ai"
+             xmlns:f="using:CyberNalar.Desktop.ViewModels.Findings" xmlns:c="using:CyberNalar.Desktop.Controls"
+             x:Class="CyberNalar.Desktop.Views.Pages.AiValidationReviewView" x:DataType="p:AiValidationReviewViewModel">
+  <!-- 16 · Tinjauan validasi. Urutan antrean memakai peringkat prioritas kontekstual (bukan skor hipotesis terkalibrasi,
+       yang belum ada); selain itu tata letak mengikuti Figma. -->
+  <ScrollViewer>
+    <StackPanel Margin="{DynamicResource Pad.Page}" Spacing="16">
+      <c:PageHeader Title="Tinjauan validasi" Subtitle="Bandingkan hipotesis dengan bukti, lalu putuskan. Setiap keputusan dicatat dengan alasan dan tidak dapat diubah.">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <ComboBox ItemsSource="{Binding ProjectOptions}" SelectedItem="{Binding SelectedProject}" MinWidth="220" AutomationProperties.Name="Proyek" />
+          <Button Classes="ghost" Content="Kembali ke Analis AI" Command="{Binding OpenAnalystCommand}" />
+        </StackPanel>
+      </c:PageHeader>
+      <c:EmptyState IconKind="check-circle" IsVisible="{Binding IsEmpty}" Title="Semua temuan sudah diputuskan"
+                    Message="Tidak ada temuan berstatus belum ditinjau, sedang ditinjau, atau perlu investigasi di proyek ini." />
+      <Grid ColumnDefinitions="*,16,380" IsVisible="{Binding !IsEmpty}">
+        <Border Classes="card" VerticalAlignment="Top">
+          <StackPanel Spacing="8">
+            <TextBlock Classes="h3" Text="{Binding PendingTitle}" />
+            <TextBlock Classes="body-small muted" Text="Urut: peringkat prioritas kontekstual terbaru, lalu severity" />
+            <ListBox Classes="table" ItemsSource="{Binding Pending}" SelectedItem="{Binding Selected}" MaxHeight="680" AutomationProperties.Name="Temuan belum diputuskan">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="ai:AiQueueRowViewModel">
+                  <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,4">
+                    <StackPanel Spacing="2" VerticalAlignment="Center">
+                      <TextBlock Classes="body-small" Text="{Binding Title}" TextWrapping="Wrap" />
+                      <TextBlock Classes="body-small muted"><Run Text="{Binding Key}" /><Run Text=" · " /><Run Text="{Binding SeverityText}" /><Run Text=" · " /><Run Text="{Binding PriorityText}" /></TextBlock>
+                    </StackPanel>
+                    <c:StatusBadge Grid.Column="1" Margin="8,0" Tone="ai" IconKind="sparkle" Text="{Binding HypothesisText}" VerticalAlignment="Center" />
+                    <c:StatusBadge Grid.Column="2" Tone="{Binding ValidationTone}" IconKind="{Binding ValidationIcon}" Text="{Binding ValidationText}" VerticalAlignment="Center" />
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </StackPanel>
+        </Border>
+
+        <Border Grid.Column="2" Classes="card" VerticalAlignment="Top" IsVisible="{Binding HasSelection}">
+          <StackPanel Spacing="12">
+            <TextBlock Classes="h3" Text="{Binding DecisionTitle}" />
+            <Grid ColumnDefinitions="110,*">
+              <TextBlock Classes="body-small muted" Text="Hipotesis dilihat" />
+              <StackPanel Grid.Column="1" Spacing="4">
+                <TextBlock Classes="body-small" Text="Belum ada analisis AI untuk temuan ini" IsVisible="{Binding NoSeenAnalysis}" TextWrapping="Wrap" />
+                <TextBlock Classes="body-small" Text="{Binding Seen.HypothesisText, FallbackValue=''}" IsVisible="{Binding HasSeenAnalysis}" TextWrapping="Wrap" />
+                <TextBlock Classes="body-small muted" Text="{Binding Seen.GroundingText, FallbackValue=''}" IsVisible="{Binding HasSeenAnalysis}" TextWrapping="Wrap" />
+              </StackPanel>
+            </Grid>
+            <Border Classes="ai-panel" IsVisible="{Binding HasSeenAnalysis}">
+              <StackPanel Spacing="4">
+                <TextBlock Classes="label-small ai" Text="Narasi AI, bukan bukti" />
+                <TextBlock Classes="body-small" Text="{Binding Seen.Summary, FallbackValue=''}" TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+            <TextBlock Classes="label" Text="Status" />
+            <ListBox ItemsSource="{Binding StatusChoices}" SelectedItem="{Binding SelectedStatus}" Background="Transparent" AutomationProperties.Name="Status validasi">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="f:StatusChoice">
+                  <RadioButton GroupName="AiReviewStatus" Content="{Binding}" IsHitTestVisible="False" IsChecked="{Binding $parent[ListBoxItem].IsSelected}" />
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <StackPanel Spacing="4" IsVisible="{Binding NeedsEvidence}">
+              <TextBlock Classes="label" Text="Bukti pendukung" />
+              <ItemsControl ItemsSource="{Binding EvidenceChoices}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="f:EvidenceChoiceViewModel">
+                    <CheckBox IsChecked="{Binding IsSelected}"><TextBlock Classes="body-small" Text="{Binding Label}" TextWrapping="Wrap" /></CheckBox>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+            <c:FormField Label="Alasan (wajib)" IsRequired="True">
+              <TextBox Classes="multiline" Text="{Binding Reason}" AcceptsReturn="True" MinHeight="64" TextWrapping="Wrap" AutomationProperties.Name="Alasan keputusan" />
+            </c:FormField>
+            <TextBlock Classes="body-small muted" Text="{Binding Hint}" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button Classes="primary" Command="{Binding SaveCommand}" IsVisible="{Binding !NeedsDetailPage}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <c:Icon Kind="check" Width="16" Height="16" />
+                  <TextBlock Text="Simpan keputusan" />
+                </StackPanel>
+              </Button>
+              <Button Classes="primary" Content="Buka detail temuan" Command="{Binding OpenFindingCommand}" IsVisible="{Binding NeedsDetailPage}" />
+              <Button Classes="ghost" Content="Lewati" Command="{Binding SkipCommand}" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+      </Grid>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

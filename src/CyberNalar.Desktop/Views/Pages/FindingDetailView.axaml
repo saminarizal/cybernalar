@@ -229,9 +229,14 @@
                       <c:Icon Kind="sparkle" Width="16" Height="16" Foreground="{DynamicResource Brush.Ai.Text}" />
                       <TextBlock Classes="label ai" Text="Penjelasan AI" />
                     </StackPanel>
-                    <c:StatusBadge Tone="ai" IconKind="sparkle" Text="{Binding Item.HypothesisText, FallbackValue=''}" IsVisible="{Binding Item.HasHypothesis, FallbackValue=False}" />
+                    <c:StatusBadge Tone="ai" IconKind="sparkle" Text="{Binding AiAnalysis.HypothesisText, FallbackValue=''}" IsVisible="{Binding HasAiAnalysis}" />
+                    <TextBlock Classes="body-small muted" Text="{Binding AiAnalysis.ModelLine, FallbackValue=''}" IsVisible="{Binding HasAiAnalysis}" TextWrapping="Wrap" />
+                    <TextBlock Classes="body-small muted" Text="{Binding AiAnalysis.GroundingText, FallbackValue=''}" IsVisible="{Binding HasAiAnalysis}" TextWrapping="Wrap" />
+                    <TextBlock Classes="body-small" Text="{Binding AiAnalysis.Summary, FallbackValue=''}" IsVisible="{Binding HasAiAnalysis}" TextWrapping="Wrap" />
                     <TextBlock Classes="body-small secondary" TextWrapping="Wrap"
-                               Text="Hipotesis AI, bukan bukti, dan tidak pernah mengubah status validasi. Faktor SHAP/LIME ditampilkan setelah engine analisis tersedia." />
+                               Text="Hipotesis AI, bukan bukti, dan tidak pernah mengubah status validasi. Bila Anda menyimpan keputusan saat analisis ini tampil, keputusan mencatat bahwa hipotesis ini telah dilihat." />
+                    <TextBlock Classes="body-small secondary" Text="Temuan ini belum dianalisis AI." IsVisible="{Binding !HasAiAnalysis}" />
+                    <Button Classes="ghost" HorizontalAlignment="Left" Content="Buka di Analis AI" Command="{Binding OpenAiAnalystCommand}" />
                   </StackPanel>
                 </Border>
               </TabItem>

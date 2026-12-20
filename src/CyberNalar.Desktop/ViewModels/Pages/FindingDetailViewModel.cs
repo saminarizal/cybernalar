@@ -3,10 +3,12 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CyberNalar.Application.Abstractions;
+using CyberNalar.Application.Ai;
 using CyberNalar.Application.Persistence;
 using CyberNalar.Application.ReadModels;
 using CyberNalar.Application.Services;
 using CyberNalar.Desktop.Services;
+using CyberNalar.Desktop.ViewModels.Ai;
 using CyberNalar.Desktop.ViewModels.Dialogs;
 using CyberNalar.Desktop.ViewModels.Findings;
 using CyberNalar.Domain.Findings;
@@ -34,6 +36,7 @@ public sealed partial class FindingDetailViewModel(
     FilePickerService picker,
     UiErrorHandler errors,
     ValidationService validation,
+    AiAnalysisService ai,
     INavigationService navigation) : PageViewModel
 {
     private string _findingId = string.Empty;
@@ -46,6 +49,11 @@ public sealed partial class FindingDetailViewModel(
     private FindingDetail? _detail;
 
     [ObservableProperty] private bool _notFound;
+
+    /// <summary>Analisis AI terakhir yang selesai; id-nya dicatat pada keputusan validasi sebagai "hipotesis dilihat".</summary>
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(HasAiAnalysis))] private AiAnalysisDetailViewModel? _aiAnalysis;
+
+    public bool HasAiAnalysis => AiAnalysis is not null;
 
     public FindingItemViewModel? Item => Detail is null ? null : new FindingItemViewModel(Detail.Summary);
     public string Description => Detail?.Description ?? "Alat tidak menyertakan deskripsi.";
@@ -105,6 +113,7 @@ public sealed partial class FindingDetailViewModel(
         History.Clear();
         EvidenceChoices.Clear();
         DuplicateChoices.Clear();
+        AiAnalysis = null;
         OnPropertyChanged(nameof(CurrentOrigin));
         OnPropertyChanged(nameof(VulnIds));
         if (Detail is null)
@@ -132,6 +141,8 @@ public sealed partial class FindingDetailViewModel(
         {
             Provenance.Add(new ProvenanceItemViewModel(p));
         }
+        var latest = (await ai.HistoryAsync(_findingId).ConfigureAwait(true)).FirstOrDefault(a => a.Status == "completed");
+        AiAnalysis = latest is null ? null : new AiAnalysisDetailViewModel(latest);
         foreach (var e in await evidenceRepository.ListAsync(new EvidenceQuery { FindingId = _findingId }).ConfigureAwait(true))
         {
             var item = new EvidenceItemViewModel(e);
@@ -139,6 +150,10 @@ public sealed partial class FindingDetailViewModel(
             EvidenceChoices.Add(new EvidenceChoiceViewModel(item));
         }
     }
+
+    [RelayCommand]
+    private Task OpenAiAnalyst() => Detail is null ? Task.CompletedTask
+        : navigation.NavigateAsync<AiAnalystViewModel>(new AiTarget(Detail.Summary.ProjectId, _findingId));
 
     [RelayCommand]
     private async Task SaveValidationAsync()
@@ -154,7 +169,8 @@ public sealed partial class FindingDetailViewModel(
             EvidenceChoices.Where(e => e.IsSelected).Select(e => e.Item.Id).ToList(),
             NeedsDuplicate ? SelectedDuplicate?.FindingId : null,
             NeedsRiskFields ? DecisionOwner : null,
-            NeedsRiskFields && ReviewOn is { } date ? DateOnly.FromDateTime(date) : null)),
+            NeedsRiskFields && ReviewOn is { } date ? DateOnly.FromDateTime(date) : null,
+            AiAnalysis?.Id)),
             $"Validasi disimpan: {SelectedStatus}.").ConfigureAwait(true);
         if (saved)
         {

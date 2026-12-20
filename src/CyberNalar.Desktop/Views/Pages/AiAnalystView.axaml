@@ -1,0 +1,266 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:p="using:CyberNalar.Desktop.ViewModels.Pages" xmlns:ai="using:CyberNalar.Desktop.ViewModels.Ai"
+             xmlns:c="using:CyberNalar.Desktop.Controls"
+             x:Class="CyberNalar.Desktop.Views.Pages.AiAnalystView" x:DataType="p:AiAnalystViewModel">
+  <!-- 15 · Analis AI. Tata letak, antrean, kartu kanan, kotak narasi, dan tombol mengikuti Figma; blok faktor SHAP
+       diganti bagian berbasis bukti (bukti teramati, inferensi, rujukan, informasi hilang, keterbatasan) — ADR-0021. -->
+  <UserControl.DataTemplates>
+    <DataTemplate x:DataType="ai:AiLineViewModel">
+      <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,8">
+        <StackPanel Spacing="2">
+          <TextBlock Classes="body-small" Text="{Binding Text}" TextWrapping="Wrap" />
+          <TextBlock Classes="body-small muted" Text="{Binding Extra}" IsVisible="{Binding Extra, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        </StackPanel>
+        <c:StatusBadge Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Top" Tone="{Binding Tone}" Text="{Binding GroundText}" />
+      </Grid>
+    </DataTemplate>
+  </UserControl.DataTemplates>
+  <ScrollViewer>
+    <StackPanel Margin="{DynamicResource Pad.Page}" Spacing="16">
+      <c:PageHeader Title="Analis AI" Subtitle="Hipotesis model untuk temuan yang belum divalidasi, dengan bukti dan rujukan yang dapat ditelusuri">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <ComboBox ItemsSource="{Binding ProjectOptions}" SelectedItem="{Binding SelectedProject}" MinWidth="220" AutomationProperties.Name="Proyek" />
+          <Button Classes="ghost" Command="{Binding OpenSettingsCommand}" AutomationProperties.Name="Pengaturan model AI">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <c:Icon Kind="cpu" Width="16" Height="16" />
+              <TextBlock Text="{Binding ModelInfo}" />
+            </StackPanel>
+          </Button>
+          <Button Command="{Binding AnalyzeCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <c:Icon Kind="sparkle" Width="16" Height="16" />
+              <TextBlock Text="Analisis ulang" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </c:PageHeader>
+
+      <c:NotificationBar Tone="ai" Title="Hipotesis AI, bukan bukti"
+                         Message="Label dan peringkat membantu mengurutkan tinjauan. Status validasi hanya berubah lewat keputusan Anda. Bagian tanpa dasar bukti atau rujukan yang valid ditandai." />
+
+      <Border Classes="card" IsVisible="{Binding IsBusy}">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <c:Icon Kind="loader" Width="16" Height="16" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1" Margin="8,0" Classes="body-small" VerticalAlignment="Center" Text="{Binding ProgressText}" />
+          <Button Grid.Column="2" Classes="ghost" Content="Batalkan" Command="{Binding CancelCommand}" />
+        </Grid>
+      </Border>
+
+      <c:EmptyState IconKind="sparkle" IsVisible="{Binding IsEmpty}" Title="Belum ada temuan untuk dianalisis"
+                    Message="Impor hasil alat ke asesmen proyek ini terlebih dahulu. Analisis AI hanya bekerja atas temuan yang sudah ada." />
+
+      <Grid ColumnDefinitions="320,16,*" IsVisible="{Binding !IsEmpty}">
+        <Border Classes="card" VerticalAlignment="Top">
+          <StackPanel Spacing="12">
+            <TextBlock Classes="h3"><Run Text="Antrean · " /><Run Text="{Binding Queue.Count}" /><Run Text=" temuan" /></TextBlock>
+            <ListBox Classes="table" ItemsSource="{Binding Queue}" SelectedItem="{Binding SelectedRow}" MaxHeight="640" AutomationProperties.Name="Antrean temuan">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="ai:AiQueueRowViewModel">
+                  <StackPanel Spacing="6" Margin="0,4">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <c:StatusBadge Tone="{Binding SeverityTone}" Text="{Binding SeverityText}" />
+                      <TextBlock Classes="body-small ellipsis" Text="{Binding Title}" VerticalAlignment="Center" MaxWidth="190" />
+                    </StackPanel>
+                    <c:StatusBadge Tone="ai" IconKind="sparkle" Text="{Binding HypothesisText}" HorizontalAlignment="Left" />
+                    <TextBlock Classes="body-small muted"><Run Text="{Binding Key}" /><Run Text=" · " /><Run Text="{Binding PriorityText}" /><Run Text=" · " /><Run Text="{Binding ValidationText}" /></TextBlock>
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </StackPanel>
+        </Border>
+
+        <Border Grid.Column="2" Classes="card" VerticalAlignment="Top" IsVisible="{Binding HasSelection}">
+          <StackPanel Spacing="12">
+            <TextBlock Classes="h3" TextWrapping="Wrap"><Run Text="{Binding SelectedRow.Key, FallbackValue=''}" /><Run Text=" · " /><Run Text="{Binding SelectedRow.Title, FallbackValue=''}" /></TextBlock>
+            <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding HasAnalysis}">
+              <TextBlock Classes="body-small muted" Text="Versi analisis" VerticalAlignment="Center" Margin="0,0,8,0" />
+              <ComboBox Grid.Column="1" ItemsSource="{Binding Versions}" SelectedItem="{Binding SelectedVersion}" HorizontalAlignment="Left" AutomationProperties.Name="Versi analisis">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate x:DataType="ai:AiAnalysisDetailViewModel">
+                    <TextBlock><Run Text="v" /><Run Text="{Binding View.VersionNo}" /><Run Text=" · " /><Run Text="{Binding When}" /><Run Text=" · " /><Run Text="{Binding View.ModelName}" /></TextBlock>
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+            </Grid>
+
+            <StackPanel Spacing="8" IsVisible="{Binding NoAnalysis}">
+              <TextBlock Classes="body-small secondary" TextWrapping="Wrap"
+                         Text="Temuan ini belum dianalisis. Analisis memakai hasil alat, potongan kode, dan bukti temuan sebagai data tak tepercaya, serta rujukan dari basis pengetahuan bila tersedia." />
+              <CheckBox IsChecked="{Binding UseRetrieval}" Content="Sertakan rujukan dari basis pengetahuan" />
+            </StackPanel>
+
+            <ContentControl Content="{Binding SelectedVersion}" IsVisible="{Binding HasAnalysis}">
+              <ContentControl.ContentTemplate>
+                <DataTemplate x:DataType="ai:AiAnalysisDetailViewModel">
+                  <StackPanel Spacing="12">
+                    <TextBlock Classes="body-small muted" Text="{Binding ModelLine}" TextWrapping="Wrap" />
+                    <c:NotificationBar Tone="error" Title="Analisis gagal" Message="{Binding GroundingText}" IsVisible="{Binding Failed}" />
+                    <WrapPanel IsVisible="{Binding !Failed}">
+                      <c:StatusBadge Tone="ai" IconKind="sparkle" Text="{Binding HypothesisText}" Margin="0,0,8,0" />
+                      <c:StatusBadge Tone="neutral" Text="{Binding GroundingText}" Margin="0,0,8,0" />
+                      <TextBlock Classes="body-small muted" Text="{Binding UsageText}" VerticalAlignment="Center" />
+                    </WrapPanel>
+
+                    <StackPanel Spacing="4" IsVisible="{Binding !Failed}">
+                      <TextBlock Classes="label" Text="Bukti teramati" />
+                      <TextBlock Classes="body-small muted" Text="Pernyataan yang mengutip bukti asli temuan (E1, E2, …); kecocokan teks diperiksa engine." TextWrapping="Wrap" />
+                      <ItemsControl ItemsSource="{Binding Observed}" />
+                    </StackPanel>
+                    <StackPanel Spacing="4" IsVisible="{Binding !Failed}">
+                      <TextBlock Classes="label" Text="Inferensi model" />
+                      <ItemsControl ItemsSource="{Binding Inferences}" />
+                      <ContentControl Content="{Binding Assessment}" IsVisible="{Binding HasAssessment}" />
+                    </StackPanel>
+                    <StackPanel Spacing="4" IsVisible="{Binding HasCwe}">
+                      <TextBlock Classes="label" Text="Usulan CWE (bantuan pemetaan, bukan klasifikasi final)" />
+                      <ItemsControl ItemsSource="{Binding CweSuggestions}" />
+                    </StackPanel>
+                    <StackPanel Spacing="4" IsVisible="{Binding !Failed}">
+                      <TextBlock Classes="label" Text="Rekomendasi remediasi" />
+                      <ItemsControl ItemsSource="{Binding Remediation}" />
+                    </StackPanel>
+                    <StackPanel Spacing="4" IsVisible="{Binding HasReferences}">
+                      <TextBlock Classes="label" Text="Rujukan pendukung" />
+                      <ItemsControl ItemsSource="{Binding References}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="ai:AiReferenceViewModel">
+                            <Border Classes="subtle" Margin="0,0,0,6">
+                              <Grid ColumnDefinitions="Auto,*,Auto">
+                                <TextBlock FontFamily="{DynamicResource Font.Mono}" FontSize="12" Text="{Binding Id}" Margin="0,0,8,0" />
+                                <StackPanel Grid.Column="1" Spacing="2">
+                                  <TextBlock Classes="body-small" Text="{Binding Title}" TextWrapping="Wrap" />
+                                  <TextBlock Classes="body-small muted"><Run Text="{Binding Source}" /><Run Text=" · " /><Run Text="{Binding License}" /></TextBlock>
+                                  <SelectableTextBlock FontFamily="{DynamicResource Font.Mono}" FontSize="12" Foreground="{DynamicResource Brush.Text.Muted}" Text="{Binding Uri}" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <c:StatusBadge Grid.Column="2" Tone="{Binding CitedTone}" Text="{Binding CitedText}" VerticalAlignment="Top" />
+                              </Grid>
+                            </Border>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </StackPanel>
+                    <Grid ColumnDefinitions="*,16,*" IsVisible="{Binding !Failed}">
+                      <StackPanel Spacing="4">
+                        <TextBlock Classes="label" Text="Informasi yang hilang" />
+                        <ItemsControl ItemsSource="{Binding Missing}">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="x:String"><TextBlock Classes="body-small secondary" Text="{Binding}" TextWrapping="Wrap" Margin="0,0,0,4" /></DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </StackPanel>
+                      <StackPanel Grid.Column="2" Spacing="4">
+                        <TextBlock Classes="label" Text="Keterbatasan model" />
+                        <ItemsControl ItemsSource="{Binding Limitations}">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="x:String"><TextBlock Classes="body-small secondary" Text="{Binding}" TextWrapping="Wrap" Margin="0,0,0,4" /></DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </StackPanel>
+                    </Grid>
+                    <Border Classes="ai-panel" IsVisible="{Binding !Failed}">
+                      <StackPanel Spacing="6">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                          <c:Icon Kind="sparkle" Width="14" Height="14" Foreground="{DynamicResource Brush.Ai.Text}" />
+                          <TextBlock Classes="label-small ai" Text="Narasi AI, bukan bukti" />
+                        </StackPanel>
+                        <TextBlock Classes="body-small" Text="{Binding Summary}" TextWrapping="Wrap" />
+                      </StackPanel>
+                    </Border>
+                    <StackPanel Spacing="4" IsVisible="{Binding HasReviews}">
+                      <TextBlock Classes="label" Text="Tinjauan analis atas versi ini" />
+                      <ItemsControl ItemsSource="{Binding Reviews}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="ai:AiReviewEntryViewModel">
+                            <TextBlock Classes="body-small secondary" TextWrapping="Wrap" Margin="0,0,0,4">
+                              <Run Text="{Binding Verdict}" FontWeight="SemiBold" /><Run Text=" · " /><Run Text="{Binding When}" /><Run Text=" · " /><Run Text="{Binding Items}" /><Run Text=" — " /><Run Text="{Binding Note}" />
+                            </TextBlock>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </StackPanel>
+                  </StackPanel>
+                </DataTemplate>
+              </ContentControl.ContentTemplate>
+            </ContentControl>
+
+            <Border Classes="subtle" IsVisible="{Binding HasAnalysis}">
+              <StackPanel Spacing="8">
+                <TextBlock Classes="label" Text="Tinjau analisis ini" />
+                <ItemsControl ItemsSource="{Binding SelectedVersion.ReviewChoices, FallbackValue={x:Null}}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="ai:ReviewItemChoiceViewModel">
+                      <Grid ColumnDefinitions="*,140,8,200" Margin="0,0,0,4">
+                        <TextBlock Classes="body-small ellipsis" Text="{Binding Line.Text}" VerticalAlignment="Center" ToolTip.Tip="{Binding Line.Text}" />
+                        <ComboBox Grid.Column="1" ItemsSource="{x:Static ai:ReviewItemChoiceViewModel.Options}" SelectedItem="{Binding Choice}" AutomationProperties.Name="Konfirmasi butir" />
+                        <TextBox Grid.Column="3" Text="{Binding Note}" Watermark="Catatan (wajib bila tidak setuju)" />
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Grid ColumnDefinitions="220,8,*">
+                  <ComboBox ItemsSource="{x:Static p:AiAnalystViewModel.Verdicts}" SelectedItem="{Binding SelectedVerdict}" PlaceholderText="Putusan atas analisis" AutomationProperties.Name="Putusan atas analisis" />
+                  <TextBox Grid.Column="2" Text="{Binding ReviewNote}" Watermark="Catatan analis" />
+                </Grid>
+                <TextBlock Classes="body-small muted" Text="{Binding ReviewHint}" TextWrapping="Wrap" />
+                <Button HorizontalAlignment="Left" Content="Simpan tinjauan" Command="{Binding SaveReviewCommand}" />
+              </StackPanel>
+            </Border>
+
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button Classes="primary" Command="{Binding OpenFindingCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <c:Icon Kind="chevron-right" Width="16" Height="16" />
+                  <TextBlock Text="Buka temuan" />
+                </StackPanel>
+              </Button>
+              <Button Command="{Binding OpenDecisionCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <c:Icon Kind="check" Width="16" Height="16" />
+                  <TextBlock Text="Tinjau keputusan" />
+                </StackPanel>
+              </Button>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <Border Classes="card" IsVisible="{Binding !IsEmpty}">
+        <StackPanel Spacing="12">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Spacing="2">
+              <TextBlock Classes="h3" Text="Prioritas kontekstual" />
+              <TextBlock Classes="body-small muted" TextWrapping="Wrap"
+                         Text="Peringkat TOPSIS atas kriteria tak tumpang-tindih: severity teknis, bukti eksploitasi, kekritisan aset, keyakinan bukti. Severity teknis tetap ditampilkan terpisah." />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
+              <ComboBox ItemsSource="{x:Static p:AiAnalystViewModel.Weightings}" SelectedItem="{Binding SelectedWeighting}" AutomationProperties.Name="Bobot kriteria" />
+              <CheckBox IsChecked="{Binding UseAiInRanking}" Content="Pakai hipotesis AI" />
+              <Button Content="Hitung peringkat" Command="{Binding RankCommand}" />
+            </StackPanel>
+          </Grid>
+          <TextBlock Classes="body-small secondary" Text="{Binding RankingInfo}" TextWrapping="Wrap" />
+          <ItemsControl ItemsSource="{Binding Ranking}" IsVisible="{Binding HasRanking}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="ai:PriorityRowViewModel">
+                <Button Classes="ghost" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0,0,0,2"
+                        Command="{Binding $parent[UserControl].((p:AiAnalystViewModel)DataContext).OpenRankedCommand}" CommandParameter="{Binding}">
+                  <Grid ColumnDefinitions="48,96,*,200,72">
+                    <TextBlock Classes="body-small" FontWeight="SemiBold" Text="{Binding Rank}" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Classes="body-small muted" Text="{Binding Key}" VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="2" Spacing="2">
+                      <TextBlock Classes="body-small ellipsis" Text="{Binding Title}" />
+                      <TextBlock Classes="body-small muted" Text="{Binding Why}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <c:StatusBadge Grid.Column="3" Tone="{Binding SeverityTone}" Text="{Binding SeverityText}" HorizontalAlignment="Left" VerticalAlignment="Top" />
+                    <TextBlock Grid.Column="4" FontFamily="{DynamicResource Font.Mono}" FontSize="12" Text="{Binding Score}" HorizontalAlignment="Right" VerticalAlignment="Top" />
+                  </Grid>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

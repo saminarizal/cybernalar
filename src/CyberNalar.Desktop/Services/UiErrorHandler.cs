@@ -37,7 +37,8 @@ public sealed partial class UiErrorHandler(NotificationService notifications, IL
     }
 
     public static bool IsExpected(Exception ex) =>
-        ex is DomainRuleException or ImportFailedException or NotFoundException or InvalidDataException or FileNotFoundException or UnauthorizedAccessException;
+        ex is DomainRuleException or ImportFailedException or NotFoundException or InvalidDataException or FileNotFoundException or UnauthorizedAccessException
+        or CyberNalar.Application.Ai.AiOperationException;
 
     public void ReportUnhandled(Exception ex) => LogUnhandled(ex);
 

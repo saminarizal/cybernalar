@@ -1,0 +1,145 @@
+using System.Collections.ObjectModel;
+using System.Globalization;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using CyberNalar.Application.Ai;
+using CyberNalar.Application.Persistence;
+using CyberNalar.Desktop.Services;
+using CyberNalar.Desktop.ViewModels.Ai;
+
+namespace CyberNalar.Desktop.ViewModels.Pages;
+
+/// <summary>
+/// 17 · Basis pengetahuan. Sumber berlisensi jelas dengan versi aktif, umur, dan jumlah potongan; pembaruan dari situs
+/// resmi (ditolak dalam mode luring), impor berkas lokal, dokumen pengguna (judul dan lisensi wajib), dan pencarian
+/// yang menampilkan sumber@versi serta lisensi setiap hasil.
+/// </summary>
+public sealed partial class KnowledgeBaseViewModel(KnowledgeBaseService kb, IWorkspaceManager workspaces, FilePickerService picker, UiErrorHandler errors) : PageViewModel
+{
+    private CancellationTokenSource? _running;
+
+    public override string Title => "Basis Pengetahuan";
+    public override string NavKey => "knowledge";
+
+    public ObservableCollection<KbSourceCardViewModel> Sources { get; } = [];
+    public ObservableCollection<KbHitViewModel> Hits { get; } = [];
+
+    [ObservableProperty] [NotifyCanExecuteChangedFor(nameof(SearchCommand))] private string _query = string.Empty;
+    [ObservableProperty] private string? _indexInfo;
+    [ObservableProperty] private string? _searchInfo;
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(IsIdle))] [NotifyCanExecuteChangedFor(nameof(UpdateSourceCommand), nameof(ImportSourceCommand), nameof(AddDocumentCommand), nameof(RebuildCommand))] private bool _isBusy;
+    [ObservableProperty] private string? _progressText;
+    [ObservableProperty] [NotifyCanExecuteChangedFor(nameof(AddDocumentCommand))] private string _documentTitle = string.Empty;
+    [ObservableProperty] [NotifyCanExecuteChangedFor(nameof(AddDocumentCommand))] private string _documentLicense = string.Empty;
+
+    public bool IsIdle => !IsBusy;
+    public bool Offline => workspaces.Current?.OfflineMode ?? true;
+    public string NetworkTone => Offline ? "warning" : "info";
+    public string NetworkNote => Offline
+        ? "Mode luring workspace aktif: sumber resmi hanya dapat dimuat dari berkas yang Anda unduh sendiri."
+        : "Pembaruan mengunduh dari situs resmi penerbit; checksum dan versi dicatat pada setiap snapshot.";
+
+    protected override async Task OnLoadAsync(object? parameter) => await RefreshAsync().ConfigureAwait(true);
+
+    private async Task RefreshAsync()
+    {
+        KbCatalogView catalog;
+        try
+        {
+            catalog = await kb.CatalogAsync().ConfigureAwait(true);
+        }
+        catch (AiOperationException ex)
+        {
+            Sources.Clear();
+            IndexInfo = $"Basis pengetahuan tidak dapat dibaca: {ex.Message}";
+            return;
+        }
+        Sources.Clear();
+        foreach (var s in catalog.Sources)
+        {
+            Sources.Add(new KbSourceCardViewModel(s, Offline));
+        }
+        IndexInfo = catalog.IndexedChunks == 0
+            ? "Indeks kosong. Muat minimal satu sumber agar analisis AI dapat menyertakan rujukan."
+            : $"Snapshot {catalog.SnapshotId} · {catalog.IndexedChunks} potongan terindeks · mode {string.Join(" + ", catalog.IndexModes)}"
+              + (catalog.EmbedModel is { } m ? $" · embedding {m} (lokal)" : " · tanpa embedding (hanya BM25)")
+              + (catalog.IndexedAt is { } at ? $" · {at.ToLocalTime().ToString("d MMM yyyy HH:mm", CultureInfo.GetCultureInfo("id-ID"))}" : string.Empty);
+        OnPropertyChanged(nameof(Offline));
+        OnPropertyChanged(nameof(NetworkNote));
+        OnPropertyChanged(nameof(NetworkTone));
+    }
+
+    private bool CanSearch() => Query.Trim().Length >= 2;
+
+    [RelayCommand(CanExecute = nameof(CanSearch))]
+    private async Task SearchAsync()
+    {
+        IReadOnlyList<KbHitView> hits = [];
+        await errors.RunAsync(async () => hits = await kb.SearchAsync(Query.Trim()).ConfigureAwait(true)).ConfigureAwait(true);
+        Hits.Clear();
+        foreach (var h in hits)
+        {
+            Hits.Add(new KbHitViewModel(h));
+        }
+        SearchInfo = hits.Count == 0 ? "Tidak ada potongan yang cocok di snapshot aktif." : $"{hits.Count} hasil dari snapshot aktif";
+    }
+
+    private bool CanRun() => !IsBusy;
+
+    [RelayCommand(CanExecute = nameof(CanRun))]
+    private Task UpdateSourceAsync(KbSourceCardViewModel? source) => source is null ? Task.CompletedTask
+        : RunAsync(ct => kb.UpdateOfficialAsync(source.SourceId, Progress(), ct), $"{source.Title} diperbarui dari situs resmi; versi lama disimpan sebagai superseded.");
+
+    [RelayCommand(CanExecute = nameof(CanRun))]
+    private async Task ImportSourceAsync(KbSourceCardViewModel? source)
+    {
+        if (source is null || await picker.PickFileAsync($"Pilih berkas {source.Title}").ConfigureAwait(true) is not { } path)
+        {
+            return;
+        }
+        await RunAsync(ct => kb.ImportFileAsync(source.SourceId, path, null, null, Progress(), ct), $"{source.Title} dimuat dari berkas lokal.").ConfigureAwait(true);
+    }
+
+    private bool CanAddDocument() => !IsBusy && DocumentTitle.Trim().Length >= 3 && DocumentLicense.Trim().Length >= 2;
+
+    [RelayCommand(CanExecute = nameof(CanAddDocument))]
+    private async Task AddDocumentAsync()
+    {
+        if (await picker.PickFileAsync("Pilih dokumen (Markdown, teks, atau PDF)").ConfigureAwait(true) is not { } path)
+        {
+            return;
+        }
+        await RunAsync(ct => kb.ImportFileAsync("user-document", path, DocumentTitle, DocumentLicense, Progress(), ct), $"Dokumen \"{DocumentTitle.Trim()}\" ditambahkan.").ConfigureAwait(true);
+        DocumentTitle = string.Empty;
+        DocumentLicense = string.Empty;
+    }
+
+    [RelayCommand(CanExecute = nameof(CanRun))]
+    private Task RebuildAsync() => RunAsync(ct => kb.RebuildIndexAsync(Progress(), ct), "Indeks dibangun ulang dari snapshot aktif.");
+
+    [RelayCommand]
+    private void Cancel() => _running?.Cancel();
+
+    private async Task RunAsync(Func<CancellationToken, Task> action, string success)
+    {
+        IsBusy = true;
+        ProgressText = "Menyiapkan engine…";
+        _running = new CancellationTokenSource();
+        try
+        {
+            if (await errors.RunAsync(() => action(_running.Token), success).ConfigureAwait(true))
+            {
+                await RefreshAsync().ConfigureAwait(true);
+            }
+        }
+        finally
+        {
+            _running.Dispose();
+            _running = null;
+            IsBusy = false;
+            ProgressText = null;
+        }
+    }
+
+    private Progress<AiJobProgress> Progress() => new(p => ProgressText = AiText.Stage(p));
+}

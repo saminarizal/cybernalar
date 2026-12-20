@@ -39,7 +39,13 @@
               <TextBlock Grid.Row="3" Grid.Column="1" Classes="body-small" Text="{Binding NetworkMode}" />
             </Grid>
             <TextBlock Classes="body-small muted" TextWrapping="Wrap"
-                       Text="Fase ini tidak memiliki fitur jaringan; engine lokal hanya mendengarkan di 127.0.0.1." />
+                       Text="Engine lokal hanya mendengarkan di 127.0.0.1. Koneksi keluar hanya untuk model AI jarak jauh (dengan persetujuan proyek) dan pembaruan basis pengetahuan; keduanya mati dalam mode luring." />
+            <Button Classes="ghost" HorizontalAlignment="Left" Command="{Binding OpenAiModelsCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <c:Icon Kind="cpu" Width="16" Height="16" />
+                <TextBlock Text="Model AI dan mode luring" />
+              </StackPanel>
+            </Button>
           </StackPanel>
         </Border>
       </Grid>

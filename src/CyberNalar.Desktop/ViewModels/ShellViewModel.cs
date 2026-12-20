@@ -59,8 +59,8 @@ public sealed partial class ShellViewModel : ViewModelBase
             new("assessments", "Asesmen", "layers", typeof(AssessmentHistoryViewModel)),
             new("findings", "Temuan", "list", typeof(FindingsViewModel)),
             new("evidence", "Bukti", "file-text", typeof(EvidenceViewModel)),
-            new("ai", "Analis AI", "sparkle", null),
-            new("knowledge", "Basis Pengetahuan", "book", null),
+            new("ai", "Analis AI", "sparkle", typeof(AiAnalystViewModel)),
+            new("knowledge", "Basis Pengetahuan", "book", typeof(KnowledgeBaseViewModel)),
             new("remediation", "Remediasi", "wrench", null),
             new("reports", "Laporan", "file", null),
             new("settings", "Pengaturan", "sliders", typeof(PreferencesViewModel)),
@@ -138,7 +138,9 @@ public sealed partial class ShellViewModel : ViewModelBase
     {
         if (item?.PageType is { } type)
         {
-            await _navigation.NavigateAsync(type).ConfigureAwait(true);
+            // Halaman AI bekerja per proyek: proyek aktif di sidebar menjadi pilihan awal.
+            object? parameter = type == typeof(AiAnalystViewModel) ? ActiveProject?.Id : null;
+            await _navigation.NavigateAsync(type, parameter).ConfigureAwait(true);
         }
     }
 

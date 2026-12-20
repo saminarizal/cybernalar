@@ -1,0 +1,110 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:p="using:CyberNalar.Desktop.ViewModels.Pages" xmlns:ai="using:CyberNalar.Desktop.ViewModels.Ai"
+             xmlns:c="using:CyberNalar.Desktop.Controls"
+             x:Class="CyberNalar.Desktop.Views.Pages.KnowledgeBaseView" x:DataType="p:KnowledgeBaseViewModel">
+  <!-- 17 · Basis Pengetahuan. Kartu sumber, chip umur, dan kotak pencarian mengikuti Figma. Isi kartu adalah sumber RAG
+       yang benar-benar dimuat (CWE, OWASP, NIST, CVE, GHSA, dokumen pengguna) dengan lisensinya; snapshot KEV/EPSS
+       pada mockup belum diimplementasikan. -->
+  <ScrollViewer>
+    <StackPanel Margin="{DynamicResource Pad.Page}" Spacing="16">
+      <c:PageHeader Title="Basis Pengetahuan" Subtitle="Sumber berlisensi sebagai snapshot berversi; rujukan analisis AI selalu menyebut sumber@versi">
+        <Button Classes="primary" Command="{Binding RebuildCommand}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <c:Icon Kind="layers" Width="16" Height="16" />
+            <TextBlock Text="Bangun ulang indeks" />
+          </StackPanel>
+        </Button>
+      </c:PageHeader>
+      <c:NotificationBar Tone="{Binding NetworkTone}" Message="{Binding NetworkNote}" />
+      <Border Classes="card" IsVisible="{Binding IsBusy}">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <c:Icon Kind="loader" Width="16" Height="16" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1" Margin="8,0" Classes="body-small" VerticalAlignment="Center" Text="{Binding ProgressText}" />
+          <Button Grid.Column="2" Classes="ghost" Content="Batalkan" Command="{Binding CancelCommand}" />
+        </Grid>
+      </Border>
+
+      <ItemsControl ItemsSource="{Binding Sources}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="ai:KbSourceCardViewModel">
+            <Border Classes="card" Width="260" Margin="0,0,16,16">
+              <StackPanel Spacing="8">
+                <TextBlock Classes="h3" Text="{Binding Title}" TextWrapping="Wrap" />
+                <Grid ColumnDefinitions="72,*" RowDefinitions="Auto,Auto,Auto">
+                  <TextBlock Classes="body-small muted" Text="Versi" />
+                  <TextBlock Grid.Column="1" Classes="body-small" Text="{Binding Version}" TextWrapping="Wrap" />
+                  <TextBlock Grid.Row="1" Classes="body-small muted" Text="Lisensi" Margin="0,4,0,0" />
+                  <TextBlock Grid.Row="1" Grid.Column="1" Classes="body-small" Text="{Binding License}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                  <TextBlock Grid.Row="2" Classes="body-small muted" Text="Isi" Margin="0,4,0,0" />
+                  <TextBlock Grid.Row="2" Grid.Column="1" Classes="body-small" Text="{Binding Counts}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                </Grid>
+                <c:StatusBadge Tone="{Binding AgeTone}" IconKind="clock" Text="{Binding Age}" HorizontalAlignment="Left" />
+                <TextBlock Classes="body-small muted" TextWrapping="Wrap" IsVisible="{Binding IsRecordSource}"
+                           Text="Rekaman per-ID: impor berkas JSON CVE 5 atau OSV yang Anda unduh." />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Button Classes="ghost" Content="Perbarui" IsVisible="{Binding CanUpdateOnline}" CommandParameter="{Binding}"
+                          Command="{Binding $parent[UserControl].((p:KnowledgeBaseViewModel)DataContext).UpdateSourceCommand}" />
+                  <Button Classes="ghost" Content="Impor berkas" CommandParameter="{Binding}"
+                          Command="{Binding $parent[UserControl].((p:KnowledgeBaseViewModel)DataContext).ImportSourceCommand}" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <Border Classes="card">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="h3" Text="Tambah dokumen sendiri" />
+          <TextBlock Classes="body-small muted" TextWrapping="Wrap"
+                     Text="Panduan internal, catatan kuliah, atau publikasi akademik yang boleh Anda pakai. Judul dan lisensi wajib agar rujukan dapat dipertanggungjawabkan." />
+          <Grid ColumnDefinitions="*,12,220,12,Auto">
+            <TextBox Text="{Binding DocumentTitle}" Watermark="Judul dokumen" AutomationProperties.Name="Judul dokumen" />
+            <TextBox Grid.Column="2" Text="{Binding DocumentLicense}" Watermark="Lisensi, mis. CC BY 4.0" AutomationProperties.Name="Lisensi dokumen" />
+            <Button Grid.Column="4" Command="{Binding AddDocumentCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <c:Icon Kind="upload" Width="16" Height="16" />
+                <TextBlock Text="Pilih berkas" />
+              </StackPanel>
+            </Button>
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="h3" Text="Cari di basis pengetahuan" />
+          <TextBlock Classes="body-small muted" Text="{Binding IndexInfo}" TextWrapping="Wrap" />
+          <c:FormField Label="Kata kunci" Hint="Pencarian hibrida BM25 + embedding lokal (BM25 saja bila model embedding tidak tersedia).">
+            <TextBox Text="{Binding Query}" Watermark="mis. SQL injection parameterized query" AutomationProperties.Name="Kata kunci">
+              <TextBox.KeyBindings>
+                <KeyBinding Gesture="Enter" Command="{Binding SearchCommand}" />
+              </TextBox.KeyBindings>
+            </TextBox>
+          </c:FormField>
+          <TextBlock Classes="body-small muted" Text="{Binding SearchInfo}" IsVisible="{Binding SearchInfo, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          <ItemsControl ItemsSource="{Binding Hits}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="ai:KbHitViewModel">
+                <Border Classes="subtle" Margin="0,0,0,8">
+                  <Grid ColumnDefinitions="Auto,*,Auto">
+                    <c:StatusBadge Tone="success" Text="{Binding Tag}" VerticalAlignment="Top" Margin="0,0,12,0" />
+                    <StackPanel Grid.Column="1" Spacing="4">
+                      <TextBlock Classes="body-small" Text="{Binding Title}" TextWrapping="Wrap" />
+                      <TextBlock Classes="body-small secondary" Text="{Binding Excerpt}" TextWrapping="Wrap" />
+                      <SelectableTextBlock FontFamily="{DynamicResource Font.Mono}" FontSize="12" Foreground="{DynamicResource Brush.Text.Muted}" Text="{Binding Uri}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="2" Classes="body-small muted" Text="{Binding Source}" Margin="12,0,0,0" MaxWidth="220" TextWrapping="Wrap" TextAlignment="Right" />
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

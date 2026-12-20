@@ -121,10 +121,10 @@ public class AppFlowTests
                 Assert.True(item.IsActive);
                 Assert.Single(shell.NavItems, n => n.IsActive);
             }
-            Assert.Equal(["ai", "knowledge", "remediation", "reports"], shell.NavItems.Where(n => n.IsPlanned).Select(n => n.Key));
+            Assert.Equal(["remediation", "reports"], shell.NavItems.Where(n => n.IsPlanned).Select(n => n.Key));
             Assert.True(shell.CanGoBack);
             await shell.GoBackCommand.ExecuteAsync(null);
-            Assert.IsType<EvidenceViewModel>(shell.CurrentPage);
+            Assert.IsType<KnowledgeBaseViewModel>(shell.CurrentPage);
         }
         finally
         {

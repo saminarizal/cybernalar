@@ -46,8 +46,12 @@ public sealed partial class PreferencesViewModel(
     DialogService dialogs,
     FilePickerService picker,
     UiErrorHandler errors,
-    ShellViewModel shell) : PageViewModel
+    ShellViewModel shell,
+    INavigationService navigation) : PageViewModel
 {
+    [RelayCommand]
+    private Task OpenAiModels() => navigation.NavigateAsync<AiModelSettingsViewModel>();
+
     public override string Title => "Preferensi";
     public override string NavKey => "settings";
 
