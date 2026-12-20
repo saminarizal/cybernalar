@@ -1,0 +1,21 @@
+# Manifest Kubernetes yang sengaja menyalahi praktik baik (target fixture misconfiguration).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: inventory
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: inventory
+  template:
+    metadata:
+      labels:
+        app: inventory
+    spec:
+      containers:
+        - name: inventory
+          image: inventory:latest
+          securityContext:
+            privileged: true
+            allowPrivilegeEscalation: true

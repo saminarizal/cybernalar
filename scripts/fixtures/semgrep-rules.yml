@@ -1,0 +1,54 @@
+# Aturan Semgrep lokal milik CyberNalar (bukan dari registry Semgrep) untuk fixture.
+# Ditulis sendiri agar tidak bergantung pada Semgrep Rules License v1.0.
+rules:
+  - id: cybernalar.python.sql-string-format
+    languages: [python]
+    severity: ERROR
+    message: Kueri SQL dibangun dengan pemformatan string; gunakan parameter terikat.
+    patterns:
+      - pattern-either:
+          - pattern: |
+              $Q = "..." % $X
+              ...
+              $C.execute($Q)
+          - pattern: $C.execute("..." % $X)
+    metadata:
+      cwe: ["CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')"]
+      confidence: MEDIUM
+      category: security
+  - id: cybernalar.python.subprocess-shell-true
+    languages: [python]
+    severity: ERROR
+    message: subprocess dipanggil dengan shell=True dan argumen hasil penggabungan string.
+    pattern: subprocess.$F("..." + $X, ..., shell=True, ...)
+    metadata:
+      cwe: ["CWE-78: Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection')"]
+      confidence: HIGH
+      category: security
+  - id: cybernalar.python.yaml-unsafe-load
+    languages: [python]
+    severity: WARNING
+    message: yaml.load tanpa SafeLoader dapat membuat objek sembarang.
+    pattern: yaml.load($X)
+    metadata:
+      cwe: ["CWE-502: Deserialization of Untrusted Data"]
+      confidence: HIGH
+      category: security
+  - id: cybernalar.python.eval-use
+    languages: [python]
+    severity: WARNING
+    message: eval mengeksekusi kode dinamis.
+    pattern: eval(...)
+    metadata:
+      cwe: ["CWE-95: Improper Neutralization of Directives in Dynamically Evaluated Code ('Eval Injection')"]
+      confidence: MEDIUM
+      category: security
+  - id: cybernalar.python.weak-hash-md5
+    languages: [python]
+    severity: INFO
+    message: MD5 tidak layak untuk integritas atau keamanan.
+    pattern: hashlib.md5(...)
+    metadata:
+      cwe: ["CWE-328: Use of Weak Hash"]
+      confidence: LOW
+      category: security

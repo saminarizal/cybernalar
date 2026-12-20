@@ -1,0 +1,19 @@
+{
+  "files": {
+    "bandit.json": {
+      "command": "bandit -q -r src -f json",
+      "generated_at": "2026-12-20T07:15:53Z",
+      "sha256": "7c9c77f125eacbc058f1c4be65ca679b3e1c6d5a1f8c7fcd008187bd1980e2e9",
+      "source": "tests/sample-apps/vuln-python",
+      "tool_version": "1.9.4"
+    },
+    "bandit.sarif": {
+      "command": "bandit -q -r src -f sarif",
+      "generated_at": "2026-12-20T07:15:53Z",
+      "sha256": "2a510c61b4a158aecc6e8cdc919006a8e4d1fa7040cc240d8185cc1743d97a43",
+      "source": "tests/sample-apps/vuln-python",
+      "tool_version": "1.9.4"
+    }
+  },
+  "tool": "bandit"
+}

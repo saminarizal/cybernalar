@@ -1,0 +1,19 @@
+{
+  "files": {
+    "semgrep.json": {
+      "command": "semgrep scan --metrics=off --config scripts/fixtures/semgrep-rules.yml --json src",
+      "generated_at": "2026-12-20T07:24:52Z",
+      "sha256": "41cb3d2d1dc6bad5fb66de0d829849890408290a5216bb2115105107aac8d1be",
+      "source": "tests/sample-apps/vuln-python",
+      "tool_version": "1.190.0"
+    },
+    "semgrep.sarif": {
+      "command": "semgrep scan --metrics=off --config scripts/fixtures/semgrep-rules.yml --sarif src",
+      "generated_at": "2026-12-20T07:24:53Z",
+      "sha256": "8f0a2f9cc411cd85c9d0d1c7a88c9229e017215c30628d30bfcafa4c6a038367",
+      "source": "tests/sample-apps/vuln-python",
+      "tool_version": "1.190.0"
+    }
+  },
+  "tool": "semgrep"
+}

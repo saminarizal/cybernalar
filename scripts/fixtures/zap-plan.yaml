@@ -1,0 +1,19 @@
+# Rencana Automation Framework ZAP untuk fixture: spider + passive scan SAJA.
+# Tidak ada job activeScan. Konteks dibatasi ke server uji di 127.0.0.1.
+env:
+  contexts:
+    - name: vuln-python
+      urls: ["http://127.0.0.1:__PORT__/"]
+      includePaths: ["http://127\\.0\\.0\\.1:__PORT__/.*"]
+  parameters:
+    failOnError: true
+    progressToStdout: true
+jobs:
+  - type: spider
+    parameters: {context: vuln-python, maxDuration: 1, maxDepth: 3}
+  - type: passiveScan-wait
+    parameters: {maxDuration: 2}
+  - type: report
+    parameters: {template: traditional-json, reportDir: /zap/wrk, reportFile: zap.json}
+  - type: report
+    parameters: {template: sarif-json, reportDir: /zap/wrk, reportFile: zap.sarif.json}
