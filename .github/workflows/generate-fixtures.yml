@@ -17,7 +17,7 @@ permissions:
 env:
   TRIVY_VERSION: v0.77.0
   OSV_SCANNER_VERSION: v2.8.0
-  ZAP_IMAGE: ghcr.io/zaproxy/zaproxy:2.17.1
+  ZAP_IMAGE: ghcr.io/zaproxy/zaproxy@sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c # 2.17.1
 
 jobs:
   fixtures:
@@ -35,7 +35,9 @@ jobs:
       # dipaksa-ulang (pola insiden trivy v0.69.4, Maret 2026) tidak mengubah isi modul.
       - name: Install Trivy and OSV-Scanner from source
         run: |
-          go install "github.com/aquasecurity/trivy/cmd/trivy@${TRIVY_VERSION}"
+          # ldflags sama dengan .goreleaser.yaml Trivy agar `trivy --version` melaporkan versi tag.
+          go install -ldflags "-X github.com/aquasecurity/trivy/pkg/version/app.ver=${TRIVY_VERSION#v}" \
+            "github.com/aquasecurity/trivy/cmd/trivy@${TRIVY_VERSION}"
           go install "github.com/google/osv-scanner/v2/cmd/osv-scanner@${OSV_SCANNER_VERSION}"
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
       - name: Tool versions

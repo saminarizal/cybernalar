@@ -21,9 +21,18 @@ def test_capabilities_endpoint_reports_planned_modules_honestly(tmp_path: Path) 
     )
     body = client.get("/v1/capabilities", headers={"Authorization": f"Bearer {token}"}).json()
     by_id = {c["id"]: c for c in body["capabilities"]}
-    # Phase 1: hanya engine inti yang tersedia; sisanya direncanakan.
-    assert by_id["engine.core"]["status"] == "available"
-    assert all(c["status"] == "planned" for k, c in by_id.items() if k != "engine.core")
+    available = {k for k, c in by_id.items() if c["status"] == "available"}
+    assert available == {
+        "engine.core",
+        "import.sarif",
+        "import.tools",
+        "correlate",
+        "tools.detect",
+        "validation",
+    }
+    # Modul yang belum dibangun tetap dilaporkan "planned", tidak pernah sebagai tersedia.
+    for planned in ("import.gitleaks", "enrich", "prioritize", "hypothesis.xaivd", "lab", "report"):
+        assert by_id[planned]["status"] == "planned"
 
 
 def test_capability_ids_are_unique_and_phases_are_ordered() -> None:

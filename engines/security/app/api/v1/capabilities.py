@@ -29,14 +29,32 @@ CAPABILITIES: tuple[Capability, ...] = (
         id="engine.core", title="Engine lokal (loopback + token + watchdog)", status="available", phase=1
     ),
     Capability(id="engagement", title="Penugasan dan catatan otorisasi", status="planned", phase=2),
-    Capability(id="import.sarif", title="Impor SARIF 2.1.0", status="planned", phase=2),
+    Capability(
+        id="import.sarif",
+        title="Impor SARIF 2.1.0 (generik L1, berprofil L2)",
+        status="available",
+        phase=2,
+    ),
     Capability(
         id="import.tools",
-        title="Adaptor Semgrep/Opengrep, Bandit, Trivy, Gitleaks, ZAP",
-        status="planned",
+        title="Adaptor JSON asli Semgrep/Opengrep, Bandit, Trivy, OSV-Scanner, ZAP (L3)",
+        status="available",
         phase=3,
     ),
-    Capability(id="correlate", title="Deduplikasi dan korelasi lintas alat", status="planned", phase=3),
+    Capability(id="import.gitleaks", title="Adaptor Gitleaks JSON", status="planned", phase=3),
+    Capability(
+        id="correlate",
+        title="Normalisasi, fingerprint, dan korelasi lintas format/alat",
+        status="available",
+        phase=3,
+        note="Deduplikasi lintas impor dilakukan aplikasi desktop berdasarkan fingerprint.",
+    ),
+    Capability(
+        id="tools.detect",
+        title="Deteksi alat terpasang (hanya baca, tanpa pemindaian)",
+        status="available",
+        phase=3,
+    ),
     Capability(id="enrich", title="Pengayaan luring CWE, KEV, EPSS", status="planned", phase=4),
     Capability(id="prioritize", title="Prioritas transparan (prio-v1)", status="planned", phase=4),
     Capability(
@@ -46,7 +64,13 @@ CAPABILITIES: tuple[Capability, ...] = (
         phase=5,
         note="Menunggu spesifikasi model XAI-VD (D3).",
     ),
-    Capability(id="validation", title="Validasi manusia + audit log", status="planned", phase=5),
+    Capability(
+        id="validation",
+        title="Validasi manusia + audit log",
+        status="available",
+        phase=5,
+        note="Diimplementasikan di aplikasi desktop (penulis tunggal database).",
+    ),
     Capability(id="lab", title="Lab riset dan eksperimen", status="planned", phase=6),
     Capability(id="report", title="Laporan PDF/HTML/JSON + ekspor SARIF", status="planned", phase=7),
 )

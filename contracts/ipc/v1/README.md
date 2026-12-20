@@ -10,6 +10,9 @@ Sumber kebenaran: `ipc-v1.schema.json` (JSON Schema 2020-12). Keputusan: ADR-001
 | GET | `/v1/jobs/{job_id}` | `jobStatus` |
 | GET | `/v1/jobs/{job_id}/events` | SSE, setiap event satu `jobStatus` |
 | POST | `/v1/jobs/{job_id}/cancel` | `jobStatus` |
+| PUT | `/v1/workspace` (1.1) | `workspaceRequest` → `{configured}` |
+| DELETE | `/v1/workspace` (1.1) | `{configured: false}` |
+| GET | `/v1/tools[?probe_versions=true]` (1.1) | `toolInventory` |
 
 Hasil per jenis job: `import.parse` → `importParseResult`, `ai.analyze` → `aiAnalyzeResult`, `ai.narrate` → `aiNarrateResult`, `kb.index` → `{indexed, skipped}` (skema menyusul di 1.1). Error: `problem` (RFC 9457).
 
@@ -20,4 +23,6 @@ Aturan yang tidak dapat diungkapkan di JSON Schema dan ditegakkan di kode kedua 
 - header `X-CN-Provider-Credential` tidak dicatat, tidak disimpan, dan dibuang setelah panggilan;
 - engine tidak membuka koneksi ke host selain `provider.base_url` dari permintaan narasi.
 
-Uji: `python contracts/ipc/v1/test_contracts.py`.
+Versi 1.1 (aditif, 2026-12-20): format `semgrep-json` dan `bandit-json`; field normalisasi pada `rawResult` dan `candidateFinding` (paket, web, keyakinan alat, status alat); `path_bases`; aturan korelasi `package_vuln` dan `alert_instance`; kode problem `not_implemented`, `workspace_not_set`, `conflict`, `not_found`. Engine 0.2.0 melayani 1.0 dan 1.1 (`contract_versions` pada handshake). Hanya `import.parse` yang diimplementasikan; jenis job lain dijawab 501 `not_implemented`.
+
+Uji: `python contracts/ipc/v1/test_contracts.py`. Keluaran importer nyata juga divalidasi terhadap skema ini di `engines/security/tests/test_jobs_api.py`.

@@ -1,0 +1,145 @@
+"""API job (kontrak IPC v1.1): POST /v1/jobs, GET /v1/jobs/{id}, SSE events, cancel."""
+
+from __future__ import annotations
+
+import asyncio
+import json
+from collections.abc import AsyncIterator
+from typing import Annotated, Any, Literal
+
+from fastapi import APIRouter, Request
+from fastapi.responses import JSONResponse, Response, StreamingResponse
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
+
+from app.core.problems import ProblemCode, ProblemError, problem_response
+from app.importers.base import canonical_json, sha256_hex
+from app.jobs.import_job import run_import
+from app.jobs.store import TERMINAL, JobContext, JobStore
+
+router = APIRouter(prefix="/v1", tags=["jobs"])
+
+SUPPORTED_CONTRACTS = ("1.0", "1.1")
+UUID = r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+SHA256 = r"^[0-9a-f]{64}$"
+
+
+class _Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+
+class ImportLimits(_Strict):
+    max_bytes: Annotated[int, Field(ge=1, le=1_073_741_824)]
+    max_results: Annotated[int, Field(ge=1, le=1_000_000)]
+    max_json_depth: Annotated[int, Field(ge=8, le=256)]
+
+
+class ImportParsePayload(_Strict):
+    source_path: Annotated[str, Field(min_length=1, max_length=512)]
+    sha256: Annotated[str, Field(pattern=SHA256)]
+    expected_format: Literal[
+        "auto", "sarif-2.1.0", "semgrep-json", "bandit-json", "zap-json", "trivy-json", "osv-json"
+    ] = "auto"
+    limits: ImportLimits
+    path_bases: Annotated[
+        list[Annotated[str, Field(min_length=1, max_length=1024)]], Field(max_length=8)
+    ] = []
+
+
+class JobRequest(_Strict):
+    contract: Annotated[str, Field(pattern=r"^1\.[0-9]+$")]
+    job_id: Annotated[str, Field(pattern=UUID)]
+    kind: Literal["import.parse", "ai.analyze", "ai.narrate", "kb.index"]
+    payload: dict[str, Any]
+
+
+def _store(request: Request) -> JobStore:
+    store: JobStore = request.app.state.jobs
+    return store
+
+
+def _problem(exc: ProblemError) -> JSONResponse:
+    return problem_response(exc.code, exc.status, exc.detail)
+
+
+@router.post("/jobs", status_code=202)
+async def submit_job(request: Request) -> Response:
+    try:
+        body = await request.json()
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return problem_response(ProblemCode.VALIDATION_FAILED, 400, "Body bukan JSON yang valid.")
+    try:
+        req = JobRequest.model_validate(body)
+    except ValidationError as exc:
+        return problem_response(ProblemCode.VALIDATION_FAILED, 400, _first_error(exc))
+    if req.contract not in SUPPORTED_CONTRACTS:
+        return problem_response(
+            ProblemCode.CONTRACT_UNSUPPORTED, 400, f"Didukung: {', '.join(SUPPORTED_CONTRACTS)}."
+        )
+    if req.kind != "import.parse":
+        return problem_response(
+            ProblemCode.NOT_IMPLEMENTED, 501, f"Job {req.kind} belum tersedia di engine versi ini."
+        )
+    try:
+        payload = ImportParsePayload.model_validate(req.payload)
+    except ValidationError as exc:
+        return problem_response(ProblemCode.VALIDATION_FAILED, 400, _first_error(exc, "/payload"))
+
+    workspace = request.app.state.workspace
+    data = payload.model_dump()
+
+    def worker(ctx: JobContext) -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
+        return run_import(ctx, workspace, data)
+
+    try:
+        job, created = _store(request).submit(req.job_id, req.kind, sha256_hex(canonical_json(body)), worker)
+    except ProblemError as exc:
+        return _problem(exc)
+    return JSONResponse(status_code=202 if created else 200, content=job.snapshot())
+
+
+@router.get("/jobs/{job_id}")
+async def get_job(job_id: str, request: Request) -> Response:
+    try:
+        return JSONResponse(_store(request).get(job_id).snapshot())
+    except ProblemError as exc:
+        return _problem(exc)
+
+
+@router.post("/jobs/{job_id}/cancel")
+async def cancel_job(job_id: str, request: Request) -> Response:
+    try:
+        return JSONResponse(_store(request).cancel(job_id).snapshot())
+    except ProblemError as exc:
+        return _problem(exc)
+
+
+@router.get("/jobs/{job_id}/events")
+async def job_events(job_id: str, request: Request) -> Response:
+    store = _store(request)
+    try:
+        job = store.get(job_id)
+    except ProblemError as exc:
+        return _problem(exc)
+
+    async def stream() -> AsyncIterator[bytes]:
+        version = -1
+        while True:
+            if job.version != version:
+                version = job.version
+                snap = job.snapshot()
+                # Event SSE membawa status ringkas; hasil lengkap diambil lewat GET agar event tetap kecil.
+                snap.pop("result", None)
+                yield f"data: {json.dumps(snap, ensure_ascii=False)}\n\n".encode()
+                if job.status in TERMINAL:
+                    return
+            if await request.is_disconnected():
+                return
+            await asyncio.to_thread(store.wait_change, job, version, 1.0)
+
+    return StreamingResponse(stream(), media_type="text/event-stream", headers={"Cache-Control": "no-store"})
+
+
+def _first_error(exc: ValidationError, prefix: str = "") -> str:
+    err = exc.errors()[0]
+    loc = "/".join(str(p) for p in err.get("loc", ()))
+    return f"{prefix}/{loc}: {err.get('msg', 'tidak valid')}"[:500]

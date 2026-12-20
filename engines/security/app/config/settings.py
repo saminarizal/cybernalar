@@ -17,3 +17,7 @@ class EngineSettings(BaseSettings):
     parent_pid: int | None = None
     log_level: str = "info"
     watchdog_interval_s: float = Field(default=1.0, gt=0, le=10)
+    # Akar workspace aktif; dapat juga ditetapkan lewat PUT /v1/workspace saat workspace dibuka.
+    workspace_root: Path | None = None
+    # Batas waktu parsing per berkas impor (docs/04 §5).
+    import_timeout_s: float = Field(default=120.0, gt=0, le=3600)

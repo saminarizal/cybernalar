@@ -21,7 +21,7 @@ from pathlib import Path
 
 import uvicorn
 
-from app import __version__
+from app import CONTRACT_VERSIONS, __version__
 from app.application import create_app
 from app.config.settings import LOOPBACK_HOST, EngineSettings
 from app.core.security import new_session_token
@@ -40,7 +40,14 @@ def _bind_loopback() -> socket.socket:
 
 def handshake_line(port: int, token: str) -> str:
     return json.dumps(
-        {"cybernalar_engine": "ready", "port": port, "token": token, "version": __version__, "api": "v1"},
+        {
+            "cybernalar_engine": "ready",
+            "port": port,
+            "token": token,
+            "version": __version__,
+            "api": "v1",
+            "contract_versions": list(CONTRACT_VERSIONS),
+        },
         separators=(",", ":"),
     )
 
@@ -50,12 +57,15 @@ def parse_args(argv: list[str] | None = None) -> EngineSettings:
     p.add_argument("--data-dir", type=Path, required=False)
     p.add_argument("--parent-pid", type=int, required=False)
     p.add_argument("--log-level", default="info")
+    p.add_argument("--workspace-root", type=Path, required=False)
     a = p.parse_args(argv)
     kwargs: dict[str, object] = {"log_level": a.log_level}
     if a.data_dir is not None:
         kwargs["data_dir"] = a.data_dir
     if a.parent_pid is not None:
         kwargs["parent_pid"] = a.parent_pid
+    if a.workspace_root is not None:
+        kwargs["workspace_root"] = a.workspace_root
     return EngineSettings(**kwargs)  # type: ignore[arg-type]
 
 

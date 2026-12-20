@@ -1,0 +1,19 @@
+{
+  "files": {
+    "trivy-fs.json": {
+      "command": "trivy fs --scanners vuln,misconfig,secret --format json .",
+      "generated_at": "2026-12-20T07:32:22Z",
+      "sha256": "daa8918edcad9348b169e55fa207f4050a632cdbdb37b247f832cc4d34f182c2",
+      "source": "tests/sample-apps/vuln-python",
+      "tool_version": "dev"
+    },
+    "trivy-fs.sarif": {
+      "command": "trivy fs --scanners vuln,misconfig,secret --format sarif .",
+      "generated_at": "2026-12-20T07:32:23Z",
+      "sha256": "83f5181e502591606b5b1b7aaaed41cba5f75f8d977b139df322cfd8dae801ea",
+      "source": "tests/sample-apps/vuln-python",
+      "tool_version": "dev"
+    }
+  },
+  "tool": "trivy"
+}

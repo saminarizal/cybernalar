@@ -8,9 +8,11 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from app import __version__
-from app.api.v1 import capabilities, system
+from app.api.v1 import capabilities, jobs, system, tools, workspace
 from app.config.settings import EngineSettings
 from app.core.security import LocalAuthMiddleware
+from app.core.workspace import Workspace
+from app.jobs.store import JobStore
 
 
 def create_app(
@@ -26,6 +28,7 @@ def create_app(
         if on_ready is not None:
             on_ready()
         yield
+        app.state.jobs.shutdown()
 
     app = FastAPI(
         title="CyberNalar AI Engine",
@@ -38,7 +41,12 @@ def create_app(
     )
     app.state.settings = settings
     app.state.request_shutdown = request_shutdown or (lambda: None)
+    app.state.workspace = Workspace(settings.workspace_root)
+    app.state.jobs = JobStore(timeout_s=settings.import_timeout_s)
     app.add_middleware(LocalAuthMiddleware, token=token, allowed_hosts=allowed_hosts)
     app.include_router(system.router)
     app.include_router(capabilities.router)
+    app.include_router(workspace.router)
+    app.include_router(jobs.router)
+    app.include_router(tools.router)
     return app

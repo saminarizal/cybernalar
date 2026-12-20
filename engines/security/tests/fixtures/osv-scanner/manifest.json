@@ -1,0 +1,19 @@
+{
+  "files": {
+    "osv.json": {
+      "command": "osv-scanner scan source --format json -r .",
+      "generated_at": "2026-12-20T07:32:25Z",
+      "sha256": "418979db54224f7188d5165e2c04021553a265fc0c8881437c48d2052bf6c5ee",
+      "source": "tests/sample-apps/vuln-python",
+      "tool_version": "2.8.0"
+    },
+    "osv.sarif": {
+      "command": "osv-scanner scan source --format sarif -r .",
+      "generated_at": "2026-12-20T07:32:26Z",
+      "sha256": "2a63c0c41f9b073bfa38e61806c68ff0e8c98a2e8322bbb593f6f7cd65f3559d",
+      "source": "tests/sample-apps/vuln-python",
+      "tool_version": "2.8.0"
+    }
+  },
+  "tool": "osv-scanner"
+}

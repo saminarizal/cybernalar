@@ -1,6 +1,6 @@
 [project]
 name = "cybernalar-engine"
-version = "0.1.0"
+version = "0.2.0"
 description = "CyberNalar local AI Engine (import, korelasi, pengayaan, XAI-VD, Lab)"
 readme = "README.md"
 license = "Apache-2.0"
@@ -24,6 +24,8 @@ dev = [
     "mypy>=1.13",
     "pip-audit>=2.7",
     "types-psutil",
+    "jsonschema>=4.23",
+    "types-jsonschema",
 ]
 
 [build-system]

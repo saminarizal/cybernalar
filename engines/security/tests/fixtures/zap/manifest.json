@@ -1,0 +1,19 @@
+{
+  "files": {
+    "zap.json": {
+      "command": "zap.sh -cmd -autorun scripts/fixtures/zap-plan.yaml (traditional-json)",
+      "generated_at": "2026-12-20T07:32:59Z",
+      "sha256": "0aa160a96212c79bdcca096197a414032de9e295b74a0035fc7828839d0ff154",
+      "source": "tests/sample-apps/vuln-python",
+      "tool_version": "2.17.1"
+    },
+    "zap.sarif": {
+      "command": "zap.sh -cmd -autorun scripts/fixtures/zap-plan.yaml (sarif-json)",
+      "generated_at": "2026-12-20T07:32:59Z",
+      "sha256": "027b017a89e7168097a94b104744cab4693c76726ce071f0b6da38b4cf28941a",
+      "source": "tests/sample-apps/vuln-python",
+      "tool_version": "2.17.1"
+    }
+  },
+  "tool": "zap"
+}
