@@ -1,5 +1,5 @@
 # ADR-0014 — Indeks vektor: Chroma tertanam di engine, sebagai indeks turunan
-- **Status:** Accepted (2026-12-20)
+- **Status:** Superseded oleh ADR-0020 (2026-12-20)
 - **Konteks:** Basis pengetahuan lokal (CWE, panduan remediasi, temuan yang sudah divalidasi) perlu pencarian semantik. Kandidat yang dievaluasi: ChromaDB, Qdrant, sqlite-vec. Fakta: Chroma `PersistentClient` berjalan di dalam proses tanpa server tetapi tidak aman untuk banyak proses penulis; mode lokal Qdrant ditujukan untuk pengembangan dan produksi memerlukan server; sqlite-vec belum v1.
 - **Keputusan:** Engine Python memiliki satu `PersistentClient` Chroma di `workspace/kb/`, satu-satunya penulis. Indeks bersifat **turunan**: dapat dihapus dan dibangun ulang dari SQLite dan snapshot intel (job `kb.index`). Hasil pencarian semantik hanya menjadi kandidat korelasi atau konteks narasi; tidak pernah menjadi bukti. Antarmuka `VectorIndex` di engine memungkinkan penggantian ke sqlite-vec setelah stabil.
 - **Alternatif:** Qdrant server (ditolak: proses dan port tambahan yang harus diamankan); Qdrant mode lokal (ditolak untuk produksi sesuai dokumentasinya); sqlite-vec (ditunda: pre-v1).

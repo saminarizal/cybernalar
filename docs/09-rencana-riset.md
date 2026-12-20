@@ -1,6 +1,6 @@
 # 09 — Rencana Riset (Tesis XAI-VD)
 
-> Status: Draft Phase 0 · **pertanyaan penelitian menunggu konfirmasi pembimbing (D11)** · tidak ada metrik yang diklaim di dokumen ini
+> Status: Draft Phase 0, diperbarui 2026-12-20 · **pertanyaan penelitian tetap menunggu konfirmasi pembimbing (D11)** · tidak ada metrik yang diklaim di dokumen ini. Keputusan pengguna 2026-12-20: kondisi A–D menjadi inti riset, XAI-VD menjadi pelengkap; dataset awal benchmark publik; Ollama lokal di CI ditambah skrip untuk laptop, 9Router opsional; TOPSIS kandidat dengan prio-v1 sebagai baseline.
 
 ## 1. Posisi CyberNalar dalam tesis
 CyberNalar adalah **artefak aplikasi** tesis XAI-VD: tempat model XAI-VD (SHAP/LIME) dipakai pada temuan nyata dari alat SAST, dievaluasi terhadap baseline, dan diuji kegunaannya bagi analis.
@@ -29,13 +29,22 @@ CyberNalar adalah **artefak aplikasi** tesis XAI-VD: tempat model XAI-VD (SHAP/L
 | N3 | Abstain terkalibrasi | Apakah abstain menurunkan kesalahan berisiko (menolak TP) dengan biaya cakupan yang wajar? |
 | N4 | Studi pengguna kecil | Apakah penjelasan membantu analis memvalidasi lebih akurat/cepat? (perlu etika & peserta) |
 
-Usulan inti: **N1 + N2**, N3 pelengkap, N4 opsional sesuai waktu.
+Usulan Phase 0 adalah N1 + N2. Per 2026-12-20 fokus diubah:
+
+| ID | Kontribusi | Pertanyaan | Status |
+|---|---|---|---|
+| R1 | Analisis LLM lokal berbasis bukti untuk triase temuan SAST (B vs A) | Berapa FP tersaring dan TP yang hilang dibanding temuan alat apa adanya? | Kerangka dan alur CI ada ([16](16-kerangka-eksperimen.md)) |
+| R2 | Tambahan RAG dengan rujukan berversi (C vs B) | Apakah rujukan mengubah mutu triase dan grounding penjelasan? | Idem |
+| R3 | Prioritas kontekstual TOPSIS (D vs C dan baseline) | Apakah urutan TOPSIS menaikkan temuan nyata lebih awal dibanding severity alat dan prio-v1, dan seberapa stabil? | Idem; kekritisan aset perlu data proyek nyata |
+| R4 | XAI-VD (N1/N2) sebagai pelengkap | Bagaimana klasifikator kecil yang dapat dijelaskan dibanding analisis LLM? | Menunggu D3 |
+
+N3 (abstain) diwakili hipotesis `insufficient_evidence` dan metrik cakupan keputusan tegas; N4 (studi pengguna) tetap opsional.
 
 ## 4. Dataset kandidat (diverifikasi lebih lanjut di Phase 1)
 | Dataset | Ground truth | Catatan |
 |---|---|---|
 | OWASP Benchmark Java v1.2 | `expectedresults-1.2.csv`, ±2.740 kasus, label benar/palsu per CWE | Sintetis; dipakai luas sehingga perbandingan mudah |
-| OWASP Benchmark Python | Rilis awal v0.1; status v1.0 belum dicek ❓ | Relevan bila XAI-VD mendukung Python |
+| OWASP Benchmark Python | v0.1, 1.230 kasus (467 rentan, 763 aman), 14 CWE; dipakai di [16](16-kerangka-eksperimen.md) | Dipin ke commit; GPL-3.0, diunduh saat eksekusi |
 | NIST Juliet (SARD) | Kasus CWE tunggal C/C++/Java | Sintetis |
 | Data tesis XAI-VD | Tergantung D3 | — |
 | Proyek nyata + anotasi manual | Dibuat sendiri | Validitas eksternal; butuh 2 anotator |
@@ -43,6 +52,7 @@ Usulan inti: **N1 + N2**, N3 pelengkap, N4 opsional sesuai waktu.
 Alur pembuatan data: jalankan beberapa SAST (di luar CyberNalar, versi di-pin) → SARIF → impor → cocokkan dengan ground truth → label TP/FP per temuan.
 
 ## 5. Metrik
+Definisi operasional dan uji untuk kondisi A–D ada di [16](16-kerangka-eksperimen.md) §5. Daftar Phase 0:
 Precision, recall, F1, MCC, FPR, *FP filtered at 100% TP retained* (bila relevan), AUROC, ECE (kalibrasi), coverage vs risk (abstain), waktu inferensi dan RAM di T470, metrik faithfulness/stabilitas penjelasan. Uji signifikansi berpasangan (McNemar / bootstrap CI).
 
 ## 6. Reproduksibilitas

@@ -1,4 +1,4 @@
-"""Kriteria prioritas tanpa tumpang tindih (docs/16 §2).
+"""Kriteria prioritas tanpa tumpang tindih (docs/06 §2).
 
 Kandidat dari permintaan riset digabung agar tidak dihitung dua kali:
 - C1 technical_severity   = severity teknis; CVSS dari CNA bila ada, jika tidak severity alat dipetakan

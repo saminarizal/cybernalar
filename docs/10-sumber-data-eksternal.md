@@ -22,7 +22,20 @@ NIST beralih ke enrichment berbasis risiko: CVE dengan tanggal terbit NVD sebelu
 - Pengguna memilih "Perbarui data intel" → unduh berkas lengkap → verifikasi → simpan dengan tanggal.
 - Installer menyertakan snapshot awal bertanggal; UI selalu menampilkan umur data.
 
-## 5. Referensi
+## 5. Sumber basis pengetahuan RAG (diverifikasi 2026-12-20)
+| Sumber | Lisensi | Akses | Catatan |
+|---|---|---|---|
+| MITRE CWE | CWE Terms of Use (salinan wajib memuat penanda hak cipta MITRE) | zip XML resmi `cwe.mitre.org/data/xml/cwec_latest.xml.zip` | Nama lisensi beserta kewajibannya ikut tersimpan pada setiap rujukan |
+| OWASP Cheat Sheet Series | CC BY-SA 4.0 | repositori `OWASP/CheatSheetSeries` (commit dicatat) | Atribusi dan URI halaman per rujukan |
+| OWASP Top 10:2025 | CC BY-SA 4.0 | repositori `OWASP/Top10` (commit dicatat) | — |
+| NIST SP 800-218 (SSDF 1.1) | Karya pegawai pemerintah AS, tidak dilindungi hak cipta di AS (17 U.S.C. §105); dapat dilindungi di negara lain | PDF resmi `nvlpubs.nist.gov` | — |
+| CVE Records (CVE JSON 5) | CVE Terms of Use | per-ID dari `CVEProject/cvelistV5` atau berkas | Tidak diunduh massal |
+| GitHub Advisory Database (format OSV) | CC BY 4.0 | per-ID via OSV atau berkas | — |
+| Dokumen pengguna | diisi pengguna (wajib) | berkas lokal | Pengguna bertanggung jawab atas haknya |
+
+Sumber tanpa lisensi yang jelas tidak dimasukkan ke registri. CISA KEV dan FIRST EPSS (§1) belum dimuat sebagai snapshot.
+
+## 6. Referensi
 - CISA KEV: https://www.cisa.gov/known-exploited-vulnerabilities-catalog · https://github.com/cisagov/kev-data
 - FIRST EPSS: https://www.first.org/epss/ · https://api.first.org/epss
 - EPSS v5: https://research.empiricalsecurity.com/research/epss-v5-is-here

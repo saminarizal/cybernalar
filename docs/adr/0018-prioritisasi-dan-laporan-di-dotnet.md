@@ -1,4 +1,4 @@
 # ADR-0018 — Prioritisasi risiko dan pembuatan laporan di .NET, deterministik
-- **Status:** Accepted (2026-12-20). Melengkapi ADR-0007.
+- **Status:** Accepted (2026-12-20). Melengkapi ADR-0007. Bagian prioritisasi direvisi oleh ADR-0022 (perhitungan di engine); bagian laporan tetap berlaku.
 - **Keputusan:** Risk Prioritization Engine dan Reporting Engine adalah kode C#, bukan engine Python: rumus `prio-v1` murni di Domain, orkestrasi di Application, renderer laporan di Infrastructure. Skor `prio-v1` dihitung dari keputusan validasi terkonfirmasi, severity, KEV/EPSS dari snapshot tertentu, dan kekritisan aset; setiap komponen disimpan di `risk_scores.components_json` bersama versi rumus dan snapshot. Laporan dibuat dari data beku (`report_items`) dan hash isi disimpan. Hipotesis AI hanya masuk bagian laporan berlabel hipotesis; temuan belum tervalidasi tidak pernah masuk bagian "terverifikasi". Pustaka PDF dipilih setelah tinjauan lisensi (keputusan terbuka).
 - **Konsekuensi:** (+) hasil dapat direproduksi dan diuji tanpa engine Python; engine tetap fokus pada parsing dan AI. (−) logika domain tidak dapat dipakai ulang langsung dari Python.

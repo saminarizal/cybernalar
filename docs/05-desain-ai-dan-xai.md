@@ -1,12 +1,12 @@
 # 05 — Desain AI dan Explainable AI (XAI-VD)
 
-> Status: Draft Phase 0 · detail model menunggu keputusan **D3** (spesifikasi model XAI-VD Anda)
+> Status: Draft Phase 0, diperbarui 2026-12-20. Komponen yang sudah dibangun adalah **analisis LLM berbasis bukti, basis pengetahuan RAG, dan prioritas kontekstual** ([15](15-ai-intelligence-engine.md), ADR-0020–0022); keempat kondisi A–D menjadi inti riset ([16](16-kerangka-eksperimen.md)). Klasifikator XAI-VD (SHAP/LIME) di §2–§4 tetap direncanakan sebagai pelengkap dan menunggu keputusan **D3**.
 
 ## 1. Peran AI di CyberNalar
 AI **mengajukan**, manusia **memutuskan**. AI dipakai untuk tiga hal saja:
 1. **Hipotesis triase**: apakah temuan alat kemungkinan positif benar atau palsu.
 2. **Penjelasan**: fitur/token apa yang mendorong hipotesis tersebut (SHAP/LIME).
-3. **Narasi opsional** (*Should*): ringkasan berbahasa alami dari LLM lokal, **hanya** menyusun ulang bukti dan atribusi yang sudah ada; tidak pernah menentukan label (ADR-0006).
+3. **Analisis berbasis bukti** (ADR-0021, merevisi ADR-0006): LLM menghasilkan hipotesis beserta bukti teramati, inferensi, rujukan, informasi yang hilang, dan keterbatasan; kutipan diperiksa engine dan hipotesis tanpa dasar bukti tidak diberi label. Hipotesis tidak pernah mengubah status validasi.
 
 ## 2. Integrasi model XAI-VD
 Model tesis Anda menjadi plug-in `xaivd`:
@@ -40,10 +40,11 @@ Finding → ambil konteks kode (lokal) → ekstraksi fitur → model XAI-VD
 | B1 | Aturan heuristik (mis. sanitizer dikenal, path uji) | Transparan penuh |
 | B2 | ML klasik + SHAP (fitur metadata) | Pembanding ringan |
 | M1 | XAI-VD + SHAP/LIME | Metode utama |
-| L1 | LLM-judge lokal (Ollama) | Pembanding biaya–akurasi–privasi; hanya di Lab |
-| L2 | LLM-judge via 9Router milik Anda | Opsional, perlu persetujuan pembimbing; data hanya dari dataset publik |
+| L1 | Analisis LLM lokal (Ollama), tanpa RAG = kondisi B | Diimplementasikan; lihat [16](16-kerangka-eksperimen.md) |
+| L1+RAG | Analisis LLM lokal dengan rujukan = kondisi C | Diimplementasikan |
+| L2 | Sama dengan L1/L1+RAG via 9Router milik Anda | Opsional; data hanya dari dataset publik |
 
 ## 6. Yang tidak dilakukan AI
 - Tidak menghasilkan exploit atau payload uji.
 - Tidak mengubah status validasi.
-- Tidak mengirim kode keluar perangkat di mode produk (L2 hanya di Lab dengan dataset publik).
+- Tidak mengirim data keluar perangkat tanpa persetujuan proyek yang berlaku, profil redaksi, dan mode luring nonaktif (ADR-0013); kredensial tidak pernah disimpan plaintext.
