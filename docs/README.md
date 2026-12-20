@@ -18,7 +18,9 @@
 | 11 | [Risiko](11-risiko.md) |
 | 12 | [Roadmap dan checklist](12-roadmap-dan-checklist.md) |
 | 13 | [Keputusan terbuka D1–D12](13-keputusan-terbuka.md) |
+| 14 | [Integrasi alat keamanan dan mesin asesmen](14-integrasi-alat-keamanan.md) |
 | P1 | [Laporan Phase 1](phase1-report.md) |
-| ADR | [0001](adr/0001-stack-sama-dengan-citenalar.md) · [0002](adr/0002-hanya-impor-tanpa-pemindaian.md) · [0003](adr/0003-sarif-sebagai-format-kanonik.md) · [0004](adr/0004-pemisahan-terverifikasi-dan-hipotesis.md) · [0005](adr/0005-local-first-dan-snapshot-intel.md) · [0006](adr/0006-penjelasan-wajib-llm-hanya-narasi.md) · [0007](adr/0007-skor-prioritas-transparan.md) · [0008](adr/0008-platform-yang-didukung.md) · [0009](adr/0009-masukan-tidak-tepercaya-dan-supply-chain.md) · [0010](adr/0010-ipc-engine-loopback-token.md) |
+| SE | [Laporan mesin asesmen keamanan](security-engine-report.md) |
+| ADR | [0001](adr/0001-stack-sama-dengan-citenalar.md) · [0002](adr/0002-hanya-impor-tanpa-pemindaian.md) · [0003](adr/0003-sarif-sebagai-format-kanonik.md) · [0004](adr/0004-pemisahan-terverifikasi-dan-hipotesis.md) · [0005](adr/0005-local-first-dan-snapshot-intel.md) · [0006](adr/0006-penjelasan-wajib-llm-hanya-narasi.md) · [0007](adr/0007-skor-prioritas-transparan.md) · [0008](adr/0008-platform-yang-didukung.md) · [0009](adr/0009-masukan-tidak-tepercaya-dan-supply-chain.md) · [0010](adr/0010-ipc-engine-loopback-token.md) · [0019](adr/0019-mesin-asesmen-adaptor-impor.md) |
 
 Konvensi: ❓ = fakta belum diverifikasi; ⏳ = menunggu keputusan; "Direncanakan" = fitur belum dibangun.
