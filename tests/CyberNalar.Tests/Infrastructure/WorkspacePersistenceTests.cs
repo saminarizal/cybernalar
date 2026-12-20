@@ -83,7 +83,7 @@ public class ProjectPersistenceTests
             new CreateProjectCommand("Portal", "Biro TI", null, "Kepala", today, today.AddDays(5), [AssessmentType.Dast], null, true,
                 new InitialAsset(AssetType.WebApplication, "portal", "staging.example.ac.id"))));
         Assert.Equal(0, await TestSeed.ScalarAsync(ws, "SELECT count(*) FROM projects"));
-        Assert.Equal(0, await TestSeed.ScalarAsync(ws, "SELECT count(*) FROM assessment_authorizations"));
+        Assert.Equal(0, await TestSeed.ScalarAsync(ws, "SELECT count(*) FROM authorizations"));
     }
 
     [Fact]
