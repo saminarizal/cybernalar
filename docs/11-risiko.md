@@ -5,8 +5,8 @@
 ## 1. Teknis
 | ID | Risiko | P | D | Mitigasi |
 |---|---|---|---|---|
-| T1 | .NET MAUI 10 habis dukungan 11 Mei 2027 | — | — | **Ditutup**: D4 = .NET 11 / MAUI 11. CiteNalar tetap perlu migrasi sebelum Mei 2027 |
-| T2 | Kompatibilitas MudBlazor dengan .NET 11 | — | — | **Ditutup**: halaman NuGet MudBlazor 9.14 mencantumkan dukungan penuh .NET 11; dibuktikan saat build CI |
+| T1 | .NET MAUI 10 habis dukungan 11 Mei 2027 | — | — | **Ditutup**: CyberNalar pindah ke Avalonia 12 + .NET 10 LTS (ADR-0011). CiteNalar tetap perlu migrasi sebelum Mei 2027 |
+| T2 | Kompatibilitas MudBlazor dengan .NET 11 | — | — | **Tidak relevan lagi**: UI memakai Avalonia (ADR-0011), bukan MudBlazor |
 | T3 | Spesifikasi model XAI-VD belum diketahui (bahasa, format, ukuran) | T | T | D3 di awal Phase 1; plug-in dirancang agnostik |
 | T4 | SHAP (Kernel/Partition) lambat di CPU T470 untuk model teks | S | S | Pakai explainer yang sesuai jenis model (Tree/Linear SHAP bila klasik); hitung on-demand dan cache |
 | T5 | Variasi skema keluaran alat antar-versi | T | S | Fixture per versi; importer mencatat versi alat; gagal secara jelas, bukan diam |

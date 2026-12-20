@@ -14,7 +14,7 @@
 
     <!-- Dialog modal (Modal 31:293): overlay + kartu 520, header, isi dari ViewLocator, footer bg/raised. -->
     <Border Classes="overlay" IsVisible="{Binding Dialogs.Current, Converter={x:Static ObjectConverters.IsNotNull}}">
-      <Border Classes="modal elevation-4" Width="560" MaxHeight="{Binding $parent[Window].Bounds.Height}"
+      <Border Classes="modal elevation-4" Width="520" MaxHeight="{Binding $parent[Window].Bounds.Height}"
               HorizontalAlignment="Center" VerticalAlignment="Center" Margin="24"
               DataContext="{Binding Dialogs.Current}" x:DataType="dlg:DialogViewModel">
         <DockPanel>

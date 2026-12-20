@@ -96,7 +96,7 @@
               <c:Icon Kind="chevron-right" Width="16" Height="16" Foreground="{DynamicResource Brush.Text.Muted}" />
               <TextBlock Classes="medium" Text="{Binding Breadcrumb}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
             </StackPanel>
-            <Button Grid.Column="1" Width="320" Margin="16,0" HorizontalContentAlignment="Stretch" Background="{DynamicResource Brush.Bg.Surface}"
+            <Button Grid.Column="1" Width="320" Margin="16,0" VerticalAlignment="Center" HorizontalContentAlignment="Stretch" Background="{DynamicResource Brush.Bg.Surface}"
                     BorderBrush="{DynamicResource Brush.Border.Default}" FontWeight="Normal" Command="{Binding OpenSearchCommand}"
                     AutomationProperties.Name="Cari (Ctrl+K)">
               <Grid ColumnDefinitions="Auto,*,Auto">

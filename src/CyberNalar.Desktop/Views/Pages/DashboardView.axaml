@@ -28,7 +28,7 @@
         </Button>
       </c:EmptyState>
 
-      <ItemsControl ItemsSource="{Binding Metrics}" Margin="0,0,0,16">
+      <ItemsControl ItemsSource="{Binding Metrics}" Margin="0,0,-16,16">
         <ItemsControl.ItemsPanel>
           <ItemsPanelTemplate><UniformGrid Columns="4" /></ItemsPanelTemplate>
         </ItemsControl.ItemsPanel>
@@ -52,7 +52,7 @@
                 <DataTemplate x:DataType="p:BarViewModel">
                   <Grid ColumnDefinitions="64,*,40" Height="24">
                     <TextBlock Classes="body-small secondary" Text="{Binding Label}" VerticalAlignment="Center" />
-                    <c:ToneBar Grid.Column="1" Tone="{Binding Tone}" Width="{Binding BarWidth}" />
+                    <c:ToneBar Grid.Column="1" Tone="{Binding Tone}" Fraction="{Binding Fraction}" Margin="0,0,12,0" />
                     <TextBlock Grid.Column="2" Classes="body-small" Text="{Binding ValueText}" HorizontalAlignment="Right" VerticalAlignment="Center" />
                   </Grid>
                 </DataTemplate>
@@ -72,7 +72,7 @@
                 <DataTemplate x:DataType="p:BarViewModel">
                   <Grid ColumnDefinitions="128,*,40" Height="24">
                     <TextBlock Classes="body-small secondary" Text="{Binding Label}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                    <c:ToneBar Grid.Column="1" Tone="{Binding Tone}" Width="{Binding BarWidth}" />
+                    <c:ToneBar Grid.Column="1" Tone="{Binding Tone}" Fraction="{Binding Fraction}" Margin="0,0,12,0" />
                     <TextBlock Grid.Column="2" Classes="body-small" Text="{Binding ValueText}" HorizontalAlignment="Right" VerticalAlignment="Center" />
                   </Grid>
                 </DataTemplate>

@@ -48,7 +48,7 @@ public sealed partial class PreferencesViewModel(
     UiErrorHandler errors,
     ShellViewModel shell) : PageViewModel
 {
-    public override string Title => "Pengaturan";
+    public override string Title => "Preferensi";
     public override string NavKey => "settings";
 
     public IReadOnlyList<ThemeOption> Themes { get; } =

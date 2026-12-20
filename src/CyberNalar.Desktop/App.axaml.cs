@@ -1,3 +1,4 @@
+using System.Globalization;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
@@ -20,8 +21,19 @@ public sealed partial class App : Avalonia.Application
 
     public IServiceProvider Services => _services ?? throw new InvalidOperationException("Layanan belum dibangun.");
 
+    /// <summary>Antarmuka berbahasa Indonesia: tanggal dan angka diformat id-ID di semua OS.</summary>
+    public static void UseIndonesianCulture()
+    {
+        var culture = CultureInfo.GetCultureInfo("id-ID");
+        CultureInfo.DefaultThreadCurrentCulture = culture;
+        CultureInfo.DefaultThreadCurrentUICulture = culture;
+        CultureInfo.CurrentCulture = culture;
+        CultureInfo.CurrentUICulture = culture;
+    }
+
     public override void Initialize()
     {
+        UseIndonesianCulture();
         AvaloniaXamlLoader.Load(this);
         FluentBridge.Apply(this);
     }

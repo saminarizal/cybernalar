@@ -4,7 +4,7 @@
   <!-- 24 · Application Preferences + basis data lokal, cadangan, pemulihan, rantai audit -->
   <ScrollViewer>
     <StackPanel Margin="{DynamicResource Pad.Page}" Spacing="16">
-      <c:PageHeader Title="Pengaturan" Subtitle="Tampilan berlaku untuk perangkat ini; data berlaku untuk workspace aktif" Margin="0,0,0,8" />
+      <c:PageHeader Title="Preferensi aplikasi" Subtitle="Tampilan berlaku untuk perangkat ini; data berlaku untuk workspace aktif" Margin="0,0,0,8" />
       <Grid ColumnDefinitions="*,16,*">
         <Border Classes="card" VerticalAlignment="Top">
           <StackPanel>

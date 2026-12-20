@@ -16,6 +16,7 @@ public sealed record FindingItemViewModel(FindingListItem Item)
     public string SeverityTone => Labels.ForSeverity(Item.Severity).Tone;
     public string ValidationText => Labels.ForValidation(Item.Validation).Text;
     public string ValidationTone => Labels.ForValidation(Item.Validation).Tone;
+    public string ValidationIcon => Labels.ForValidation(Item.Validation).Icon;
     public string HypothesisText => Labels.ForHypothesis(Item.Hypothesis);
     public bool HasHypothesis => Item.Hypothesis is not null;
     public string Risk => Item.RiskScore?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "—";

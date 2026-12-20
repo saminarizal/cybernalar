@@ -39,7 +39,7 @@
                 <Border Classes="subtle">
                   <TextBlock Classes="body-small secondary" Text="{Binding Summary}" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" />
                 </Border>
-                <Grid ColumnDefinitions="*,Auto">
+                <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding CanVerify}">
                   <TextBlock FontFamily="{DynamicResource Font.Mono}" FontSize="12" Foreground="{DynamicResource Brush.Text.Muted}" VerticalAlignment="Center">
                     <Run Text="sha256 " /><Run Text="{Binding Hash}" /><Run Text=" · " /><Run Text="{Binding Size}" />
                   </TextBlock>

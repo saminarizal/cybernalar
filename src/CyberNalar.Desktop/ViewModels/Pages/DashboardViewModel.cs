@@ -13,7 +13,6 @@ public sealed record MetricViewModel(string Label, string Value, string Note);
 public sealed record BarViewModel(string Label, int Value, string Tone, double Fraction)
 {
     public string ValueText => Value.ToString(System.Globalization.CultureInfo.InvariantCulture);
-    public double BarWidth => Math.Max(4, Fraction * 220);
 }
 
 /// <summary>Ikhtisar workspace dari data nyata. Tanpa data, menampilkan langkah berikutnya, bukan angka contoh.</summary>

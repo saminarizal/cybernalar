@@ -13,7 +13,7 @@
         </StackPanel>
       </Button>
     </c:PageHeader>
-    <Border Classes="card flush">
+    <Border Classes="card flush" VerticalAlignment="Top">
       <DockPanel>
         <!-- Bilah filter -->
         <Border DockPanel.Dock="Top" Padding="12,10" BorderBrush="{DynamicResource Brush.Border.Default}" BorderThickness="{DynamicResource Stroke.Bottom}">
@@ -107,7 +107,7 @@
                   </StackPanel>
                   <TextBlock Grid.Column="2" Classes="cell" FontFamily="{DynamicResource Font.Mono}" FontSize="12" Text="{Binding Cwe}" />
                   <TextBlock Grid.Column="3" Classes="cell" Text="{Binding Tools}" />
-                  <c:StatusBadge Grid.Column="4" Tone="{Binding ValidationTone}" Text="{Binding ValidationText}" />
+                  <c:StatusBadge Grid.Column="4" Tone="{Binding ValidationTone}" Text="{Binding ValidationText}" IconKind="{Binding ValidationIcon}" />
                   <c:StatusBadge Grid.Column="5" Tone="ai" IconKind="sparkle" Text="{Binding HypothesisText}" IsVisible="{Binding HasHypothesis}" />
                   <TextBlock Grid.Column="5" Classes="cell muted" Text="—" IsVisible="{Binding !HasHypothesis}" />
                   <TextBlock Grid.Column="6" Classes="cell" Text="{Binding Risk}" HorizontalAlignment="Right" />

@@ -313,7 +313,7 @@
                              IsVisible="{TemplateBinding Title, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                   <TextBlock Classes="body-small secondary" Text="{TemplateBinding Message}" TextWrapping="Wrap"
                              IsVisible="{TemplateBinding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                  <ContentPresenter Content="{TemplateBinding Content}" />
+                  <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Left" />
                 </StackPanel>
               </Grid>
             </Border>

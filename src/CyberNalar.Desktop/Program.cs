@@ -9,6 +9,7 @@ internal static class Program
     public static int Main(string[] args)
     {
         App.Launch = LaunchOptions.Parse(args);
+        App.UseIndonesianCulture();
         return BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
     }
 

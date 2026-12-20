@@ -114,7 +114,7 @@ public sealed partial class ShellViewModel : ViewModelBase
 
     public string ActiveProjectLabel => ActiveProject?.Name ?? "Belum dipilih";
 
-    public string Crumb => ActiveProject?.Name ?? $"Workspace {WorkspaceName}";
+    public string Crumb => CurrentPage is ProjectDetailViewModel ? "Proyek" : ActiveProject?.Name ?? $"Workspace {WorkspaceName}";
 
     public string Breadcrumb => CurrentPage?.Title ?? string.Empty;
 

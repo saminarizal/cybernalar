@@ -39,6 +39,8 @@
                   <TextBlock Grid.Column="3" Text="SHA-256" />
                 </Grid>
               </Border>
+              <TextBlock Classes="body secondary" Margin="20,12" TextWrapping="Wrap" IsVisible="{Binding !Provenance.Count}"
+                         Text="Tidak ada hasil mentah yang tertaut ke temuan ini." />
               <ItemsControl ItemsSource="{Binding Provenance}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="p:ProvenanceItemViewModel">
@@ -60,7 +62,7 @@
               <Grid ColumnDefinitions="*,Auto">
                 <StackPanel Spacing="2">
                   <TextBlock Classes="h3" Text="Bukti" />
-                  <TextBlock Classes="body-small muted" Text="Hanya-baca; lampiran disalin ke workspace dan hash SHA-256 dicatat" />
+                  <TextBlock Classes="body-small muted" Text="Hanya-baca; lampiran disalin ke workspace dan hash SHA-256 dicatat" TextWrapping="Wrap" Margin="0,0,12,0" />
                 </StackPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
                   <Button Content="Tambah catatan" Command="{Binding AddNoteCommand}" />
@@ -88,7 +90,7 @@
                         <Border Classes="subtle">
                           <TextBlock Classes="body-small secondary" Text="{Binding Summary}" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" />
                         </Border>
-                        <Grid ColumnDefinitions="Auto,*,Auto">
+                        <Grid ColumnDefinitions="Auto,*,Auto" IsVisible="{Binding CanVerify}">
                           <c:Icon Kind="lock" Width="14" Height="14" Foreground="{DynamicResource Brush.Text.Muted}" Margin="0,0,6,0" />
                           <TextBlock Grid.Column="1" FontFamily="{DynamicResource Font.Mono}" FontSize="12" Foreground="{DynamicResource Brush.Text.Muted}" VerticalAlignment="Center">
                             <Run Text="sha256 " /><Run Text="{Binding Hash}" />
@@ -117,7 +119,7 @@
             </StackPanel>
             <WrapPanel>
               <c:StatusBadge Tone="{Binding Item.SeverityTone, FallbackValue='neutral'}" Text="{Binding Item.SeverityText, FallbackValue=''}" Margin="0,0,8,8" />
-              <c:StatusBadge Tone="{Binding Item.ValidationTone, FallbackValue='neutral'}" Text="{Binding Item.ValidationText, FallbackValue=''}" Margin="0,0,8,8" />
+              <c:StatusBadge Tone="{Binding Item.ValidationTone, FallbackValue='neutral'}" Text="{Binding Item.ValidationText, FallbackValue=''}" IconKind="{Binding Item.ValidationIcon, FallbackValue='clock'}" Margin="0,0,8,8" />
             </WrapPanel>
             <Grid ColumnDefinitions="96,*" RowDefinitions="Auto,Auto,Auto,Auto">
               <TextBlock Classes="body-small muted" Text="CWE" Margin="0,0,0,8" />

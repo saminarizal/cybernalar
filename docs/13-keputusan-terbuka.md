@@ -7,7 +7,7 @@
 | D1 | Nama dan merek "CyberNalar": cek PDKI/DJKI; domain (mis. `cybernalar.org`, ketersediaan belum dicek ❓) | Cek sebelum branding publik | ⏳ |
 | D2 | Repo dan lisensi | Repo `saminarizal/cybernalar` (diberikan pengguna 2026-12-19); lisensi Apache-2.0 sesuai usulan | ✅ 2026-12-19 |
 | D3 | Spesifikasi model XAI-VD: jenis model, bahasa pemrograman, dataset + lisensi, format artefak, metode SHAP/LIME yang dipakai | Kirim ringkasan bab metode atau artefak model | ⏳ **pemblokir Phase 5** |
-| D4 | Versi .NET | **.NET 11 + MAUI 11** (MAUI 10 habis dukungan 11 Mei 2027). MudBlazor 9.x mendukung .NET 11 penuh | ✅ 2026-12-19 |
+| D4 | Versi .NET | ~~.NET 11 + MAUI 11~~ (2026-12-19). **Diganti ADR-0011: .NET 10 LTS + Avalonia 12** | ✅ 2026-12-20 |
 | D5 | Importer MVP | SARIF generik, Semgrep/Opengrep, Bandit, Trivy, Gitleaks, ZAP; Burp ditunda | ⏳ |
 | D6 | Narasi LLM lokal (Ollama) | *Should*, opt-in, tidak pernah menentukan label | ⏳ |
 | D7 | Data intel | Snapshot luring + pembaruan opt-in; cek syarat EPSS/CWE di Phase 1 | ⏳ |
