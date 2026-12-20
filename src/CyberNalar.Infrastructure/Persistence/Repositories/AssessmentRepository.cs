@@ -24,6 +24,14 @@ public sealed class AssessmentRepository(WorkspaceDatabase db, IClock clock) : I
                 r.GetString(8), r.GetInt32(9), r.GetInt32(10), r.IsDBNull(11) ? null : DbValues.ParseTime(r.GetString(11))), cancellationToken).ConfigureAwait(false);
         }, cancellationToken);
 
+    public Task<Assessment?> GetAsync(string assessmentId, CancellationToken cancellationToken = default) =>
+        db.ReadAsync(async c =>
+        {
+            await using var cmd = c.Command("SELECT id, project_id, name, domain, purpose, is_verification, status, created_at FROM assessments WHERE id = $id").With("$id", assessmentId);
+            return (await cmd.ReadAllAsync(r => Assessment.Restore(r.GetString(0), r.GetString(1), r.GetString(2), DbValues.ParseEnum<AssessmentDomain>(r.GetString(3)), r.GetNullableString(4),
+                r.GetInt64(5) == 1, DbValues.ParseEnum<AssessmentStatus>(r.GetString(6)), DbValues.ParseTime(r.GetString(7))), cancellationToken).ConfigureAwait(false)).FirstOrDefault();
+        }, cancellationToken);
+
     public Task AddAsync(Assessment assessment, IReadOnlyCollection<string> scopeRuleIds, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(assessment);

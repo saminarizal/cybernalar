@@ -1,0 +1,951 @@
+{
+ "candidate_findings": [
+  {
+   "confidence": "high",
+   "correlation_rule": "primary",
+   "cwe_ids": [
+    78
+   ],
+   "description": "subprocess call with shell=True identified, security issue.",
+   "finding_type": "code",
+   "fingerprint": "bed9a7e33fe371e2de31c72db9a7fd5e058699a7f609f9e6e0c359d04cc2460f",
+   "location": {
+    "end_column": 62,
+    "end_line": 21,
+    "start_column": 5,
+    "start_line": 21,
+    "uri": "src/inventory.py"
+   },
+   "package": null,
+   "raw_pointers": [
+    "/results/4"
+   ],
+   "severity": "high",
+   "title": "subprocess_popen_with_shell_equals_true",
+   "tools": [
+    "Bandit"
+   ],
+   "vuln_ids": [],
+   "web": null
+  },
+  {
+   "confidence": "high",
+   "correlation_rule": "primary",
+   "cwe_ids": [
+    327
+   ],
+   "description": "Use of weak MD5 hash for security. Consider usedforsecurity=False",
+   "finding_type": "code",
+   "fingerprint": "e04750aaf272d84d67bd5f28157addf1f317b9ca09ad8ade3313d35468f39e5d",
+   "location": {
+    "end_column": 29,
+    "end_line": 36,
+    "start_column": 12,
+    "start_line": 36,
+    "uri": "src/inventory.py"
+   },
+   "package": null,
+   "raw_pointers": [
+    "/results/7"
+   ],
+   "severity": "high",
+   "title": "hashlib",
+   "tools": [
+    "Bandit"
+   ],
+   "vuln_ids": [],
+   "web": null
+  },
+  {
+   "confidence": "high",
+   "correlation_rule": "primary",
+   "cwe_ids": [
+    732
+   ],
+   "description": "Chmod setting a permissive mask 0o777 on file (path).",
+   "finding_type": "code",
+   "fingerprint": "cb03fb0f58d23ca9419dae08a764a5b3c7c6bbf1f6e435bc1c8fd4cbc033d63e",
+   "location": {
+    "end_column": 26,
+    "end_line": 25,
+    "start_column": 5,
+    "start_line": 25,
+    "uri": "src/reports.py"
+   },
+   "package": null,
+   "raw_pointers": [
+    "/results/11"
+   ],
+   "severity": "high",
+   "title": "set_bad_file_permissions",
+   "tools": [
+    "Bandit"
+   ],
+   "vuln_ids": [],
+   "web": null
+  },
+  {
+   "confidence": "low",
+   "correlation_rule": "primary",
+   "cwe_ids": [
+    89
+   ],
+   "description": "Possible SQL injection vector through string-based query construction.",
+   "finding_type": "code",
+   "fingerprint": "420f9d2bffa98b84c1b526b54683142ddccfde458258f4fa51fe8c61b596079a",
+   "location": {
+    "end_column": 59,
+    "end_line": 15,
+    "start_column": 13,
+    "start_line": 15,
+    "uri": "src/inventory.py"
+   },
+   "package": null,
+   "raw_pointers": [
+    "/results/3"
+   ],
+   "severity": "medium",
+   "title": "hardcoded_sql_expressions",
+   "tools": [
+    "Bandit"
+   ],
+   "vuln_ids": [],
+   "web": null
+  },
+  {
+   "confidence": "high",
+   "correlation_rule": "primary",
+   "cwe_ids": [
+    20
+   ],
+   "description": "Use of unsafe yaml load. Allows instantiation of arbitrary objects. Consider yaml.safe_load().",
+   "finding_type": "code",
+   "fingerprint": "cc2a031e2f96e388466d7ead6eca0a8a8a15f95c39607ac8271d1dd82635c74e",
+   "location": {
+    "end_column": 27,
+    "end_line": 26,
+    "start_column": 12,
+    "start_line": 26,
+    "uri": "src/inventory.py"
+   },
+   "package": null,
+   "raw_pointers": [
+    "/results/5"
+   ],
+   "severity": "medium",
+   "title": "yaml_load",
+   "tools": [
+    "Bandit"
+   ],
+   "vuln_ids": [],
+   "web": null
+  },
+  {
+   "confidence": "high",
+   "correlation_rule": "primary",
+   "cwe_ids": [
+    502
+   ],
+   "description": "Pickle and modules that wrap it can be unsafe when used to deserialize untrusted data, possible security issue.",
+   "finding_type": "code",
+   "fingerprint": "c0a9e327e02ef6451370219ca5d68f53dddf5355d76c7a08174061af728b5199",
+   "location": {
+    "end_column": 30,
+    "end_line": 31,
+    "start_column": 12,
+    "start_line": 31,
+    "uri": "src/inventory.py"
+   },
+   "package": null,
+   "raw_pointers": [
+    "/results/6"
+   ],
+   "severity": "medium",
+   "title": "blacklist",
+   "tools": [
+    "Bandit"
+   ],
+   "vuln_ids": [],
+   "web": null
+  },
+  {
+   "confidence": "high",
+   "correlation_rule": "primary",
+   "cwe_ids": [
+    78
+   ],
+   "description": "Use of possibly insecure function - consider using safer ast.literal_eval.",
+   "finding_type": "code",
+   "fingerprint": "150e7df3abe527ded5aeef27f9a22ac8c77204cff5d1daeaf098e860a006f592",
+   "location": {
+    "end_column": 38,
+    "end_line": 10,
+    "start_column": 12,
+    "start_line": 10,
+    "uri": "src/reports.py"
+   },
+   "package": null,
+   "raw_pointers": [
+    "/results/8"
+   ],
+   "severity": "medium",
+   "title": "blacklist",
+   "tools": [
+    "Bandit"
+   ],
+   "vuln_ids": [],
+   "web": null
+  },
+  {
+   "confidence": "high",
+   "correlation_rule": "primary",
+   "cwe_ids": [
+    377
+   ],
+   "description": "Use of insecure and deprecated function (mktemp).",
+   "finding_type": "code",
+   "fingerprint": "81c68f80967e28b02e3e5ac7ecb675938726ffea50e20f6934f6bac055bcf187",
+   "location": {
+    "end_column": 42,
+    "end_line": 15,
+    "start_column": 12,
+    "start_line": 15,
+    "uri": "src/reports.py"
+   },
+   "package": null,
+   "raw_pointers": [
+    "/results/9"
+   ],
+   "severity": "medium",
+   "title": "blacklist",
+   "tools": [
+    "Bandit"
+   ],
+   "vuln_ids": [],
+   "web": null
+  },
+  {
+   "confidence": "high",
+   "correlation_rule": "primary",
+   "cwe_ids": [
+    502
+   ],
+   "description": "Consider possible security implications associated with pickle module.",
+   "finding_type": "code",
+   "fingerprint": "634a901d8ba99aea0ee8bdd8137fcd3f091b1719fc0e0aead2396d2fe9bd6282",
+   "location": {
+    "end_column": 14,
+    "end_line": 4,
+    "start_column": 1,
+    "start_line": 4,
+    "uri": "src/inventory.py"
+   },
+   "package": null,
+   "raw_pointers": [
+    "/results/0"
+   ],
+   "severity": "low",
+   "title": "blacklist",
+   "tools": [
+    "Bandit"
+   ],
+   "vuln_ids": [],
+   "web": null
+  },
+  {
+   "confidence": "high",
+   "correlation_rule": "primary",
+   "cwe_ids": [
+    78
+   ],
+   "description": "Consider possible security implications associated with the subprocess module.",
+   "finding_type": "code",
+   "fingerprint": "3fca569aae62907f8d5d07c3fb4ece4dceeb607059cf9360a9cbae8a29c4a321",
+   "location": {
+    "end_column": 18,
+    "end_line": 6,
+    "start_column": 1,
+    "start_line": 6,
+    "uri": "src/inventory.py"
+   },
+   "package": null,
+   "raw_pointers": [
+    "/results/1"
+   ],
+   "severity": "low",
+   "title": "blacklist",
+   "tools": [
+    "Bandit"
+   ],
+   "vuln_ids": [],
+   "web": null
+  },
+  {
+   "confidence": "medium",
+   "correlation_rule": "primary",
+   "cwe_ids": [
+    259
+   ],
+   "description": "Possible hardcoded password: '[disamarkan:27]…word'",
+   "finding_type": "code",
+   "fingerprint": "8f8362410fc5f2d8ec10b46efe6af5ecfd63beac7dd6ea664dfd0516619a94f0",
+   "location": {
+    "end_column": 44,
+    "end_line": 10,
+    "start_column": 15,
+    "start_line": 10,
+    "uri": "src/inventory.py"
+   },
+   "package": null,
+   "raw_pointers": [
+    "/results/2"
+   ],
+   "severity": "low",
+   "title": "hardcoded_password_string",
+   "tools": [
+    "Bandit"
+   ],
+   "vuln_ids": [],
+   "web": null
+  },
+  {
+   "confidence": "high",
+   "correlation_rule": "primary",
+   "cwe_ids": [
+    330
+   ],
+   "description": "Standard pseudo-random generators are not suitable for security/cryptographic purposes.",
+   "finding_type": "code",
+   "fingerprint": "5344f0d251bddd68b700390f61f9ad47d528343a99128c00fc3d8eb81b2304c6",
+   "location": {
+    "end_column": 43,
+    "end_line": 20,
+    "start_column": 21,
+    "start_line": 20,
+    "uri": "src/reports.py"
+   },
+   "package": null,
+   "raw_pointers": [
+    "/results/10"
+   ],
+   "severity": "low",
+   "title": "blacklist",
+   "tools": [
+    "Bandit"
+   ],
+   "vuln_ids": [],
+   "web": null
+  }
+ ],
+ "raw_results": [
+  {
+   "cwe_ids": [
+    502
+   ],
+   "finding_type": "code",
+   "help_uri": "https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_imports.html#b403-import-pickle",
+   "json_pointer": "/results/0",
+   "location": {
+    "end_column": 14,
+    "end_line": 4,
+    "start_column": 1,
+    "start_line": 4,
+    "uri": "src/inventory.py"
+   },
+   "message": "Consider possible security implications associated with pickle module.",
+   "package": null,
+   "raw_json": {
+    "code": "3 import hashlib\n4 import pickle\n5 import sqlite3\n",
+    "col_offset": 0,
+    "end_col_offset": 13,
+    "filename": "src/inventory.py",
+    "issue_confidence": "HIGH",
+    "issue_cwe": {
+     "id": 502,
+     "link": "https://cwe.mitre.org/data/definitions/502.html"
+    },
+    "issue_severity": "LOW",
+    "issue_text": "Consider possible security implications associated with pickle module.",
+    "line_number": 4,
+    "line_range": [
+     4
+    ],
+    "more_info": "https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_imports.html#b403-import-pickle",
+    "test_id": "B403",
+    "test_name": "blacklist"
+   },
+   "raw_sha256": "f14ed2628d5983898648b55075b1225299ddfcdcaa45deb7d200796a4d477dea",
+   "reported_confidence": "high",
+   "reported_level": "LOW",
+   "reported_severity": "low",
+   "rule_id": "B403",
+   "secret_masked": false,
+   "snippet": "3 import hashlib\n4 import pickle\n5 import sqlite3",
+   "title": "blacklist",
+   "tool_fingerprint": null,
+   "tool_name": "Bandit",
+   "tool_status": null,
+   "vuln_ids": [],
+   "web": null
+  },
+  {
+   "cwe_ids": [
+    78
+   ],
+   "finding_type": "code",
+   "help_uri": "https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_imports.html#b404-import-subprocess",
+   "json_pointer": "/results/1",
+   "location": {
+    "end_column": 18,
+    "end_line": 6,
+    "start_column": 1,
+    "start_line": 6,
+    "uri": "src/inventory.py"
+   },
+   "message": "Consider possible security implications associated with the subprocess module.",
+   "package": null,
+   "raw_json": {
+    "code": "5 import sqlite3\n6 import subprocess\n7 \n",
+    "col_offset": 0,
+    "end_col_offset": 17,
+    "filename": "src/inventory.py",
+    "issue_confidence": "HIGH",
+    "issue_cwe": {
+     "id": 78,
+     "link": "https://cwe.mitre.org/data/definitions/78.html"
+    },
+    "issue_severity": "LOW",
+    "issue_text": "Consider possible security implications associated with the subprocess module.",
+    "line_number": 6,
+    "line_range": [
+     6
+    ],
+    "more_info": "https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_imports.html#b404-import-subprocess",
+    "test_id": "B404",
+    "test_name": "blacklist"
+   },
+   "raw_sha256": "d4f0865a7cb4a80e25dca8fde77e8ab9d3928ad8a34631929c2bc6465e554a16",
+   "reported_confidence": "high",
+   "reported_level": "LOW",
+   "reported_severity": "low",
+   "rule_id": "B404",
+   "secret_masked": false,
+   "snippet": "5 import sqlite3\n6 import subprocess\n7",
+   "title": "blacklist",
+   "tool_fingerprint": null,
+   "tool_name": "Bandit",
+   "tool_status": null,
+   "vuln_ids": [],
+   "web": null
+  },
+  {
+   "cwe_ids": [
+    259
+   ],
+   "finding_type": "code",
+   "help_uri": "https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html",
+   "json_pointer": "/results/2",
+   "location": {
+    "end_column": 44,
+    "end_line": 10,
+    "start_column": 15,
+    "start_line": 10,
+    "uri": "src/inventory.py"
+   },
+   "message": "Possible hardcoded password: '[disamarkan:27]…word'",
+   "package": null,
+   "raw_json": {
+    "code": "9 \n10 DB_PASSWORD = \"[disamarkan:27]…word\"\n11",
+    "col_offset": 14,
+    "end_col_offset": 43,
+    "filename": "src/inventory.py",
+    "issue_confidence": "MEDIUM",
+    "issue_cwe": {
+     "id": 259,
+     "link": "https://cwe.mitre.org/data/definitions/259.html"
+    },
+    "issue_severity": "LOW",
+    "issue_text": "Possible hardcoded password: '[disamarkan:27]…word'",
+    "line_number": 10,
+    "line_range": [
+     10
+    ],
+    "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html",
+    "test_id": "B105",
+    "test_name": "hardcoded_password_string"
+   },
+   "raw_sha256": "0faf91f287c5c02b8317d50dc40d1d57036743efaf80b2ab54c932404c53f757",
+   "reported_confidence": "medium",
+   "reported_level": "LOW",
+   "reported_severity": "low",
+   "rule_id": "B105",
+   "secret_masked": true,
+   "snippet": "9 \n10 DB_PASSWORD = \"[disamarkan:27]…word\"\n11",
+   "title": "hardcoded_password_string",
+   "tool_fingerprint": null,
+   "tool_name": "Bandit",
+   "tool_status": null,
+   "vuln_ids": [],
+   "web": null
+  },
+  {
+   "cwe_ids": [
+    89
+   ],
+   "finding_type": "code",
+   "help_uri": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "json_pointer": "/results/3",
+   "location": {
+    "end_column": 59,
+    "end_line": 15,
+    "start_column": 13,
+    "start_line": 15,
+    "uri": "src/inventory.py"
+   },
+   "message": "Possible SQL injection vector through string-based query construction.",
+   "package": null,
+   "raw_json": {
+    "code": "14     # SQL injection: masukan pengguna digabung langsung ke kueri.\n15     query = \"SELECT id, name FROM items WHERE name = '%s'\" % name\n16     return conn.execute(query).fetchall()\n",
+    "col_offset": 12,
+    "end_col_offset": 58,
+    "filename": "src/inventory.py",
+    "issue_confidence": "LOW",
+    "issue_cwe": {
+     "id": 89,
+     "link": "https://cwe.mitre.org/data/definitions/89.html"
+    },
+    "issue_severity": "MEDIUM",
+    "issue_text": "Possible SQL injection vector through string-based query construction.",
+    "line_number": 15,
+    "line_range": [
+     15
+    ],
+    "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+    "test_id": "B608",
+    "test_name": "hardcoded_sql_expressions"
+   },
+   "raw_sha256": "103cfb9e3c67670fc66ab72f40a3d94617704800433459c05affae4cd0df5528",
+   "reported_confidence": "low",
+   "reported_level": "MEDIUM",
+   "reported_severity": "medium",
+   "rule_id": "B608",
+   "secret_masked": false,
+   "snippet": "14     # SQL injection: masukan pengguna digabung langsung ke kueri.\n15     query = \"SELECT id, name FROM items WHERE name = '%s'\" % name\n16     return conn.execute(query).fetchall()",
+   "title": "hardcoded_sql_expressions",
+   "tool_fingerprint": null,
+   "tool_name": "Bandit",
+   "tool_status": null,
+   "vuln_ids": [],
+   "web": null
+  },
+  {
+   "cwe_ids": [
+    78
+   ],
+   "finding_type": "code",
+   "help_uri": "https://bandit.readthedocs.io/en/1.9.4/plugins/b602_subprocess_popen_with_shell_equals_true.html",
+   "json_pointer": "/results/4",
+   "location": {
+    "end_column": 62,
+    "end_line": 21,
+    "start_column": 5,
+    "start_line": 21,
+    "uri": "src/inventory.py"
+   },
+   "message": "subprocess call with shell=True identified, security issue.",
+   "package": null,
+   "raw_json": {
+    "code": "20     # Command injection: shell=True dengan argumen dari luar.\n21     subprocess.call(\"tar czf backup.tgz \" + path, shell=True)\n22 \n",
+    "col_offset": 4,
+    "end_col_offset": 61,
+    "filename": "src/inventory.py",
+    "issue_confidence": "HIGH",
+    "issue_cwe": {
+     "id": 78,
+     "link": "https://cwe.mitre.org/data/definitions/78.html"
+    },
+    "issue_severity": "HIGH",
+    "issue_text": "subprocess call with shell=True identified, security issue.",
+    "line_number": 21,
+    "line_range": [
+     21
+    ],
+    "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b602_subprocess_popen_with_shell_equals_true.html",
+    "test_id": "B602",
+    "test_name": "subprocess_popen_with_shell_equals_true"
+   },
+   "raw_sha256": "7ca4d7dd2ecbeb8407013770ddca78e293c9c737df28745e2cdc3ba006e62758",
+   "reported_confidence": "high",
+   "reported_level": "HIGH",
+   "reported_severity": "high",
+   "rule_id": "B602",
+   "secret_masked": false,
+   "snippet": "20     # Command injection: shell=True dengan argumen dari luar.\n21     subprocess.call(\"tar czf backup.tgz \" + path, shell=True)\n22",
+   "title": "subprocess_popen_with_shell_equals_true",
+   "tool_fingerprint": null,
+   "tool_name": "Bandit",
+   "tool_status": null,
+   "vuln_ids": [],
+   "web": null
+  },
+  {
+   "cwe_ids": [
+    20
+   ],
+   "finding_type": "code",
+   "help_uri": "https://bandit.readthedocs.io/en/1.9.4/plugins/b506_yaml_load.html",
+   "json_pointer": "/results/5",
+   "location": {
+    "end_column": 27,
+    "end_line": 26,
+    "start_column": 12,
+    "start_line": 26,
+    "uri": "src/inventory.py"
+   },
+   "message": "Use of unsafe yaml load. Allows instantiation of arbitrary objects. Consider yaml.safe_load().",
+   "package": null,
+   "raw_json": {
+    "code": "25     # Deserialisasi YAML tidak aman.\n26     return yaml.load(text)\n27 \n",
+    "col_offset": 11,
+    "end_col_offset": 26,
+    "filename": "src/inventory.py",
+    "issue_confidence": "HIGH",
+    "issue_cwe": {
+     "id": 20,
+     "link": "https://cwe.mitre.org/data/definitions/20.html"
+    },
+    "issue_severity": "MEDIUM",
+    "issue_text": "Use of unsafe yaml load. Allows instantiation of arbitrary objects. Consider yaml.safe_load().",
+    "line_number": 26,
+    "line_range": [
+     26
+    ],
+    "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b506_yaml_load.html",
+    "test_id": "B506",
+    "test_name": "yaml_load"
+   },
+   "raw_sha256": "a0fb47fd0bf0a3dbc4a37f230cda707087cd994046e49807f713c49511fdad9a",
+   "reported_confidence": "high",
+   "reported_level": "MEDIUM",
+   "reported_severity": "medium",
+   "rule_id": "B506",
+   "secret_masked": false,
+   "snippet": "25     # Deserialisasi YAML tidak aman.\n26     return yaml.load(text)\n27",
+   "title": "yaml_load",
+   "tool_fingerprint": null,
+   "tool_name": "Bandit",
+   "tool_status": null,
+   "vuln_ids": [],
+   "web": null
+  },
+  {
+   "cwe_ids": [
+    502
+   ],
+   "finding_type": "code",
+   "help_uri": "https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b301-pickle",
+   "json_pointer": "/results/6",
+   "location": {
+    "end_column": 30,
+    "end_line": 31,
+    "start_column": 12,
+    "start_line": 31,
+    "uri": "src/inventory.py"
+   },
+   "message": "Pickle and modules that wrap it can be unsafe when used to deserialize untrusted data, possible security issue.",
+   "package": null,
+   "raw_json": {
+    "code": "30     # Deserialisasi pickle dari data tidak tepercaya.\n31     return pickle.loads(blob)\n32 \n",
+    "col_offset": 11,
+    "end_col_offset": 29,
+    "filename": "src/inventory.py",
+    "issue_confidence": "HIGH",
+    "issue_cwe": {
+     "id": 502,
+     "link": "https://cwe.mitre.org/data/definitions/502.html"
+    },
+    "issue_severity": "MEDIUM",
+    "issue_text": "Pickle and modules that wrap it can be unsafe when used to deserialize untrusted data, possible security issue.",
+    "line_number": 31,
+    "line_range": [
+     31
+    ],
+    "more_info": "https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b301-pickle",
+    "test_id": "B301",
+    "test_name": "blacklist"
+   },
+   "raw_sha256": "b9587ad309abcc93f78cac048f624d3d69d0237900ba5a121cfbfd49990229a9",
+   "reported_confidence": "high",
+   "reported_level": "MEDIUM",
+   "reported_severity": "medium",
+   "rule_id": "B301",
+   "secret_masked": false,
+   "snippet": "30     # Deserialisasi pickle dari data tidak tepercaya.\n31     return pickle.loads(blob)\n32",
+   "title": "blacklist",
+   "tool_fingerprint": null,
+   "tool_name": "Bandit",
+   "tool_status": null,
+   "vuln_ids": [],
+   "web": null
+  },
+  {
+   "cwe_ids": [
+    327
+   ],
+   "finding_type": "code",
+   "help_uri": "https://bandit.readthedocs.io/en/1.9.4/plugins/b324_hashlib.html",
+   "json_pointer": "/results/7",
+   "location": {
+    "end_column": 29,
+    "end_line": 36,
+    "start_column": 12,
+    "start_line": 36,
+    "uri": "src/inventory.py"
+   },
+   "message": "Use of weak MD5 hash for security. Consider usedforsecurity=False",
+   "package": null,
+   "raw_json": {
+    "code": "35     # Hash lemah untuk integritas.\n36     return hashlib.md5(data).hexdigest()\n",
+    "col_offset": 11,
+    "end_col_offset": 28,
+    "filename": "src/inventory.py",
+    "issue_confidence": "HIGH",
+    "issue_cwe": {
+     "id": 327,
+     "link": "https://cwe.mitre.org/data/definitions/327.html"
+    },
+    "issue_severity": "HIGH",
+    "issue_text": "Use of weak MD5 hash for security. Consider usedforsecurity=False",
+    "line_number": 36,
+    "line_range": [
+     36
+    ],
+    "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b324_hashlib.html",
+    "test_id": "B324",
+    "test_name": "hashlib"
+   },
+   "raw_sha256": "44f00236d9d72c1327280b1c95d8a7729c5e8b75c4d7fb972b5d29d41b7c6130",
+   "reported_confidence": "high",
+   "reported_level": "HIGH",
+   "reported_severity": "high",
+   "rule_id": "B324",
+   "secret_masked": false,
+   "snippet": "35     # Hash lemah untuk integritas.\n36     return hashlib.md5(data).hexdigest()",
+   "title": "hashlib",
+   "tool_fingerprint": null,
+   "tool_name": "Bandit",
+   "tool_status": null,
+   "vuln_ids": [],
+   "web": null
+  },
+  {
+   "cwe_ids": [
+    78
+   ],
+   "finding_type": "code",
+   "help_uri": "https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b307-eval",
+   "json_pointer": "/results/8",
+   "location": {
+    "end_column": 38,
+    "end_line": 10,
+    "start_column": 12,
+    "start_line": 10,
+    "uri": "src/reports.py"
+   },
+   "message": "Use of possibly insecure function - consider using safer ast.literal_eval.",
+   "package": null,
+   "raw_json": {
+    "code": "9     # Eksekusi kode dinamis.\n10     return eval(template, {}, values)\n11 \n",
+    "col_offset": 11,
+    "end_col_offset": 37,
+    "filename": "src/reports.py",
+    "issue_confidence": "HIGH",
+    "issue_cwe": {
+     "id": 78,
+     "link": "https://cwe.mitre.org/data/definitions/78.html"
+    },
+    "issue_severity": "MEDIUM",
+    "issue_text": "Use of possibly insecure function - consider using safer ast.literal_eval.",
+    "line_number": 10,
+    "line_range": [
+     10
+    ],
+    "more_info": "https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b307-eval",
+    "test_id": "B307",
+    "test_name": "blacklist"
+   },
+   "raw_sha256": "d26a7c9e9bfc5f70fae297070af344c9e66d153fa6e3caec3811d3e78f4848d9",
+   "reported_confidence": "high",
+   "reported_level": "MEDIUM",
+   "reported_severity": "medium",
+   "rule_id": "B307",
+   "secret_masked": false,
+   "snippet": "9     # Eksekusi kode dinamis.\n10     return eval(template, {}, values)\n11",
+   "title": "blacklist",
+   "tool_fingerprint": null,
+   "tool_name": "Bandit",
+   "tool_status": null,
+   "vuln_ids": [],
+   "web": null
+  },
+  {
+   "cwe_ids": [
+    377
+   ],
+   "finding_type": "code",
+   "help_uri": "https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b306-mktemp-q",
+   "json_pointer": "/results/9",
+   "location": {
+    "end_column": 42,
+    "end_line": 15,
+    "start_column": 12,
+    "start_line": 15,
+    "uri": "src/reports.py"
+   },
+   "message": "Use of insecure and deprecated function (mktemp).",
+   "package": null,
+   "raw_json": {
+    "code": "14     # Berkas sementara dengan nama yang bisa ditebak.\n15     return tempfile.mktemp(suffix=\".txt\")\n16 \n",
+    "col_offset": 11,
+    "end_col_offset": 41,
+    "filename": "src/reports.py",
+    "issue_confidence": "HIGH",
+    "issue_cwe": {
+     "id": 377,
+     "link": "https://cwe.mitre.org/data/definitions/377.html"
+    },
+    "issue_severity": "MEDIUM",
+    "issue_text": "Use of insecure and deprecated function (mktemp).",
+    "line_number": 15,
+    "line_range": [
+     15
+    ],
+    "more_info": "https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b306-mktemp-q",
+    "test_id": "B306",
+    "test_name": "blacklist"
+   },
+   "raw_sha256": "5f8fa1179b1d6c5ca59abe9d1aff0022640f44a88be8bdd9d3eaba5abd38718a",
+   "reported_confidence": "high",
+   "reported_level": "MEDIUM",
+   "reported_severity": "medium",
+   "rule_id": "B306",
+   "secret_masked": false,
+   "snippet": "14     # Berkas sementara dengan nama yang bisa ditebak.\n15     return tempfile.mktemp(suffix=\".txt\")\n16",
+   "title": "blacklist",
+   "tool_fingerprint": null,
+   "tool_name": "Bandit",
+   "tool_status": null,
+   "vuln_ids": [],
+   "web": null
+  },
+  {
+   "cwe_ids": [
+    330
+   ],
+   "finding_type": "code",
+   "help_uri": "https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b311-random",
+   "json_pointer": "/results/10",
+   "location": {
+    "end_column": 43,
+    "end_line": 20,
+    "start_column": 21,
+    "start_line": 20,
+    "uri": "src/reports.py"
+   },
+   "message": "Standard pseudo-random generators are not suitable for security/cryptographic purposes.",
+   "package": null,
+   "raw_json": {
+    "code": "19     # Pembangkit bilangan acak yang tidak aman untuk token.\n20     return \"%08x\" % random.getrandbits(32)\n21 \n",
+    "col_offset": 20,
+    "end_col_offset": 42,
+    "filename": "src/reports.py",
+    "issue_confidence": "HIGH",
+    "issue_cwe": {
+     "id": 330,
+     "link": "https://cwe.mitre.org/data/definitions/330.html"
+    },
+    "issue_severity": "LOW",
+    "issue_text": "Standard pseudo-random generators are not suitable for security/cryptographic purposes.",
+    "line_number": 20,
+    "line_range": [
+     20
+    ],
+    "more_info": "https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b311-random",
+    "test_id": "B311",
+    "test_name": "blacklist"
+   },
+   "raw_sha256": "2aab8b7f522bd512536d319bc60e6b2ff633392a39e7e0b3690276828a8fe6ba",
+   "reported_confidence": "high",
+   "reported_level": "LOW",
+   "reported_severity": "low",
+   "rule_id": "B311",
+   "secret_masked": false,
+   "snippet": "19     # Pembangkit bilangan acak yang tidak aman untuk token.\n20     return \"%08x\" % random.getrandbits(32)\n21",
+   "title": "blacklist",
+   "tool_fingerprint": null,
+   "tool_name": "Bandit",
+   "tool_status": null,
+   "vuln_ids": [],
+   "web": null
+  },
+  {
+   "cwe_ids": [
+    732
+   ],
+   "finding_type": "code",
+   "help_uri": "https://bandit.readthedocs.io/en/1.9.4/plugins/b103_set_bad_file_permissions.html",
+   "json_pointer": "/results/11",
+   "location": {
+    "end_column": 26,
+    "end_line": 25,
+    "start_column": 5,
+    "start_line": 25,
+    "uri": "src/reports.py"
+   },
+   "message": "Chmod setting a permissive mask 0o777 on file (path).",
+   "package": null,
+   "raw_json": {
+    "code": "24     # Izin berkas terlalu longgar.\n25     os.chmod(path, 0o777)\n",
+    "col_offset": 4,
+    "end_col_offset": 25,
+    "filename": "src/reports.py",
+    "issue_confidence": "HIGH",
+    "issue_cwe": {
+     "id": 732,
+     "link": "https://cwe.mitre.org/data/definitions/732.html"
+    },
+    "issue_severity": "HIGH",
+    "issue_text": "Chmod setting a permissive mask 0o777 on file (path).",
+    "line_number": 25,
+    "line_range": [
+     25
+    ],
+    "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b103_set_bad_file_permissions.html",
+    "test_id": "B103",
+    "test_name": "set_bad_file_permissions"
+   },
+   "raw_sha256": "124256510914f194fbd9a086040cf48d5b7880f268ae4ba8efd08550df6340f6",
+   "reported_confidence": "high",
+   "reported_level": "HIGH",
+   "reported_severity": "high",
+   "rule_id": "B103",
+   "secret_masked": false,
+   "snippet": "24     # Izin berkas terlalu longgar.\n25     os.chmod(path, 0o777)",
+   "title": "set_bad_file_permissions",
+   "tool_fingerprint": null,
+   "tool_name": "Bandit",
+   "tool_status": null,
+   "vuln_ids": [],
+   "web": null
+  }
+ ],
+ "source": {
+  "detected_format": "bandit-json",
+  "parser_version": "bandit-json-1.0.0",
+  "sha256_verified": true,
+  "support_level": "L3",
+  "tool_name": "Bandit",
+  "tool_version": null
+ },
+ "warnings": []
+}

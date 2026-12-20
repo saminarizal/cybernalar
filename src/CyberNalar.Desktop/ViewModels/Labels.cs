@@ -16,15 +16,18 @@ public static class Labels
         _ => ("Tidak ada", "neutral"),
     };
 
+    /// <summary>Label dari <see cref="ValidationPolicy.Label"/>; nada dan ikon mengikuti komponen status Figma.</summary>
     public static (string Text, string Tone, string Icon) ForValidation(ValidationStatus s) => s switch
     {
-        ValidationStatus.Confirmed => ("Terkonfirmasi", "error", "check"),
-        ValidationStatus.FalsePositive => ("Positif palsu", "neutral", "x"),
-        ValidationStatus.RiskAccepted => ("Risiko diterima", "warning", "shield"),
-        ValidationStatus.NeedsMoreEvidence => ("Butuh bukti", "info", "eye"),
-        ValidationStatus.NotApplicable => ("Tidak berlaku", "neutral", "x"),
-        ValidationStatus.FixedVerified => ("Perbaikan terverifikasi", "success", "check-circle"),
-        _ => ("Belum divalidasi", "neutral", "clock"),
+        ValidationStatus.UnderReview => (ValidationPolicy.Label(s), "info", "eye"),
+        ValidationStatus.Confirmed => (ValidationPolicy.Label(s), "error", "check"),
+        ValidationStatus.FalsePositive => (ValidationPolicy.Label(s), "neutral", "x"),
+        ValidationStatus.Duplicate => (ValidationPolicy.Label(s), "neutral", "layers"),
+        ValidationStatus.RiskAccepted => (ValidationPolicy.Label(s), "warning", "shield"),
+        ValidationStatus.NeedsMoreEvidence => (ValidationPolicy.Label(s), "warning", "search"),
+        ValidationStatus.NotApplicable => (ValidationPolicy.Label(s), "neutral", "x"),
+        ValidationStatus.FixedVerified => (ValidationPolicy.Label(s), "success", "check-circle"),
+        _ => (ValidationPolicy.Label(ValidationStatus.NotValidated), "neutral", "clock"),
     };
 
     public static string ForHypothesis(HypothesisLabel? label) => label switch
@@ -38,7 +41,7 @@ public static class Labels
 
     public static string ForEvidence(EvidenceType t) => t switch
     {
-        EvidenceType.RawResult => "SARIF mentah",
+        EvidenceType.RawResult => "Hasil alat (mentah)",
         EvidenceType.CodeSnippet => "Cuplikan kode",
         EvidenceType.HttpExchange => "Pertukaran HTTP",
         EvidenceType.Attachment => "Lampiran",

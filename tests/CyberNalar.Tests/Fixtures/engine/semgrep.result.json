@@ -1,0 +1,450 @@
+{
+ "candidate_findings": [
+  {
+   "confidence": "medium",
+   "correlation_rule": "primary",
+   "cwe_ids": [
+    89
+   ],
+   "description": "Kueri SQL dibangun dengan pemformatan string; gunakan parameter terikat.",
+   "finding_type": "code",
+   "fingerprint": "420f9d2bffa98b84c1b526b54683142ddccfde458258f4fa51fe8c61b596079a",
+   "location": {
+    "end_column": 42,
+    "end_line": 16,
+    "start_column": 5,
+    "start_line": 15,
+    "uri": "src/inventory.py"
+   },
+   "package": null,
+   "raw_pointers": [
+    "/results/0"
+   ],
+   "severity": "high",
+   "title": "cybernalar.python.sql-string-format",
+   "tools": [
+    "Semgrep"
+   ],
+   "vuln_ids": [],
+   "web": null
+  },
+  {
+   "confidence": "high",
+   "correlation_rule": "primary",
+   "cwe_ids": [
+    78
+   ],
+   "description": "subprocess dipanggil dengan shell=True dan argumen hasil penggabungan string.",
+   "finding_type": "code",
+   "fingerprint": "bed9a7e33fe371e2de31c72db9a7fd5e058699a7f609f9e6e0c359d04cc2460f",
+   "location": {
+    "end_column": 62,
+    "end_line": 21,
+    "start_column": 5,
+    "start_line": 21,
+    "uri": "src/inventory.py"
+   },
+   "package": null,
+   "raw_pointers": [
+    "/results/1"
+   ],
+   "severity": "high",
+   "title": "cybernalar.python.subprocess-shell-true",
+   "tools": [
+    "Semgrep"
+   ],
+   "vuln_ids": [],
+   "web": null
+  },
+  {
+   "confidence": "high",
+   "correlation_rule": "primary",
+   "cwe_ids": [
+    502
+   ],
+   "description": "yaml.load tanpa SafeLoader dapat membuat objek sembarang.",
+   "finding_type": "code",
+   "fingerprint": "a871c3ce0dbe1a963bc72aa44b760dae4e16d5e1adc283a42425a8de384803ac",
+   "location": {
+    "end_column": 27,
+    "end_line": 26,
+    "start_column": 12,
+    "start_line": 26,
+    "uri": "src/inventory.py"
+   },
+   "package": null,
+   "raw_pointers": [
+    "/results/2"
+   ],
+   "severity": "medium",
+   "title": "cybernalar.python.yaml-unsafe-load",
+   "tools": [
+    "Semgrep"
+   ],
+   "vuln_ids": [],
+   "web": null
+  },
+  {
+   "confidence": "medium",
+   "correlation_rule": "primary",
+   "cwe_ids": [
+    95
+   ],
+   "description": "eval mengeksekusi kode dinamis.",
+   "finding_type": "code",
+   "fingerprint": "1b890812558eb43f391623162a312c5b37110ed91e72700ece525d20aa790c95",
+   "location": {
+    "end_column": 38,
+    "end_line": 10,
+    "start_column": 12,
+    "start_line": 10,
+    "uri": "src/reports.py"
+   },
+   "package": null,
+   "raw_pointers": [
+    "/results/4"
+   ],
+   "severity": "medium",
+   "title": "cybernalar.python.eval-use",
+   "tools": [
+    "Semgrep"
+   ],
+   "vuln_ids": [],
+   "web": null
+  },
+  {
+   "confidence": "low",
+   "correlation_rule": "primary",
+   "cwe_ids": [
+    328
+   ],
+   "description": "MD5 tidak layak untuk integritas atau keamanan.",
+   "finding_type": "code",
+   "fingerprint": "c36883c1f04a4ffa3cb481964d87688c002ba7311eb1712598da8f0905232977",
+   "location": {
+    "end_column": 29,
+    "end_line": 36,
+    "start_column": 12,
+    "start_line": 36,
+    "uri": "src/inventory.py"
+   },
+   "package": null,
+   "raw_pointers": [
+    "/results/3"
+   ],
+   "severity": "low",
+   "title": "cybernalar.python.weak-hash-md5",
+   "tools": [
+    "Semgrep"
+   ],
+   "vuln_ids": [],
+   "web": null
+  }
+ ],
+ "raw_results": [
+  {
+   "cwe_ids": [
+    89
+   ],
+   "finding_type": "code",
+   "help_uri": null,
+   "json_pointer": "/results/0",
+   "location": {
+    "end_column": 42,
+    "end_line": 16,
+    "start_column": 5,
+    "start_line": 15,
+    "uri": "src/inventory.py"
+   },
+   "message": "Kueri SQL dibangun dengan pemformatan string; gunakan parameter terikat.",
+   "package": null,
+   "raw_json": {
+    "check_id": "cybernalar.python.sql-string-format",
+    "end": {
+     "col": 42,
+     "line": 16,
+     "offset": 420
+    },
+    "extra": {
+     "engine_kind": "OSS",
+     "fingerprint": "requires login",
+     "lines": "requires login",
+     "message": "Kueri SQL dibangun dengan pemformatan string; gunakan parameter terikat.",
+     "metadata": {
+      "category": "security",
+      "confidence": "MEDIUM",
+      "cwe": [
+       "CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')"
+      ]
+     },
+     "severity": "ERROR",
+     "validation_state": "NO_VALIDATOR"
+    },
+    "path": "src/inventory.py",
+    "start": {
+     "col": 5,
+     "line": 15,
+     "offset": 317
+    }
+   },
+   "raw_sha256": "5a4f685239557650a839e450a693acc14831f2b8b9757742374259bd63430f77",
+   "reported_confidence": "medium",
+   "reported_level": "ERROR",
+   "reported_severity": "high",
+   "rule_id": "cybernalar.python.sql-string-format",
+   "secret_masked": false,
+   "snippet": null,
+   "title": null,
+   "tool_fingerprint": null,
+   "tool_name": "Semgrep",
+   "tool_status": null,
+   "vuln_ids": [],
+   "web": null
+  },
+  {
+   "cwe_ids": [
+    78
+   ],
+   "finding_type": "code",
+   "help_uri": null,
+   "json_pointer": "/results/1",
+   "location": {
+    "end_column": 62,
+    "end_line": 21,
+    "start_column": 5,
+    "start_line": 21,
+    "uri": "src/inventory.py"
+   },
+   "message": "subprocess dipanggil dengan shell=True dan argumen hasil penggabungan string.",
+   "package": null,
+   "raw_json": {
+    "check_id": "cybernalar.python.subprocess-shell-true",
+    "end": {
+     "col": 62,
+     "line": 21,
+     "offset": 583
+    },
+    "extra": {
+     "engine_kind": "OSS",
+     "fingerprint": "requires login",
+     "lines": "requires login",
+     "message": "subprocess dipanggil dengan shell=True dan argumen hasil penggabungan string.",
+     "metadata": {
+      "category": "security",
+      "confidence": "HIGH",
+      "cwe": [
+       "CWE-78: Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection')"
+      ]
+     },
+     "severity": "ERROR",
+     "validation_state": "NO_VALIDATOR"
+    },
+    "path": "src/inventory.py",
+    "start": {
+     "col": 5,
+     "line": 21,
+     "offset": 526
+    }
+   },
+   "raw_sha256": "9f751776d71f47e87be9f7fc7d37ba41fe563dc11c874f206bc01289735c7755",
+   "reported_confidence": "high",
+   "reported_level": "ERROR",
+   "reported_severity": "high",
+   "rule_id": "cybernalar.python.subprocess-shell-true",
+   "secret_masked": false,
+   "snippet": null,
+   "title": null,
+   "tool_fingerprint": null,
+   "tool_name": "Semgrep",
+   "tool_status": null,
+   "vuln_ids": [],
+   "web": null
+  },
+  {
+   "cwe_ids": [
+    502
+   ],
+   "finding_type": "code",
+   "help_uri": null,
+   "json_pointer": "/results/2",
+   "location": {
+    "end_column": 27,
+    "end_line": 26,
+    "start_column": 12,
+    "start_line": 26,
+    "uri": "src/inventory.py"
+   },
+   "message": "yaml.load tanpa SafeLoader dapat membuat objek sembarang.",
+   "package": null,
+   "raw_json": {
+    "check_id": "cybernalar.python.yaml-unsafe-load",
+    "end": {
+     "col": 27,
+     "line": 26,
+     "offset": 679
+    },
+    "extra": {
+     "engine_kind": "OSS",
+     "fingerprint": "requires login",
+     "lines": "requires login",
+     "message": "yaml.load tanpa SafeLoader dapat membuat objek sembarang.",
+     "metadata": {
+      "category": "security",
+      "confidence": "HIGH",
+      "cwe": [
+       "CWE-502: Deserialization of Untrusted Data"
+      ]
+     },
+     "severity": "WARNING",
+     "validation_state": "NO_VALIDATOR"
+    },
+    "path": "src/inventory.py",
+    "start": {
+     "col": 12,
+     "line": 26,
+     "offset": 664
+    }
+   },
+   "raw_sha256": "412c51c1d1b2ed92ccaa31954bd931c2d853c31333f1c01cfa381f239f364202",
+   "reported_confidence": "high",
+   "reported_level": "WARNING",
+   "reported_severity": "medium",
+   "rule_id": "cybernalar.python.yaml-unsafe-load",
+   "secret_masked": false,
+   "snippet": null,
+   "title": null,
+   "tool_fingerprint": null,
+   "tool_name": "Semgrep",
+   "tool_status": null,
+   "vuln_ids": [],
+   "web": null
+  },
+  {
+   "cwe_ids": [
+    328
+   ],
+   "finding_type": "code",
+   "help_uri": null,
+   "json_pointer": "/results/3",
+   "location": {
+    "end_column": 29,
+    "end_line": 36,
+    "start_column": 12,
+    "start_line": 36,
+    "uri": "src/inventory.py"
+   },
+   "message": "MD5 tidak layak untuk integritas atau keamanan.",
+   "package": null,
+   "raw_json": {
+    "check_id": "cybernalar.python.weak-hash-md5",
+    "end": {
+     "col": 29,
+     "line": 36,
+     "offset": 904
+    },
+    "extra": {
+     "engine_kind": "OSS",
+     "fingerprint": "requires login",
+     "lines": "requires login",
+     "message": "MD5 tidak layak untuk integritas atau keamanan.",
+     "metadata": {
+      "category": "security",
+      "confidence": "LOW",
+      "cwe": [
+       "CWE-328: Use of Weak Hash"
+      ]
+     },
+     "severity": "INFO",
+     "validation_state": "NO_VALIDATOR"
+    },
+    "path": "src/inventory.py",
+    "start": {
+     "col": 12,
+     "line": 36,
+     "offset": 887
+    }
+   },
+   "raw_sha256": "fceb5694eb13fdeef9a3ab0e0e7833862d30cc5218430e99c71c387be94d1d51",
+   "reported_confidence": "low",
+   "reported_level": "INFO",
+   "reported_severity": "low",
+   "rule_id": "cybernalar.python.weak-hash-md5",
+   "secret_masked": false,
+   "snippet": null,
+   "title": null,
+   "tool_fingerprint": null,
+   "tool_name": "Semgrep",
+   "tool_status": null,
+   "vuln_ids": [],
+   "web": null
+  },
+  {
+   "cwe_ids": [
+    95
+   ],
+   "finding_type": "code",
+   "help_uri": null,
+   "json_pointer": "/results/4",
+   "location": {
+    "end_column": 38,
+    "end_line": 10,
+    "start_column": 12,
+    "start_line": 10,
+    "uri": "src/reports.py"
+   },
+   "message": "eval mengeksekusi kode dinamis.",
+   "package": null,
+   "raw_json": {
+    "check_id": "cybernalar.python.eval-use",
+    "end": {
+     "col": 38,
+     "line": 10,
+     "offset": 234
+    },
+    "extra": {
+     "engine_kind": "OSS",
+     "fingerprint": "requires login",
+     "lines": "requires login",
+     "message": "eval mengeksekusi kode dinamis.",
+     "metadata": {
+      "category": "security",
+      "confidence": "MEDIUM",
+      "cwe": [
+       "CWE-95: Improper Neutralization of Directives in Dynamically Evaluated Code ('Eval Injection')"
+      ]
+     },
+     "severity": "WARNING",
+     "validation_state": "NO_VALIDATOR"
+    },
+    "path": "src/reports.py",
+    "start": {
+     "col": 12,
+     "line": 10,
+     "offset": 208
+    }
+   },
+   "raw_sha256": "6e25c23181cb5d428cfd59e9273f86f7055c439f5691ea26ba89fe5f5398976f",
+   "reported_confidence": "medium",
+   "reported_level": "WARNING",
+   "reported_severity": "medium",
+   "rule_id": "cybernalar.python.eval-use",
+   "secret_masked": false,
+   "snippet": null,
+   "title": null,
+   "tool_fingerprint": null,
+   "tool_name": "Semgrep",
+   "tool_status": null,
+   "vuln_ids": [],
+   "web": null
+  }
+ ],
+ "source": {
+  "detected_format": "semgrep-json",
+  "parser_version": "semgrep-json-1.0.0",
+  "sha256_verified": true,
+  "support_level": "L3",
+  "tool_name": "Semgrep",
+  "tool_version": "1.190.0"
+ },
+ "warnings": []
+}

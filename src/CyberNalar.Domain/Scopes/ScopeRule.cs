@@ -116,6 +116,22 @@ public enum ScopeDecision
     OutOfScope,
 }
 
+/// <summary>Keputusan cakupan untuk satu hasil impor (kolom <c>raw_results.scope_decision</c>).</summary>
+public enum ScopeOutcome
+{
+    /// <summary>Cocok dengan aturan "termasuk" dan tidak dikecualikan.</summary>
+    InScope,
+
+    /// <summary>Tidak cocok dengan aturan "termasuk" mana pun: disimpan, tidak menjadi temuan.</summary>
+    OutOfScopeQuarantined,
+
+    /// <summary>Cocok dengan aturan "kecuali": disimpan, tidak menjadi temuan.</summary>
+    Excluded,
+}
+
+/// <summary>Satu nilai lokasi hasil yang dapat dicocokkan dengan aturan cakupan.</summary>
+public readonly record struct ScopeValue(ScopePatternKind Kind, string Value);
+
 /// <summary>Menentukan apakah lokasi hasil berada dalam cakupan. Pengecualian selalu menang.</summary>
 public static class ScopeEvaluator
 {
@@ -128,5 +144,22 @@ public static class ScopeEvaluator
             return ScopeDecision.OutOfScope;
         }
         return list.Any(r => r.RuleType == ScopeRuleType.Include && r.Matches(kind, value)) ? ScopeDecision.InScope : ScopeDecision.OutOfScope;
+    }
+
+    /// <summary>
+    /// Keputusan atas beberapa nilai lokasi satu hasil (mis. path manifest dan purl paket, atau URL dan host).
+    /// Pengecualian pada nilai mana pun menang; hasil tanpa nilai lokasi dikarantina karena cakupannya tidak dapat dibuktikan.
+    /// </summary>
+    public static ScopeOutcome DecideAll(IReadOnlyCollection<ScopeRule> rules, IReadOnlyCollection<ScopeValue> values)
+    {
+        ArgumentNullException.ThrowIfNull(rules);
+        ArgumentNullException.ThrowIfNull(values);
+        if (values.Any(v => rules.Any(r => r.RuleType == ScopeRuleType.Exclude && r.Matches(v.Kind, v.Value))))
+        {
+            return ScopeOutcome.Excluded;
+        }
+        return values.Any(v => rules.Any(r => r.RuleType == ScopeRuleType.Include && r.Matches(v.Kind, v.Value)))
+            ? ScopeOutcome.InScope
+            : ScopeOutcome.OutOfScopeQuarantined;
     }
 }

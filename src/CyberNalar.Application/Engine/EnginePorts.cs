@@ -35,6 +35,19 @@ public interface IEngineClient
     Task<EngineHardware> GetHardwareAsync(CancellationToken cancellationToken = default);
     Task<EngineProcessStats> GetProcessStatsAsync(CancellationToken cancellationToken = default);
     Task<EngineCapabilityList> GetCapabilitiesAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>PUT /v1/workspace: akar workspace aktif tempat engine boleh membaca berkas impor.</summary>
+    Task SetWorkspaceAsync(string rootPath, CancellationToken cancellationToken = default);
+
+    /// <summary>POST /v1/jobs. Mengirim ulang <c>job_id</c> yang sama bersifat idempoten.</summary>
+    Task<EngineJobStatus> SubmitImportAsync(EngineImportJobRequest request, CancellationToken cancellationToken = default);
+
+    Task<EngineJobStatus> GetJobAsync(string jobId, CancellationToken cancellationToken = default);
+
+    Task<EngineJobStatus> CancelJobAsync(string jobId, CancellationToken cancellationToken = default);
+
+    /// <summary>GET /v1/tools. <paramref name="probeVersions"/> menjalankan <c>--version</c> alat yang terpasang.</summary>
+    Task<ToolInventory> GetToolsAsync(bool probeVersions, CancellationToken cancellationToken = default);
 }
 
 /// <summary>Port: penyimpanan rahasia OS (Windows Credential Locker / macOS Keychain).</summary>

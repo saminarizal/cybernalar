@@ -1,13 +1,27 @@
 namespace CyberNalar.Domain.Findings;
 
-/// <summary>Sumbu validasi manusia — satu-satunya status final (docs/03 §4.2).</summary>
+/// <summary>
+/// Sumbu validasi manusia — satu-satunya status final (docs/03 §4.2, ADR-0019 §6). Nilai disimpan sebagai
+/// snake_case di <c>validation_decisions.status</c>. Hasil alat tidak pernah mengubah sumbu ini.
+/// </summary>
 public enum ValidationStatus
 {
+    /// <summary>Belum ditinjau analis (keadaan awal setiap temuan hasil impor).</summary>
     NotValidated,
+
+    /// <summary>Sedang ditinjau analis.</summary>
+    UnderReview,
+
     Confirmed,
     FalsePositive,
-    RiskAccepted,
+
+    /// <summary>Duplikat dari temuan lain di proyek yang sama (temuan utama wajib disebut).</summary>
+    Duplicate,
+
+    /// <summary>Perlu investigasi atau bukti tambahan sebelum diputuskan.</summary>
     NeedsMoreEvidence,
+
+    RiskAccepted,
     NotApplicable,
     FixedVerified,
 }
@@ -80,8 +94,9 @@ public sealed record AiHypothesis
 /// <summary>Keputusan validasi oleh analis. Alasan selalu wajib (docs/03 §4.2).</summary>
 public sealed record HumanValidation
 {
-    private HumanValidation(ValidationStatus status, string reason, string validator, DateTimeOffset validatedAt, IReadOnlyList<string> evidenceIds, string? decisionOwner, DateOnly? reviewOn)
+    private HumanValidation(ValidationStatus status, string reason, string validator, DateTimeOffset validatedAt, IReadOnlyList<string> evidenceIds, string? decisionOwner, DateOnly? reviewOn, string? duplicateOf)
     {
+        DuplicateOfFindingId = duplicateOf;
         Status = status;
         Reason = reason;
         Validator = validator;
@@ -107,6 +122,9 @@ public sealed record HumanValidation
     /// <summary>Tanggal tinjau ulang, hanya untuk <see cref="ValidationStatus.RiskAccepted"/>.</summary>
     public DateOnly? ReviewOn { get; }
 
+    /// <summary>Temuan utama, hanya untuk <see cref="ValidationStatus.Duplicate"/>.</summary>
+    public string? DuplicateOfFindingId { get; }
+
     public static HumanValidation Create(
         ValidationStatus status,
         string reason,
@@ -114,7 +132,9 @@ public sealed record HumanValidation
         DateTimeOffset validatedAt,
         IEnumerable<string>? evidenceIds = null,
         string? decisionOwner = null,
-        DateOnly? reviewOn = null)
+        DateOnly? reviewOn = null,
+        string? duplicateOfFindingId = null,
+        string? findingId = null)
     {
         if (status == ValidationStatus.NotValidated)
         {
@@ -127,6 +147,26 @@ public sealed record HumanValidation
         if (string.IsNullOrWhiteSpace(reason))
         {
             throw new DomainRuleException("Alasan validasi wajib diisi.");
+        }
+        var minimum = ValidationPolicy.MinimumJustificationLength(status);
+        if (reason.Trim().Length < minimum)
+        {
+            throw new DomainRuleException($"Status \"{ValidationPolicy.Label(status)}\" memerlukan justifikasi analis minimal {minimum} karakter.");
+        }
+        if (status == ValidationStatus.Duplicate)
+        {
+            if (string.IsNullOrWhiteSpace(duplicateOfFindingId))
+            {
+                throw new DomainRuleException("Status Duplikat wajib menyebut temuan utama.");
+            }
+            if (findingId is not null && string.Equals(findingId, duplicateOfFindingId, StringComparison.Ordinal))
+            {
+                throw new DomainRuleException("Temuan tidak dapat menjadi duplikat dari dirinya sendiri.");
+            }
+        }
+        else if (duplicateOfFindingId is not null)
+        {
+            throw new DomainRuleException("Temuan utama hanya diisi untuk status Duplikat.");
         }
         var evidence = evidenceIds?.Where(e => !string.IsNullOrWhiteSpace(e)).Distinct(StringComparer.Ordinal).ToList() ?? new List<string>();
         if ((status is ValidationStatus.Confirmed or ValidationStatus.FixedVerified) && evidence.Count == 0)
@@ -148,7 +188,7 @@ public sealed record HumanValidation
         {
             throw new DomainRuleException("Pemberi keputusan dan tanggal tinjau hanya untuk status Risiko diterima.");
         }
-        return new HumanValidation(status, reason.Trim(), validator.Trim(), validatedAt, evidence, decisionOwner?.Trim(), reviewOn);
+        return new HumanValidation(status, reason.Trim(), validator.Trim(), validatedAt, evidence, decisionOwner?.Trim(), reviewOn, duplicateOfFindingId);
     }
 }
 
@@ -168,8 +208,8 @@ public sealed class FindingAssessment(Guid findingId)
 
     public ValidationStatus CurrentStatus => _history.Count == 0 ? ValidationStatus.NotValidated : _history[^1].Status;
 
-    /// <summary>Sudah diputuskan manusia (bukan "belum divalidasi" atau "perlu bukti tambahan").</summary>
-    public bool IsHumanVerified => CurrentStatus is not (ValidationStatus.NotValidated or ValidationStatus.NeedsMoreEvidence);
+    /// <summary>Sudah diputuskan manusia (bukan belum ditinjau, sedang ditinjau, atau perlu investigasi).</summary>
+    public bool IsHumanVerified => ValidationPolicy.IsDecided(CurrentStatus);
 
     public void AttachHypothesis(AiHypothesis hypothesis)
     {
@@ -184,6 +224,7 @@ public sealed class FindingAssessment(Guid findingId)
         {
             throw new DomainRuleException("Validasi baru tidak boleh bertanggal sebelum validasi terakhir.");
         }
+        ValidationPolicy.EnsureTransition(CurrentStatus, validation.Status);
         _history.Add(validation);
     }
 }

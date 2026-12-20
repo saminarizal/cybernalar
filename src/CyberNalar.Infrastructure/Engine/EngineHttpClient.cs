@@ -22,6 +22,66 @@ public sealed class EngineHttpClient(IEngineHost host) : IEngineClient, IDisposa
     public Task<EngineCapabilityList> GetCapabilitiesAsync(CancellationToken cancellationToken = default) =>
         GetAsync("v1/capabilities", EngineJsonContext.Default.EngineCapabilityList, cancellationToken);
 
+    public async Task SetWorkspaceAsync(string rootPath, CancellationToken cancellationToken = default)
+    {
+        using var content = JsonContent.Create(new WorkspaceRootRequest(rootPath), EngineImportJsonContext.Default.WorkspaceRootRequest);
+        using var response = await Client().PutAsync(new Uri("v1/workspace", UriKind.Relative), content, cancellationToken).ConfigureAwait(false);
+        await EnsureJobSuccessAsync(response, cancellationToken).ConfigureAwait(false);
+    }
+
+    public async Task<EngineJobStatus> SubmitImportAsync(EngineImportJobRequest request, CancellationToken cancellationToken = default)
+    {
+        using var content = JsonContent.Create(request, EngineImportJsonContext.Default.EngineImportJobRequest);
+        using var response = await Client().PostAsync(new Uri("v1/jobs", UriKind.Relative), content, cancellationToken).ConfigureAwait(false);
+        return await ReadJobAsync(response, cancellationToken).ConfigureAwait(false);
+    }
+
+    public async Task<EngineJobStatus> GetJobAsync(string jobId, CancellationToken cancellationToken = default)
+    {
+        using var response = await Client().GetAsync(new Uri($"v1/jobs/{Uri.EscapeDataString(jobId)}", UriKind.Relative), cancellationToken).ConfigureAwait(false);
+        return await ReadJobAsync(response, cancellationToken).ConfigureAwait(false);
+    }
+
+    public async Task<EngineJobStatus> CancelJobAsync(string jobId, CancellationToken cancellationToken = default)
+    {
+        using var response = await Client().PostAsync(new Uri($"v1/jobs/{Uri.EscapeDataString(jobId)}/cancel", UriKind.Relative), content: null, cancellationToken).ConfigureAwait(false);
+        return await ReadJobAsync(response, cancellationToken).ConfigureAwait(false);
+    }
+
+    public Task<ToolInventory> GetToolsAsync(bool probeVersions, CancellationToken cancellationToken = default) =>
+        GetAsync(probeVersions ? "v1/tools?probe_versions=true" : "v1/tools", EngineImportJsonContext.Default.ToolInventory, cancellationToken);
+
+    private static async Task<EngineJobStatus> ReadJobAsync(HttpResponseMessage response, CancellationToken cancellationToken)
+    {
+        await EnsureJobSuccessAsync(response, cancellationToken).ConfigureAwait(false);
+        return await response.Content.ReadFromJsonAsync(EngineImportJsonContext.Default.EngineJobStatus, cancellationToken).ConfigureAwait(false)
+            ?? throw new EngineProblemException("Engine mengembalikan status job kosong.");
+    }
+
+    private static async Task EnsureJobSuccessAsync(HttpResponseMessage response, CancellationToken cancellationToken)
+    {
+        if (response.IsSuccessStatusCode)
+        {
+            return;
+        }
+        EngineProblem? problem = null;
+        try
+        {
+            problem = await response.Content.ReadFromJsonAsync(EngineImportJsonContext.Default.EngineProblem, cancellationToken).ConfigureAwait(false);
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            // Bukan problem+json (mis. 401 dari middleware autentikasi); dilaporkan sebagai galat HTTP di bawah.
+        }
+        if (problem is not null && !string.IsNullOrEmpty(problem.Code))
+        {
+            throw new EngineProblemException(problem);
+        }
+        var status = (int)response.StatusCode;
+        var code = status switch { 401 => "unauthorized", 421 => "bad_host", 404 => "not_found", _ => "internal" };
+        throw new EngineProblemException(new EngineProblem("urn:cybernalar:ipc:http", $"Engine menjawab HTTP {status}", status, code, response.ReasonPhrase, null, status >= 500));
+    }
+
     private async Task<T> GetAsync<T>(string path, JsonTypeInfo<T> typeInfo, CancellationToken cancellationToken)
     {
         var http = Client();

@@ -1,3 +1,4 @@
+using CyberNalar.Application.Imports;
 using CyberNalar.Application.Services;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -14,6 +15,8 @@ public static class ApplicationServiceCollectionExtensions
         services.AddSingleton<ScopeService>();
         services.AddSingleton<AssessmentService>();
         services.AddSingleton<EvidenceService>();
+        services.AddSingleton<ValidationService>();
+        services.AddSingleton<ImportService>();
         return services;
     }
 }

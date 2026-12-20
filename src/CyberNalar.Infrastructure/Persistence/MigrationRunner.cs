@@ -9,7 +9,12 @@ namespace CyberNalar.Infrastructure.Persistence;
 /// <summary>Satu migrasi SQL dari db/migrations (resource tersemat).</summary>
 public sealed record Migration(int Version, string Name, string Sql)
 {
+    /// <summary>Direktif baris pertama: foreign key dimatikan selama migrasi yang membangun ulang tabel.</summary>
+    public const string ForeignKeysOffDirective = "-- cybernalar:foreign_keys=off";
+
     public string Checksum => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(Sql)));
+
+    public bool RequiresForeignKeysOff => Sql.StartsWith(ForeignKeysOffDirective, StringComparison.Ordinal);
 }
 
 /// <summary>
@@ -42,10 +47,37 @@ public static class MigrationRunner
         var pending = await PendingAsync(connection, cancellationToken).ConfigureAwait(false);
         foreach (var migration in pending)
         {
+            await ApplyAsync(connection, migration, now, cancellationToken).ConfigureAwait(false);
+        }
+        return pending.Count;
+    }
+
+    /// <summary>
+    /// Satu migrasi dalam satu transaksi. Untuk migrasi berdirektif <see cref="Migration.ForeignKeysOffDirective"/>,
+    /// PRAGMA foreign_keys dimatikan sebelum transaksi (tidak berlaku di dalam transaksi), PRAGMA foreign_key_check
+    /// harus kosong sebelum COMMIT, lalu foreign key dinyalakan kembali apa pun hasilnya (prosedur SQLite 12 langkah).
+    /// </summary>
+    private static async Task ApplyAsync(SqliteConnection connection, Migration migration, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        if (migration.RequiresForeignKeysOff)
+        {
+            await SetForeignKeysAsync(connection, enabled: false, cancellationToken).ConfigureAwait(false);
+        }
+        try
+        {
             await using var tx = (SqliteTransaction)await connection.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
             await using (var cmd = connection.Command(migration.Sql, tx))
             {
                 await cmd.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
+            }
+            if (migration.RequiresForeignKeysOff)
+            {
+                await using var check = connection.Command("SELECT count(*) FROM pragma_foreign_key_check", tx);
+                var violations = await check.ScalarLongAsync(cancellationToken).ConfigureAwait(false);
+                if (violations > 0)
+                {
+                    throw new InvalidDataException($"Migrasi {migration.Version} ({migration.Name}) meninggalkan {violations} pelanggaran foreign key; dibatalkan.");
+                }
             }
             await using (var record = connection.Command("INSERT INTO schema_migrations (version, name, checksum, applied_at) VALUES ($v, $n, $c, $t)", tx)
                 .With("$v", migration.Version).With("$n", migration.Name).With("$c", migration.Checksum).With("$t", DbValues.Time(now)))
@@ -54,7 +86,19 @@ public static class MigrationRunner
             }
             await tx.CommitAsync(cancellationToken).ConfigureAwait(false);
         }
-        return pending.Count;
+        finally
+        {
+            if (migration.RequiresForeignKeysOff)
+            {
+                await SetForeignKeysAsync(connection, enabled: true, CancellationToken.None).ConfigureAwait(false);
+            }
+        }
+    }
+
+    private static async Task SetForeignKeysAsync(SqliteConnection connection, bool enabled, CancellationToken cancellationToken)
+    {
+        await using var cmd = connection.Command(enabled ? "PRAGMA foreign_keys = ON" : "PRAGMA foreign_keys = OFF");
+        await cmd.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
     }
 
     public static async Task<IReadOnlyList<MigrationInfo>> AppliedAsync(SqliteConnection connection, CancellationToken cancellationToken = default)

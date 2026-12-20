@@ -19,10 +19,13 @@ namespace CyberNalar.Tests.Infrastructure;
 /// </summary>
 public sealed class TestWorkspace : IAsyncDisposable
 {
-    private TestWorkspace(string dataRoot, ServiceProvider services)
+    private readonly Action<IServiceCollection>? _configure;
+
+    private TestWorkspace(string dataRoot, ServiceProvider services, Action<IServiceCollection>? configure)
     {
         DataRoot = dataRoot;
         Services = services;
+        _configure = configure;
     }
 
     public string DataRoot { get; }
@@ -33,10 +36,11 @@ public sealed class TestWorkspace : IAsyncDisposable
 
     public T Get<T>() where T : notnull => Services.GetRequiredService<T>();
 
-    public static async Task<TestWorkspace> CreateAsync(bool createWorkspace = true, string? dataRoot = null)
+    /// <param name="configure">Mengganti layanan setelah komposisi standar (mis. engine pemutar ulang hasil nyata).</param>
+    public static async Task<TestWorkspace> CreateAsync(bool createWorkspace = true, string? dataRoot = null, Action<IServiceCollection>? configure = null)
     {
         dataRoot ??= Path.Combine(Path.GetTempPath(), "cybernalar-test-" + Guid.NewGuid().ToString("N"));
-        var ws = new TestWorkspace(dataRoot, Build(dataRoot));
+        var ws = new TestWorkspace(dataRoot, Build(dataRoot, configure), configure);
         if (createWorkspace)
         {
             await ws.Get<WorkspaceSetupService>().CreateAsync(new CreateWorkspaceCommand("Uji", ws.WorkspaceRoot, true, 365, true));
@@ -49,7 +53,7 @@ public sealed class TestWorkspace : IAsyncDisposable
     {
         await Services.DisposeAsync();
         SqliteConnection.ClearAllPools();
-        Services = Build(DataRoot);
+        Services = Build(DataRoot, _configure);
     }
 
     public async Task<Project> CreateProjectAsync(string name = "Portal Akademik", params AssessmentType[] types)
@@ -63,7 +67,7 @@ public sealed class TestWorkspace : IAsyncDisposable
     /// <summary>Koneksi langsung ke basis data workspace untuk menyiapkan atau memeriksa baris secara eksplisit.</summary>
     public Task<SqliteConnection> OpenRawAsync() => WorkspaceDatabase.OpenAsync(new WorkspaceLayout(WorkspaceRoot).DatabasePath);
 
-    private static ServiceProvider Build(string dataRoot)
+    private static ServiceProvider Build(string dataRoot, Action<IServiceCollection>? configure)
     {
         var paths = new AppPaths(dataRoot);
         paths.EnsureCreated();
@@ -71,6 +75,7 @@ public sealed class TestWorkspace : IAsyncDisposable
         services.AddLogging();
         services.AddCyberNalarInfrastructure(paths, () => null);
         services.AddCyberNalarApplication();
+        configure?.Invoke(services);
         return services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
     }
 

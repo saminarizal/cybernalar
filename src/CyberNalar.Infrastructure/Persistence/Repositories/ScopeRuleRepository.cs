@@ -14,6 +14,17 @@ public sealed class ScopeRuleRepository(WorkspaceDatabase db, IClock clock) : IS
             return await cmd.ReadAllAsync(Map, cancellationToken).ConfigureAwait(false);
         }, cancellationToken);
 
+    public Task<IReadOnlyList<ScopeRule>> ListForAssessmentAsync(string assessmentId, CancellationToken cancellationToken = default) =>
+        db.ReadAsync<IReadOnlyList<ScopeRule>>(async c =>
+        {
+            await using var cmd = c.Command("""
+                SELECT s.id, s.project_id, s.authorization_id, s.asset_id, s.rule_type, s.pattern_kind, s.pattern, s.note, s.created_at
+                FROM assessment_scopes s JOIN assessment_scope_links l ON l.scope_id = s.id
+                WHERE l.assessment_id = $a ORDER BY s.rule_type, s.created_at
+                """).With("$a", assessmentId);
+            return await cmd.ReadAllAsync(Map, cancellationToken).ConfigureAwait(false);
+        }, cancellationToken);
+
     public Task AddAsync(ScopeRule rule, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(rule);

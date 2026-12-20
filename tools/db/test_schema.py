@@ -21,15 +21,54 @@ def uid() -> str:
     return str(uuid.uuid4())
 
 
-def connect() -> sqlite3.Connection:
-    con = sqlite3.connect(":memory:", isolation_level=None)
-    con.execute("PRAGMA foreign_keys = ON")
-    for m in MIGRATIONS:
-        con.executescript(m.read_text(encoding="utf-8"))
+FK_OFF = "-- cybernalar:foreign_keys=off"
+
+
+def apply(con: sqlite3.Connection, m: Path) -> None:
+    """Meniru MigrationRunner: direktif foreign_keys=off, satu transaksi, foreign_key_check sebelum commit."""
+    sql = m.read_text(encoding="utf-8")
+    fk_off = sql.startswith(FK_OFF)
+    if fk_off:
+        con.execute("PRAGMA foreign_keys = OFF")
+    con.execute("BEGIN")
+    try:
+        for statement in split_sql(sql):
+            con.execute(statement)
+        if fk_off:
+            bad = con.execute("PRAGMA foreign_key_check").fetchall()
+            assert not bad, f"pelanggaran foreign key setelah {m.name}: {bad[:3]}"
         con.execute(
             "INSERT INTO schema_migrations VALUES (?,?,?,?)",
             (int(m.name[:4]), m.name, hashlib.sha256(m.read_bytes()).hexdigest(), T),
         )
+        con.execute("COMMIT")
+    except Exception:
+        con.execute("ROLLBACK")
+        raise
+    finally:
+        con.execute("PRAGMA foreign_keys = ON")
+
+
+def split_sql(sql: str) -> list[str]:
+    """Memecah skrip menjadi pernyataan lengkap (sqlite3.complete_statement menangani BEGIN...END pemicu)."""
+    out, buf = [], ""
+    for line in sql.splitlines(keepends=True):
+        buf += line
+        if sqlite3.complete_statement(buf):
+            if buf.strip():
+                out.append(buf)
+            buf = ""
+    assert not buf.strip(), "pernyataan SQL terakhir tidak lengkap"
+    return out
+
+
+def connect(upto: int | None = None) -> sqlite3.Connection:
+    con = sqlite3.connect(":memory:", isolation_level=None)
+    con.execute("PRAGMA foreign_keys = ON")
+    for m in MIGRATIONS:
+        if upto is not None and int(m.name[:4]) > upto:
+            break
+        apply(con, m)
     return con
 
 
@@ -43,8 +82,99 @@ def expect_fail(con: sqlite3.Connection, sql: str, params: tuple, needle: str, l
     raise AssertionError(f"{label}: seharusnya ditolak")
 
 
+
+def check_0002(con: sqlite3.Connection, u: str, p: str, a: str, asset: str, f: str, rr: str, src: str) -> None:
+    """Aturan migrasi 0002 (ADR-0019)."""
+    row = con.execute("SELECT detected_format, support_level, processing_status FROM assessment_sources WHERE id=?", (src,)).fetchone()
+    assert row == ("sarif-2.1.0", "L2", "completed"), row
+    print("ok  0002: data assessment_sources bertahan setelah pembangunan ulang")
+    # Sumber baru: format belum diketahui saat antre, diisi sekali setelah engine selesai.
+    s2 = uid()
+    con.execute(
+        "INSERT INTO assessment_sources (id,assessment_id,asset_id,original_filename,stored_path,sha256,size_bytes,engine_version,imported_by,imported_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
+        (s2, a, asset, "bandit.json", f"files/imports/{'b' * 64}", "b" * 64, 9741, "0.2.0", u, T),
+    )
+    expect_fail(con, "UPDATE assessment_sources SET processing_status='completed' WHERE id=?", (s2,), "CHECK", "selesai tanpa format/level")
+    con.execute(
+        "UPDATE assessment_sources SET detected_format='bandit-json', support_level='L3', parser_version='bandit-json-1.0.0', processing_status='completed', raw_count=12 WHERE id=?",
+        (s2,),
+    )
+    expect_fail(con, "UPDATE assessment_sources SET detected_format='sarif-2.1.0' WHERE id=?", (s2,), "tidak dapat diubah", "format diubah setelah diisi")
+    expect_fail(con, "UPDATE assessment_sources SET processing_status='failed' WHERE id=?", (s2,), "sudah selesai", "status terminal diubah")
+    expect_fail(
+        con,
+        "INSERT INTO assessment_sources (id,assessment_id,original_filename,stored_path,sha256,size_bytes,engine_version,imported_by,imported_at) VALUES (?,?,?,?,?,?,?,?,?)",
+        (uid(), a, "lagi.json", "x", "b" * 64, 1, "0.2.0", u, T),
+        "UNIQUE", "berkas yang sama diimpor dua kali ke asesmen yang sama",
+    )
+    s3 = uid()
+    con.execute(
+        "INSERT INTO assessment_sources (id,assessment_id,original_filename,stored_path,sha256,size_bytes,engine_version,imported_by,imported_at,processing_status,support_level,failure_reason) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+        (s3, a, "rusak.json", "y", "c" * 64, 1, "0.2.0", u, T, "failed", "L0", "unsupported_format"),
+    )
+    con.execute(
+        "INSERT INTO assessment_sources (id,assessment_id,original_filename,stored_path,sha256,size_bytes,engine_version,imported_by,imported_at) VALUES (?,?,?,?,?,?,?,?,?)",
+        (uid(), a, "rusak.json", "y", "c" * 64, 1, "0.2.0", u, T),
+    )
+    print("ok  0002: impor yang gagal boleh diulang dengan berkas yang sama")
+
+    rr2 = uid()
+    con.execute(
+        "INSERT INTO raw_results (id,source_id,json_pointer,rule_id,reported_severity,raw_json,raw_sha256,scope_decision,created_at,tool_name,finding_type,reported_confidence,secret_masked,details_json) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        (rr2, s2, "/results/3", "B608", "medium", "{}", H, "in_scope", T, "Bandit", "code", "low", 0, '{"cwe_ids":[89]}'),
+    )
+    expect_fail(
+        con,
+        "INSERT INTO raw_results (id,source_id,json_pointer,reported_severity,raw_json,raw_sha256,scope_decision,created_at,reported_confidence) VALUES (?,?,?,?,?,?,?,?,?)",
+        (uid(), s2, "/results/4", "low", "{}", H, "in_scope", T, "certain"),
+        "CHECK", "keyakinan alat di luar high/medium/low",
+    )
+    con.execute("INSERT INTO finding_raw_results (finding_id,raw_result_id,correlation_rule,linked_at) VALUES (?,?,?,?)", (f, rr2, "location_cwe", T))
+    row = con.execute("SELECT count(*) FROM v_finding_provenance WHERE finding_id=?", (f,)).fetchone()
+    assert row == (2,), row
+    print("ok  0002: korelasi lintas alat tercatat di provenance")
+    con.execute("INSERT INTO cwe_mappings VALUES (?,?,?,?,?)", (f, 78, "tool", 0, T))
+    print("ok  0002: CWE dari alat dapat dipetakan sebelum katalog MITRE dimuat")
+
+    f2 = uid()
+    con.execute(
+        "INSERT INTO findings (id,project_id,first_assessment_id,display_key,fingerprint,finding_type,title,reported_severity,first_seen_at,last_seen_at,asset_id,reported_confidence) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+        (f2, p, a, "FND-0143", "d" * 64, "code", "SQLi (alat kedua)", "high", T, T, asset, "medium"),
+    )
+    expect_fail(
+        con,
+        "INSERT INTO validation_decisions (id,finding_id,status,reason,decided_by,decided_at) VALUES (?,?,?,?,?,?)",
+        (uid(), f2, "duplicate", "Sama dengan FND-0142", u, T),
+        "CHECK", "duplikat tanpa temuan utama",
+    )
+    expect_fail(
+        con,
+        "INSERT INTO validation_decisions (id,finding_id,status,reason,decided_by,decided_at,duplicate_of_finding_id) VALUES (?,?,?,?,?,?,?)",
+        (uid(), f2, "duplicate", "Diri sendiri", u, T, f2),
+        "CHECK", "duplikat dari dirinya sendiri",
+    )
+    expect_fail(
+        con,
+        "INSERT INTO validation_decisions (id,finding_id,status,reason,decided_by,decided_at,review_due_at) VALUES (?,?,?,?,?,?,?)",
+        (uid(), f2, "risk_accepted", "Diterima pemilik", u, T, "2027-06-01"),
+        "CHECK", "risiko diterima tanpa pemberi keputusan",
+    )
+    con.execute(
+        "INSERT INTO validation_decisions (id,finding_id,status,reason,decided_by,decided_at) VALUES (?,?,?,?,?,?)",
+        (uid(), f2, "under_review", "Sedang ditinjau", u, T),
+    )
+    con.execute(
+        "INSERT INTO validation_decisions (id,finding_id,status,reason,decided_by,decided_at,duplicate_of_finding_id) VALUES (?,?,?,?,?,?,?)",
+        (uid(), f2, "duplicate", "Lokasi dan CWE sama dengan FND-0142", u, "2026-12-20T02:10:00Z", f),
+    )
+    row = con.execute("SELECT status, duplicate_of_finding_id FROM v_finding_current_validation WHERE finding_id=?", (f2,)).fetchone()
+    assert row == ("duplicate", f), row
+    print("ok  0002: status Ditinjau dan Duplikat dengan temuan utama")
+
+
 def main() -> int:
-    con = connect()
+    # Data dibuat pada skema 0001, lalu migrasi berikutnya diterapkan di atasnya (uji jalur peningkatan).
+    con = connect(upto=1)
     u, w, p, a, auth, asset, scope = (uid() for _ in range(7))
     con.execute("INSERT INTO users VALUES (?,?,?,?,?,?)", (u, "Analis", H, "analyst", 1, T))
     con.execute("INSERT INTO workspaces VALUES (?,?,?,?,?,?,?,?)", (w, 1, "WS", "/ws", 1, None, u, T))
@@ -90,6 +220,10 @@ def main() -> int:
     con.execute("INSERT INTO intel_snapshots VALUES (?,?,?,?,?,?,?)", (snap, "mitre_cwe", "4.17", T, H, "MITRE CWE Terms of Use", 1))
     con.execute("INSERT INTO cwe_entries VALUES (?,?,?,?)", (89, "SQL Injection", "Base", snap))
     con.execute("INSERT INTO cwe_mappings VALUES (?,?,?,?,?)", (f, 89, "tool", 1, T))
+    for m in MIGRATIONS[1:]:
+        apply(con, m)
+    print(f"ok  migrasi {', '.join(m.name[:4] for m in MIGRATIONS[1:])} diterapkan di atas data 0001")
+    check_0002(con, u, p, a, asset, f, rr, src)
 
     # provenance tersambung
     row = con.execute("SELECT json_pointer, source_sha256 FROM v_finding_provenance WHERE finding_id=?", (f,)).fetchone()
@@ -223,3 +357,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+

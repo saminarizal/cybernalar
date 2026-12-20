@@ -8,15 +8,58 @@ public sealed record ProjectSummary(Project Project, int AssetCount, int Assessm
 
 public sealed record AssessmentSummary(Assessment Assessment, string ProjectName, int SourceCount, int FindingCount, DateTimeOffset? LastImportAt);
 
+/// <summary>Asal kesimpulan atas temuan: hasil alat yang belum diputuskan, atau sudah diputuskan analis.</summary>
+public enum FindingOrigin
+{
+    All,
+
+    /// <summary>Hanya dilaporkan alat; status validasi masih terbuka (belum/sedang ditinjau, perlu investigasi).</summary>
+    ScannerReported,
+
+    /// <summary>Sudah diputuskan analis (terkonfirmasi, positif palsu, duplikat, risiko diterima, ...).</summary>
+    HumanValidated,
+}
+
+public enum FindingSort
+{
+    SeverityDesc,
+    DetectedNewest,
+    DetectedOldest,
+    TitleAsc,
+    ValidationStatus,
+}
+
+public enum FindingGrouping
+{
+    None,
+    Severity,
+    Type,
+    Validation,
+    Tool,
+    Asset,
+    Cwe,
+}
+
 public sealed record FindingQuery
 {
     public string? ProjectId { get; init; }
+    public string? AssessmentId { get; init; }
+    public string? AssetId { get; init; }
     public string? Text { get; init; }
     public IReadOnlyCollection<Severity> Severities { get; init; } = [];
+    public IReadOnlyCollection<FindingType> Types { get; init; } = [];
     public ValidationStatus? Validation { get; init; }
+    public FindingOrigin Origin { get; init; } = FindingOrigin.All;
+    public string? Tool { get; init; }
+    public int? Cwe { get; init; }
+    public FindingSort Sort { get; init; } = FindingSort.SeverityDesc;
+    public FindingGrouping Grouping { get; init; } = FindingGrouping.None;
     public int Offset { get; init; }
     public int Limit { get; init; } = 50;
 }
+
+/// <summary>Satu kelompok hasil pengelompokan beserta jumlahnya.</summary>
+public sealed record FindingGroup(string Key, string Label, int Count);
 
 public sealed record FindingListItem(
     string Id,
@@ -30,13 +73,82 @@ public sealed record FindingListItem(
     string Tools,
     ValidationStatus Validation,
     HypothesisLabel? Hypothesis,
-    int? RiskScore);
+    int? RiskScore)
+{
+    public string? AssetName { get; init; }
+    public string? ReportedConfidence { get; init; }
+    public DateTimeOffset FirstSeenAt { get; init; }
+    public int SourceCount { get; init; }
+    public string? DuplicateOfKey { get; init; }
+
+    /// <summary>Kunci kelompok untuk pengelompokan yang diminta (diisi oleh kueri).</summary>
+    public string GroupKey { get; init; } = "";
+
+    public bool IsHumanValidated => Domain.Findings.ValidationPolicy.IsDecided(Validation);
+}
 
 public sealed record FindingPage(IReadOnlyList<FindingListItem> Items, int Total, int Offset, int Limit);
 
 public sealed record ProvenanceItem(string SourceFile, string SourceSha256, string JsonPointer, string? ToolName, string CorrelationRule);
 
-public sealed record FindingDetail(FindingListItem Summary, string ProjectName, string? Description, DateTimeOffset FirstSeenAt, DateTimeOffset LastSeenAt, IReadOnlyList<ProvenanceItem> Provenance);
+/// <summary>Satu hasil mentah pembentuk temuan, apa adanya dari alat beserta field ternormalisasi.</summary>
+public sealed record RawResultView(
+    string Id,
+    string SourceId,
+    string SourceFile,
+    string SourceSha256,
+    string? DetectedFormat,
+    string JsonPointer,
+    string? Tool,
+    string? RuleId,
+    string? ReportedLevel,
+    Severity ReportedSeverity,
+    string? ReportedConfidence,
+    string? Message,
+    string? Location,
+    string? Snippet,
+    string? HelpUri,
+    string? Package,
+    string? WebRequest,
+    IReadOnlyList<string> VulnIds,
+    IReadOnlyList<int> CweIds,
+    bool SecretMasked,
+    string ScopeDecision,
+    string CorrelationRule,
+    string RawSha256,
+    DateTimeOffset ImportedAt);
+
+public enum FindingHistoryKind
+{
+    Detected,
+    Correlated,
+    Validation,
+    Evidence,
+}
+
+/// <summary>Satu peristiwa dalam riwayat temuan.</summary>
+public sealed record FindingHistoryEntry(DateTimeOffset At, FindingHistoryKind Kind, string Title, string? Detail, string? Actor);
+
+/// <summary>Satu keputusan validasi analis (append-only).</summary>
+public sealed record ValidationDecisionView(
+    string Id,
+    ValidationStatus Status,
+    string Reason,
+    string DecidedBy,
+    DateTimeOffset DecidedAt,
+    string? DuplicateOfFindingId,
+    string? DuplicateOfKey,
+    string? DecisionOwner,
+    DateOnly? ReviewOn,
+    int EvidenceCount);
+
+/// <summary>Temuan lain di proyek yang sama yang mungkin duplikat (CWE/ID kerentanan dan lokasi berkas sama).</summary>
+public sealed record DuplicateCandidate(string FindingId, string DisplayKey, string Title, string? AssetName, string Reason, ValidationStatus Validation);
+
+public sealed record FindingDetail(FindingListItem Summary, string ProjectName, string? Description, DateTimeOffset FirstSeenAt, DateTimeOffset LastSeenAt, IReadOnlyList<ProvenanceItem> Provenance)
+{
+    public IReadOnlyList<string> VulnIds { get; init; } = [];
+}
 
 public sealed record EvidenceQuery
 {

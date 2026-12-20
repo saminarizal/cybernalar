@@ -103,8 +103,10 @@ public class AssetTests
             var capabilities = AssessmentCapabilityCatalog.For(type);
             Assert.NotEmpty(capabilities);
             Assert.NotEmpty(AssessmentCapabilityCatalog.PatternKindsFor(type));
-            // Belum ada importer; katalog tidak boleh mengklaim tersedia.
-            Assert.All(capabilities, c => Assert.Equal(ImporterStatus.Planned, c.Status));
+            // Tersedia hanya untuk format yang importernya diuji dengan fixture nyata (ADR-0019).
+            Assert.All(capabilities, c => Assert.Equal(ImporterStatus.Available, c.Status));
+            Assert.All(capabilities, c => Assert.False(string.IsNullOrWhiteSpace(c.FindingCategory)));
+            Assert.DoesNotContain(capabilities, c => c.InputFormats.Any(f => f.Contains("Gitleaks", StringComparison.Ordinal)));
         }
         Assert.Contains(AssessmentCapabilityCatalog.For(AssetType.WebApplication), c => c.Type == AssessmentType.Dast);
         Assert.Contains(AssessmentCapabilityCatalog.For(AssetType.SourceRepository), c => c.Type == AssessmentType.Sast);

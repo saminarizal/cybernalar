@@ -22,4 +22,8 @@
   <ItemGroup>
     <Using Include="Xunit" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- Keluaran import.parse engine yang direkam (engines/security/tests/test_recorded_results.py menjaga kesesuaiannya). -->
+    <None Include="Fixtures\**\*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>
