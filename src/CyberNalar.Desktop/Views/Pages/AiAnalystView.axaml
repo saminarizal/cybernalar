@@ -62,7 +62,7 @@
                       <TextBlock Classes="body-small ellipsis" Text="{Binding Title}" VerticalAlignment="Center" MaxWidth="190" />
                     </StackPanel>
                     <c:StatusBadge Tone="ai" IconKind="sparkle" Text="{Binding HypothesisText}" HorizontalAlignment="Left" />
-                    <TextBlock Classes="body-small muted"><Run Text="{Binding Key}" /><Run Text=" · " /><Run Text="{Binding PriorityText}" /><Run Text=" · " /><Run Text="{Binding ValidationText}" /></TextBlock>
+                    <TextBlock Classes="body-small muted" TextWrapping="Wrap" MaxWidth="250" HorizontalAlignment="Left"><Run Text="{Binding Key}" /><Run Text=" · " /><Run Text="{Binding PriorityText}" /><Run Text=" · " /><Run Text="{Binding ValidationText}" /></TextBlock>
                   </StackPanel>
                 </DataTemplate>
               </ListBox.ItemTemplate>

@@ -55,6 +55,12 @@
             </Border>
             <TextBlock Classes="label" Text="Status" />
             <ListBox ItemsSource="{Binding StatusChoices}" SelectedItem="{Binding SelectedStatus}" Background="Transparent" AutomationProperties.Name="Status validasi">
+              <ListBox.Styles>
+                <Style Selector="ListBoxItem">
+                  <Setter Property="Padding" Value="4,2" />
+                  <Setter Property="MinHeight" Value="0" />
+                </Style>
+              </ListBox.Styles>
               <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="f:StatusChoice">
                   <RadioButton GroupName="AiReviewStatus" Content="{Binding}" IsHitTestVisible="False" IsChecked="{Binding $parent[ListBoxItem].IsSelected}" />
