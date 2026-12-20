@@ -13,7 +13,7 @@ namespace CyberNalar.Desktop.ViewModels.Pages;
 /// Daftar temuan dari basis data, dengan filter dan halaman. Temuan hanya berasal dari hasil alat yang diimpor;
 /// importer belum tersedia pada fase ini sehingga daftar kosong menampilkan penjelasan, bukan data contoh.
 /// </summary>
-public sealed partial class FindingsViewModel(IFindingQueries findings, IProjectRepository projects, INavigationService navigation) : PageViewModel
+public sealed partial class FindingsViewModel(IFindingQueries findings, IProjectRepository projects, INavigationService navigation) : PageViewModel, IDisposable
 {
     private const int PageSize = 50;
     private CancellationTokenSource? _pendingSearch;
@@ -37,6 +37,12 @@ public sealed partial class FindingsViewModel(IFindingQueries findings, IProject
     public ObservableCollection<FilterChip> ActiveFilters { get; } = [];
 
     public bool IsEmpty => !IsLoading && Items.Count == 0;
+
+    public void Dispose()
+    {
+        _pendingSearch?.Cancel();
+        _pendingSearch?.Dispose();
+    }
     public bool HasFilters => SelectedProject?.Id is not null || SelectedSeverity.Value is not null || SelectedValidation.Value is not null || Search.Trim().Length > 0;
     public string RangeText => Total == 0 ? "0 temuan" : $"{Offset + 1}–{Offset + Items.Count} dari {Total} temuan";
     public bool CanPrevious => Offset > 0;
@@ -62,6 +68,7 @@ public sealed partial class FindingsViewModel(IFindingQueries findings, IProject
     partial void OnSearchChanged(string value)
     {
         _pendingSearch?.Cancel();
+        _pendingSearch?.Dispose();
         var cts = _pendingSearch = new CancellationTokenSource();
         _ = DebouncedQueryAsync(cts.Token);
     }

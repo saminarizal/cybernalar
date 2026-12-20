@@ -33,7 +33,7 @@ public sealed partial class DatabaseMaintenance(WorkspaceDatabase db, IWorkspace
         var stamp = clock.UtcNow.ToString("yyyyMMdd-HHmmss-fff", System.Globalization.CultureInfo.InvariantCulture);
         var plain = Path.Combine(layout.BackupsDirectory, $"cybernalar-{stamp}{PlainExtension}");
         await using (var source = await db.OpenAsync(cancellationToken).ConfigureAwait(false))
-        await using (var target = await WorkspaceDatabase.OpenAsync(plain, cancellationToken).ConfigureAwait(false))
+        await using (var target = await WorkspaceDatabase.OpenAsync(plain, cancellationToken: cancellationToken).ConfigureAwait(false))
         {
             source.BackupDatabase(target);
         }
@@ -124,7 +124,7 @@ public sealed partial class DatabaseMaintenance(WorkspaceDatabase db, IWorkspace
     /// <summary>Cadangan hanya dipulihkan bila utuh, migrasinya dikenal, milik workspace yang sama, dan rantai auditnya utuh.</summary>
     private static async Task ValidateCandidateAsync(string candidate, string workspaceId, CancellationToken cancellationToken)
     {
-        await using var c = await WorkspaceDatabase.OpenAsync(candidate, cancellationToken, SqliteOpenMode.ReadWrite).ConfigureAwait(false);
+        await using var c = await WorkspaceDatabase.OpenAsync(candidate, SqliteOpenMode.ReadWrite, cancellationToken).ConfigureAwait(false);
         await using (var integrity = c.Command("PRAGMA integrity_check"))
         {
             if ((string?)await integrity.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false) != "ok")

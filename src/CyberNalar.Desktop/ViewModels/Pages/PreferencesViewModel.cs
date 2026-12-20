@@ -250,5 +250,5 @@ public sealed partial class PreferencesViewModel(
     }
 
     [RelayCommand]
-    private Task RefreshAsync() => errors.RunAsync(RefreshDatabaseAsync);
+    private Task<bool> RefreshAsync() => errors.RunAsync(RefreshDatabaseAsync);
 }

@@ -610,7 +610,10 @@
   <Style Selector="Border.engine.success">
     <Setter Property="Background" Value="{DynamicResource Brush.Status.SuccessBg}" />
   </Style>
-  <Style Selector="Border.engine.success c|Icon, Border.engine.success TextBlock.label-small">
+  <Style Selector="Border.engine.success c|Icon">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Status.Success}" />
+  </Style>
+  <Style Selector="Border.engine.success TextBlock.label-small">
     <Setter Property="Foreground" Value="{DynamicResource Brush.Status.Success}" />
   </Style>
 

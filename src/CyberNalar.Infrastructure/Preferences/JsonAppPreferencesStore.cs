@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging;
 namespace CyberNalar.Infrastructure.Preferences;
 
 /// <summary>Preferensi perangkat di config/preferences.json. Berkas rusak diganti nilai bawaan, bukan menghentikan aplikasi.</summary>
-public sealed partial class JsonAppPreferencesStore : IAppPreferencesStore
+public sealed partial class JsonAppPreferencesStore : IAppPreferencesStore, IDisposable
 {
     private readonly string _path;
     private readonly ILogger<JsonAppPreferencesStore> _logger;
@@ -22,6 +22,8 @@ public sealed partial class JsonAppPreferencesStore : IAppPreferencesStore
     }
 
     public AppPreferences Current { get; private set; }
+
+    public void Dispose() => _gate.Dispose();
 
     public event EventHandler<AppPreferences>? Changed;
 

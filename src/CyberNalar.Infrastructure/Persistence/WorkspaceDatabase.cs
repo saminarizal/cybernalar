@@ -48,9 +48,9 @@ public sealed class WorkspaceDatabase
         OperatorUserId = string.Empty;
     }
 
-    public Task<SqliteConnection> OpenAsync(CancellationToken cancellationToken = default) => OpenAsync(Layout.DatabasePath, cancellationToken);
+    public Task<SqliteConnection> OpenAsync(CancellationToken cancellationToken = default) => OpenAsync(Layout.DatabasePath, cancellationToken: cancellationToken);
 
-    public static async Task<SqliteConnection> OpenAsync(string databasePath, CancellationToken cancellationToken = default, SqliteOpenMode mode = SqliteOpenMode.ReadWriteCreate)
+    public static async Task<SqliteConnection> OpenAsync(string databasePath, SqliteOpenMode mode = SqliteOpenMode.ReadWriteCreate, CancellationToken cancellationToken = default)
     {
         var builder = new SqliteConnectionStringBuilder { DataSource = databasePath, Mode = mode, ForeignKeys = true, Pooling = true };
         var connection = new SqliteConnection(builder.ToString());

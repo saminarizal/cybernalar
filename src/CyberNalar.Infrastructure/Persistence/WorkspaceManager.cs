@@ -26,7 +26,7 @@ public sealed partial class WorkspaceManager(WorkspaceDatabase database, IClock 
         {
             AppPaths.CreatePrivateDirectory(dir);
         }
-        await using (var connection = await WorkspaceDatabase.OpenAsync(layout.DatabasePath, cancellationToken).ConfigureAwait(false))
+        await using (var connection = await WorkspaceDatabase.OpenAsync(layout.DatabasePath, cancellationToken: cancellationToken).ConfigureAwait(false))
         {
             await MigrationRunner.ApplyPendingAsync(connection, clock.UtcNow, cancellationToken).ConfigureAwait(false);
             await using var tx = (SqliteTransaction)await connection.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
@@ -53,7 +53,7 @@ public sealed partial class WorkspaceManager(WorkspaceDatabase database, IClock 
             throw new FileNotFoundException("Basis data workspace tidak ditemukan.", layout.DatabasePath);
         }
         Close();
-        await using var connection = await WorkspaceDatabase.OpenAsync(layout.DatabasePath, cancellationToken, SqliteOpenMode.ReadWrite).ConfigureAwait(false);
+        await using var connection = await WorkspaceDatabase.OpenAsync(layout.DatabasePath, SqliteOpenMode.ReadWrite, cancellationToken).ConfigureAwait(false);
         var pending = await MigrationRunner.PendingAsync(connection, cancellationToken).ConfigureAwait(false);
         if (pending.Count > 0)
         {
@@ -128,7 +128,7 @@ public sealed partial class WorkspaceManager(WorkspaceDatabase database, IClock 
     {
         AppPaths.CreatePrivateDirectory(layout.BackupsDirectory);
         var target = Path.Combine(layout.BackupsDirectory, $"pre-migration-{clock.UtcNow:yyyyMMddHHmmss}.db");
-        await using var destination = await WorkspaceDatabase.OpenAsync(target, cancellationToken).ConfigureAwait(false);
+        await using var destination = await WorkspaceDatabase.OpenAsync(target, cancellationToken: cancellationToken).ConfigureAwait(false);
         connection.BackupDatabase(destination);
         LogPreMigrationBackup(target);
     }

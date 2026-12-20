@@ -29,7 +29,7 @@ public sealed record SearchItemViewModel(SearchResult Result)
 }
 
 /// <summary>Pencarian global (Ctrl+K): proyek, aset, asesmen, dan temuan di workspace aktif.</summary>
-public sealed partial class SearchViewModel(ISearchQueries search, NavigationService navigation, UiErrorHandler errors) : ViewModelBase
+public sealed partial class SearchViewModel(ISearchQueries search, NavigationService navigation, UiErrorHandler errors) : ViewModelBase, IDisposable
 {
     private CancellationTokenSource? _pending;
 
@@ -49,6 +49,12 @@ public sealed partial class SearchViewModel(ISearchQueries search, NavigationSer
 
     public bool ShowEmpty => HasSearched && Results.Count == 0;
 
+    public void Dispose()
+    {
+        _pending?.Cancel();
+        _pending?.Dispose();
+    }
+
     public void Open()
     {
         Query = string.Empty;
@@ -65,6 +71,7 @@ public sealed partial class SearchViewModel(ISearchQueries search, NavigationSer
     private async Task RunSearchAsync(string text)
     {
         _pending?.Cancel();
+        _pending?.Dispose();
         var cts = _pending = new CancellationTokenSource();
         try
         {

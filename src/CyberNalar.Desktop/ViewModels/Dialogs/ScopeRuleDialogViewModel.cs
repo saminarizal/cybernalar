@@ -38,7 +38,7 @@ public sealed partial class ScopeRuleDialogViewModel : DialogViewModel
         _projectId = projectId;
         Authorizations = activeAuthorizations.Select(a => new AuthorizationOption(a, $"{a.Grantor} · s.d. {a.ValidUntil:d MMM yyyy}")).ToList();
         Assets = [AnyAsset, .. assets.Select(a => new AssetOption(a, $"{a.Name} ({AssessmentCapabilityCatalog.Label(a.Type)})"))];
-        _selectedAuthorization = Authorizations.FirstOrDefault();
+        _selectedAuthorization = Authorizations.Count > 0 ? Authorizations[0] : null;
         _selectedAsset = AnyAsset;
         _selectedKind = Kinds[0];
     }

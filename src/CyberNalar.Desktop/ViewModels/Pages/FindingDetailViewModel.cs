@@ -14,7 +14,7 @@ namespace CyberNalar.Desktop.ViewModels.Pages;
 public sealed record ProvenanceItemViewModel(ProvenanceItem Item)
 {
     public string Source => Path.GetFileName(Item.SourceFile);
-    public string Pointer => Item.JsonPointer;
+    public string JsonPointer => Item.JsonPointer;
     public string Tool => Item.ToolName ?? "—";
     public string Hash => Labels.ShortHash(Item.SourceSha256);
     public string Rule => Item.CorrelationRule;

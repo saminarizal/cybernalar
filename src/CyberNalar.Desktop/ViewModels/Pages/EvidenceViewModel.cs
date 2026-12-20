@@ -1,4 +1,6 @@
 using System.Collections.ObjectModel;
+// Nilai awal filter ditulis langsung ke field agar kueri tidak dijalankan dua kali saat pemuatan.
+#pragma warning disable MVVMTK0034
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CyberNalar.Application.Persistence;
