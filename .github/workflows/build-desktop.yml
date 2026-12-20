@@ -77,13 +77,23 @@ jobs:
         run: dotnet src/CyberNalar.Desktop/bin/Release/net10.0/CyberNalar.dll --smoke-test --data-root "$RUNNER_TEMP/smoke"
         timeout-minutes: 3
 
-      - name: Upload lock files not yet committed (bootstrap)
+      # Lingkungan peninjau tidak selalu bisa mengunduh artefak; salinan teks di log dipakai
+      # untuk perbandingan visual dan untuk meng-commit lock file pertama kali.
+      - name: Print 1440x900 screenshots for review (base64)
+        if: runner.os == 'Linux' && always()
+        shell: bash
+        run: |
+          for f in "$RUNNER_TEMP"/screenshots/*-1440x900.png; do
+            [ -f "$f" ] || continue
+            echo "=====PNG $(basename "$f")"; base64 -w 4000 "$f"; echo "=====END"
+          done
+      - name: Print lock files not yet committed (bootstrap)
         if: runner.os == 'Linux'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: packages-lock
-          path: "**/packages.lock.json"
-          if-no-files-found: ignore
+        shell: bash
+        run: |
+          for f in $(git ls-files --others --exclude-standard -- '*packages.lock.json'); do
+            echo "=====LOCK $f"; cat "$f"; echo; echo "=====END"
+          done
       - name: Vulnerable packages
         run: dotnet list CyberNalar.slnx package --vulnerable --include-transitive
 
