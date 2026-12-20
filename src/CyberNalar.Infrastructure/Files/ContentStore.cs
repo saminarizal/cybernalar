@@ -12,7 +12,7 @@ namespace CyberNalar.Infrastructure.Files;
 public sealed class ContentStore(WorkspaceDatabase database) : IContentStore
 {
     public const long MaxFileBytes = 256L * 1024 * 1024;
-    private static readonly HashSet<string> Categories = ["authorizations", "evidence", "imports"];
+    private static readonly HashSet<string> Categories = ["authorizations", "evidence", "imports", "kb"];
 
     public async Task<StoredFile> ImportAsync(string sourcePath, string category, CancellationToken cancellationToken = default)
     {
