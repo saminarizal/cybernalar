@@ -1,7 +1,7 @@
 """Daftar sumber resmi yang boleh masuk basis pengetahuan, beserta lisensi dan pengurai masing-masing.
 
-Lisensi diverifikasi 2026-12-20 (docs/10 §5, docs/15 §5). Sumber di luar daftar ini hanya dapat ditambahkan sebagai
-dokumen pengguna dengan lisensi yang dinyatakan eksplisit oleh pengguna (`user-document`).
+Lisensi diverifikasi 2026-12-20 (docs/10 §5, docs/15 §5). Sumber di luar daftar ini hanya dapat
+ditambahkan sebagai dokumen pengguna dengan lisensi yang dinyatakan eksplisit oleh pengguna (`user-document`).
 """
 
 from __future__ import annotations

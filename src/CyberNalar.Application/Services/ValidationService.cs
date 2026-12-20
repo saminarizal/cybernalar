@@ -41,10 +41,13 @@ public sealed class ValidationService(IValidationRepository validations, IFindin
         {
             throw new DomainRuleException("Bukti yang dirujuk bukan milik temuan ini.");
         }
+        // Waktu disimpan dengan presisi milidetik dan keputusan terakhir dipilih menurut waktu. Dua keputusan dalam
+        // milidetik yang sama akan seri dan urutannya bergantung pada bagian acak UUIDv7, sehingga keputusan baru
+        // selalu diberi waktu minimal 1 ms setelah keputusan sebelumnya.
         var now = clock.UtcNow;
-        if (state.CurrentDecidedAt is { } last && now < last)
+        if (state.CurrentDecidedAt is { } last && now < last.AddMilliseconds(1))
         {
-            now = last;
+            now = last.AddMilliseconds(1);
         }
         var decision = HumanValidation.Create(command.Status, command.Reason, LocalAnalyst, now, command.EvidenceIds,
             command.DecisionOwner, command.ReviewOn, command.DuplicateOfFindingId, command.FindingId);
