@@ -152,7 +152,7 @@ def test_finding_analysis_is_grounded_and_traceable(tmp_path: Path) -> None:
     # Format keluaran dipaksa dengan JSON schema tanpa $ref.
     sent = fake.requests[-1]["body"]
     assert sent["format"]["type"] == "object" and "$ref" not in json.dumps(sent["format"])
-    assert sent["options"] == {"temperature": 0.0, "seed": 7}
+    assert sent["options"] == {"temperature": 0.0, "seed": 7, "num_ctx": 8192} and "think" not in sent
 
 
 def test_without_retrieval_has_no_references() -> None:

@@ -1,0 +1,146 @@
+name: ai-experiment
+
+# Eksperimen riset A-D (docs/16): A = hasil alat, B = LLM, C = LLM + RAG, D = C + prioritas TOPSIS.
+# Dipicu oleh perubahan research/experiments/request.json di branch fitur. Model dijalankan lokal di runner
+# lewat Ollama; 9Router hanya bila request memilihnya dan secret tersedia (data: benchmark publik).
+# Hasil (metrik, rekaman analisis, manifest) di-commit ke research/results/<id>/ di branch yang sama.
+
+on:
+  push:
+    branches: ["feat/**"]
+    paths: ["research/experiments/request.json"]
+
+permissions:
+  contents: read
+
+env:
+  OLLAMA_VERSION: "0.40.25"
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    outputs:
+      shards: ${{ steps.req.outputs.shards }}
+      id: ${{ steps.req.outputs.id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Read request
+        id: req
+        run: |
+          n=$(jq -r .shards research/experiments/request.json)
+          echo "shards=$(jq -nc --argjson n "$n" '[range(0;$n)]')" >> "$GITHUB_OUTPUT"
+          echo "id=$(jq -r .id research/experiments/request.json)" >> "$GITHUB_OUTPUT"
+      - name: Install Ollama (versi dipin)
+        run: |
+          curl -fsSL https://ollama.com/install.sh | OLLAMA_VERSION="$OLLAMA_VERSION" sh
+          ollama --version
+          ollama pull "$(jq -r .embed_model research/experiments/request.json)"
+      - name: Sync engine
+        working-directory: engines/security
+        run: uv sync --frozen
+      - name: Dataset and knowledge base
+        run: |
+          export EMBED_MODEL="$(jq -r .embed_model research/experiments/request.json)"
+          bash scripts/research/prepare.sh "$RUNNER_TEMP/run"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: prepared
+          path: ${{ runner.temp }}/run
+          retention-days: 7
+
+  analyze:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJson(needs.prepare.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: prepared
+          path: ${{ runner.temp }}/run
+      - name: Install Ollama and models
+        run: |
+          curl -fsSL https://ollama.com/install.sh | OLLAMA_VERSION="$OLLAMA_VERSION" sh
+          ollama pull "$(jq -r .embed_model research/experiments/request.json)"
+          if [ "$(jq -r .provider research/experiments/request.json)" = "ollama" ]; then
+            ollama pull "$(jq -r .model research/experiments/request.json)"
+          fi
+      - name: Conditions B and C
+        working-directory: engines/security
+        env:
+          CN_PROVIDER_CREDENTIAL: ${{ secrets.NINEROUTER_API_KEY }}
+          NINEROUTER_BASE_URL: ${{ secrets.NINEROUTER_BASE_URL }}
+        run: |
+          uv sync --frozen
+          REQ=../../research/experiments/request.json
+          PROVIDER=$(jq -r .provider $REQ); MODEL=$(jq -r .model $REQ); N=$(jq -r .shards $REQ); LIMIT=$(jq -r .limit $REQ)
+          EXTRA=(); [ "$LIMIT" != "0" ] && EXTRA+=(--limit "$LIMIT")
+          [ "$PROVIDER" != "ollama" ] && EXTRA+=(--base-url "$NINEROUTER_BASE_URL")
+          for C in B C; do
+            uv run --frozen python -m lab.run analyze --run "$RUNNER_TEMP/run" --condition $C --provider "$PROVIDER" \
+              --model "$MODEL" --shard "${{ matrix.shard }}/$N" "${EXTRA[@]}"
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: shard-${{ matrix.shard }}
+          path: |
+            ${{ runner.temp }}/run/condition-*
+          retention-days: 7
+
+  evaluate:
+    needs: [prepare, analyze]
+    if: always() && needs.prepare.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: prepared
+          path: ${{ runner.temp }}/run
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: shard-*
+          path: ${{ runner.temp }}/run
+          merge-multiple: true
+      - name: Install Ollama and models
+        run: |
+          curl -fsSL https://ollama.com/install.sh | OLLAMA_VERSION="$OLLAMA_VERSION" sh
+          ollama pull "$(jq -r .embed_model research/experiments/request.json)"
+          for m in $(jq -r .resources_models research/experiments/request.json | tr ',' ' '); do ollama pull "$m"; done
+      - name: Evaluate and measure resources
+        working-directory: engines/security
+        run: |
+          uv sync --frozen
+          REQ=../../research/experiments/request.json
+          uv run --frozen python -m lab.run evaluate --run "$RUNNER_TEMP/run" --model "$(jq -r .model $REQ)"
+          uv run --frozen python -m lab.run resources --run "$RUNNER_TEMP/run" --models "$(jq -r .resources_models $REQ)" \
+            --n 5 --host-label github-ubuntu-latest
+      - name: Commit results
+        run: |
+          ID="${{ needs.prepare.outputs.id }}"
+          OUT="research/results/$ID"; RUN="$RUNNER_TEMP/run"
+          mkdir -p "$OUT/analyses"
+          cp "$RUN"/results-*.json "$RUN"/resources-*.json "$RUN/dataset-manifest.json" "$RUN/kb-downloads.sha256" "$OUT/"
+          cp "$RUN/kb/catalog.json" "$OUT/kb-catalog.json"
+          # Rekaman analisis lengkap (tanpa kode sumber Benchmark: manifest bukti hanya berisi hash).
+          for f in "$RUN"/condition-*/*/shard-*.jsonl; do
+            rel="${f#"$RUN"/}"; mkdir -p "$OUT/analyses/$(dirname "$rel")"; gzip -9c "$f" > "$OUT/analyses/$rel.gz"
+          done
+          ollama --version > "$OUT/ollama-version.txt" 2>&1 || true
+          echo "workflow_run=${{ github.run_id }} commit=${{ github.sha }}" > "$OUT/provenance.txt"
+          git config user.name "cybernalar-research-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$OUT"
+          git commit -q -m "research: hasil eksperimen $ID (workflow ${{ github.run_id }})"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done

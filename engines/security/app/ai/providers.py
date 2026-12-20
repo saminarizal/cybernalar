@@ -37,6 +37,10 @@ class ProviderConfig:
     timeout_s: float = 120.0
     credential: str | None = field(default=None, repr=False)
     embed_model: str | None = None
+    # Ollama: jendela konteks eksplisit; default runtime bisa lebih kecil dan memotong prompt RAG diam-diam.
+    context_length: int = 8192
+    # Model "thinking" (mis. qwen3): False mematikan penalaran panjang; None = perilaku bawaan model.
+    think: bool | None = None
 
     @property
     def locality(self) -> Locality:
@@ -213,7 +217,8 @@ class OllamaProvider(_HttpProvider):
                 "messages": messages,
                 "stream": False,
                 "format": schema,
-                "options": {"temperature": temperature, "seed": seed},
+                "options": {"temperature": temperature, "seed": seed, "num_ctx": self.config.context_length},
+                **({"think": self.config.think} if self.config.think is not None else {}),
             },
         )
         if not isinstance(data, dict) or not isinstance(data.get("message"), dict):

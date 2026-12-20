@@ -35,10 +35,19 @@ class ProviderSpec(_Strict):
     model: Annotated[str, Field(min_length=1, max_length=200)]
     embed_model: Annotated[str | None, Field(max_length=200)] = None
     timeout_s: Annotated[float, Field(ge=5, le=900)] = 120.0
+    context_length: Annotated[int, Field(ge=2048, le=131072)] = 8192
+    think: bool | None = None
 
     def config(self, credential: str | None) -> ProviderConfig:
         return ProviderConfig(
-            self.kind, self.base_url, self.model, self.timeout_s, credential, self.embed_model
+            self.kind,
+            self.base_url,
+            self.model,
+            self.timeout_s,
+            credential,
+            self.embed_model,
+            self.context_length,
+            self.think,
         )
 
 
