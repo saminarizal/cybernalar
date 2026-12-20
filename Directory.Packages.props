@@ -20,14 +20,16 @@
     <PackageVersion Include="Microsoft.Extensions.Logging" Version="10.0.*" />
     <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.*" />
     <PackageVersion Include="Microsoft.Extensions.Options" Version="10.0.*" />
-    <PackageVersion Include="Serilog" Version="*" />
-    <PackageVersion Include="Serilog.Extensions.Logging" Version="*" />
-    <PackageVersion Include="Serilog.Sinks.File" Version="*" />
-    <PackageVersion Include="Serilog.Formatting.Compact" Version="*" />
+    <PackageVersion Include="Serilog" Version="4.*" />
+    <!-- 10.x mengikuti Microsoft.Extensions.Logging 10; 11.x butuh Logging 11. -->
+    <PackageVersion Include="Serilog.Extensions.Logging" Version="10.*" />
+    <PackageVersion Include="Serilog.Sinks.File" Version="7.*" />
+    <PackageVersion Include="Serilog.Formatting.Compact" Version="3.*" />
   </ItemGroup>
   <ItemGroup Label="Tests">
-    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="*" />
-    <PackageVersion Include="xunit.v3" Version="*" />
-    <PackageVersion Include="xunit.runner.visualstudio" Version="*" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.*" />
+    <!-- Avalonia.Headless.XUnit 12.x mendukung xunit v3 < 4. -->
+    <PackageVersion Include="xunit.v3" Version="3.*" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="3.*" />
   </ItemGroup>
 </Project>
