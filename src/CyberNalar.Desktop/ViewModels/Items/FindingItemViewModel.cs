@@ -20,6 +20,21 @@ public sealed record FindingItemViewModel(FindingListItem Item)
     public string HypothesisText => Labels.ForHypothesis(Item.Hypothesis);
     public bool HasHypothesis => Item.Hypothesis is not null;
     public string Risk => Item.RiskScore?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "—";
+
+    /// <summary>Pembeda hasil alat dan keputusan analis (ADR-0019 §6).</summary>
+    public string OriginText => Item.IsHumanValidated
+        ? (Item.DuplicateOfKey is { } primary ? $"Keputusan analis · duplikat {primary}" : "Keputusan analis")
+        : "Hasil alat · belum diputuskan";
+
+    public string Confidence => Item.ReportedConfidence switch
+    {
+        "high" => "Keyakinan alat: tinggi",
+        "medium" => "Keyakinan alat: sedang",
+        "low" => "Keyakinan alat: rendah",
+        _ => "Keyakinan alat: —",
+    };
+
+    public string Context => string.Join(" · ", new[] { Item.DisplayKey, Item.AssetName, Item.SourceCount > 1 ? $"{Item.SourceCount} laporan" : null }.Where(x => !string.IsNullOrEmpty(x)));
 }
 
 public sealed record SeverityFilterOption(Severity? Value, string Label)

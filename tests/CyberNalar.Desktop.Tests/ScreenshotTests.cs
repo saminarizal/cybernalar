@@ -46,7 +46,7 @@ public class ScreenshotTests
             await session.CreateWorkspaceThroughUiAsync();
             session.Capture(Name("05-dashboard-empty"));
 
-            var (projectId, _) = await SeedAsync(session);
+            var (projectId, assessmentId) = await SeedAsync(session);
             var shell = session.Shell;
             await shell.NavigateCommand.ExecuteAsync(shell.NavItems.First(n => n.Key == "dashboard"));
             session.Capture(Name("05-dashboard"));
@@ -62,10 +62,12 @@ public class ScreenshotTests
             session.Capture(Name("08-project-assets"));
             await nav.NavigateAsync<AssessmentEditorViewModel>(projectId);
             session.Capture(Name("09-assessment-new"));
+            await nav.NavigateAsync<ImportViewModel>(assessmentId);
+            session.Capture(Name("10-import"));
             await shell.NavigateCommand.ExecuteAsync(shell.NavItems.First(n => n.Key == "findings"));
             var findings = (FindingsViewModel)shell.CurrentPage!;
             session.Capture(Name("12-findings"));
-            await nav.NavigateAsync<FindingDetailViewModel>(findings.Items[0].Id);
+            await nav.NavigateAsync<FindingDetailViewModel>(findings.Items.OfType<FindingItemViewModel>().First().Id);
             session.Capture(Name("13-finding-detail"));
             await shell.NavigateCommand.ExecuteAsync(shell.NavItems.First(n => n.Key == "evidence"));
             session.Capture(Name("14-evidence"));
@@ -108,9 +110,9 @@ public class ScreenshotTests
         var auth = (await session.Get<IAuthorizationRepository>().ListByProjectAsync(project.Id))[0];
         var repo = (await session.Get<IAssetRepository>().ListByProjectAsync(project.Id)).First(a => a.Type == AssetType.SourceRepository);
         var scopes = session.Get<ScopeService>();
-        await scopes.AddAsync(new AddScopeRuleCommand(project.Id, auth.Id, repo.Id, ScopeRuleType.Include, ScopePatternKind.PathGlob, "src/**", null));
-        await scopes.AddAsync(new AddScopeRuleCommand(project.Id, auth.Id, repo.Id, ScopeRuleType.Exclude, ScopePatternKind.PathGlob, "src/tests/**", "Kode uji"));
-        var assessment = await session.Get<AssessmentService>().CreateAsync(new CreateAssessmentCommand(project.Id, "SAST rilis 2.4", AssessmentDomain.Sast, null, false, []));
+        var include = await scopes.AddAsync(new AddScopeRuleCommand(project.Id, auth.Id, repo.Id, ScopeRuleType.Include, ScopePatternKind.PathGlob, "src/**", null));
+        var exclude = await scopes.AddAsync(new AddScopeRuleCommand(project.Id, auth.Id, repo.Id, ScopeRuleType.Exclude, ScopePatternKind.PathGlob, "src/tests/**", "Kode uji"));
+        var assessment = await session.Get<AssessmentService>().CreateAsync(new CreateAssessmentCommand(project.Id, "SAST rilis 2.4", AssessmentDomain.Sast, null, false, [include.Id, exclude.Id]));
 
         var rows = new (string Key, string Title, string Severity, string Location)[]
         {

@@ -8,6 +8,8 @@ using CyberNalar.Application.ReadModels;
 using CyberNalar.Application.Services;
 using CyberNalar.Desktop.Services;
 using CyberNalar.Desktop.ViewModels.Dialogs;
+using CyberNalar.Desktop.ViewModels.Findings;
+using CyberNalar.Domain.Findings;
 
 namespace CyberNalar.Desktop.ViewModels.Pages;
 
@@ -21,8 +23,8 @@ public sealed record ProvenanceItemViewModel(ProvenanceItem Item)
 }
 
 /// <summary>
-/// Detail temuan: fakta dari alat dan provenansinya, status validasi analis, dan hipotesis AI dalam panel terpisah.
-/// Validasi dan analisis AI hanya dibaca pada fase ini.
+/// Detail temuan: hasil mentah alat dan provenansinya, bukti, validasi analis (formulir berjustifikasi dan riwayat
+/// append-only), riwayat temuan, dan hipotesis AI dalam panel terpisah (ADR-0004, ADR-0019 §6).
 /// </summary>
 public sealed partial class FindingDetailViewModel(
     IFindingQueries findings,
@@ -31,6 +33,7 @@ public sealed partial class FindingDetailViewModel(
     DialogService dialogs,
     FilePickerService picker,
     UiErrorHandler errors,
+    ValidationService validation,
     INavigationService navigation) : PageViewModel
 {
     private string _findingId = string.Empty;
@@ -52,6 +55,35 @@ public sealed partial class FindingDetailViewModel(
 
     public ObservableCollection<ProvenanceItemViewModel> Provenance { get; } = [];
     public ObservableCollection<EvidenceItemViewModel> Evidence { get; } = [];
+    public ObservableCollection<RawResultViewModel> RawResults { get; } = [];
+    public ObservableCollection<DecisionViewModel> Decisions { get; } = [];
+    public ObservableCollection<HistoryEntryViewModel> History { get; } = [];
+    public ObservableCollection<EvidenceChoiceViewModel> EvidenceChoices { get; } = [];
+    public ObservableCollection<DuplicateChoice> DuplicateChoices { get; } = [];
+    public IReadOnlyList<StatusChoice> StatusChoices { get; } = ValidationPolicy.Selectable.Select(s => new StatusChoice(s)).ToList();
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(NeedsDuplicate), nameof(NeedsRiskFields), nameof(NeedsEvidence), nameof(ReasonHint), nameof(CanSave))]
+    private StatusChoice? _selectedStatus;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ReasonHint), nameof(CanSave))]
+    private string _reason = string.Empty;
+
+    [ObservableProperty] private DuplicateChoice? _selectedDuplicate;
+    [ObservableProperty] private string _decisionOwner = string.Empty;
+    [ObservableProperty] private DateTime? _reviewOn;
+
+    public bool NeedsDuplicate => SelectedStatus?.Status == ValidationStatus.Duplicate;
+    public bool NeedsRiskFields => SelectedStatus?.Status == ValidationStatus.RiskAccepted;
+    public bool NeedsEvidence => SelectedStatus is { } s && ValidationPolicy.RequiresEvidence(s.Status);
+    public bool HasDuplicateChoices => DuplicateChoices.Count > 0;
+    public string ReasonHint => SelectedStatus is null ? "Pilih status terlebih dahulu."
+        : $"Justifikasi minimal {ValidationPolicy.MinimumJustificationLength(SelectedStatus.Status)} karakter ({Reason.Trim().Length} saat ini). Keputusan disimpan append-only dan diaudit.";
+    public bool CanSave => SelectedStatus is not null && Reason.Trim().Length >= ValidationPolicy.MinimumJustificationLength(SelectedStatus.Status);
+    public string CurrentOrigin => Detail is null ? string.Empty : ValidationPolicy.IsDecided(Detail.Summary.Validation)
+        ? "Status saat ini adalah keputusan analis." : "Status saat ini: hasil alat yang belum diputuskan analis.";
+    public string VulnIds => Detail is null || Detail.VulnIds.Count == 0 ? "—" : string.Join(", ", Detail.VulnIds);
 
     protected override async Task OnLoadAsync(object? parameter)
     {
@@ -68,17 +100,70 @@ public sealed partial class FindingDetailViewModel(
         NotFound = Detail is null;
         Provenance.Clear();
         Evidence.Clear();
+        RawResults.Clear();
+        Decisions.Clear();
+        History.Clear();
+        EvidenceChoices.Clear();
+        DuplicateChoices.Clear();
+        OnPropertyChanged(nameof(CurrentOrigin));
+        OnPropertyChanged(nameof(VulnIds));
         if (Detail is null)
         {
             return;
         }
+        foreach (var raw in await findings.RawResultsAsync(_findingId).ConfigureAwait(true))
+        {
+            RawResults.Add(new RawResultViewModel(raw));
+        }
+        foreach (var d in await findings.DecisionsAsync(_findingId).ConfigureAwait(true))
+        {
+            Decisions.Add(new DecisionViewModel(d));
+        }
+        foreach (var h in await findings.HistoryAsync(_findingId).ConfigureAwait(true))
+        {
+            History.Add(new HistoryEntryViewModel(h));
+        }
+        foreach (var c in await findings.DuplicateCandidatesAsync(_findingId, 20).ConfigureAwait(true))
+        {
+            DuplicateChoices.Add(new DuplicateChoice(c.FindingId, $"{c.DisplayKey} · {c.Title} ({c.Reason})"));
+        }
+        OnPropertyChanged(nameof(HasDuplicateChoices));
         foreach (var p in Detail.Provenance)
         {
             Provenance.Add(new ProvenanceItemViewModel(p));
         }
         foreach (var e in await evidenceRepository.ListAsync(new EvidenceQuery { FindingId = _findingId }).ConfigureAwait(true))
         {
-            Evidence.Add(new EvidenceItemViewModel(e));
+            var item = new EvidenceItemViewModel(e);
+            Evidence.Add(item);
+            EvidenceChoices.Add(new EvidenceChoiceViewModel(item));
+        }
+    }
+
+    [RelayCommand]
+    private async Task SaveValidationAsync()
+    {
+        if (SelectedStatus is null)
+        {
+            return;
+        }
+        var saved = await errors.RunAsync(() => validation.DecideAsync(new ValidationCommand(
+            _findingId,
+            SelectedStatus.Status,
+            Reason,
+            EvidenceChoices.Where(e => e.IsSelected).Select(e => e.Item.Id).ToList(),
+            NeedsDuplicate ? SelectedDuplicate?.FindingId : null,
+            NeedsRiskFields ? DecisionOwner : null,
+            NeedsRiskFields && ReviewOn is { } date ? DateOnly.FromDateTime(date) : null)),
+            $"Validasi disimpan: {SelectedStatus}.").ConfigureAwait(true);
+        if (saved)
+        {
+            SelectedStatus = null;
+            Reason = string.Empty;
+            DecisionOwner = string.Empty;
+            ReviewOn = null;
+            SelectedDuplicate = null;
+            await ReloadAsync().ConfigureAwait(true);
         }
     }
 

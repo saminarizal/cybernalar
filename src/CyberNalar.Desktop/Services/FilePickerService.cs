@@ -20,6 +20,16 @@ public sealed class FilePickerService
         return files.Count == 0 ? null : files[0].TryGetLocalPath();
     }
 
+    public async Task<IReadOnlyList<string>> PickFilesAsync(string title, IReadOnlyList<FilePickerFileType>? types = null)
+    {
+        if (_topLevel?.StorageProvider is not { CanOpen: true } storage)
+        {
+            return [];
+        }
+        var files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions { Title = title, AllowMultiple = true, FileTypeFilter = types }).ConfigureAwait(true);
+        return files.Select(f => f.TryGetLocalPath()).OfType<string>().ToList();
+    }
+
     public async Task<string?> PickFolderAsync(string title)
     {
         if (_topLevel?.StorageProvider is not { CanPickFolder: true } storage)
@@ -35,4 +45,7 @@ public sealed class FilePickerService
     public static readonly FilePickerFileType Backup = new("Cadangan CyberNalar") { Patterns = ["*.db", "*.cnbak"] };
 
     public static readonly FilePickerFileType Any = FilePickerFileTypes.All;
+
+    /// <summary>Laporan alat: SARIF 2.1.0 dan JSON asli Semgrep, Bandit, Trivy, OSV-Scanner, ZAP.</summary>
+    public static readonly FilePickerFileType Reports = new("Laporan alat (SARIF, JSON)") { Patterns = ["*.sarif", "*.json", "*.sarif.json"], MimeTypes = ["application/json", "application/sarif+json"] };
 }

@@ -39,6 +39,27 @@
                     <TextBlock Classes="h3" Text="{Binding Name}" />
                     <TextBlock Classes="body-small secondary"><Run Text="{Binding ProjectName}" /><Run Text=" · " /><Run Text="{Binding Kind}" /><Run Text=" · " /><Run Text="{Binding Domain}" /></TextBlock>
                     <TextBlock Classes="body-small muted"><Run Text="{Binding Counts}" /><Run Text=" · impor terakhir: " /><Run Text="{Binding LastImport}" /></TextBlock>
+                    <Expander Header="Riwayat impor" IsVisible="{Binding HasImports}" Margin="0,8,0,0">
+                      <ItemsControl ItemsSource="{Binding Imports}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:ImportSourceItemViewModel">
+                            <Border BorderBrush="{DynamicResource Brush.Border.Default}" BorderThickness="{DynamicResource Stroke.Bottom}" Padding="0,8">
+                              <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel Spacing="2">
+                                  <TextBlock Classes="body-small medium"><Run Text="{Binding FileName}" /><Run Text=" · " /><Run Text="{Binding Tool}" /></TextBlock>
+                                  <TextBlock Classes="body-small secondary" Text="{Binding Format}" />
+                                  <TextBlock Classes="body-small muted" Text="{Binding Counts}" TextWrapping="Wrap" />
+                                  <TextBlock Classes="body-small muted" Text="{Binding When}" />
+                                  <TextBlock FontFamily="{DynamicResource Font.Mono}" FontSize="12" Foreground="{DynamicResource Brush.Text.Muted}" Text="{Binding Hash}" />
+                                  <TextBlock Classes="body-small muted" Text="{Binding WarningsText}" IsVisible="{Binding HasWarnings}" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <c:StatusBadge Grid.Column="1" Tone="{Binding StateTone}" Text="{Binding StateText}" VerticalAlignment="Top" />
+                              </Grid>
+                            </Border>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </Expander>
                   </StackPanel>
                   <StackPanel Grid.Column="1" Spacing="8" HorizontalAlignment="Right">
                     <c:StatusBadge Tone="{Binding StatusTone}" Text="{Binding StatusText}" HorizontalAlignment="Right" />
@@ -47,6 +68,13 @@
                               Command="{Binding $parent[UserControl].((p:AssessmentHistoryViewModel)DataContext).OpenProjectCommand}" />
                       <Button Content="Temuan" CommandParameter="{Binding}"
                               Command="{Binding $parent[UserControl].((p:AssessmentHistoryViewModel)DataContext).OpenFindingsCommand}" />
+                      <Button Classes="primary" CommandParameter="{Binding}" IsEnabled="{Binding CanImport}"
+                              Command="{Binding $parent[UserControl].((p:AssessmentHistoryViewModel)DataContext).ImportCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                          <c:Icon Kind="upload" Width="16" Height="16" />
+                          <TextBlock Text="Impor hasil alat" />
+                        </StackPanel>
+                      </Button>
                     </StackPanel>
                   </StackPanel>
                 </Grid>

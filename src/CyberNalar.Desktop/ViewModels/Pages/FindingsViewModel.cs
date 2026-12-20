@@ -9,9 +9,13 @@ using CyberNalar.Desktop.Services;
 
 namespace CyberNalar.Desktop.ViewModels.Pages;
 
+/// <summary>Parameter navigasi daftar temuan: proyek dan (opsional) asesmen.</summary>
+public sealed record FindingsArgs(string? ProjectId, string? AssessmentId);
+
 /// <summary>
-/// Daftar temuan dari basis data, dengan filter dan halaman. Temuan hanya berasal dari hasil alat yang diimpor;
-/// importer belum tersedia pada fase ini sehingga daftar kosong menampilkan penjelasan, bukan data contoh.
+/// Manajemen kerentanan: daftar temuan dari basis data dengan filter (severity, status, jenis, alat, asal),
+/// pencarian, urutan, pengelompokan, dan halaman. Temuan hanya berasal dari hasil alat yang diimpor; daftar
+/// kosong menampilkan penjelasan, bukan data contoh. Hasil alat dan keputusan analis dibedakan di kolom Validasi.
 /// </summary>
 public sealed partial class FindingsViewModel(IFindingQueries findings, IProjectRepository projects, INavigationService navigation) : PageViewModel, IDisposable
 {
@@ -21,10 +25,16 @@ public sealed partial class FindingsViewModel(IFindingQueries findings, IProject
     public override string Title => "Temuan";
     public override string NavKey => "findings";
 
-    public ObservableCollection<FindingItemViewModel> Items { get; } = [];
+    public ObservableCollection<object> Items { get; } = [];
     public ObservableCollection<ProjectFilterOption> ProjectOptions { get; } = [];
     public IReadOnlyList<SeverityFilterOption> SeverityOptions => SeverityFilterOption.All;
     public IReadOnlyList<ValidationFilterOption> ValidationOptions => ValidationFilterOption.All;
+    public IReadOnlyList<Choice<Domain.Findings.FindingType?>> TypeOptions => Choices.Types;
+    public IReadOnlyList<Choice<FindingOrigin>> OriginOptions => Choices.Origins;
+    public IReadOnlyList<Choice<FindingSort>> SortOptions => Choices.Sorts;
+    public IReadOnlyList<Choice<FindingGrouping>> GroupOptions => Choices.Groupings;
+    public ObservableCollection<string> ToolOptions { get; } = [];
+    public ObservableCollection<FindingGroupRowViewModel> Groups { get; } = [];
 
     [ObservableProperty] private ProjectFilterOption? _selectedProject;
     [ObservableProperty] private SeverityFilterOption _selectedSeverity = SeverityFilterOption.All[0];
@@ -32,7 +42,15 @@ public sealed partial class FindingsViewModel(IFindingQueries findings, IProject
     [ObservableProperty] private string _search = string.Empty;
     [ObservableProperty] private int _total;
     [ObservableProperty] private int _offset;
-    [ObservableProperty] private FindingItemViewModel? _selected;
+    [ObservableProperty] private object? _selected;
+    [ObservableProperty] private Choice<Domain.Findings.FindingType?> _selectedType = Choices.Types[0];
+    [ObservableProperty] private Choice<FindingOrigin> _selectedOrigin = Choices.Origins[0];
+    [ObservableProperty] private Choice<FindingSort> _selectedSort = Choices.Sorts[0];
+    [ObservableProperty] private Choice<FindingGrouping> _selectedGroup = Choices.Groupings[0];
+    [ObservableProperty] private string _selectedTool = AllTools;
+    [ObservableProperty] private string? _assessmentId;
+
+    private const string AllTools = "Semua alat";
 
     public ObservableCollection<FilterChip> ActiveFilters { get; } = [];
 
@@ -43,10 +61,13 @@ public sealed partial class FindingsViewModel(IFindingQueries findings, IProject
         _pendingSearch?.Cancel();
         _pendingSearch?.Dispose();
     }
-    public bool HasFilters => SelectedProject?.Id is not null || SelectedSeverity.Value is not null || SelectedValidation.Value is not null || Search.Trim().Length > 0;
-    public string RangeText => Total == 0 ? "0 temuan" : $"{Offset + 1}–{Offset + Items.Count} dari {Total} temuan";
+    public bool HasFilters => SelectedProject?.Id is not null || SelectedSeverity.Value is not null || SelectedValidation.Value is not null
+        || SelectedType.Value is not null || SelectedOrigin.Value != FindingOrigin.All || SelectedTool != AllTools || AssessmentId is not null || Search.Trim().Length > 0;
+    private int RowCount => Items.OfType<FindingItemViewModel>().Count();
+    public string RangeText => Total == 0 ? "0 temuan" : $"{Offset + 1}–{Offset + RowCount} dari {Total} temuan";
     public bool CanPrevious => Offset > 0;
-    public bool CanNext => Offset + Items.Count < Total;
+    public bool CanNext => Offset + RowCount < Total;
+    public bool HasGroups => Groups.Count > 0;
 
     protected override async Task OnLoadAsync(object? parameter)
     {
@@ -56,12 +77,40 @@ public sealed partial class FindingsViewModel(IFindingQueries findings, IProject
         {
             ProjectOptions.Add(new ProjectFilterOption(p.Project.Id, p.Project.Name));
         }
-        _selectedProject = ProjectOptions.FirstOrDefault(o => o.Id == parameter as string) ?? ProjectFilterOption.AllProjects;
+        var projectId = parameter is FindingsArgs args ? args.ProjectId : parameter as string;
+        _assessmentId = (parameter as FindingsArgs)?.AssessmentId;
+        _selectedProject = ProjectOptions.FirstOrDefault(o => o.Id == projectId) ?? ProjectFilterOption.AllProjects;
         OnPropertyChanged(nameof(SelectedProject));
+        OnPropertyChanged(nameof(AssessmentId));
+        await LoadToolsAsync().ConfigureAwait(true);
         await QueryAsync(0).ConfigureAwait(true);
     }
 
-    partial void OnSelectedProjectChanged(ProjectFilterOption? value) => _ = QueryAsync(0);
+    partial void OnSelectedProjectChanged(ProjectFilterOption? value) => _ = ReloadToolsAndQueryAsync();
+    partial void OnSelectedTypeChanged(Choice<Domain.Findings.FindingType?> value) => _ = QueryAsync(0);
+    partial void OnSelectedOriginChanged(Choice<FindingOrigin> value) => _ = QueryAsync(0);
+    partial void OnSelectedSortChanged(Choice<FindingSort> value) => _ = QueryAsync(0);
+    partial void OnSelectedGroupChanged(Choice<FindingGrouping> value) => _ = QueryAsync(0);
+    partial void OnSelectedToolChanged(string value) => _ = QueryAsync(0);
+
+    private async Task ReloadToolsAndQueryAsync()
+    {
+        await LoadToolsAsync().ConfigureAwait(true);
+        await QueryAsync(0).ConfigureAwait(true);
+    }
+
+    private async Task LoadToolsAsync()
+    {
+        var current = _selectedTool;
+        ToolOptions.Clear();
+        ToolOptions.Add(AllTools);
+        foreach (var tool in await findings.ToolsAsync(SelectedProject?.Id).ConfigureAwait(true))
+        {
+            ToolOptions.Add(tool);
+        }
+        _selectedTool = ToolOptions.Contains(current) ? current : AllTools;
+        OnPropertyChanged(nameof(SelectedTool));
+    }
     partial void OnSelectedSeverityChanged(SeverityFilterOption value) => _ = QueryAsync(0);
     partial void OnSelectedValidationChanged(ValidationFilterOption value) => _ = QueryAsync(0);
 
@@ -87,20 +136,41 @@ public sealed partial class FindingsViewModel(IFindingQueries findings, IProject
 
     internal async Task QueryAsync(int offset)
     {
-        var page = await findings.ListAsync(new FindingQuery
+        var query = new FindingQuery
         {
             ProjectId = SelectedProject?.Id,
+            AssessmentId = AssessmentId,
             Text = Search.Trim().Length > 0 ? Search.Trim() : null,
             Severities = SelectedSeverity.Value is { } s ? [s] : [],
+            Types = SelectedType.Value is { } t ? [t] : [],
             Validation = SelectedValidation.Value,
+            Origin = SelectedOrigin.Value,
+            Tool = SelectedTool == AllTools ? null : SelectedTool,
+            Sort = SelectedSort.Value,
+            Grouping = SelectedGroup.Value,
             Offset = offset,
             Limit = PageSize,
-        }).ConfigureAwait(true);
+        };
+        var page = await findings.ListAsync(query).ConfigureAwait(true);
+        var groups = await findings.GroupAsync(query).ConfigureAwait(true);
+        Groups.Clear();
+        foreach (var g in groups)
+        {
+            Groups.Add(new FindingGroupRowViewModel(g.Key, g.Label, g.Count));
+        }
         Items.Clear();
+        string? lastGroup = null;
         foreach (var item in page.Items)
         {
+            if (query.Grouping != FindingGrouping.None && item.GroupKey != lastGroup)
+            {
+                lastGroup = item.GroupKey;
+                var g = Groups.FirstOrDefault(x => x.Key == item.GroupKey);
+                Items.Add(g ?? new FindingGroupRowViewModel(item.GroupKey, item.GroupKey, 0));
+            }
             Items.Add(new FindingItemViewModel(item));
         }
+        OnPropertyChanged(nameof(HasGroups));
         Total = page.Total;
         Offset = page.Offset;
         RefreshChips();
@@ -126,6 +196,22 @@ public sealed partial class FindingsViewModel(IFindingQueries findings, IProject
         {
             ActiveFilters.Add(new FilterChip(FilterKind.Validation, SelectedValidation.Label));
         }
+        if (SelectedType.Value is not null)
+        {
+            ActiveFilters.Add(new FilterChip(FilterKind.Type, SelectedType.Label));
+        }
+        if (SelectedOrigin.Value != FindingOrigin.All)
+        {
+            ActiveFilters.Add(new FilterChip(FilterKind.Origin, SelectedOrigin.Label));
+        }
+        if (SelectedTool != AllTools)
+        {
+            ActiveFilters.Add(new FilterChip(FilterKind.Tool, $"Alat {SelectedTool}"));
+        }
+        if (AssessmentId is not null)
+        {
+            ActiveFilters.Add(new FilterChip(FilterKind.Assessment, "Asesmen terpilih"));
+        }
         if (Search.Trim().Length > 0)
         {
             ActiveFilters.Add(new FilterChip(FilterKind.Text, $"\"{Search.Trim()}\""));
@@ -141,6 +227,10 @@ public sealed partial class FindingsViewModel(IFindingQueries findings, IProject
             case FilterKind.Severity: SelectedSeverity = SeverityFilterOption.All[0]; break;
             case FilterKind.Validation: SelectedValidation = ValidationFilterOption.All[0]; break;
             case FilterKind.Text: Search = string.Empty; break;
+            case FilterKind.Type: SelectedType = Choices.Types[0]; break;
+            case FilterKind.Origin: SelectedOrigin = Choices.Origins[0]; break;
+            case FilterKind.Tool: SelectedTool = AllTools; break;
+            case FilterKind.Assessment: AssessmentId = null; _ = QueryAsync(0); break;
         }
     }
 
@@ -151,6 +241,10 @@ public sealed partial class FindingsViewModel(IFindingQueries findings, IProject
         _selectedSeverity = SeverityFilterOption.All[0];
         _selectedValidation = ValidationFilterOption.All[0];
         _search = string.Empty;
+        _selectedType = Choices.Types[0];
+        _selectedOrigin = Choices.Origins[0];
+        _selectedTool = AllTools;
+        _assessmentId = null;
         OnPropertyChanged(string.Empty);
         _ = QueryAsync(0);
     }
@@ -162,9 +256,9 @@ public sealed partial class FindingsViewModel(IFindingQueries findings, IProject
     private Task NextAsync() => QueryAsync(Offset + PageSize);
 
     [RelayCommand]
-    private Task OpenAsync(FindingItemViewModel? item)
+    private Task OpenAsync(object? row)
     {
-        item ??= Selected;
+        var item = row as FindingItemViewModel ?? Selected as FindingItemViewModel;
         return item is null ? Task.CompletedTask : navigation.NavigateAsync<FindingDetailViewModel>(item.Id);
     }
 
@@ -178,6 +272,61 @@ public enum FilterKind
     Severity,
     Validation,
     Text,
+    Type,
+    Origin,
+    Tool,
+    Assessment,
+}
+
+/// <summary>Judul kelompok di daftar temuan (pengelompokan).</summary>
+public sealed record FindingGroupRowViewModel(string Key, string Label, int Count)
+{
+    public string Text => $"{Label} · {Count}";
+}
+
+public sealed record Choice<T>(T Value, string Label)
+{
+    public override string ToString() => Label;
+}
+
+public static class Choices
+{
+    public static IReadOnlyList<Choice<Domain.Findings.FindingType?>> Types { get; } =
+    [
+        new(null, "Semua jenis"),
+        new(Domain.Findings.FindingType.Code, "Kode (statis)"),
+        new(Domain.Findings.FindingType.Web, "Web/API (dinamis)"),
+        new(Domain.Findings.FindingType.Dependency, "Dependensi"),
+        new(Domain.Findings.FindingType.Configuration, "Konfigurasi"),
+        new(Domain.Findings.FindingType.DesktopArtifact, "Artefak desktop"),
+    ];
+
+    public static IReadOnlyList<Choice<FindingOrigin>> Origins { get; } =
+    [
+        new(FindingOrigin.All, "Semua asal"),
+        new(FindingOrigin.ScannerReported, "Hasil alat, belum diputuskan"),
+        new(FindingOrigin.HumanValidated, "Sudah divalidasi analis"),
+    ];
+
+    public static IReadOnlyList<Choice<FindingSort>> Sorts { get; } =
+    [
+        new(FindingSort.SeverityDesc, "Severity tertinggi"),
+        new(FindingSort.DetectedNewest, "Terdeteksi terbaru"),
+        new(FindingSort.DetectedOldest, "Terdeteksi terlama"),
+        new(FindingSort.TitleAsc, "Judul A–Z"),
+        new(FindingSort.ValidationStatus, "Status validasi"),
+    ];
+
+    public static IReadOnlyList<Choice<FindingGrouping>> Groupings { get; } =
+    [
+        new(FindingGrouping.None, "Tanpa pengelompokan"),
+        new(FindingGrouping.Severity, "Kelompokkan: severity"),
+        new(FindingGrouping.Type, "Kelompokkan: jenis"),
+        new(FindingGrouping.Validation, "Kelompokkan: status validasi"),
+        new(FindingGrouping.Tool, "Kelompokkan: alat"),
+        new(FindingGrouping.Asset, "Kelompokkan: aset"),
+        new(FindingGrouping.Cwe, "Kelompokkan: CWE"),
+    ];
 }
 
 public sealed record FilterChip(FilterKind Kind, string Label);

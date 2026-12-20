@@ -1,3 +1,4 @@
+using CyberNalar.Application.Engine;
 using CyberNalar.Application.Imports;
 using CyberNalar.Application.Persistence;
 using CyberNalar.Application.ReadModels;
@@ -30,8 +31,8 @@ public sealed class ImportPipelineTests : IAsyncLifetime
     {
         _ws = await TestWorkspace.CreateAsync(configure: s =>
         {
-            s.AddSingleton<Application.Engine.IEngineHost>(_engine);
-            s.AddSingleton<Application.Engine.IEngineClient>(_engine);
+            s.AddSingleton<IEngineHost>(_engine);
+            s.AddSingleton<IEngineClient>(_engine);
         });
         _project = await _ws.CreateProjectAsync("Inventaris", AssessmentType.Sast, AssessmentType.Sca, AssessmentType.Dast, AssessmentType.Configuration);
         _authorizationId = (await _ws.Get<IAuthorizationRepository>().ListByProjectAsync(_project.Id)).Single().Id;

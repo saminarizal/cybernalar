@@ -1,13 +1,14 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using CyberNalar.Application.Imports;
 using CyberNalar.Application.Persistence;
 using CyberNalar.Desktop.Services;
 
 namespace CyberNalar.Desktop.ViewModels.Pages;
 
 /// <summary>Riwayat asesmen lintas proyek (atau satu proyek bila parameter berupa id proyek).</summary>
-public sealed partial class AssessmentHistoryViewModel(IAssessmentRepository assessments, IProjectRepository projects, INavigationService navigation) : PageViewModel
+public sealed partial class AssessmentHistoryViewModel(IAssessmentRepository assessments, IProjectRepository projects, ImportService imports, INavigationService navigation) : PageViewModel
 {
     private List<AssessmentItemViewModel> _all = [];
 
@@ -35,7 +36,10 @@ public sealed partial class AssessmentHistoryViewModel(IAssessmentRepository ass
         {
             ProjectOptions.Add(new ProjectFilterOption(p.Project.Id, p.Project.Name));
         }
-        _all = (await assessments.ListAsync(null).ConfigureAwait(true)).Select(s => new AssessmentItemViewModel(s)).ToList();
+        var sources = (await imports.HistoryAsync(null, null).ConfigureAwait(true)).ToLookup(s => s.AssessmentId);
+        _all = (await assessments.ListAsync(null).ConfigureAwait(true))
+            .Select(s => new AssessmentItemViewModel(s) { Imports = sources[s.Assessment.Id].Select(i => new ImportSourceItemViewModel(i)).ToList() })
+            .ToList();
         SelectedProject = ProjectOptions.FirstOrDefault(o => o.Id == parameter as string) ?? ProjectFilterOption.AllProjects;
         Apply();
     }
@@ -63,7 +67,11 @@ public sealed partial class AssessmentHistoryViewModel(IAssessmentRepository ass
 
     [RelayCommand]
     private Task OpenFindingsAsync(AssessmentItemViewModel? item) =>
-        item is null ? Task.CompletedTask : navigation.NavigateAsync<FindingsViewModel>(item.ProjectId);
+        item is null ? Task.CompletedTask : navigation.NavigateAsync<FindingsViewModel>(new FindingsArgs(item.ProjectId, item.AssessmentId));
+
+    [RelayCommand]
+    private Task ImportAsync(AssessmentItemViewModel? item) =>
+        item is null ? Task.CompletedTask : navigation.NavigateAsync<ImportViewModel>(item.AssessmentId);
 
     [RelayCommand]
     private Task OpenProjectAsync(AssessmentItemViewModel? item) =>

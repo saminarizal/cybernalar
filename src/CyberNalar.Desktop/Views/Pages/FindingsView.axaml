@@ -17,7 +17,7 @@
       <DockPanel>
         <!-- Bilah filter -->
         <Border DockPanel.Dock="Top" Padding="12,10" BorderBrush="{DynamicResource Brush.Border.Default}" BorderThickness="{DynamicResource Stroke.Bottom}">
-          <Grid ColumnDefinitions="Auto,*,Auto">
+          <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto">
             <Button Classes="icon ghost" ToolTip.Tip="Filter" AutomationProperties.Name="Filter temuan">
               <c:Icon Kind="filter" Width="16" Height="16" />
               <Button.Flyout>
@@ -34,6 +34,15 @@
                     </c:FormField>
                     <c:FormField Label="Status validasi" Margin="0">
                       <ComboBox ItemsSource="{Binding ValidationOptions}" SelectedItem="{Binding SelectedValidation}" AutomationProperties.Name="Filter status validasi" />
+                    </c:FormField>
+                    <c:FormField Label="Asal kesimpulan" Margin="0">
+                      <ComboBox ItemsSource="{Binding OriginOptions}" SelectedItem="{Binding SelectedOrigin}" AutomationProperties.Name="Filter asal kesimpulan" />
+                    </c:FormField>
+                    <c:FormField Label="Jenis temuan" Margin="0">
+                      <ComboBox ItemsSource="{Binding TypeOptions}" SelectedItem="{Binding SelectedType}" AutomationProperties.Name="Filter jenis temuan" />
+                    </c:FormField>
+                    <c:FormField Label="Alat" Margin="0">
+                      <ComboBox ItemsSource="{Binding ToolOptions}" SelectedItem="{Binding SelectedTool}" AutomationProperties.Name="Filter alat" />
                     </c:FormField>
                     <Button Classes="ghost" Content="Hapus semua filter" Command="{Binding ClearFiltersCommand}" HorizontalAlignment="Left" />
                   </StackPanel>
@@ -57,8 +66,25 @@
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
-            <TextBlock Grid.Column="2" Classes="body-small muted" Text="{Binding RangeText}" VerticalAlignment="Center" />
+            <ComboBox Grid.Column="2" ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SelectedSort}" Width="200" Margin="0,0,8,0" AutomationProperties.Name="Urutkan" />
+            <ComboBox Grid.Column="3" ItemsSource="{Binding GroupOptions}" SelectedItem="{Binding SelectedGroup}" Width="230" Margin="0,0,12,0" AutomationProperties.Name="Kelompokkan" />
+            <TextBlock Grid.Column="4" Classes="body-small muted" Text="{Binding RangeText}" VerticalAlignment="Center" />
           </Grid>
+        </Border>
+        <!-- Ringkasan kelompok -->
+        <Border DockPanel.Dock="Top" Padding="12,8" IsVisible="{Binding HasGroups}" BorderBrush="{DynamicResource Brush.Border.Default}" BorderThickness="{DynamicResource Stroke.Bottom}">
+          <ItemsControl ItemsSource="{Binding Groups}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="p:FindingGroupRowViewModel">
+                <Border Classes="chip" Margin="0,0,8,4">
+                  <TextBlock Classes="body-small" Text="{Binding Text}" />
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
         </Border>
         <!-- Header tabel -->
         <Border DockPanel.Dock="Top" Classes="table-header">
@@ -92,28 +118,35 @@
             <TextBlock Classes="h3" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
                        Text="Belum ada temuan" IsVisible="{Binding !HasFilters}" />
             <TextBlock Classes="body secondary" TextAlignment="Center" TextWrapping="Wrap"
-                       Text="Temuan hanya berasal dari hasil alat (SARIF, ZAP, Trivy, OSV) yang diimpor ke asesmen. Importer dibangun pada fase berikutnya; aplikasi tidak membuat temuan contoh." />
+                       Text="Temuan hanya berasal dari hasil alat (SARIF, Semgrep, Bandit, Trivy, OSV-Scanner, ZAP) yang diimpor ke asesmen. Buka Asesmen lalu pilih Impor hasil alat; aplikasi tidak membuat temuan contoh." />
             <Button Classes="ghost" Content="Hapus filter" Command="{Binding ClearFiltersCommand}" IsVisible="{Binding HasFilters}" HorizontalAlignment="Center" />
           </StackPanel>
           <ListBox Classes="table" ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" IsVisible="{Binding !IsEmpty}"
                    DoubleTapped="OnRowActivated" KeyDown="OnRowKeyDown" AutomationProperties.Name="Daftar temuan">
-            <ListBox.ItemTemplate>
-              <DataTemplate x:DataType="vm:FindingItemViewModel">
+            <ListBox.DataTemplates>
+              <DataTemplate DataType="{x:Type p:FindingGroupRowViewModel}" x:DataType="p:FindingGroupRowViewModel">
+                <TextBlock Classes="label-small secondary" Text="{Binding Text}" Margin="0,8,0,0" />
+              </DataTemplate>
+              <DataTemplate DataType="{x:Type vm:FindingItemViewModel}" x:DataType="vm:FindingItemViewModel">
                 <Grid ColumnDefinitions="96,*,88,112,184,268,56">
                   <c:StatusBadge Tone="{Binding SeverityTone}" Text="{Binding SeverityText}" />
                   <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
                     <TextBlock Classes="medium ellipsis" Text="{Binding Title}" />
                     <TextBlock FontFamily="{DynamicResource Font.Mono}" FontSize="12" Foreground="{DynamicResource Brush.Text.Muted}" Text="{Binding Location}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Classes="body-small muted ellipsis" Text="{Binding Context}" />
                   </StackPanel>
-                  <TextBlock Grid.Column="2" Classes="cell" FontFamily="{DynamicResource Font.Mono}" FontSize="12" Text="{Binding Cwe}" />
-                  <TextBlock Grid.Column="3" Classes="cell" Text="{Binding Tools}" />
-                  <c:StatusBadge Grid.Column="4" Tone="{Binding ValidationTone}" Text="{Binding ValidationText}" IconKind="{Binding ValidationIcon}" />
+                  <TextBlock Grid.Column="2" Classes="cell" FontFamily="{DynamicResource Font.Mono}" FontSize="12" Text="{Binding Cwe}" TextWrapping="Wrap" />
+                  <TextBlock Grid.Column="3" Classes="cell" Text="{Binding Tools}" TextWrapping="Wrap" />
+                  <StackPanel Grid.Column="4" Spacing="4" VerticalAlignment="Center">
+                    <c:StatusBadge Tone="{Binding ValidationTone}" Text="{Binding ValidationText}" IconKind="{Binding ValidationIcon}" HorizontalAlignment="Left" />
+                    <TextBlock Classes="body-small muted ellipsis" Text="{Binding OriginText}" />
+                  </StackPanel>
                   <c:StatusBadge Grid.Column="5" Tone="ai" IconKind="sparkle" Text="{Binding HypothesisText}" IsVisible="{Binding HasHypothesis}" />
                   <TextBlock Grid.Column="5" Classes="cell muted" Text="—" IsVisible="{Binding !HasHypothesis}" />
                   <TextBlock Grid.Column="6" Classes="cell" Text="{Binding Risk}" HorizontalAlignment="Right" />
                 </Grid>
               </DataTemplate>
-            </ListBox.ItemTemplate>
+            </ListBox.DataTemplates>
           </ListBox>
         </Panel>
       </DockPanel>

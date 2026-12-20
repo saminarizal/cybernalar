@@ -1,0 +1,252 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:p="using:CyberNalar.Desktop.ViewModels.Pages" xmlns:i="using:CyberNalar.Desktop.ViewModels.Imports"
+             xmlns:c="using:CyberNalar.Desktop.Controls"
+             x:Class="CyberNalar.Desktop.Views.Pages.ImportView" x:DataType="p:ImportViewModel">
+  <!-- 10 · Import Security Findings (47:1737) dan 11 · Assessment Progress (47:2116) -->
+  <ScrollViewer>
+    <Panel Margin="{DynamicResource Pad.Page}">
+
+      <!-- ========== 10 · Impor hasil alat ========== -->
+      <StackPanel Spacing="20" IsVisible="{Binding !ShowProgress}">
+        <c:PageHeader Title="Impor hasil alat" Margin="0"
+                      Subtitle="Berkas disalin ke workspace dan diverifikasi hash sebelum diproses. Aplikasi tidak menjalankan pemindai." />
+        <c:NotificationBar Tone="error" Title="Impor tidak dapat dilakukan" Message="{Binding ReadinessError}" IsVisible="{Binding HasReadinessError}" Margin="0" />
+
+        <Border Classes="card">
+          <Grid ColumnDefinitions="*,16,*,16,*" RowDefinitions="Auto,Auto">
+            <c:FormField Label="Asesmen" Margin="0">
+              <TextBlock Classes="body" Text="{Binding AssessmentLabel}" VerticalAlignment="Center" TextWrapping="Wrap" />
+            </c:FormField>
+            <c:FormField Grid.Column="2" Label="Aset yang dinilai" Margin="0">
+              <ComboBox ItemsSource="{Binding AssetChoices}" SelectedItem="{Binding SelectedAsset}" HorizontalAlignment="Stretch" AutomationProperties.Name="Aset yang dinilai" />
+            </c:FormField>
+            <c:FormField Grid.Column="4" Label="Format laporan" Margin="0">
+              <ComboBox ItemsSource="{Binding Formats}" SelectedItem="{Binding SelectedFormat}" HorizontalAlignment="Stretch" AutomationProperties.Name="Format laporan" />
+            </c:FormField>
+            <TextBlock Grid.Row="1" Grid.ColumnSpan="5" Classes="body-small secondary" Margin="0,12,0,0" TextWrapping="Wrap" Text="{Binding ReadinessText}" />
+          </Grid>
+        </Border>
+
+        <!-- Area pilih berkas (Figma: garis putus-putus, ikon unggah, daftar format) -->
+        <Border BorderBrush="{DynamicResource Brush.Border.Strong}" BorderThickness="1" CornerRadius="{DynamicResource Radius.12}" Padding="24">
+          <StackPanel Spacing="8" HorizontalAlignment="Center">
+            <c:Icon Kind="upload" Width="24" Height="24" Foreground="{DynamicResource Brush.Accent.Default}" HorizontalAlignment="Center" />
+            <TextBlock Classes="h3" Text="Pilih berkas laporan alat" HorizontalAlignment="Center" />
+            <TextBlock Classes="body-small muted" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
+                       Text="SARIF 2.1.0 · Semgrep JSON · Bandit JSON · Trivy JSON · OSV-Scanner JSON · ZAP JSON · maks. 200 MB per berkas" />
+            <Button Command="{Binding PickFilesCommand}" HorizontalAlignment="Center" Margin="0,4,0,0">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <c:Icon Kind="folder" Width="16" Height="16" />
+                <TextBlock Text="Pilih berkas" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
+        </Border>
+
+        <Border Classes="card" IsVisible="{Binding HasFiles}">
+          <StackPanel Spacing="12">
+            <StackPanel Spacing="2">
+              <TextBlock Classes="h3" Text="Berkas dipilih" />
+              <TextBlock Classes="body-small muted" Text="{Binding FilesSummary}" />
+            </StackPanel>
+            <ItemsControl ItemsSource="{Binding Files}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="i:ImportFileViewModel">
+                  <Border Background="{DynamicResource Brush.Bg.Raised}" CornerRadius="{DynamicResource Radius.8}" Padding="12" Margin="0,0,0,12">
+                    <Grid ColumnDefinitions="*,Auto,Auto">
+                      <StackPanel Spacing="4">
+                        <TextBlock Classes="body medium" Text="{Binding Name}" />
+                        <TextBlock FontFamily="{DynamicResource Font.Mono}" FontSize="12" Foreground="{DynamicResource Brush.Text.Muted}" Text="{Binding Fingerprint}" />
+                      </StackPanel>
+                      <c:StatusBadge Grid.Column="1" Tone="neutral" Text="Format dideteksi engine" VerticalAlignment="Center" Margin="0,0,8,0" />
+                      <Button Grid.Column="2" Classes="icon ghost" VerticalAlignment="Center" CommandParameter="{Binding}" ToolTip.Tip="Hapus dari daftar"
+                              AutomationProperties.Name="{Binding Name, StringFormat='Hapus {0} dari daftar'}"
+                              Command="{Binding $parent[UserControl].((p:ImportViewModel)DataContext).RemoveFileCommand}">
+                        <c:Icon Kind="x" Width="16" Height="16" />
+                      </Button>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+
+        <Expander Header="Opsi lanjutan: akar proyek saat alat dijalankan">
+          <StackPanel Spacing="8">
+            <TextBlock Classes="body-small secondary" TextWrapping="Wrap"
+                       Text="Bila laporan memakai path absolut (mis. OSV-Scanner), prefiks ini dibuang agar lokasi relatif terhadap akar aset dan cocok dengan aturan cakupan path." />
+            <Grid ColumnDefinitions="*,8,Auto">
+              <TextBox Classes="mono" Text="{Binding PathBase}" PlaceholderText="/home/analis/proyek/inventaris" AutomationProperties.Name="Akar proyek" />
+              <Button Grid.Column="2" Content="Pilih folder" Command="{Binding PickPathBaseCommand}" />
+            </Grid>
+          </StackPanel>
+        </Expander>
+
+        <!-- Alat keamanan di mesin ini (hanya baca) -->
+        <Border Classes="card flush">
+          <StackPanel>
+            <Grid ColumnDefinitions="*,Auto" Margin="20,16">
+              <StackPanel Spacing="2">
+                <TextBlock Classes="h3" Text="Alat keamanan yang laporannya didukung" />
+                <TextBlock Classes="body-small muted" Text="{Binding ToolsText}" TextWrapping="Wrap" />
+              </StackPanel>
+              <Button Grid.Column="1" Classes="ghost" Content="Periksa versi" Command="{Binding ProbeToolsCommand}" VerticalAlignment="Center"
+                      ToolTip.Tip="Menjalankan '--version' pada alat yang terpasang. Tidak ada pemindaian." />
+            </Grid>
+            <Border Classes="table-header">
+              <Grid ColumnDefinitions="200,220,*,160">
+                <TextBlock Text="Alat" />
+                <TextBlock Grid.Column="1" Text="Format impor" />
+                <TextBlock Grid.Column="2" Text="Cara mengekspor" />
+                <TextBlock Grid.Column="3" Text="Di mesin ini" />
+              </Grid>
+            </Border>
+            <ItemsControl ItemsSource="{Binding Tools}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="p:ToolRowViewModel">
+                  <Border BorderBrush="{DynamicResource Brush.Border.Default}" BorderThickness="{DynamicResource Stroke.Bottom}" Padding="12,10">
+                    <Grid ColumnDefinitions="200,220,*,160">
+                      <StackPanel Spacing="2" Margin="0,0,12,0">
+                        <TextBlock Classes="body-small medium" Text="{Binding Name}" />
+                        <TextBlock Classes="body-small muted" Text="{Binding License}" TextWrapping="Wrap" />
+                      </StackPanel>
+                      <TextBlock Grid.Column="1" Classes="body-small secondary" Text="{Binding Formats}" TextWrapping="Wrap" Margin="0,0,12,0" />
+                      <StackPanel Grid.Column="2" Spacing="2" Margin="0,0,12,0">
+                        <SelectableTextBlock FontFamily="{DynamicResource Font.Mono}" FontSize="12" Foreground="{DynamicResource Brush.Text.Secondary}" Text="{Binding Hint}" TextWrapping="Wrap" />
+                        <TextBlock Classes="body-small muted" Text="{Binding Note}" IsVisible="{Binding HasNote}" TextWrapping="Wrap" />
+                      </StackPanel>
+                      <c:StatusBadge Grid.Column="3" Tone="{Binding StatusTone}" Text="{Binding StatusText}" VerticalAlignment="Top" HorizontalAlignment="Left" />
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+
+        <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right">
+          <Button Classes="ghost" Content="Batal" Command="{Binding BackCommand}" />
+          <Button Classes="primary" Command="{Binding ImportCommand}" IsEnabled="{Binding CanImport}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <c:Icon Kind="upload" Width="16" Height="16" />
+              <TextBlock Text="{Binding ImportButtonText}" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </StackPanel>
+
+      <!-- ========== 11 · Memproses impor ========== -->
+      <StackPanel Spacing="20" IsVisible="{Binding ShowProgress}">
+        <c:PageHeader Title="Memproses impor" Margin="0" Subtitle="{Binding Run.AssessmentName, StringFormat='{}{0} · Anda bisa meninggalkan layar ini; proses tetap berjalan'}">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Command="{Binding CancelCommand}" IsVisible="{Binding Run.IsRunning}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <c:Icon Kind="x" Width="16" Height="16" />
+                <TextBlock Text="Batalkan" />
+              </StackPanel>
+            </Button>
+            <Button Content="Impor lagi" Command="{Binding NewImportCommand}" IsVisible="{Binding !Run.IsRunning}" />
+            <Button Classes="primary" Content="Lihat temuan" Command="{Binding OpenFindingsCommand}" IsVisible="{Binding !Run.IsRunning}" />
+          </StackPanel>
+        </c:PageHeader>
+
+        <Border Classes="card">
+          <StackPanel Spacing="12">
+            <!-- Stepper tahap -->
+            <Border Background="{DynamicResource Brush.Bg.Raised}" CornerRadius="{DynamicResource Radius.8}" Padding="16,12" HorizontalAlignment="Left">
+              <ItemsControl ItemsSource="{Binding Run.Steps}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="i:ImportStepViewModel">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                      <Border Width="24" Height="2" Background="{DynamicResource Brush.Border.Default}" VerticalAlignment="Center" Margin="10,0,0,0" IsVisible="{Binding HasConnector}" />
+                      <Panel Width="24" Height="24" VerticalAlignment="Center">
+                        <Border CornerRadius="{DynamicResource Radius.Full}" Background="{DynamicResource Brush.Status.SuccessBg}" IsVisible="{Binding IsDone}">
+                          <c:Icon Kind="check" Width="14" Height="14" Foreground="{DynamicResource Brush.Status.Success}" />
+                        </Border>
+                        <Border CornerRadius="{DynamicResource Radius.Full}" BorderBrush="{DynamicResource Brush.Status.Info}" BorderThickness="2" IsVisible="{Binding IsActive}">
+                          <c:Icon Kind="loader" Width="14" Height="14" Foreground="{DynamicResource Brush.Status.Info}" />
+                        </Border>
+                        <Border CornerRadius="{DynamicResource Radius.Full}" BorderBrush="{DynamicResource Brush.Border.Strong}" BorderThickness="1" IsVisible="{Binding IsPending}">
+                          <TextBlock Classes="body-small muted" Text="{Binding Number}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                      </Panel>
+                      <StackPanel VerticalAlignment="Center">
+                        <TextBlock Classes="body-small medium" Text="{Binding Label}" />
+                        <TextBlock Classes="body-small muted" Text="{Binding Caption}" />
+                      </StackPanel>
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </Border>
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <c:Icon Kind="loader" Width="16" Height="16" Margin="0,0,8,0" IsVisible="{Binding Run.IsRunning}" />
+              <TextBlock Grid.Column="1" Classes="body-small medium" Text="{Binding Run.StageText}" />
+              <TextBlock Grid.Column="2" Classes="body-small secondary" Text="{Binding Run.Percent, StringFormat='{}{0:0}%'}" />
+            </Grid>
+            <ProgressBar Value="{Binding Run.Percent}" Minimum="0" Maximum="100" Height="6" MinHeight="6" CornerRadius="{DynamicResource Radius.Full}" />
+            <TextBlock Classes="body-small muted" Text="{Binding Run.ProgressText}" />
+            <TextBlock Classes="body-small secondary" Text="{Binding Run.Summary}" TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
+
+        <Grid ColumnDefinitions="*,16,440">
+          <!-- Log impor · hanya-baca -->
+          <Border Classes="card flush" VerticalAlignment="Top">
+            <StackPanel>
+              <Border Background="{DynamicResource Brush.Bg.Raised}" Padding="12,10">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <c:Icon Kind="terminal" Width="16" Height="16" Foreground="{DynamicResource Brush.Text.Secondary}" />
+                  <TextBlock Classes="body-small secondary" Text="Log impor · hanya-baca" />
+                </StackPanel>
+              </Border>
+              <ItemsControl ItemsSource="{Binding Run.Log}" Margin="12">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="i:ImportLogLine">
+                    <SelectableTextBlock FontFamily="{DynamicResource Font.Mono}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,4">
+                      <Run Text="{Binding Time}" Foreground="{DynamicResource Brush.Text.Muted}" />
+                      <Run Text=" " />
+                      <Run Text="{Binding Level}" Foreground="{DynamicResource Brush.Text.Muted}" />
+                      <Run Text=" " />
+                      <Run Text="{Binding Message}" Foreground="{DynamicResource Brush.Text.Primary}" />
+                    </SelectableTextBlock>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+
+          <!-- Status per berkas -->
+          <Border Grid.Column="2" Classes="card" VerticalAlignment="Top">
+            <StackPanel Spacing="12">
+              <TextBlock Classes="h3" Text="Status per berkas" />
+              <ItemsControl ItemsSource="{Binding Run.Files}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="i:ImportFileViewModel">
+                    <StackPanel Spacing="4" Margin="0,0,0,12">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Classes="body-small ellipsis" Text="{Binding Name}" VerticalAlignment="Center" />
+                        <c:StatusBadge Grid.Column="1" Tone="{Binding StatusTone}" Text="{Binding StatusText}" IconKind="{Binding StatusIcon}" />
+                      </Grid>
+                      <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding HasFormat}">
+                        <c:StatusBadge Tone="neutral" Text="{Binding FormatText}" />
+                        <c:StatusBadge Tone="success" Text="{Binding LevelText}" />
+                      </StackPanel>
+                      <TextBlock Classes="body-small muted" Text="{Binding Detail}" TextWrapping="Wrap" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <TextBlock Classes="body-small muted" TextWrapping="Wrap"
+                         Text="Hasil di luar cakupan disimpan sebagai hasil mentah berstatus karantina dan tidak menjadi temuan." />
+            </StackPanel>
+          </Border>
+        </Grid>
+      </StackPanel>
+    </Panel>
+  </ScrollViewer>
+</UserControl>
