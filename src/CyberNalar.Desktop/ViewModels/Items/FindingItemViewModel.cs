@@ -34,6 +34,22 @@ public sealed record FindingItemViewModel(FindingListItem Item)
         _ => "Keyakinan alat: —",
     };
 
+    public string Priority => Item.RiskScore is { } score
+        ? $"skor prioritas {score}"
+        : "skor prioritas belum dihitung (prio-v1 direncanakan)";
+
+    public string Remediation => Item.RemediationStatus switch
+    {
+        null => "Belum ada tugas remediasi",
+        "open" => "Remediasi: terbuka",
+        "in_progress" => "Remediasi: dikerjakan",
+        "ready_for_verification" => "Remediasi: siap diverifikasi",
+        "verified" => "Remediasi: terverifikasi",
+        "risk_accepted" => "Remediasi: risiko diterima",
+        "reopened" => "Remediasi: dibuka ulang",
+        _ => Item.RemediationStatus,
+    };
+
     public string Context => string.Join(" · ", new[] { Item.DisplayKey, Item.AssetName, Item.SourceCount > 1 ? $"{Item.SourceCount} laporan" : null }.Where(x => !string.IsNullOrEmpty(x)));
 }
 

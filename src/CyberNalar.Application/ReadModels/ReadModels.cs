@@ -81,6 +81,9 @@ public sealed record FindingListItem(
     public int SourceCount { get; init; }
     public string? DuplicateOfKey { get; init; }
 
+    /// <summary>Status tugas remediasi terbaru (remediation_tasks); null bila belum ada tugas.</summary>
+    public string? RemediationStatus { get; init; }
+
     /// <summary>Kunci kelompok untuk pengelompokan yang diminta (diisi oleh kueri).</summary>
     public string GroupKey { get; init; } = "";
 

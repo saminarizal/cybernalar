@@ -138,9 +138,13 @@
               <TextBlock Grid.Row="3" Classes="body-small muted" Text="Proyek" />
               <TextBlock Grid.Row="3" Grid.Column="1" Classes="body-small" Text="{Binding ProjectName}" TextWrapping="Wrap" />
             </Grid>
-            <Grid ColumnDefinitions="96,*" Margin="0,-8,0,0">
-              <TextBlock Classes="body-small muted" Text="CVE/GHSA" />
+            <Grid ColumnDefinitions="96,*" RowDefinitions="Auto,Auto,Auto" Margin="0,-8,0,0">
+              <TextBlock Classes="body-small muted" Text="CVE/GHSA" Margin="0,0,0,8" />
               <SelectableTextBlock Grid.Column="1" FontFamily="{DynamicResource Font.Mono}" FontSize="12" Text="{Binding VulnIds}" TextWrapping="Wrap" />
+              <TextBlock Grid.Row="1" Classes="body-small muted" Text="Keyakinan" Margin="0,0,0,8" />
+              <TextBlock Grid.Row="1" Grid.Column="1" Classes="body-small" Text="{Binding Item.Confidence, FallbackValue=''}" />
+              <TextBlock Grid.Row="2" Classes="body-small muted" Text="Prioritas" />
+              <TextBlock Grid.Row="2" Grid.Column="1" Classes="body-small" TextWrapping="Wrap"><Run Text="{Binding Item.Remediation, FallbackValue=''}" /><Run Text=" · " /><Run Text="{Binding Item.Priority, FallbackValue=''}" /></TextBlock>
             </Grid>
             <Border Classes="subtle">
               <TextBlock Classes="body-small secondary" Text="{Binding CurrentOrigin}" TextWrapping="Wrap" />

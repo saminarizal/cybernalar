@@ -25,7 +25,8 @@ public sealed class FindingQueries(WorkspaceDatabase db) : IFindingQueries
           ast.name, f.reported_confidence, f.first_seen_at,
           (SELECT count(DISTINCT p.source_id) FROM v_finding_provenance p WHERE p.finding_id = f.id),
           (SELECT d.display_key FROM findings d WHERE d.id = v.duplicate_of_finding_id),
-          {GROUP}
+          {GROUP},
+          (SELECT t.status FROM remediation_task_findings rtf JOIN remediation_tasks t ON t.id = rtf.task_id WHERE rtf.finding_id = f.id ORDER BY t.updated_at DESC LIMIT 1)
         FROM findings f
         JOIN v_finding_current_validation v ON v.finding_id = f.id
         JOIN v_finding_latest_hypothesis h ON h.finding_id = f.id
@@ -345,6 +346,7 @@ public sealed class FindingQueries(WorkspaceDatabase db) : IFindingQueries
         SourceCount = r.GetInt32(15),
         DuplicateOfKey = r.GetNullableString(16),
         GroupKey = r.IsDBNull(17) ? "" : r.GetString(17),
+        RemediationStatus = r.GetNullableString(18),
     };
 
     private static RawResultView MapRaw(SqliteDataReader r)

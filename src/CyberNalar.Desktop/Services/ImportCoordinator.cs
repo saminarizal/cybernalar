@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CyberNalar.Application.Imports;
+using CyberNalar.Desktop.ViewModels;
 using CyberNalar.Desktop.ViewModels.Imports;
 using CyberNalar.Domain;
 using Microsoft.Extensions.Logging;
@@ -12,7 +13,7 @@ namespace CyberNalar.Desktop.Services;
 /// Menjalankan antrean impor di luar siklus hidup halaman (Figma 11: "Anda bisa meninggalkan layar ini; proses
 /// tetap berjalan"). Berkas diproses berurutan; pembatalan menghentikan berkas berjalan dan sisa antrean.
 /// </summary>
-public sealed partial class ImportCoordinator(ImportService imports, NotificationService notifications, ILogger<ImportCoordinator> logger) : ObservableObject
+public sealed partial class ImportCoordinator(ImportService imports, NotificationService notifications, ILogger<ImportCoordinator> logger) : ObservableObject, IDisposable
 {
     private CancellationTokenSource? _cts;
 
@@ -128,6 +129,13 @@ public sealed partial class ImportCoordinator(ImportService imports, Notificatio
             _cts?.Cancel();
             Write("WARN", "Pembatalan diminta.");
         }
+    }
+
+    public void Dispose()
+    {
+        _cts?.Cancel();
+        _cts?.Dispose();
+        _cts = null;
     }
 
     private void ResetSteps()
