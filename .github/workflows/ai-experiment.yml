@@ -34,8 +34,7 @@ jobs:
           echo "id=$(jq -r .id research/experiments/request.json)" >> "$GITHUB_OUTPUT"
       - name: Install Ollama (versi dipin)
         run: |
-          curl -fsSL https://ollama.com/install.sh | OLLAMA_VERSION="$OLLAMA_VERSION" sh
-          ollama --version
+          bash scripts/research/ollama-up.sh
           ollama pull "$(jq -r .embed_model research/experiments/request.json)"
       - name: Sync engine
         working-directory: engines/security
@@ -67,7 +66,7 @@ jobs:
           path: ${{ runner.temp }}/run
       - name: Install Ollama and models
         run: |
-          curl -fsSL https://ollama.com/install.sh | OLLAMA_VERSION="$OLLAMA_VERSION" sh
+          bash scripts/research/ollama-up.sh
           ollama pull "$(jq -r .embed_model research/experiments/request.json)"
           if [ "$(jq -r .provider research/experiments/request.json)" = "ollama" ]; then
             ollama pull "$(jq -r .model research/experiments/request.json)"
@@ -115,7 +114,7 @@ jobs:
           merge-multiple: true
       - name: Install Ollama and models
         run: |
-          curl -fsSL https://ollama.com/install.sh | OLLAMA_VERSION="$OLLAMA_VERSION" sh
+          bash scripts/research/ollama-up.sh
           ollama pull "$(jq -r .embed_model research/experiments/request.json)"
           for m in $(jq -r .resources_models research/experiments/request.json | tr ',' ' '); do ollama pull "$m"; done
       - name: Evaluate and measure resources

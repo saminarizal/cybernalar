@@ -6,5 +6,6 @@
   "shards": 8,
   "limit": 0,
   "resources_models": "qwen3:4b,qwen2.5:7b",
-  "note": "Eksperimen A-D pada OWASP Benchmark Python v0.1. Ubah berkas ini lalu push ke branch feat/** untuk menjalankan ulang."
+  "note": "Eksperimen A-D pada OWASP Benchmark Python v0.1. Ubah berkas ini lalu push ke branch feat/** untuk menjalankan ulang.",
+  "attempt": 2
 }
