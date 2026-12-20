@@ -45,10 +45,11 @@ public class EngineProcessIntegrationTests
         Assert.True(ps.RssMb > 0);
         Assert.True(ps.Threads >= 1);
 
-        // Phase 1: hanya engine inti yang tersedia; modul lain dilaporkan "planned", tidak dipalsukan.
+        // Modul yang belum dibangun dilaporkan "planned", tidak dipalsukan (ADR-0019 menambah impor dan korelasi).
         var caps = await client.GetCapabilitiesAsync();
-        Assert.Contains(caps.Capabilities, c => c.Id == "engine.core" && c.IsAvailable);
-        Assert.All(caps.Capabilities.Where(c => c.Id != "engine.core"), c => Assert.False(c.IsAvailable));
+        string[] available = ["engine.core", "import.sarif", "import.tools", "correlate", "tools.detect", "validation"];
+        Assert.Equal(available.Order(), caps.Capabilities.Where(c => c.IsAvailable).Select(c => c.Id).Order());
+        Assert.Contains(caps.Capabilities, c => c.Id == "hypothesis.xaivd" && !c.IsAvailable);
 
         await host.StopAsync();
         Assert.Equal(EngineState.Stopped, host.State);

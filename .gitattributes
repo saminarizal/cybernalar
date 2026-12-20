@@ -1,0 +1,4 @@
+# Fixture importer dan rekaman keluaran engine dibandingkan per byte (SHA-256 di manifest.json);
+# jangan biarkan git mengubah akhir baris di Windows.
+engines/security/tests/fixtures/** -text
+tests/CyberNalar.Tests/Fixtures/** -text
