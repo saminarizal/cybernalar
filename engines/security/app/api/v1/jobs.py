@@ -1,4 +1,4 @@
-"""API job (kontrak IPC v1.1): POST /v1/jobs, GET /v1/jobs/{id}, SSE events, cancel."""
+"""API job (kontrak IPC v1.2): POST /v1/jobs, GET /v1/jobs/{id}, SSE events, cancel."""
 
 from __future__ import annotations
 
@@ -13,12 +13,13 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from app.core.problems import ProblemCode, ProblemError, problem_response
 from app.importers.base import canonical_json, sha256_hex
+from app.jobs import ai_jobs
 from app.jobs.import_job import run_import
 from app.jobs.store import TERMINAL, JobContext, JobStore
 
 router = APIRouter(prefix="/v1", tags=["jobs"])
 
-SUPPORTED_CONTRACTS = ("1.0", "1.1")
+SUPPORTED_CONTRACTS = ("1.0", "1.1", "1.2")
 UUID = r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
 SHA256 = r"^[0-9a-f]{64}$"
 
@@ -48,7 +49,16 @@ class ImportParsePayload(_Strict):
 class JobRequest(_Strict):
     contract: Annotated[str, Field(pattern=r"^1\.[0-9]+$")]
     job_id: Annotated[str, Field(pattern=UUID)]
-    kind: Literal["import.parse", "ai.analyze", "ai.narrate", "kb.index"]
+    kind: Literal[
+        "import.parse",
+        "ai.analyze",
+        "ai.narrate",
+        "kb.index",
+        "kb.ingest",
+        "ai.finding_analysis",
+        "ai.correlation_review",
+        "ai.assessment_summary",
+    ]
     payload: dict[str, Any]
 
 
@@ -75,7 +85,32 @@ async def submit_job(request: Request) -> Response:
         return problem_response(
             ProblemCode.CONTRACT_UNSUPPORTED, 400, f"Didukung: {', '.join(SUPPORTED_CONTRACTS)}."
         )
+    if req.kind in ai_jobs.PAYLOADS:
+        if req.contract in ("1.0", "1.1"):
+            return problem_response(
+                ProblemCode.CONTRACT_UNSUPPORTED, 400, f"Job {req.kind} membutuhkan kontrak 1.2."
+            )
+        try:
+            ai_payload = ai_jobs.PAYLOADS[req.kind].model_validate(req.payload)
+        except ValidationError as exc:
+            return problem_response(ProblemCode.VALIDATION_FAILED, 400, _first_error(exc, "/payload"))
+        ws = request.app.state.workspace
+        credential = request.headers.get("x-cn-provider-credential")
+        kind = req.kind
+
+        def ai_worker(ctx: JobContext) -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
+            return ai_jobs.run(kind, ctx, ws, ai_payload, credential)
+
+        # Kredensial tidak ikut dalam hash permintaan maupun snapshot job.
+        try:
+            job, created = _store(request).submit(
+                req.job_id, req.kind, sha256_hex(canonical_json(body)), ai_worker, ai_jobs.TIMEOUTS[req.kind]
+            )
+        except ProblemError as exc:
+            return _problem(exc)
+        return JSONResponse(status_code=202 if created else 200, content=job.snapshot())
     if req.kind != "import.parse":
+        # ai.analyze (plug-in XAI-VD) dan ai.narrate (digantikan ai.finding_analysis) belum tersedia.
         return problem_response(
             ProblemCode.NOT_IMPLEMENTED, 501, f"Job {req.kind} belum tersedia di engine versi ini."
         )

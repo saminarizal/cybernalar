@@ -82,7 +82,11 @@
             "import.parse",
             "ai.analyze",
             "ai.narrate",
-            "kb.index"
+            "kb.index",
+            "kb.ingest",
+            "ai.finding_analysis",
+            "ai.correlation_review",
+            "ai.assessment_summary"
           ]
         },
         "payload": {
@@ -134,6 +138,25 @@
             "properties": {
               "payload": {
                 "$ref": "#/$defs/aiNarrateRequest"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "ai.finding_analysis"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "$ref": "#/$defs/aiFindingAnalysisRequest"
+              },
+              "contract": {
+                "pattern": "^1\\.([2-9]|[1-9][0-9])$"
               }
             }
           }
@@ -1346,6 +1369,538 @@
         }
       },
       "additionalProperties": false
+    },
+    "providerSpec": {
+      "type": "object",
+      "description": "Kontrak 1.2. Kredensial TIDAK di body; dikirim di header X-CN-Provider-Credential.",
+      "required": [
+        "kind",
+        "base_url",
+        "model"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "ollama",
+            "openai_compatible",
+            "9router"
+          ]
+        },
+        "base_url": {
+          "type": "string",
+          "pattern": "^https?://"
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1
+        },
+        "embed_model": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "timeout_s": {
+          "type": "number",
+          "minimum": 5,
+          "maximum": 900
+        }
+      },
+      "additionalProperties": false
+    },
+    "findingInput": {
+      "type": "object",
+      "required": [
+        "finding_id",
+        "title",
+        "evidence"
+      ],
+      "properties": {
+        "finding_id": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "category": {
+          "enum": [
+            "code",
+            "dependency",
+            "configuration",
+            "web",
+            "desktop_artifact",
+            "other"
+          ]
+        },
+        "cwe_ids": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "maxItems": 10
+        },
+        "reported_severity": {
+          "enum": [
+            "critical",
+            "high",
+            "medium",
+            "low",
+            "info",
+            "unknown"
+          ]
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "validation_status": {
+          "type": "string"
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "required": [
+              "kind",
+              "source",
+              "text"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "scanner_result",
+                  "code_snippet",
+                  "http_exchange",
+                  "analyst_note",
+                  "related_result",
+                  "dependency"
+                ]
+              },
+              "source": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 12000
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "aiFindingAnalysisRequest": {
+      "type": "object",
+      "required": [
+        "provider",
+        "findings"
+      ],
+      "properties": {
+        "provider": {
+          "$ref": "#/$defs/providerSpec"
+        },
+        "embedding_provider": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/providerSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "retrieval": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "top_k": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            },
+            "mode": {
+              "enum": [
+                "bm25",
+                "dense",
+                "hybrid"
+              ]
+            },
+            "sources": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "seed": {
+          "type": "integer"
+        },
+        "temperature": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "consent": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "consent_id",
+            "expires_at",
+            "data_categories"
+          ]
+        },
+        "redaction_profile": {
+          "enum": [
+            "standard",
+            "strict"
+          ]
+        },
+        "findings": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "items": {
+            "$ref": "#/$defs/findingInput"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "aiAnalysisRecord": {
+      "type": "object",
+      "description": "Rekaman analisis AI (1.2). Hipotesis, bukan keputusan validasi; tidak memuat status validasi.",
+      "required": [
+        "label",
+        "task",
+        "status",
+        "subject",
+        "output",
+        "grounding",
+        "references",
+        "evidence_manifest",
+        "provider",
+        "prompt",
+        "input_fingerprint",
+        "seed",
+        "temperature",
+        "attempts",
+        "usage",
+        "data_left_device",
+        "redactions_applied",
+        "engine_version",
+        "created_at"
+      ],
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "task": {
+          "enum": [
+            "finding_analysis",
+            "correlation_review",
+            "assessment_summary"
+          ]
+        },
+        "status": {
+          "enum": [
+            "completed",
+            "failed"
+          ]
+        },
+        "error_code": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "subject": {
+          "type": "object"
+        },
+        "output": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "grounding": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "references": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "chunk_id",
+              "source_id",
+              "version",
+              "title",
+              "uri",
+              "license",
+              "cited"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[ERF][0-9]{1,3}$"
+              },
+              "chunk_id": {
+                "type": "string"
+              },
+              "source_id": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "section": {
+                "type": "string"
+              },
+              "uri": {
+                "type": "string"
+              },
+              "license": {
+                "type": "string"
+              },
+              "cwe_ids": {
+                "type": "array"
+              },
+              "score": {
+                "type": "number"
+              },
+              "signals": {
+                "type": "object"
+              },
+              "retrieval_mode": {
+                "type": "string"
+              },
+              "cited": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "evidence_manifest": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "sha256"
+            ],
+            "not": {
+              "required": [
+                "text"
+              ]
+            }
+          }
+        },
+        "provider": {
+          "type": "object",
+          "required": [
+            "kind",
+            "model",
+            "locality"
+          ]
+        },
+        "prompt": {
+          "type": "object",
+          "required": [
+            "version",
+            "sha256"
+          ]
+        },
+        "input_fingerprint": {
+          "$ref": "#/$defs/sha256"
+        },
+        "kb_snapshot_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "retrieval": {
+          "type": "object"
+        },
+        "seed": {
+          "type": "integer"
+        },
+        "temperature": {
+          "type": "number"
+        },
+        "attempts": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "usage": {
+          "type": "array"
+        },
+        "invalid_output_excerpt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "data_left_device": {
+          "type": "boolean"
+        },
+        "consent_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "redactions_applied": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "engine_version": {
+          "type": "string"
+        },
+        "created_at": {
+          "type": "string"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "data_left_device": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "consent_id": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "failed"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "error_code": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ],
+      "additionalProperties": false
+    },
+    "prioritizationResult": {
+      "type": "object",
+      "description": "POST /v1/prioritize (1.2). Severity teknis selalu terpisah dari peringkat kontekstual.",
+      "required": [
+        "method",
+        "method_version",
+        "weights",
+        "criteria",
+        "items",
+        "excluded"
+      ],
+      "properties": {
+        "method": {
+          "enum": [
+            "topsis",
+            "prio_v1",
+            "severity_only"
+          ]
+        },
+        "method_version": {
+          "type": "string"
+        },
+        "weights": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "finding_id",
+              "rank",
+              "score",
+              "technical_severity",
+              "components",
+              "why"
+            ],
+            "properties": {
+              "finding_id": {
+                "type": "string"
+              },
+              "rank": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "score": {
+                "type": "number"
+              },
+              "technical_severity": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "components": {
+                "type": "array"
+              },
+              "why": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "excluded": {
+          "type": "array"
+        },
+        "criteria": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
     }
   }
 }

@@ -29,9 +29,14 @@ def test_capabilities_endpoint_reports_planned_modules_honestly(tmp_path: Path) 
         "correlate",
         "tools.detect",
         "validation",
+        "prioritize",
+        "ai.providers",
+        "ai.analysis",
+        "kb.rag",
+        "lab",
     }
     # Modul yang belum dibangun tetap dilaporkan "planned", tidak pernah sebagai tersedia.
-    for planned in ("import.gitleaks", "enrich", "prioritize", "hypothesis.xaivd", "lab", "report"):
+    for planned in ("import.gitleaks", "enrich", "hypothesis.xaivd", "report"):
         assert by_id[planned]["status"] == "planned"
 
 

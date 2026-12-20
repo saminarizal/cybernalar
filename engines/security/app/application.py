@@ -8,7 +8,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from app import __version__
-from app.api.v1 import capabilities, jobs, system, tools, workspace
+from app.api.v1 import ai, capabilities, jobs, system, tools, workspace
 from app.config.settings import EngineSettings
 from app.core.security import LocalAuthMiddleware
 from app.core.workspace import Workspace
@@ -49,4 +49,5 @@ def create_app(
     app.include_router(workspace.router)
     app.include_router(jobs.router)
     app.include_router(tools.router)
+    app.include_router(ai.router)
     return app

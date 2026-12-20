@@ -56,7 +56,37 @@ CAPABILITIES: tuple[Capability, ...] = (
         phase=3,
     ),
     Capability(id="enrich", title="Pengayaan luring CWE, KEV, EPSS", status="planned", phase=4),
-    Capability(id="prioritize", title="Prioritas transparan (prio-v1)", status="planned", phase=4),
+    Capability(
+        id="prioritize",
+        title="Prioritas kontekstual: TOPSIS (kandidat) dan prio-v1/severity (baseline), sensitivitas",
+        status="available",
+        phase=4,
+        note=(
+            "KEV/EPSS memerlukan snapshot intel yang belum dimuat (enrich); kriteria tanpa data "
+            "ditandai hilang."
+        ),
+    ),
+    Capability(
+        id="ai.providers",
+        title="Penyedia model: Ollama lokal, OpenAI-compatible dan 9Router (opt-in, jarak jauh)",
+        status="available",
+        phase=5,
+    ),
+    Capability(
+        id="ai.analysis",
+        title=(
+            "Analisis temuan berbasis bukti (penjelasan, hipotesis FP, CWE, remediasi, korelasi, ringkasan)"
+        ),
+        status="available",
+        phase=5,
+        note="Hipotesis AI tidak pernah mengubah status validasi.",
+    ),
+    Capability(
+        id="kb.rag",
+        title="Basis pengetahuan RAG berversi (CWE, OWASP, NIST SSDF, CVE, GHSA) dengan BM25/vektor/hibrida",
+        status="available",
+        phase=5,
+    ),
     Capability(
         id="hypothesis.xaivd",
         title="Hipotesis XAI-VD + penjelasan SHAP/LIME",
@@ -71,7 +101,13 @@ CAPABILITIES: tuple[Capability, ...] = (
         phase=5,
         note="Diimplementasikan di aplikasi desktop (penulis tunggal database).",
     ),
-    Capability(id="lab", title="Lab riset dan eksperimen", status="planned", phase=6),
+    Capability(
+        id="lab",
+        title="Kerangka eksperimen A-D (engines/security/lab, dijalankan via CLI/CI)",
+        status="available",
+        phase=6,
+        note="Belum ada antarmuka Lab di aplikasi desktop.",
+    ),
     Capability(id="report", title="Laporan PDF/HTML/JSON + ekspor SARIF", status="planned", phase=7),
 )
 

@@ -19,6 +19,8 @@ class ProblemCode(StrEnum):
     UNSUPPORTED_FORMAT = "unsupported_format"
     SCHEMA_INVALID = "schema_invalid"
     MODEL_UNAVAILABLE = "model_unavailable"
+    CONSENT_REQUIRED = "consent_required"
+    MODEL_OUTPUT_INVALID = "model_output_invalid"
     NOT_IMPLEMENTED = "not_implemented"
     WORKSPACE_NOT_SET = "workspace_not_set"
     CONFLICT = "conflict"
@@ -37,6 +39,8 @@ TITLES: dict[ProblemCode, str] = {
     ProblemCode.UNSUPPORTED_FORMAT: "Format tidak didukung",
     ProblemCode.SCHEMA_INVALID: "Struktur laporan tidak valid",
     ProblemCode.NOT_IMPLEMENTED: "Jenis job belum diimplementasikan",
+    ProblemCode.CONSENT_REQUIRED: "Persetujuan pengiriman data diperlukan",
+    ProblemCode.MODEL_OUTPUT_INVALID: "Keluaran model tidak sesuai skema",
     ProblemCode.WORKSPACE_NOT_SET: "Workspace belum ditetapkan",
     ProblemCode.CONFLICT: "job_id dipakai ulang dengan isi berbeda",
     ProblemCode.NOT_FOUND: "Job tidak ditemukan",

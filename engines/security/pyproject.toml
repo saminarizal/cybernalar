@@ -1,6 +1,6 @@
 [project]
 name = "cybernalar-engine"
-version = "0.2.0"
+version = "0.3.0"
 description = "CyberNalar local AI Engine (import, korelasi, pengayaan, XAI-VD, Lab)"
 readme = "README.md"
 license = "Apache-2.0"
@@ -11,6 +11,10 @@ dependencies = [
     "pydantic>=2.9",
     "pydantic-settings>=2.6",
     "psutil>=6.1",
+    "httpx>=0.28",
+    "numpy>=2.1",
+    "pypdf>=5.1",
+    "defusedxml>=0.7",
 ]
 
 [project.scripts]
@@ -26,6 +30,8 @@ dev = [
     "types-psutil",
     "jsonschema>=4.23",
     "types-jsonschema",
+    "types-defusedxml>=0.7.0.20260504",
+    "pymcdm>=1.4.1",
 ]
 
 [build-system]

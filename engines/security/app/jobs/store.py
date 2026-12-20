@@ -21,7 +21,7 @@ from app.importers.base import CancelToken, ImportErrorCode
 JobStatus = Literal["queued", "running", "succeeded", "failed", "cancelled"]
 Stage = Literal["reading", "validating", "normalizing", "correlating", "analyzing", "narrating", "indexing"]
 TERMINAL = frozenset({"succeeded", "failed", "cancelled"})
-CONTRACT = "1.1"
+CONTRACT = "1.2"
 
 
 @dataclass(slots=True)
@@ -38,6 +38,7 @@ class Job:
     error: dict[str, Any] | None = None
     cancel: CancelToken = field(default_factory=CancelToken)
     version: int = 0
+    timeout_s: float | None = None
     created: float = field(default_factory=time.monotonic)
 
     def snapshot(self) -> dict[str, Any]:
@@ -85,7 +86,9 @@ class JobStore:
         self._max_retained = max_retained
         self.timeout_s = timeout_s
 
-    def submit(self, job_id: str, kind: str, request_sha256: str, worker: Worker) -> tuple[Job, bool]:
+    def submit(
+        self, job_id: str, kind: str, request_sha256: str, worker: Worker, timeout_s: float | None = None
+    ) -> tuple[Job, bool]:
         """Mengembalikan (job, dibuat_baru). Permintaan ulang dengan isi sama bersifat idempoten."""
         with self._lock:
             existing = self._jobs.get(job_id)
@@ -95,7 +98,7 @@ class JobStore:
                         ProblemCode.CONFLICT, 409, "job_id sudah dipakai untuk permintaan lain."
                     )
                 return existing, False
-            job = Job(job_id=job_id, kind=kind, request_sha256=request_sha256)
+            job = Job(job_id=job_id, kind=kind, request_sha256=request_sha256, timeout_s=timeout_s)
             self._jobs[job_id] = job
             self._evict()
         self._executor.submit(self._run, job, worker)
@@ -168,7 +171,9 @@ class JobStore:
         if job.cancel.cancelled:
             self._finish(job, "cancelled", error=problem(ProblemCode.CANCELLED, 499))
             return
-        timer = threading.Timer(self.timeout_s, job.cancel.cancel, args=(ImportErrorCode.TIMEOUT,))
+        timer = threading.Timer(
+            job.timeout_s or self.timeout_s, job.cancel.cancel, args=(ImportErrorCode.TIMEOUT,)
+        )
         timer.daemon = True
         timer.start()
         self._update(job, status="running")
