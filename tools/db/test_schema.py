@@ -226,7 +226,10 @@ def main() -> int:
     check_0002(con, u, p, a, asset, f, rr, src)
 
     # provenance tersambung
-    row = con.execute("SELECT json_pointer, source_sha256 FROM v_finding_provenance WHERE finding_id=?", (f,)).fetchone()
+    # Temuan punya lebih dari satu hasil mentah setelah check_0002 (korelasi lintas alat), jadi pilih yang asli.
+    row = con.execute(
+        "SELECT json_pointer, source_sha256 FROM v_finding_provenance WHERE finding_id=? AND raw_result_id=?", (f, rr)
+    ).fetchone()
     assert row == ("/runs/0/results/17", H), row
     print("ok  provenance temuan → hasil mentah → berkas impor")
 
