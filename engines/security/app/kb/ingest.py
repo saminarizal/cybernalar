@@ -159,7 +159,8 @@ def _user_document(path: Path, info: dict[str, Any]) -> tuple[SourceMeta, str, l
         "user",
     )
     data = path.read_bytes()
-    if path.suffix.lower() == ".pdf":
+    # Berkas di workspace disimpan bernama hash tanpa ekstensi: jenis ditentukan dari isi, bukan nama.
+    if data[:5] == b"%PDF-":
         docs = parse_pdf(data, meta.source_id, title, meta.homepage or f"file:{path.name}")
     else:
         docs = parse_markdown_files(
