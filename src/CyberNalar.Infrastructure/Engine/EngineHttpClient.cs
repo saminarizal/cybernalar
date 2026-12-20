@@ -1,4 +1,6 @@
 using System.Net.Http.Json;
+using System.Text;
+using System.Text.Json.Nodes;
 using System.Text.Json.Serialization.Metadata;
 using CyberNalar.Application.Engine;
 
@@ -9,6 +11,8 @@ public sealed class EngineHttpClient(IEngineHost host) : IEngineClient, IDisposa
 {
     private HttpClient? _http;
     private EngineHandshake? _boundTo;
+    private HttpClient? _longHttp;
+    private EngineHandshake? _longBoundTo;
 
     public Task<EngineHealth> GetHealthAsync(CancellationToken cancellationToken = default) =>
         GetAsync("v1/health", EngineJsonContext.Default.EngineHealth, cancellationToken);
@@ -50,6 +54,24 @@ public sealed class EngineHttpClient(IEngineHost host) : IEngineClient, IDisposa
 
     public Task<ToolInventory> GetToolsAsync(bool probeVersions, CancellationToken cancellationToken = default) =>
         GetAsync(probeVersions ? "v1/tools?probe_versions=true" : "v1/tools", EngineImportJsonContext.Default.ToolInventory, cancellationToken);
+
+    public async Task<JsonNode> SendJsonAsync(HttpMethod method, string path, JsonNode? body, string? providerCredential = null, CancellationToken cancellationToken = default)
+    {
+        using var request = new HttpRequestMessage(method, new Uri(path, UriKind.Relative));
+        if (body is not null)
+        {
+            request.Content = new StringContent(body.ToJsonString(), Encoding.UTF8, "application/json");
+        }
+        if (!string.IsNullOrEmpty(providerCredential))
+        {
+            // Kredensial penyedia hanya sebagai header per permintaan (ADR-0013); tidak dicatat di log.
+            request.Headers.TryAddWithoutValidation("X-CN-Provider-Credential", providerCredential);
+        }
+        using var response = await LongClient().SendAsync(request, cancellationToken).ConfigureAwait(false);
+        await EnsureJobSuccessAsync(response, cancellationToken).ConfigureAwait(false);
+        var text = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+        return JsonNode.Parse(text) ?? throw new EngineProblemException("Engine mengembalikan body kosong.");
+    }
 
     private static async Task<EngineJobStatus> ReadJobAsync(HttpResponseMessage response, CancellationToken cancellationToken)
     {
@@ -107,6 +129,19 @@ public sealed class EngineHttpClient(IEngineHost host) : IEngineClient, IDisposa
         }
     }
 
+    /// <summary>Klien untuk panggilan AI/prioritas/basis pengetahuan: uji koneksi penyedia dapat memakan waktu.</summary>
+    private HttpClient LongClient()
+    {
+        var connection = host.Connection ?? throw new InvalidOperationException("AI Engine is not running.");
+        if (_longHttp is null || !ReferenceEquals(_longBoundTo, connection))
+        {
+            _longHttp?.Dispose();
+            _longHttp = EngineProcessManager.CreateHttpClient(connection, TimeSpan.FromMinutes(15));
+            _longBoundTo = connection;
+        }
+        return _longHttp;
+    }
+
     private HttpClient Client()
     {
         var connection = host.Connection ?? throw new InvalidOperationException("AI Engine is not running.");
@@ -119,7 +154,11 @@ public sealed class EngineHttpClient(IEngineHost host) : IEngineClient, IDisposa
         return _http;
     }
 
-    public void Dispose() => _http?.Dispose();
+    public void Dispose()
+    {
+        _http?.Dispose();
+        _longHttp?.Dispose();
+    }
 }
 
 public sealed class EngineApiException(int statusCode, string code, string message) : Exception(message)

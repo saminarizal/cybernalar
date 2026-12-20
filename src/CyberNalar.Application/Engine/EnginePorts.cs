@@ -1,4 +1,4 @@
-using CyberNalar.Application.Engine;
+using System.Text.Json.Nodes;
 
 namespace CyberNalar.Application.Engine;
 
@@ -48,6 +48,13 @@ public interface IEngineClient
 
     /// <summary>GET /v1/tools. <paramref name="probeVersions"/> menjalankan <c>--version</c> alat yang terpasang.</summary>
     Task<ToolInventory> GetToolsAsync(bool probeVersions, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Panggilan JSON kontrak 1.2 (AI, basis pengetahuan, prioritas, job AI). <paramref name="providerCredential"/>
+    /// dikirim hanya sebagai header X-CN-Provider-Credential dan tidak pernah dicatat.
+    /// Problem engine dilempar sebagai <see cref="EngineProblemException"/>.
+    /// </summary>
+    Task<JsonNode> SendJsonAsync(HttpMethod method, string path, JsonNode? body, string? providerCredential = null, CancellationToken cancellationToken = default);
 }
 
 /// <summary>Port: penyimpanan rahasia OS (Windows Credential Locker / macOS Keychain).</summary>

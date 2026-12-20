@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using CyberNalar.Application.Engine;
 
 namespace CyberNalar.Tests.Infrastructure;
@@ -41,6 +42,18 @@ public sealed class ReplayEngine : IEngineHost, IEngineClient
         File.WriteAllText(path, $"{{\"replay\":\"{recordedResult}\",\"nonce\":\"{Guid.NewGuid():N}\"}}");
         _byHash[Hash(path)] = Path.Combine(FixtureDirectory, recordedResult);
         return path;
+    }
+
+    /// <summary>Jawaban untuk panggilan JSON kontrak 1.2 (AI, prioritas, basis pengetahuan) yang disusun oleh uji.</summary>
+    public Func<HttpMethod, string, JsonNode?, string?, JsonNode>? JsonResponder { get; set; }
+
+    public List<(HttpMethod Method, string Path, JsonNode? Body, string? Credential)> JsonCalls { get; } = [];
+
+    public Task<JsonNode> SendJsonAsync(HttpMethod method, string path, JsonNode? body, string? providerCredential = null, CancellationToken cancellationToken = default)
+    {
+        JsonCalls.Add((method, path, body?.DeepClone(), providerCredential));
+        var responder = JsonResponder ?? throw new NotSupportedException($"Tidak ada jawaban uji untuk {method} {path}.");
+        return Task.FromResult(responder(method, path, body, providerCredential));
     }
 
     public Task<EngineHandshake> StartAsync(CancellationToken cancellationToken = default) => Task.FromResult(Connection!);

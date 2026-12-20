@@ -172,6 +172,93 @@ def check_0002(con: sqlite3.Connection, u: str, p: str, a: str, asset: str, f: s
     print("ok  0002: status Ditinjau dan Duplikat dengan temuan utama")
 
 
+def check_0003(con: sqlite3.Connection, u: str, p: str, a: str, f: str, h: str, t: str, m_cloud: str) -> None:
+    """Aturan migrasi 0003 (ADR-0020, ADR-0021)."""
+    later = "2026-12-21T00:00:00Z"
+    m = uid()
+    con.execute(
+        "INSERT INTO ai_models (id,name,version,kind,provider,locality,endpoint_host,enabled,registered_at) VALUES (?,?,?,?,?,?,?,?,?)",
+        (m, "qwen3:4b", "sha256:abc", "llm_analyst", "ollama", "local", "127.0.0.1:11434", 1, t),
+    )
+    cols = "id,finding_id,model_id,analysis_kind,status,label,explanation_method,output_json,input_fingerprint,engine_version,created_at"
+    expect_fail(
+        con, f"INSERT INTO ai_analyses ({cols}) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+        (uid(), f, m, "finding_analysis", "completed", "likely_false_positive", "none", "{}", h, "0.3.0", later),
+        "CHECK", "label AI tanpa kutipan bukti",
+    )
+    fa = uid()
+    con.execute(
+        f"INSERT INTO ai_analyses ({cols},prompt_version,kb_snapshot_id,version_no) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        (fa, f, m, "finding_analysis", "completed", "likely_false_positive", "evidence_citation", '{"summary":"x"}', h, "0.3.0", later,
+         "cn-ai-2026.12.1", "da99ca32749a9709", 1),
+    )
+    label = con.execute("SELECT label FROM v_finding_latest_hypothesis WHERE finding_id=?", (f,)).fetchone()[0]
+    assert label == "likely_false_positive", label
+    print("ok  0003: analisis temuan berbasis bukti menjadi hipotesis terbaru")
+    con.execute(
+        "INSERT INTO ai_analysis_references VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+        (fa, "R1", "mitre-cwe@4.17#ab", "mitre-cwe", "4.17", "CWE-89", "", "https://cwe.mitre.org/data/definitions/89.html",
+         "CWE Terms of Use", 0.7, 1),
+    )
+    expect_fail(con, "UPDATE ai_analysis_references SET cited=0 WHERE analysis_id=?", (fa,), "append-only", "ubah rujukan")
+    expect_fail(
+        con, f"INSERT INTO ai_analyses ({cols}) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+        (uid(), None, m, "assessment_summary", "completed", None, "none", "{}", h, "0.3.0", later),
+        "CHECK", "ringkasan tanpa asesmen",
+    )
+    con.execute(
+        "INSERT INTO ai_analyses (id,assessment_id,model_id,analysis_kind,status,output_json,input_fingerprint,engine_version,created_at) VALUES (?,?,?,?,?,?,?,?,?)",
+        (uid(), a, m, "assessment_summary", "completed", "{}", h, "0.3.0", later),
+    )
+    expect_fail(
+        con, f"INSERT INTO ai_analyses ({cols}) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+        (uid(), f, m, "correlation_review", "completed", None, "none", "{}", h, "0.3.0", later),
+        "CHECK", "korelasi tanpa temuan kedua",
+    )
+    expect_fail(
+        con, f"INSERT INTO ai_analyses ({cols}) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+        (uid(), f, m, "narration", "completed", "likely_true_positive", "evidence_citation", "{}", h, "0.3.0", later),
+        "CHECK", "label pada narasi",
+    )
+    consent = uid()
+    con.execute(
+        "INSERT INTO cloud_consents VALUES (?,?,?,?,?,?,?,?,?,?)",
+        (consent, p, m_cloud, "analysis", '["finding_metadata"]', "standard", u, t, "2027-06-01T00:00:00Z", None),
+    )
+    con.execute(
+        "INSERT INTO ai_analyses (id,assessment_id,model_id,analysis_kind,status,output_json,input_fingerprint,engine_version,data_left_device,consent_id,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+        (uid(), a, m_cloud, "assessment_summary", "completed", "{}", h, "0.3.0", 1, consent, later),
+    )
+    print("ok  0003: persetujuan analysis berlaku untuk ringkasan asesmen di proyek yang sama")
+    expect_fail(
+        con, "INSERT INTO ai_analysis_reviews VALUES (?,?,?,?,?,?)", (uid(), fa, "rejected", "salah", u, later),
+        "CHECK", "penolakan analisis AI tanpa catatan memadai",
+    )
+    rv = uid()
+    con.execute("INSERT INTO ai_analysis_reviews VALUES (?,?,?,?,?,?)", (rv, fa, "rejected", "Sanitizer tidak dikenali model.", u, later))
+    con.execute("INSERT INTO ai_review_items VALUES (?,?,?,?)", (rv, "observed_evidence[0]", "agree", None))
+    con.execute("INSERT INTO ai_review_items VALUES (?,?,?,?)", (rv, "assessment", "disagree", "Input disanitasi di baris 41."))
+    expect_fail(con, "UPDATE ai_analysis_reviews SET verdict='accepted' WHERE id=?", (rv,), "append-only", "ubah tinjauan AI")
+    status = con.execute("SELECT status FROM v_finding_current_validation WHERE finding_id=?", (f,)).fetchone()[0]
+    assert status == "not_validated", status
+    print("ok  0003: tinjauan AI tidak mengubah status validasi temuan")
+    rk = uid()
+    con.execute(
+        "INSERT INTO priority_rankings VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        (rk, p, None, "topsis", "topsis-v1", "equal", '{"technical_severity":0.5}', "{}", "mean", 1, None, "[]", 1, "0.3.0", u, later),
+    )
+    con.execute("INSERT INTO priority_ranking_items VALUES (?,?,?,?,?,?,?)", (rk, f, 1, 0.71, 7.95, "[]", "{}"))
+    expect_fail(con, "UPDATE priority_ranking_items SET rank=2", (), "append-only", "ubah peringkat")
+    expect_fail(
+        con, "INSERT INTO priority_rankings VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        (uid(), p, None, "magic", "x", "equal", "{}", "{}", "mean", 1, None, "[]", 0, "0.3.0", u, later),
+        "CHECK", "metode prioritas tidak dikenal",
+    )
+    print("ok  0003: peringkat prioritas dibekukan append-only")
+    expect_fail(con, "UPDATE assets SET criticality=6", (), "CHECK", "kekritisan aset di luar 1-5")
+    con.execute("UPDATE assets SET criticality=4")
+
+
 def main() -> int:
     # Data dibuat pada skema 0001, lalu migrasi berikutnya diterapkan di atasnya (uji jalur peningkatan).
     con = connect(upto=1)
@@ -220,8 +307,22 @@ def main() -> int:
     con.execute("INSERT INTO intel_snapshots VALUES (?,?,?,?,?,?,?)", (snap, "mitre_cwe", "4.17", T, H, "MITRE CWE Terms of Use", 1))
     con.execute("INSERT INTO cwe_entries VALUES (?,?,?,?)", (89, "SQL Injection", "Base", snap))
     con.execute("INSERT INTO cwe_mappings VALUES (?,?,?,?,?)", (f, 89, "tool", 1, T))
+    m_old, an_old = uid(), uid()
+    con.execute(
+        "INSERT INTO ai_models (id,name,version,kind,provider,locality,artifact_sha256,enabled,registered_at) VALUES (?,?,?,?,?,?,?,?,?)",
+        (m_old, "xai-vd", "0.2", "xai_vd_classifier", "local_engine", "local", H, 1, T),
+    )
+    con.execute(
+        "INSERT INTO ai_analyses (id,finding_id,model_id,analysis_kind,status,label,score,calibrated,explanation_method,input_fingerprint,seed,engine_version,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        (an_old, f, m_old, "hypothesis", "completed", "likely_true_positive", 0.7, 1, "shap", H, 1, "0.1.0", T),
+    )
+    con.execute("INSERT INTO ai_attributions VALUES (?,?,?,?,?,?)", (an_old, "shap", 1, "taint", 0.3, None))
     for m in MIGRATIONS[1:]:
         apply(con, m)
+    row = con.execute("SELECT analysis_kind, label, version_no FROM ai_analyses WHERE id=?", (an_old,)).fetchone()
+    assert row == ("hypothesis", "likely_true_positive", 1), row
+    assert con.execute("SELECT count(*) FROM ai_attributions WHERE analysis_id=?", (an_old,)).fetchone()[0] == 1
+    print("ok  0003: analisis AI dan atribusi dari skema lama bertahan")
     print(f"ok  migrasi {', '.join(m.name[:4] for m in MIGRATIONS[1:])} diterapkan di atas data 0001")
     check_0002(con, u, p, a, asset, f, rr, src)
 
@@ -289,6 +390,7 @@ def main() -> int:
         (uid(), f, m_cloud, "narration", "completed", "teks", H, "0.1.0", 1, consent, T),
     )
     print("ok  narasi cloud tersimpan hanya dengan persetujuan yang berlaku")
+    check_0003(con, u, p, a, f, H, T, m_cloud)
     expect_fail(con, "UPDATE ai_analyses SET score=0.1 WHERE id=?", (an,), "append-only", "ubah hipotesis")
 
     # validasi manusia dan prioritas

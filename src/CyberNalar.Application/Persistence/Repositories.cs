@@ -100,7 +100,8 @@ public sealed record NewValidationDecision(
     string ProjectId,
     Domain.Findings.ValidationStatus From,
     Domain.Findings.HumanValidation Decision,
-    string? SupersedesId);
+    string? SupersedesId,
+    string? AiAnalysisSeenId = null);
 
 /// <summary>Keadaan validasi terkini satu temuan.</summary>
 public sealed record ValidationState(

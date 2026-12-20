@@ -1,3 +1,4 @@
+using CyberNalar.Application.Ai;
 using CyberNalar.Application.Imports;
 using CyberNalar.Application.Services;
 using Microsoft.Extensions.DependencyInjection;
@@ -17,6 +18,10 @@ public static class ApplicationServiceCollectionExtensions
         services.AddSingleton<EvidenceService>();
         services.AddSingleton<ValidationService>();
         services.AddSingleton<ImportService>();
+        services.AddSingleton<EngineJobRunner>();
+        services.AddSingleton<AiAnalysisService>();
+        services.AddSingleton<PrioritizationService>();
+        services.AddSingleton<KnowledgeBaseService>();
         return services;
     }
 }

@@ -47,7 +47,7 @@ public class EngineProcessIntegrationTests
 
         // Modul yang belum dibangun dilaporkan "planned", tidak dipalsukan (ADR-0019 menambah impor dan korelasi).
         var caps = await client.GetCapabilitiesAsync();
-        string[] available = ["engine.core", "import.sarif", "import.tools", "correlate", "tools.detect", "validation"];
+        string[] available = ["engine.core", "import.sarif", "import.tools", "correlate", "tools.detect", "validation", "prioritize", "ai.providers", "ai.analysis", "kb.rag", "lab"];
         Assert.Equal(available.Order(), caps.Capabilities.Where(c => c.IsAvailable).Select(c => c.Id).Order());
         Assert.Contains(caps.Capabilities, c => c.Id == "hypothesis.xaivd" && !c.IsAvailable);
 

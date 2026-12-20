@@ -1,4 +1,5 @@
 using CyberNalar.Application.Abstractions;
+using CyberNalar.Application.Ai;
 using CyberNalar.Application.Engine;
 using CyberNalar.Application.Imports;
 using CyberNalar.Application.Persistence;
@@ -45,6 +46,8 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddSingleton<ISearchQueries, SearchQueries>();
         services.AddSingleton<IEngineHost>(sp => new EngineProcessManager(engine, sp.GetRequiredService<ILogger<EngineProcessManager>>()));
         services.AddSingleton<IEngineClient, EngineHttpClient>();
+        services.AddSingleton<IAiRepository, AiRepository>();
+        services.AddSingleton<ISecretStore, SessionSecretStore>();
         return services;
     }
 }

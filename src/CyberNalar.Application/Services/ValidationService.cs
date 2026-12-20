@@ -7,6 +7,7 @@ using CyberNalar.Domain.Findings;
 namespace CyberNalar.Application.Services;
 
 /// <param name="EvidenceIds">Bukti tersimpan milik temuan ini yang mendasari keputusan.</param>
+/// <param name="AiAnalysisSeenId">Analisis AI yang terlihat saat memutuskan (studi bias otomasi); hanya dicatat, tidak memengaruhi status.</param>
 public sealed record ValidationCommand(
     string FindingId,
     ValidationStatus Status,
@@ -14,7 +15,8 @@ public sealed record ValidationCommand(
     IReadOnlyCollection<string> EvidenceIds,
     string? DuplicateOfFindingId = null,
     string? DecisionOwner = null,
-    DateOnly? ReviewOn = null);
+    DateOnly? ReviewOn = null,
+    string? AiAnalysisSeenId = null);
 
 /// <summary>
 /// Validasi manusia (ADR-0004, ADR-0019 §6). Setiap keputusan wajib berjustifikasi, disimpan append-only,
@@ -60,7 +62,7 @@ public sealed class ValidationService(IValidationRepository validations, IFindin
             }
         }
         var id = Guid.CreateVersion7().ToString();
-        await validations.AddAsync(new NewValidationDecision(id, state.FindingId, state.ProjectId, state.Current, decision, state.CurrentDecisionId), cancellationToken).ConfigureAwait(false);
+        await validations.AddAsync(new NewValidationDecision(id, state.FindingId, state.ProjectId, state.Current, decision, state.CurrentDecisionId, command.AiAnalysisSeenId), cancellationToken).ConfigureAwait(false);
         changes.Publish(new DataChange("finding", state.ProjectId));
         var history = await findings.DecisionsAsync(state.FindingId, cancellationToken).ConfigureAwait(false);
         return history.First(d => d.Id == id);
