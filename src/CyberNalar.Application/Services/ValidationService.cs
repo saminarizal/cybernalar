@@ -1,5 +1,6 @@
 using CyberNalar.Application.Abstractions;
 using CyberNalar.Application.Persistence;
+using CyberNalar.Application.ReadModels;
 using CyberNalar.Domain;
 using CyberNalar.Domain.Findings;
 

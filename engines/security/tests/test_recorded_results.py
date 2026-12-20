@@ -53,4 +53,6 @@ def test_recorded_engine_results_are_current(name: str, rel: str) -> None:
     target = OUT / name
     if os.environ.get("CYBERNALAR_UPDATE_RECORDED") == "1":
         target.write_text(expected, encoding="utf-8")
-    assert target.read_text(encoding="utf-8") == expected, f"{name} usang; jalankan ulang dengan CYBERNALAR_UPDATE_RECORDED=1"
+    assert target.read_text(encoding="utf-8") == expected, (
+        f"{name} usang; jalankan ulang dengan CYBERNALAR_UPDATE_RECORDED=1"
+    )
