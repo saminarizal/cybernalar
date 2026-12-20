@@ -9,10 +9,8 @@
     "assets/brand/derived/app-icon-1024.png",
     "assets/brand/derived/logo-horizontal-dark.png",
     "assets/brand/derived/logo-horizontal-light.png",
-    "desktop/CyberNalar.Desktop/Resources/AppIcon/appicon.png",
-    "desktop/CyberNalar.Desktop/Resources/Splash/splash.png",
-    "desktop/CyberNalar.Desktop/wwwroot/images/app-icon-256.png",
-    "desktop/CyberNalar.Desktop/wwwroot/images/logo-horizontal-dark.png",
-    "desktop/CyberNalar.Desktop/wwwroot/images/logo-horizontal-light.png"
+    "src/CyberNalar.Desktop/Assets/Brand/app-icon-256.png",
+    "src/CyberNalar.Desktop/Assets/Brand/logo-horizontal-dark.png",
+    "src/CyberNalar.Desktop/Assets/Brand/logo-horizontal-light.png"
   ]
 }

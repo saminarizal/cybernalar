@@ -1,0 +1,96 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:p="using:CyberNalar.Desktop.ViewModels.Pages" xmlns:c="using:CyberNalar.Desktop.Controls"
+             x:Class="CyberNalar.Desktop.Views.Pages.DashboardView" x:DataType="p:DashboardViewModel">
+  <!-- 05 · Overview Dashboard: semua angka dari basis data workspace -->
+  <ScrollViewer>
+    <StackPanel Margin="{DynamicResource Pad.Page}">
+      <c:PageHeader Title="Ikhtisar" Subtitle="{Binding Subtitle}">
+        <Button Classes="primary" IsEnabled="False" ToolTip.Tip="Importer hasil alat dibangun pada fase berikutnya." ToolTip.ShowOnDisabled="True">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <c:Icon Kind="upload" Width="16" Height="16" />
+            <TextBlock Text="Impor hasil" />
+          </StackPanel>
+        </Button>
+      </c:PageHeader>
+
+      <c:NotificationBar Tone="warning" Title="Otorisasi segera berakhir" Message="{Binding AuthorizationWarning}"
+                         IsVisible="{Binding AuthorizationWarning, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+        <Button Classes="link" Foreground="{DynamicResource Brush.Status.Warning}" Content="Buka proyek" Command="{Binding OpenProjectsCommand}" />
+      </c:NotificationBar>
+
+      <c:EmptyState IconKind="folder" Title="Belum ada proyek aktif" Margin="0,0,0,16" IsVisible="{Binding !HasProjects}"
+                    Message="Mulai dengan mencatat proyek, pemilik aset, dan otorisasi asesmennya. Angka di layar ini muncul setelah hasil alat diimpor.">
+        <Button Classes="primary" Command="{Binding NewProjectCommand}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <c:Icon Kind="plus" Width="16" Height="16" />
+            <TextBlock Text="Proyek baru" />
+          </StackPanel>
+        </Button>
+      </c:EmptyState>
+
+      <ItemsControl ItemsSource="{Binding Metrics}" Margin="0,0,-16,16">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><UniformGrid Columns="4" /></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="p:MetricViewModel">
+            <c:MetricCard Label="{Binding Label}" Value="{Binding Value}" Note="{Binding Note}" Margin="0,0,16,0" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <Grid ColumnDefinitions="*,16,*,16,*">
+        <Border Classes="card" VerticalAlignment="Top">
+          <StackPanel Spacing="12">
+            <StackPanel Spacing="2">
+              <TextBlock Classes="h3" Text="Temuan per severity" />
+              <TextBlock Classes="body-small muted" Text="Severity dari alat, bukan skor prioritas" />
+            </StackPanel>
+            <TextBlock Classes="body secondary" Text="Belum ada temuan yang diimpor." IsVisible="{Binding !HasFindings}" TextWrapping="Wrap" />
+            <ItemsControl ItemsSource="{Binding SeverityBars}" IsVisible="{Binding HasFindings}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="p:BarViewModel">
+                  <Grid ColumnDefinitions="64,*,40" Height="24">
+                    <TextBlock Classes="body-small secondary" Text="{Binding Label}" VerticalAlignment="Center" />
+                    <c:ToneBar Grid.Column="1" Tone="{Binding Tone}" Fraction="{Binding Fraction}" Margin="0,0,12,0" />
+                    <TextBlock Grid.Column="2" Classes="body-small" Text="{Binding ValueText}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="2" Classes="card" VerticalAlignment="Top">
+          <StackPanel Spacing="12">
+            <StackPanel Spacing="2">
+              <TextBlock Classes="h3" Text="Status validasi" />
+              <TextBlock Classes="body-small muted" Text="Keputusan manusia; terpisah dari hipotesis AI" />
+            </StackPanel>
+            <TextBlock Classes="body secondary" Text="Belum ada temuan untuk divalidasi." IsVisible="{Binding !HasFindings}" TextWrapping="Wrap" />
+            <ItemsControl ItemsSource="{Binding ValidationBars}" IsVisible="{Binding HasFindings}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="p:BarViewModel">
+                  <Grid ColumnDefinitions="128,*,40" Height="24">
+                    <TextBlock Classes="body-small secondary" Text="{Binding Label}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                    <c:ToneBar Grid.Column="1" Tone="{Binding Tone}" Fraction="{Binding Fraction}" Margin="0,0,12,0" />
+                    <TextBlock Grid.Column="2" Classes="body-small" Text="{Binding ValueText}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="4" Classes="card" VerticalAlignment="Top">
+          <StackPanel Spacing="12">
+            <StackPanel Spacing="2">
+              <TextBlock Classes="h3" Text="Prioritas teratas" />
+              <TextBlock Classes="body-small muted" Text="Hanya temuan terkonfirmasi yang diberi skor" />
+            </StackPanel>
+            <TextBlock Classes="body secondary" TextWrapping="Wrap"
+                       Text="Skor prioritas dihitung modul risiko pada fase berikutnya. Sampai saat itu tidak ada skor yang ditampilkan." />
+          </StackPanel>
+        </Border>
+      </Grid>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

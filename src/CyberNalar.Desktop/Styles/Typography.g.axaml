@@ -1,0 +1,211 @@
+<!-- DIHASILKAN oleh scripts/build_tokens.py dari design-system/tokens.json. Jangan disunting manual. -->
+<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Style Selector="TextBlock.display-xl">
+    <Setter Property="FontFamily" Value="{DynamicResource Font.Sans}" />
+    <Setter Property="FontSize" Value="40" />
+    <Setter Property="FontWeight" Value="600" />
+    <Setter Property="LineHeight" Value="48" />
+    <Setter Property="LetterSpacing" Value="-0.8" />
+  </Style>
+  <Style Selector="SelectableTextBlock.display-xl">
+    <Setter Property="FontFamily" Value="{DynamicResource Font.Sans}" />
+    <Setter Property="FontSize" Value="40" />
+    <Setter Property="FontWeight" Value="600" />
+    <Setter Property="LineHeight" Value="48" />
+    <Setter Property="LetterSpacing" Value="-0.8" />
+  </Style>
+  <Style Selector="TextBlock.h1">
+    <Setter Property="FontFamily" Value="{DynamicResource Font.Sans}" />
+    <Setter Property="FontSize" Value="28" />
+    <Setter Property="FontWeight" Value="600" />
+    <Setter Property="LineHeight" Value="36" />
+    <Setter Property="LetterSpacing" Value="-0.4" />
+  </Style>
+  <Style Selector="SelectableTextBlock.h1">
+    <Setter Property="FontFamily" Value="{DynamicResource Font.Sans}" />
+    <Setter Property="FontSize" Value="28" />
+    <Setter Property="FontWeight" Value="600" />
+    <Setter Property="LineHeight" Value="36" />
+    <Setter Property="LetterSpacing" Value="-0.4" />
+  </Style>
+  <Style Selector="TextBlock.h2">
+    <Setter Property="FontFamily" Value="{DynamicResource Font.Sans}" />
+    <Setter Property="FontSize" Value="20" />
+    <Setter Property="FontWeight" Value="600" />
+    <Setter Property="LineHeight" Value="28" />
+    <Setter Property="LetterSpacing" Value="-0.2" />
+  </Style>
+  <Style Selector="SelectableTextBlock.h2">
+    <Setter Property="FontFamily" Value="{DynamicResource Font.Sans}" />
+    <Setter Property="FontSize" Value="20" />
+    <Setter Property="FontWeight" Value="600" />
+    <Setter Property="LineHeight" Value="28" />
+    <Setter Property="LetterSpacing" Value="-0.2" />
+  </Style>
+  <Style Selector="TextBlock.h3">
+    <Setter Property="FontFamily" Value="{DynamicResource Font.Sans}" />
+    <Setter Property="FontSize" Value="16" />
+    <Setter Property="FontWeight" Value="600" />
+    <Setter Property="LineHeight" Value="24" />
+    <Setter Property="LetterSpacing" Value="0" />
+  </Style>
+  <Style Selector="SelectableTextBlock.h3">
+    <Setter Property="FontFamily" Value="{DynamicResource Font.Sans}" />
+    <Setter Property="FontSize" Value="16" />
+    <Setter Property="FontWeight" Value="600" />
+    <Setter Property="LineHeight" Value="24" />
+    <Setter Property="LetterSpacing" Value="0" />
+  </Style>
+  <Style Selector="TextBlock.body-large">
+    <Setter Property="FontFamily" Value="{DynamicResource Font.Sans}" />
+    <Setter Property="FontSize" Value="16" />
+    <Setter Property="FontWeight" Value="400" />
+    <Setter Property="LineHeight" Value="24" />
+    <Setter Property="LetterSpacing" Value="0" />
+  </Style>
+  <Style Selector="SelectableTextBlock.body-large">
+    <Setter Property="FontFamily" Value="{DynamicResource Font.Sans}" />
+    <Setter Property="FontSize" Value="16" />
+    <Setter Property="FontWeight" Value="400" />
+    <Setter Property="LineHeight" Value="24" />
+    <Setter Property="LetterSpacing" Value="0" />
+  </Style>
+  <Style Selector="TextBlock.body">
+    <Setter Property="FontFamily" Value="{DynamicResource Font.Sans}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontWeight" Value="400" />
+    <Setter Property="LineHeight" Value="20" />
+    <Setter Property="LetterSpacing" Value="0" />
+  </Style>
+  <Style Selector="SelectableTextBlock.body">
+    <Setter Property="FontFamily" Value="{DynamicResource Font.Sans}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontWeight" Value="400" />
+    <Setter Property="LineHeight" Value="20" />
+    <Setter Property="LetterSpacing" Value="0" />
+  </Style>
+  <Style Selector="TextBlock.body-small">
+    <Setter Property="FontFamily" Value="{DynamicResource Font.Sans}" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="400" />
+    <Setter Property="LineHeight" Value="16" />
+    <Setter Property="LetterSpacing" Value="0" />
+  </Style>
+  <Style Selector="SelectableTextBlock.body-small">
+    <Setter Property="FontFamily" Value="{DynamicResource Font.Sans}" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="400" />
+    <Setter Property="LineHeight" Value="16" />
+    <Setter Property="LetterSpacing" Value="0" />
+  </Style>
+  <Style Selector="TextBlock.label">
+    <Setter Property="FontFamily" Value="{DynamicResource Font.Sans}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontWeight" Value="500" />
+    <Setter Property="LineHeight" Value="20" />
+    <Setter Property="LetterSpacing" Value="0" />
+  </Style>
+  <Style Selector="SelectableTextBlock.label">
+    <Setter Property="FontFamily" Value="{DynamicResource Font.Sans}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontWeight" Value="500" />
+    <Setter Property="LineHeight" Value="20" />
+    <Setter Property="LetterSpacing" Value="0" />
+  </Style>
+  <Style Selector="TextBlock.label-small">
+    <Setter Property="FontFamily" Value="{DynamicResource Font.Sans}" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="500" />
+    <Setter Property="LineHeight" Value="16" />
+    <Setter Property="LetterSpacing" Value="0" />
+  </Style>
+  <Style Selector="SelectableTextBlock.label-small">
+    <Setter Property="FontFamily" Value="{DynamicResource Font.Sans}" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="500" />
+    <Setter Property="LineHeight" Value="16" />
+    <Setter Property="LetterSpacing" Value="0" />
+  </Style>
+  <Style Selector="TextBlock.code">
+    <Setter Property="FontFamily" Value="{DynamicResource Font.Mono}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontWeight" Value="400" />
+    <Setter Property="LineHeight" Value="20" />
+    <Setter Property="LetterSpacing" Value="0" />
+  </Style>
+  <Style Selector="SelectableTextBlock.code">
+    <Setter Property="FontFamily" Value="{DynamicResource Font.Mono}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontWeight" Value="400" />
+    <Setter Property="LineHeight" Value="20" />
+    <Setter Property="LetterSpacing" Value="0" />
+  </Style>
+  <Style Selector="TextBlock.code-small">
+    <Setter Property="FontFamily" Value="{DynamicResource Font.Mono}" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="400" />
+    <Setter Property="LineHeight" Value="18" />
+    <Setter Property="LetterSpacing" Value="0" />
+  </Style>
+  <Style Selector="SelectableTextBlock.code-small">
+    <Setter Property="FontFamily" Value="{DynamicResource Font.Mono}" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="400" />
+    <Setter Property="LineHeight" Value="18" />
+    <Setter Property="LetterSpacing" Value="0" />
+  </Style>
+  <Style Selector="TextBlock.metric">
+    <Setter Property="FontFamily" Value="{DynamicResource Font.Sans}" />
+    <Setter Property="FontSize" Value="32" />
+    <Setter Property="FontWeight" Value="600" />
+    <Setter Property="LineHeight" Value="40" />
+    <Setter Property="LetterSpacing" Value="-0.6" />
+  </Style>
+  <Style Selector="SelectableTextBlock.metric">
+    <Setter Property="FontFamily" Value="{DynamicResource Font.Sans}" />
+    <Setter Property="FontSize" Value="32" />
+    <Setter Property="FontWeight" Value="600" />
+    <Setter Property="LineHeight" Value="40" />
+    <Setter Property="LetterSpacing" Value="-0.6" />
+  </Style>
+  <Style Selector="TextBlock.table">
+    <Setter Property="FontFamily" Value="{DynamicResource Font.Sans}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontWeight" Value="400" />
+    <Setter Property="LineHeight" Value="18" />
+    <Setter Property="LetterSpacing" Value="0" />
+  </Style>
+  <Style Selector="SelectableTextBlock.table">
+    <Setter Property="FontFamily" Value="{DynamicResource Font.Sans}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontWeight" Value="400" />
+    <Setter Property="LineHeight" Value="18" />
+    <Setter Property="LetterSpacing" Value="0" />
+  </Style>
+  <Style Selector="TextBlock.overline">
+    <Setter Property="FontFamily" Value="{DynamicResource Font.Sans}" />
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontWeight" Value="600" />
+    <Setter Property="LineHeight" Value="16" />
+    <Setter Property="LetterSpacing" Value="0.6" />
+  </Style>
+  <Style Selector="SelectableTextBlock.overline">
+    <Setter Property="FontFamily" Value="{DynamicResource Font.Sans}" />
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontWeight" Value="600" />
+    <Setter Property="LineHeight" Value="16" />
+    <Setter Property="LetterSpacing" Value="0.6" />
+  </Style>
+  <Style Selector="Border.elevation-1">
+    <Setter Property="BoxShadow" Value="0 1 2 0 #1F000000" />
+  </Style>
+  <Style Selector="Border.elevation-2">
+    <Setter Property="BoxShadow" Value="0 4 12 0 #29000000, 0 1 2 0 #14000000" />
+  </Style>
+  <Style Selector="Border.elevation-3">
+    <Setter Property="BoxShadow" Value="0 12 32 0 #3D000000, 0 2 6 0 #1A000000" />
+  </Style>
+  <Style Selector="Border.elevation-4">
+    <Setter Property="BoxShadow" Value="0 24 64 0 #52000000, 0 4 12 0 #1F000000" />
+  </Style>
+</Styles>

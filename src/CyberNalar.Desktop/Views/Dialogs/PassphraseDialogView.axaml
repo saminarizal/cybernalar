@@ -1,0 +1,11 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:d="using:CyberNalar.Desktop.ViewModels.Dialogs" xmlns:vm="using:CyberNalar.Desktop.ViewModels" xmlns:p="using:CyberNalar.Desktop.ViewModels.Pages" xmlns:c="using:CyberNalar.Desktop.Controls" x:Class="CyberNalar.Desktop.Views.Dialogs.PassphraseDialogView" x:DataType="d:PassphraseDialogViewModel">
+  <StackPanel>
+    <TextBlock Classes="body secondary" Text="{Binding Message}" TextWrapping="Wrap" Margin="0,0,0,16" />
+    <c:FormField Label="Frasa sandi" IsRequired="{Binding !IsOptional}">
+      <TextBox Text="{Binding Passphrase}" PasswordChar="•" RevealPassword="False" AutomationProperties.Name="Frasa sandi" />
+    </c:FormField>
+    <c:FormField Label="Ulangi frasa sandi" IsVisible="{Binding RequireConfirmation}" Margin="0">
+      <TextBox Text="{Binding Confirmation}" PasswordChar="•" AutomationProperties.Name="Ulangi frasa sandi" />
+    </c:FormField>
+  </StackPanel>
+</UserControl>

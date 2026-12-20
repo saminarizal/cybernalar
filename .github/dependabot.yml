@@ -5,8 +5,8 @@ updates:
     directory: /
     schedule: { interval: weekly }
   - package-ecosystem: nuget
-    directory: /desktop
+    directory: /
     schedule: { interval: weekly }
   - package-ecosystem: uv
-    directory: /ai-engine
+    directory: /engines/security
     schedule: { interval: weekly }

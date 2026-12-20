@@ -1,0 +1,16 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:d="using:CyberNalar.Desktop.ViewModels.Dialogs" xmlns:vm="using:CyberNalar.Desktop.ViewModels" xmlns:p="using:CyberNalar.Desktop.ViewModels.Pages" xmlns:c="using:CyberNalar.Desktop.Controls" x:Class="CyberNalar.Desktop.Views.Dialogs.EvidenceDialogView" x:DataType="d:EvidenceDialogViewModel">
+  <StackPanel>
+    <Border Classes="subtle" Padding="12" Margin="0,0,0,16" IsVisible="{Binding IsAttachment}">
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <c:Icon Kind="file" Width="16" Height="16" />
+        <TextBlock FontFamily="{DynamicResource Font.Mono}" FontSize="12" Text="{Binding FileName}" TextTrimming="CharacterEllipsis" />
+      </StackPanel>
+    </Border>
+    <c:FormField Label="Ringkasan" IsRequired="{Binding !IsAttachment}" Hint="{Binding CharacterCount}">
+      <TextBox Classes="multiline" Text="{Binding Text}" MaxLength="20000" AutomationProperties.Name="Ringkasan bukti" />
+    </c:FormField>
+    <CheckBox IsChecked="{Binding IsSensitive}">
+      <TextBlock TextWrapping="Wrap" Text="Tandai sensitif (berisi data pribadi atau rahasia)" />
+    </CheckBox>
+  </StackPanel>
+</UserControl>

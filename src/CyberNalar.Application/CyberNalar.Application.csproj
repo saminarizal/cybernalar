@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Use case dan port. Hanya abstraksi DI; implementasi port ada di Infrastructure. -->
+  <ItemGroup>
+    <ProjectReference Include="..\CyberNalar.Domain\CyberNalar.Domain.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,18 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <!-- Pesan untuk pengguna berbahasa Indonesia; analyzer lokalisasi tidak relevan. -->
+    <NoWarn>$(NoWarn);CA1303;CA1848;CA1716</NoWarn>
+    <Company>CyberNalar</Company>
+    <Product>CyberNalar</Product>
+    <Copyright>Copyright 2026 Samin Arizal and CyberNalar contributors. Licensed under Apache-2.0.</Copyright>
+    <Version>0.2.0</Version>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <CentralPackageFloatingVersionsEnabled>true</CentralPackageFloatingVersionsEnabled>
+  </PropertyGroup>
+</Project>

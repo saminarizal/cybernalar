@@ -2,10 +2,10 @@ name: test-ai-engine
 
 on:
   push:
-    branches: [main]
-    paths: ["ai-engine/**", ".github/workflows/test-ai-engine.yml"]
+    branches: [main, "feat/**"]
+    paths: ["engines/security/**", ".github/workflows/test-ai-engine.yml"]
   pull_request:
-    paths: ["ai-engine/**", ".github/workflows/test-ai-engine.yml"]
+    paths: ["engines/security/**", ".github/workflows/test-ai-engine.yml"]
   workflow_dispatch:
 
 permissions:
@@ -13,7 +13,7 @@ permissions:
 
 defaults:
   run:
-    working-directory: ai-engine
+    working-directory: engines/security
 
 jobs:
   core:

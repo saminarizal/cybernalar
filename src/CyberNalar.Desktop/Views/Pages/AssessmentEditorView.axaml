@@ -1,0 +1,66 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:p="using:CyberNalar.Desktop.ViewModels.Pages" xmlns:c="using:CyberNalar.Desktop.Controls"
+             x:Class="CyberNalar.Desktop.Views.Pages.AssessmentEditorView" x:DataType="p:AssessmentEditorViewModel">
+  <!-- 09 · Assessment Configuration -->
+  <ScrollViewer>
+    <StackPanel Margin="{DynamicResource Pad.Page}">
+      <c:PageHeader Title="Asesmen baru" Subtitle="Satu putaran asesmen di bawah otorisasi proyek yang berlaku" />
+      <Grid ColumnDefinitions="*,16,*">
+        <Border Classes="card" VerticalAlignment="Top">
+          <StackPanel>
+            <TextBlock Classes="h3" Text="Detail asesmen" Margin="0,0,0,16" />
+            <c:FormField Label="Proyek" IsRequired="True" Error="{Binding ProjectError}">
+              <ComboBox ItemsSource="{Binding ProjectOptions}" SelectedItem="{Binding SelectedProject}" PlaceholderText="Pilih proyek aktif" AutomationProperties.Name="Proyek" />
+            </c:FormField>
+            <c:FormField Label="Nama asesmen" IsRequired="True" Hint="Muncul di laporan dan riwayat." Error="{Binding NameError}">
+              <TextBox Text="{Binding Name}" PlaceholderText="mis. SAST rilis 2.4" MaxLength="160" AutomationProperties.Name="Nama asesmen" />
+            </c:FormField>
+            <c:FormField Label="Domain" IsRequired="True">
+              <ComboBox ItemsSource="{Binding Domains}" SelectedItem="{Binding SelectedDomain}" AutomationProperties.Name="Domain asesmen" />
+            </c:FormField>
+            <c:NotificationBar Tone="warning" Message="{Binding AuthorizationNote}"
+                               IsVisible="{Binding AuthorizationNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <c:FormField Label="Tujuan">
+              <TextBox Text="{Binding Purpose}" MaxLength="2000" AutomationProperties.Name="Tujuan asesmen" />
+            </c:FormField>
+            <TextBlock Classes="label-small secondary" Text="Aturan cakupan" Margin="0,0,0,6" />
+            <TextBlock Classes="body-small muted" TextWrapping="Wrap" IsVisible="{Binding !HasScopeRules}"
+                       Text="Proyek ini belum punya aturan cakupan. Tambahkan di tab Cakupan pada halaman proyek." />
+            <ItemsControl ItemsSource="{Binding ScopeChoices}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="p:ScopeChoiceViewModel">
+                  <CheckBox IsChecked="{Binding IsSelected}">
+                    <TextBlock FontFamily="{DynamicResource Font.Mono}" FontSize="13" Text="{Binding Text}" />
+                  </CheckBox>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <CheckBox IsChecked="{Binding IsVerification}" Content="Ini asesmen verifikasi remediasi" Margin="0,12,0,0" />
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="2" Classes="ai-panel" VerticalAlignment="Top" Padding="{DynamicResource Pad.Card}">
+          <StackPanel Spacing="12">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <c:Icon Kind="sparkle" Width="16" Height="16" Foreground="{DynamicResource Brush.Ai.Text}" />
+              <TextBlock Classes="h3 ai" Text="Analisis AI setelah impor" />
+            </StackPanel>
+            <TextBlock Classes="body secondary" TextWrapping="Wrap"
+                       Text="Belum tersedia pada fase ini. Model klasifikasi lokal dan penjelasan SHAP/LIME diaktifkan setelah importer dan engine analisis selesai." />
+            <ToggleSwitch IsEnabled="False" IsChecked="False" OnContent="Buat hipotesis AI otomatis" OffContent="Buat hipotesis AI otomatis" />
+            <c:NotificationBar Tone="ai" Title="Hipotesis bukan keputusan" Margin="0"
+                               Message="Label AI hanya membantu mengurutkan tinjauan. Status validasi tetap Belum divalidasi sampai analis memutuskan." />
+          </StackPanel>
+        </Border>
+      </Grid>
+      <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,16,0,0">
+        <Button Classes="ghost" Content="Batal" Command="{Binding CancelCommand}" />
+        <Button Classes="primary" Command="{Binding SaveCommand}" IsEnabled="{Binding !IsSaving}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <c:Icon Kind="check" Width="16" Height="16" />
+            <TextBlock Text="Simpan sebagai draf" />
+          </StackPanel>
+        </Button>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

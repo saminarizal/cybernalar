@@ -1,0 +1,25 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:d="using:CyberNalar.Desktop.ViewModels.Dialogs" xmlns:vm="using:CyberNalar.Desktop.ViewModels" xmlns:p="using:CyberNalar.Desktop.ViewModels.Pages" xmlns:c="using:CyberNalar.Desktop.Controls" x:Class="CyberNalar.Desktop.Views.Dialogs.ScopeRuleDialogView" x:DataType="d:ScopeRuleDialogViewModel">
+  <StackPanel>
+    <c:NotificationBar Tone="warning" Title="Tidak ada otorisasi aktif" IsVisible="{Binding !HasAuthorization}"
+                       Message="Aturan cakupan harus berada di bawah otorisasi yang berlaku. Catat otorisasi di tab Otorisasi." />
+    <c:FormField Label="Otorisasi" IsRequired="True">
+      <ComboBox ItemsSource="{Binding Authorizations}" SelectedItem="{Binding SelectedAuthorization}" AutomationProperties.Name="Otorisasi" />
+    </c:FormField>
+    <c:FormField Label="Aset">
+      <ComboBox ItemsSource="{Binding Assets}" SelectedItem="{Binding SelectedAsset}" AutomationProperties.Name="Aset" />
+    </c:FormField>
+    <StackPanel Orientation="Horizontal" Spacing="16" Margin="0,0,0,16">
+      <RadioButton GroupName="RuleType" Content="Termasuk" IsChecked="{Binding IsInclude}" />
+      <RadioButton GroupName="RuleType" Content="Kecuali" IsChecked="{Binding IsExclude}" />
+    </StackPanel>
+    <c:FormField Label="Jenis pola" IsRequired="True" Hint="Pilihan menyesuaikan jenis aset.">
+      <ComboBox ItemsSource="{Binding Kinds}" SelectedItem="{Binding SelectedKind}" AutomationProperties.Name="Jenis pola" />
+    </c:FormField>
+    <c:FormField Label="Pola" IsRequired="True" Hint="{Binding PatternHint}">
+      <TextBox Classes="mono" Text="{Binding Pattern}" MaxLength="2048" AutomationProperties.Name="Pola cakupan" />
+    </c:FormField>
+    <c:FormField Label="Catatan" Margin="0">
+      <TextBox Text="{Binding Note}" MaxLength="500" AutomationProperties.Name="Catatan aturan" />
+    </c:FormField>
+  </StackPanel>
+</UserControl>

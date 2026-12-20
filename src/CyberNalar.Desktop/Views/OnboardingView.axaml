@@ -1,0 +1,107 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:CyberNalar.Desktop.ViewModels" xmlns:c="using:CyberNalar.Desktop.Controls"
+             x:Class="CyberNalar.Desktop.Views.OnboardingView" x:DataType="vm:OnboardingViewModel">
+  <!-- 03 · Onboarding: langkah 1–3 pengenalan, langkah 4 = penyiapan workspace -->
+  <ScrollViewer>
+    <StackPanel Width="760" Margin="48" Spacing="24" HorizontalAlignment="Center" VerticalAlignment="Center">
+      <Border Width="168" Height="56" ClipToBounds="True" CornerRadius="6" HorizontalAlignment="Left">
+        <c:BrandLogo />
+      </Border>
+      <TextBlock Classes="overline muted" Text="{Binding StepLabel}" />
+
+      <!-- Langkah 1: alur kerja -->
+      <StackPanel Spacing="16" IsVisible="{Binding IsStep1}">
+        <TextBlock Classes="h1" Text="Satu alur, dari izin sampai laporan" TextWrapping="Wrap" />
+        <TextBlock Classes="body-large secondary" TextWrapping="Wrap"
+                   Text="CyberNalar tidak memindai target. Aplikasi ini mengolah hasil alat keamanan yang sudah Anda jalankan dengan izin pemilik aset." />
+        <ItemsControl ItemsSource="{Binding Flow}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:FlowStep">
+              <Border Classes="card" Margin="0,0,12,12">
+                <Grid ColumnDefinitions="Auto,*">
+                  <Border Width="28" Height="28" CornerRadius="{DynamicResource Radius.Full}" Background="{DynamicResource Brush.Accent.Soft}" VerticalAlignment="Top" Margin="0,0,12,0">
+                    <TextBlock Classes="label accent" Text="{Binding Step}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </Border>
+                  <StackPanel Grid.Column="1" Spacing="4">
+                    <TextBlock Classes="h3" Text="{Binding Title}" />
+                    <TextBlock Classes="body secondary" Text="{Binding Body}" TextWrapping="Wrap" />
+                  </StackPanel>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+
+      <!-- Langkah 2: dua status yang tidak pernah dicampur -->
+      <StackPanel Spacing="16" IsVisible="{Binding IsStep2}">
+        <TextBlock Classes="h1" Text="Dua status yang tidak pernah dicampur" TextWrapping="Wrap" />
+        <TextBlock Classes="body-large secondary" TextWrapping="Wrap"
+                   Text="Setiap temuan punya hipotesis AI dan keputusan manusia. Hipotesis membantu mengurutkan tinjauan; hanya keputusan Anda yang masuk laporan sebagai hasil terverifikasi." />
+        <Grid ColumnDefinitions="*,16,*">
+          <Border Classes="ai-panel" Padding="{DynamicResource Pad.Card}">
+            <StackPanel Spacing="12">
+              <StackPanel Spacing="2">
+                <TextBlock Classes="h3 ai" Text="Hipotesis AI" />
+                <TextBlock Classes="body-small secondary" Text="Usulan model, selalu dengan penjelasan" />
+              </StackPanel>
+              <c:StatusBadge Tone="ai" IconKind="sparkle" Text="Hipotesis: kemungkinan positif benar" />
+              <c:StatusBadge Tone="ai" IconKind="sparkle" Text="Hipotesis: bukti tidak cukup" />
+              <c:StatusBadge Tone="ai" IconKind="sparkle" Text="Di luar cakupan model" />
+            </StackPanel>
+          </Border>
+          <Border Grid.Column="2" Classes="card">
+            <StackPanel Spacing="12">
+              <StackPanel Spacing="2">
+                <TextBlock Classes="h3" Text="Keputusan manusia" />
+                <TextBlock Classes="body-small secondary" Text="Ditetapkan analis, wajib dengan alasan" />
+              </StackPanel>
+              <c:StatusBadge Tone="neutral" IconKind="clock" Text="Belum divalidasi" />
+              <c:StatusBadge Tone="error" IconKind="check" Text="Terkonfirmasi" />
+              <c:StatusBadge Tone="neutral" IconKind="x" Text="Positif palsu" />
+            </StackPanel>
+          </Border>
+        </Grid>
+      </StackPanel>
+
+      <!-- Langkah 3: data lokal -->
+      <StackPanel Spacing="16" IsVisible="{Binding IsStep3}">
+        <TextBlock Classes="h1" Text="Data tetap di perangkat ini" TextWrapping="Wrap" />
+        <TextBlock Classes="body-large secondary" TextWrapping="Wrap"
+                   Text="Workspace adalah satu folder lokal berisi basis data SQLite, salinan berkas beralamat hash, dan cadangan. Setiap perubahan dicatat di log audit berantai hash." />
+        <Border Classes="card">
+          <StackPanel Spacing="12">
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <c:Icon Kind="lock" Width="16" Height="16" Foreground="{DynamicResource Brush.Accent.Text}" />
+              <TextBlock Text="Folder workspace dibuat dengan izin hanya untuk akun Anda" TextWrapping="Wrap" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <c:Icon Kind="shield" Width="16" Height="16" Foreground="{DynamicResource Brush.Accent.Text}" />
+              <TextBlock Text="Cadangan dapat dienkripsi dengan frasa sandi (AES-256-GCM)" TextWrapping="Wrap" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <c:Icon Kind="history" Width="16" Height="16" Foreground="{DynamicResource Brush.Accent.Text}" />
+              <TextBlock Text="Log audit bisa diverifikasi kapan saja dari Pengaturan" TextWrapping="Wrap" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+
+      <Grid ColumnDefinitions="*,Auto">
+        <Button Classes="ghost" Content="Lewati pengenalan" Command="{Binding SkipCommand}" HorizontalAlignment="Left" />
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+          <Button Content="Kembali" Command="{Binding BackCommand}" />
+          <Button Classes="primary" Command="{Binding NextCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Text="Lanjut" />
+              <c:Icon Kind="chevron-right" Width="16" Height="16" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </Grid>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

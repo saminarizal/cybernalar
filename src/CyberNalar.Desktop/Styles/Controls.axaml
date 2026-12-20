@@ -1,0 +1,662 @@
+<!--
+  Pustaka komponen CyberNalar. Ukuran, radius, warna, dan status mengikuti komponen Figma
+  (Button 27:99, Input 28:85, Navigation item 30:116, Severity badge 33:27, Validation status 33:60,
+  AI hypothesis badge 33:82, Notification 32:369, Toast 32:408, Modal 31:293, Finding row 36:453).
+  Semua nilai merujuk token dari Tokens.g.axaml; tidak ada warna heksadesimal di sini.
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:CyberNalar.Desktop.Controls">
+  <Styles.Resources>
+    <ResourceDictionary>
+
+      <!-- Button: Primary / Secondary (bawaan) / Ghost / Danger; tinggi 32, padding 0 12, radius 8, label 14 Medium. -->
+      <ControlTheme x:Key="{x:Type Button}" TargetType="Button">
+        <Setter Property="Background" Value="{DynamicResource Brush.Bg.Raised}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border.Strong}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource Stroke.Hairline}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource Radius.8}" />
+        <Setter Property="Padding" Value="{DynamicResource Pad.Control}" />
+        <Setter Property="MinHeight" Value="{DynamicResource Size.Control.Md}" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusAdorner" Value="{x:Null}" />
+        <Setter Property="Template">
+          <ControlTemplate>
+            <ContentPresenter Name="PART_ContentPresenter"
+                              Background="{TemplateBinding Background}"
+                              BorderBrush="{TemplateBinding BorderBrush}"
+                              BorderThickness="{TemplateBinding BorderThickness}"
+                              CornerRadius="{TemplateBinding CornerRadius}"
+                              Padding="{TemplateBinding Padding}"
+                              Foreground="{TemplateBinding Foreground}"
+                              Content="{TemplateBinding Content}"
+                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                              HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                              VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                              RecognizesAccessKey="True" />
+          </ControlTemplate>
+        </Setter>
+        <Style Selector="^:pointerover">
+          <Setter Property="Background" Value="{DynamicResource Brush.Bg.Hover}" />
+        </Style>
+        <Style Selector="^:pressed">
+          <Setter Property="Background" Value="{DynamicResource Brush.Bg.Subtle}" />
+        </Style>
+        <Style Selector="^:focus-visible">
+          <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border.Focus}" />
+          <Setter Property="BorderThickness" Value="{DynamicResource Stroke.Focus}" />
+        </Style>
+        <Style Selector="^:disabled">
+          <Setter Property="Background" Value="{DynamicResource Brush.Bg.Disabled}" />
+          <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border.Default}" />
+          <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Disabled}" />
+          <Setter Property="Cursor" Value="Arrow" />
+        </Style>
+
+        <Style Selector="^.primary">
+          <Setter Property="Background" Value="{DynamicResource Brush.Accent.Default}" />
+          <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent.Default}" />
+          <Setter Property="Foreground" Value="{DynamicResource Brush.Text.OnAccent}" />
+        </Style>
+        <Style Selector="^.primary:pointerover">
+          <Setter Property="Background" Value="{DynamicResource Brush.Accent.Hover}" />
+          <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent.Hover}" />
+        </Style>
+        <Style Selector="^.primary:pressed">
+          <Setter Property="Background" Value="{DynamicResource Brush.Accent.Pressed}" />
+          <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent.Pressed}" />
+        </Style>
+        <Style Selector="^.primary:focus-visible">
+          <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border.Focus}" />
+        </Style>
+        <Style Selector="^.primary:disabled">
+          <Setter Property="Background" Value="{DynamicResource Brush.Bg.Disabled}" />
+          <Setter Property="BorderBrush" Value="{DynamicResource Brush.Bg.Disabled}" />
+          <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Disabled}" />
+        </Style>
+
+        <Style Selector="^.ghost">
+          <Setter Property="Background" Value="Transparent" />
+          <Setter Property="BorderBrush" Value="Transparent" />
+          <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Secondary}" />
+        </Style>
+        <Style Selector="^.ghost:pointerover">
+          <Setter Property="Background" Value="{DynamicResource Brush.Bg.Hover}" />
+          <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
+        </Style>
+        <Style Selector="^.ghost:focus-visible">
+          <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border.Focus}" />
+        </Style>
+        <Style Selector="^.ghost:disabled">
+          <Setter Property="Background" Value="Transparent" />
+          <Setter Property="BorderBrush" Value="Transparent" />
+        </Style>
+
+        <Style Selector="^.danger">
+          <Setter Property="Background" Value="{DynamicResource Brush.Status.ErrorBg}" />
+          <Setter Property="BorderBrush" Value="{DynamicResource Brush.Status.Error}" />
+          <Setter Property="Foreground" Value="{DynamicResource Brush.Status.Error}" />
+        </Style>
+        <Style Selector="^.danger:pointerover">
+          <Setter Property="Background" Value="{DynamicResource Brush.Status.ErrorBg}" />
+          <Setter Property="Opacity" Value="0.9" />
+        </Style>
+
+        <!-- Icon button 32×32 -->
+        <Style Selector="^.icon">
+          <Setter Property="Padding" Value="0" />
+          <Setter Property="Width" Value="{DynamicResource Size.Control.Md}" />
+          <Setter Property="Height" Value="{DynamicResource Size.Control.Md}" />
+          <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Secondary}" />
+        </Style>
+        <Style Selector="^.icon.ghost">
+          <Setter Property="Background" Value="Transparent" />
+          <Setter Property="BorderBrush" Value="Transparent" />
+        </Style>
+
+        <!-- Tautan teks (aksi di dalam banner) -->
+        <Style Selector="^.link">
+          <Setter Property="Background" Value="Transparent" />
+          <Setter Property="BorderBrush" Value="Transparent" />
+          <Setter Property="Padding" Value="0" />
+          <Setter Property="MinHeight" Value="0" />
+          <Setter Property="FontSize" Value="12" />
+        </Style>
+        <Style Selector="^.link:pointerover">
+          <Setter Property="Background" Value="Transparent" />
+          <Setter Property="Opacity" Value="0.85" />
+        </Style>
+      </ControlTheme>
+
+      <!-- Navigation item 216×36: ikon 20, jarak 12, radius 8; Active = accent/soft + accent/text Medium. -->
+      <ControlTheme x:Key="NavItem" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Secondary}" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="Height" Value="36" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Style Selector="^:pointerover">
+          <Setter Property="Background" Value="{DynamicResource Brush.Bg.Hover}" />
+          <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
+        </Style>
+        <Style Selector="^.active">
+          <Setter Property="Background" Value="{DynamicResource Brush.Accent.Soft}" />
+          <Setter Property="Foreground" Value="{DynamicResource Brush.Accent.Text}" />
+          <Setter Property="FontWeight" Value="Medium" />
+        </Style>
+        <Style Selector="^:disabled">
+          <Setter Property="Background" Value="Transparent" />
+          <Setter Property="BorderBrush" Value="Transparent" />
+          <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Disabled}" />
+        </Style>
+      </ControlTheme>
+
+      <!-- Severity / status / hipotesis AI: tinggi 22–24, padding 3 10 3 8, radius 8, label 12 Medium. -->
+      <ControlTheme x:Key="{x:Type c:StatusBadge}" TargetType="c:StatusBadge">
+        <Setter Property="Background" Value="{DynamicResource Brush.Bg.Raised}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border.Strong}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Muted}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource Stroke.Hairline}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource Radius.8}" />
+        <Setter Property="Padding" Value="{DynamicResource Pad.Badge}" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Template">
+          <ControlTemplate>
+            <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}"
+                    Padding="{TemplateBinding Padding}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <Rectangle Name="PART_Marker" Width="8" Height="8" RadiusX="2" RadiusY="2" IsVisible="False"
+                           Fill="{TemplateBinding Foreground}" VerticalAlignment="Center" />
+                <c:Icon Kind="{TemplateBinding IconKind}" Width="14" Height="14" VerticalAlignment="Center"
+                        IsVisible="{TemplateBinding IconKind, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <TextBlock Text="{TemplateBinding Text}" Classes="label-small" VerticalAlignment="Center" />
+              </StackPanel>
+            </Border>
+          </ControlTemplate>
+        </Setter>
+        <Style Selector="^:critical, ^:high, ^:medium, ^:low, ^:severity-info">
+          <Setter Property="BorderBrush" Value="Transparent" />
+        </Style>
+        <Style Selector="^:critical /template/ Rectangle#PART_Marker, ^:high /template/ Rectangle#PART_Marker, ^:medium /template/ Rectangle#PART_Marker, ^:low /template/ Rectangle#PART_Marker, ^:severity-info /template/ Rectangle#PART_Marker">
+          <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:critical">
+          <Setter Property="Background" Value="{DynamicResource Brush.Risk.CriticalBg}" />
+          <Setter Property="Foreground" Value="{DynamicResource Brush.Risk.Critical}" />
+        </Style>
+        <Style Selector="^:high">
+          <Setter Property="Background" Value="{DynamicResource Brush.Risk.HighBg}" />
+          <Setter Property="Foreground" Value="{DynamicResource Brush.Risk.High}" />
+        </Style>
+        <Style Selector="^:medium">
+          <Setter Property="Background" Value="{DynamicResource Brush.Risk.MediumBg}" />
+          <Setter Property="Foreground" Value="{DynamicResource Brush.Risk.Medium}" />
+        </Style>
+        <Style Selector="^:low">
+          <Setter Property="Background" Value="{DynamicResource Brush.Risk.LowBg}" />
+          <Setter Property="Foreground" Value="{DynamicResource Brush.Risk.Low}" />
+        </Style>
+        <Style Selector="^:severity-info">
+          <Setter Property="Background" Value="{DynamicResource Brush.Risk.InfoBg}" />
+          <Setter Property="Foreground" Value="{DynamicResource Brush.Risk.Info}" />
+        </Style>
+        <Style Selector="^:info">
+          <Setter Property="Background" Value="{DynamicResource Brush.Status.InfoBg}" />
+          <Setter Property="BorderBrush" Value="Transparent" />
+          <Setter Property="Foreground" Value="{DynamicResource Brush.Status.Info}" />
+        </Style>
+        <Style Selector="^:success">
+          <Setter Property="Background" Value="{DynamicResource Brush.Status.SuccessBg}" />
+          <Setter Property="BorderBrush" Value="Transparent" />
+          <Setter Property="Foreground" Value="{DynamicResource Brush.Status.Success}" />
+        </Style>
+        <Style Selector="^:warning">
+          <Setter Property="Background" Value="{DynamicResource Brush.Status.WarningBg}" />
+          <Setter Property="BorderBrush" Value="Transparent" />
+          <Setter Property="Foreground" Value="{DynamicResource Brush.Status.Warning}" />
+        </Style>
+        <Style Selector="^:error">
+          <Setter Property="Background" Value="{DynamicResource Brush.Status.ErrorBg}" />
+          <Setter Property="BorderBrush" Value="Transparent" />
+          <Setter Property="Foreground" Value="{DynamicResource Brush.Status.Error}" />
+        </Style>
+        <Style Selector="^:ai">
+          <Setter Property="Background" Value="{DynamicResource Brush.Ai.Soft}" />
+          <Setter Property="BorderBrush" Value="{DynamicResource Brush.Ai.Border}" />
+          <Setter Property="Foreground" Value="{DynamicResource Brush.Ai.Text}" />
+        </Style>
+      </ControlTheme>
+
+      <ControlTheme x:Key="{x:Type c:PageHeader}" TargetType="c:PageHeader">
+        <Setter Property="Margin" Value="0,0,0,24" />
+        <Setter Property="Template">
+          <ControlTemplate>
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="4">
+                <SelectableTextBlock Classes="h1" Text="{TemplateBinding Title}" TextWrapping="Wrap" />
+                <TextBlock Classes="body secondary" Text="{TemplateBinding Subtitle}" TextWrapping="Wrap"
+                           IsVisible="{TemplateBinding Subtitle, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+              </StackPanel>
+              <ContentPresenter Grid.Column="1" Content="{TemplateBinding Content}" VerticalAlignment="Top" Margin="16,4,0,0" />
+            </Grid>
+          </ControlTemplate>
+        </Setter>
+      </ControlTheme>
+
+      <ControlTheme x:Key="{x:Type c:EmptyState}" TargetType="c:EmptyState">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="Template">
+          <ControlTemplate>
+            <Border Classes="card" Padding="{DynamicResource Pad.48}">
+              <StackPanel Spacing="8" HorizontalAlignment="Center" MaxWidth="520">
+                <Border Width="40" Height="40" CornerRadius="{DynamicResource Radius.Full}" Background="{DynamicResource Brush.Bg.Raised}"
+                        HorizontalAlignment="Center" Margin="0,0,0,4">
+                  <c:Icon Kind="{TemplateBinding IconKind}" Width="20" Height="20" Foreground="{DynamicResource Brush.Text.Secondary}"
+                          HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <TextBlock Classes="h3" Text="{TemplateBinding Title}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" />
+                <TextBlock Classes="body secondary" Text="{TemplateBinding Message}" TextAlignment="Center" TextWrapping="Wrap" />
+                <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Center" Margin="0,8,0,0" />
+              </StackPanel>
+            </Border>
+          </ControlTemplate>
+        </Setter>
+      </ControlTheme>
+
+      <!-- Input: label 12 Medium secondary, jarak 6, helper 12 muted; galat memakai status/error. -->
+      <ControlTheme x:Key="{x:Type c:FormField}" TargetType="c:FormField">
+        <Setter Property="Margin" Value="0,0,0,16" />
+        <Setter Property="Template">
+          <ControlTemplate>
+            <StackPanel Spacing="6">
+              <StackPanel Orientation="Horizontal" Spacing="2">
+                <TextBlock Classes="label-small secondary" Text="{TemplateBinding Label}" />
+                <TextBlock Classes="label-small" Text="*" Foreground="{DynamicResource Brush.Status.Error}"
+                           IsVisible="{TemplateBinding IsRequired}" />
+              </StackPanel>
+              <ContentPresenter Content="{TemplateBinding Content}" />
+              <TextBlock Name="PART_Hint" Classes="body-small muted" Text="{TemplateBinding Hint}" TextWrapping="Wrap"
+                         IsVisible="{TemplateBinding Hint, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+              <TextBlock Name="PART_Error" Classes="body-small" Text="{TemplateBinding Error}" TextWrapping="Wrap"
+                         Foreground="{DynamicResource Brush.Status.Error}" IsVisible="False" />
+            </StackPanel>
+          </ControlTemplate>
+        </Setter>
+        <Style Selector="^:error /template/ TextBlock#PART_Error">
+          <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:error /template/ TextBlock#PART_Hint">
+          <Setter Property="IsVisible" Value="False" />
+        </Style>
+      </ControlTheme>
+
+      <!-- Notification 520×auto: padding 12 16, radius 12, ikon 20, judul 14 Medium, isi 12 secondary. -->
+      <ControlTheme x:Key="{x:Type c:NotificationBar}" TargetType="c:NotificationBar">
+        <Setter Property="Background" Value="{DynamicResource Brush.Status.InfoBg}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Status.Info}" />
+        <Setter Property="Margin" Value="0,0,0,16" />
+        <Setter Property="Template">
+          <ControlTemplate>
+            <Border Background="{TemplateBinding Background}" CornerRadius="{DynamicResource Radius.12}" Padding="16,12">
+              <Grid ColumnDefinitions="Auto,*">
+                <c:Icon Kind="{TemplateBinding IconKind}" Width="20" Height="20" VerticalAlignment="Top" Margin="0,0,12,0" />
+                <StackPanel Grid.Column="1" Spacing="4">
+                  <TextBlock Classes="label" Text="{TemplateBinding Title}" TextWrapping="Wrap"
+                             IsVisible="{TemplateBinding Title, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                  <TextBlock Classes="body-small secondary" Text="{TemplateBinding Message}" TextWrapping="Wrap"
+                             IsVisible="{TemplateBinding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                  <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Left" />
+                </StackPanel>
+              </Grid>
+            </Border>
+          </ControlTemplate>
+        </Setter>
+        <Style Selector="^:success">
+          <Setter Property="Background" Value="{DynamicResource Brush.Status.SuccessBg}" />
+          <Setter Property="Foreground" Value="{DynamicResource Brush.Status.Success}" />
+        </Style>
+        <Style Selector="^:warning">
+          <Setter Property="Background" Value="{DynamicResource Brush.Status.WarningBg}" />
+          <Setter Property="Foreground" Value="{DynamicResource Brush.Status.Warning}" />
+        </Style>
+        <Style Selector="^:error">
+          <Setter Property="Background" Value="{DynamicResource Brush.Status.ErrorBg}" />
+          <Setter Property="Foreground" Value="{DynamicResource Brush.Status.Error}" />
+        </Style>
+        <Style Selector="^:ai">
+          <Setter Property="Background" Value="{DynamicResource Brush.Ai.Soft}" />
+          <Setter Property="Foreground" Value="{DynamicResource Brush.Ai.Text}" />
+        </Style>
+      </ControlTheme>
+
+      <ControlTheme x:Key="{x:Type c:MetricCard}" TargetType="c:MetricCard">
+        <Setter Property="Template">
+          <ControlTemplate>
+            <Border Classes="card">
+              <StackPanel Spacing="8">
+                <TextBlock Classes="body secondary" Text="{TemplateBinding Label}" />
+                <TextBlock Classes="metric" Text="{TemplateBinding Value}" />
+                <TextBlock Classes="body-small muted" Text="{TemplateBinding Note}" TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+          </ControlTemplate>
+        </Setter>
+      </ControlTheme>
+    </ResourceDictionary>
+  </Styles.Resources>
+
+  <!-- Teks dasar -->
+  <Style Selector="Window">
+    <Setter Property="FontFamily" Value="{DynamicResource Font.Sans}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Background" Value="{DynamicResource Brush.Bg.Canvas}" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
+  </Style>
+  <Style Selector="TextBlock.secondary, SelectableTextBlock.secondary">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Secondary}" />
+  </Style>
+  <Style Selector="TextBlock.muted, SelectableTextBlock.muted">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Muted}" />
+  </Style>
+  <Style Selector="TextBlock.accent">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Accent.Text}" />
+  </Style>
+  <Style Selector="TextBlock.error">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Status.Error}" />
+  </Style>
+  <Style Selector="TextBlock.ai">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Ai.Text}" />
+  </Style>
+  <Style Selector="TextBlock.medium">
+    <Setter Property="FontWeight" Value="Medium" />
+  </Style>
+  <Style Selector="TextBlock.ellipsis">
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+  </Style>
+
+  <!-- Kartu: bg/surface, border/default, radius 12, padding 20 -->
+  <Style Selector="Border.card">
+    <Setter Property="Background" Value="{DynamicResource Brush.Bg.Surface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border.Default}" />
+    <Setter Property="BorderThickness" Value="{DynamicResource Stroke.Hairline}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Radius.12}" />
+    <Setter Property="Padding" Value="{DynamicResource Pad.Card}" />
+  </Style>
+  <Style Selector="Border.card.flush">
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="ClipToBounds" Value="True" />
+  </Style>
+  <Style Selector="Border.card.danger">
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Status.Error}" />
+  </Style>
+  <Style Selector="Border.ai-panel">
+    <Setter Property="Background" Value="{DynamicResource Brush.Ai.Soft}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Ai.Border}" />
+    <Setter Property="BorderThickness" Value="{DynamicResource Stroke.Hairline}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Radius.12}" />
+    <Setter Property="Padding" Value="{DynamicResource Pad.16}" />
+  </Style>
+  <Style Selector="Border.subtle">
+    <Setter Property="Background" Value="{DynamicResource Brush.Bg.Subtle}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Radius.4}" />
+    <Setter Property="Padding" Value="8,6" />
+  </Style>
+  <Style Selector="Border.divider">
+    <Setter Property="Height" Value="1" />
+    <Setter Property="Background" Value="{DynamicResource Brush.Border.Default}" />
+  </Style>
+
+  <!-- Chip 999 dan Kbd -->
+  <Style Selector="Border.chip">
+    <Setter Property="Background" Value="{DynamicResource Brush.Bg.Raised}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Radius.Full}" />
+    <Setter Property="Padding" Value="10,4" />
+  </Style>
+  <Style Selector="Border.chip.active">
+    <Setter Property="Background" Value="{DynamicResource Brush.Accent.Soft}" />
+  </Style>
+  <Style Selector="Border.count">
+    <Setter Property="Background" Value="{DynamicResource Brush.Bg.Raised}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Radius.Full}" />
+    <Setter Property="Padding" Value="8,2" />
+  </Style>
+  <Style Selector="Border.kbd">
+    <Setter Property="Background" Value="{DynamicResource Brush.Bg.Raised}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border.Default}" />
+    <Setter Property="BorderThickness" Value="{DynamicResource Stroke.Hairline}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Radius.4}" />
+    <Setter Property="Padding" Value="6,1" />
+  </Style>
+
+  <!-- Chip filter (Proyek, Bukti): radius penuh, 12 Medium; aktif = accent/soft -->
+  <Style Selector="Button.chip">
+    <Setter Property="Background" Value="{DynamicResource Brush.Bg.Raised}" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Secondary}" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Radius.Full}" />
+    <Setter Property="Padding" Value="8,2" />
+    <Setter Property="MinHeight" Value="20" />
+    <Setter Property="FontSize" Value="12" />
+  </Style>
+  <Style Selector="Button.chip.active">
+    <Setter Property="Background" Value="{DynamicResource Brush.Accent.Soft}" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Accent.Text}" />
+  </Style>
+  <Style Selector="Button.chip:focus-visible">
+    <Setter Property="BorderThickness" Value="{DynamicResource Stroke.Focus}" />
+  </Style>
+
+  <!-- Input, Select, tanggal: tinggi 32, radius 8, padding 0 12, bg/surface, border/strong; fokus = border/focus 2 px. -->
+  <Style Selector="TextBox">
+    <Setter Property="MinHeight" Value="{DynamicResource Size.Control.Md}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Radius.8}" />
+    <Setter Property="Padding" Value="12,6" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="TextBox.mono">
+    <Setter Property="FontFamily" Value="{DynamicResource Font.Mono}" />
+    <Setter Property="FontSize" Value="13" />
+  </Style>
+  <Style Selector="TextBox.multiline">
+    <Setter Property="AcceptsReturn" Value="True" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="VerticalContentAlignment" Value="Top" />
+    <Setter Property="MinHeight" Value="120" />
+  </Style>
+  <Style Selector="ComboBox">
+    <Setter Property="MinHeight" Value="{DynamicResource Size.Control.Md}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Radius.8}" />
+    <Setter Property="Padding" Value="12,0,8,0" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+  </Style>
+  <Style Selector="CalendarDatePicker">
+    <Setter Property="MinHeight" Value="{DynamicResource Size.Control.Md}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Radius.8}" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+  </Style>
+  <Style Selector="CheckBox, RadioButton, ToggleSwitch">
+    <Setter Property="FontSize" Value="14" />
+  </Style>
+  <Style Selector="CheckBox /template/ Border#NormalRectangle">
+    <Setter Property="CornerRadius" Value="{DynamicResource Radius.4}" />
+  </Style>
+
+  <!-- Tab (30:156): label 14, padding 8 12, indikator 2 px accent -->
+  <Style Selector="TabControl">
+    <Setter Property="Padding" Value="0" />
+  </Style>
+  <Style Selector="TabItem">
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="MinHeight" Value="38" />
+    <Setter Property="Padding" Value="12,8" />
+    <Setter Property="Margin" Value="0,0,4,0" />
+  </Style>
+  <Style Selector="TabItem:selected">
+    <Setter Property="FontWeight" Value="Medium" />
+  </Style>
+
+  <!-- Tabel (Finding row): header 12 Medium secondary, baris border bawah, hover bg/hover, terpilih accent/soft. -->
+  <Style Selector="Border.table-header">
+    <Setter Property="Background" Value="{DynamicResource Brush.Bg.Surface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border.Default}" />
+    <Setter Property="BorderThickness" Value="{DynamicResource Stroke.Bottom}" />
+    <Setter Property="Padding" Value="12,0" />
+    <Setter Property="Height" Value="36" />
+  </Style>
+  <Style Selector="Border.table-header TextBlock">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Secondary}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="ListBox.table">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+  </Style>
+  <Style Selector="ListBox.table ListBoxItem">
+    <Setter Property="Padding" Value="12,4" />
+    <Setter Property="MinHeight" Value="{DynamicResource Size.TableRow}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border.Default}" />
+    <Setter Property="BorderThickness" Value="{DynamicResource Stroke.Bottom}" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="ListBox.table ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Brush.Bg.Hover}" />
+  </Style>
+  <Style Selector="ListBox.table ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Brush.Accent.Soft}" />
+  </Style>
+  <Style Selector="ListBox.table ListBoxItem:focus-visible /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border.Focus}" />
+    <Setter Property="BorderThickness" Value="{DynamicResource Stroke.Focus}" />
+  </Style>
+  <Style Selector="TextBlock.cell">
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="LineHeight" Value="18" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Secondary}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+  </Style>
+
+  <!-- Toast 400: bg/raised, border/strong, radius 12, elevation 3 -->
+  <Style Selector="Border.toast">
+    <Setter Property="Background" Value="{DynamicResource Brush.Bg.Raised}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border.Strong}" />
+    <Setter Property="BorderThickness" Value="{DynamicResource Stroke.Hairline}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Radius.12}" />
+    <Setter Property="Padding" Value="16,12" />
+    <Setter Property="Width" Value="400" />
+  </Style>
+
+  <!-- Modal 520: bg/surface, border/default, radius 16; footer bg/raised -->
+  <Style Selector="Border.modal">
+    <Setter Property="Background" Value="{DynamicResource Brush.Bg.Surface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border.Default}" />
+    <Setter Property="BorderThickness" Value="{DynamicResource Stroke.Hairline}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Radius.16}" />
+    <Setter Property="ClipToBounds" Value="True" />
+  </Style>
+  <Style Selector="Border.modal-footer">
+    <Setter Property="Background" Value="{DynamicResource Brush.Bg.Raised}" />
+    <Setter Property="Padding" Value="24,16" />
+  </Style>
+  <Style Selector="Border.overlay">
+    <Setter Property="Background" Value="{DynamicResource Brush.Bg.Overlay}" />
+  </Style>
+
+  <!-- Drawer 440: bg/surface, border kiri -->
+  <Style Selector="Border.drawer">
+    <Setter Property="Background" Value="{DynamicResource Brush.Bg.Surface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border.Default}" />
+    <Setter Property="BorderThickness" Value="1,0,0,0" />
+    <Setter Property="Width" Value="{DynamicResource Size.DetailPanel}" />
+  </Style>
+
+  <!-- Sidebar dan top bar -->
+  <Style Selector="Border.sidebar">
+    <Setter Property="Background" Value="{DynamicResource Brush.Bg.Surface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border.Default}" />
+    <Setter Property="BorderThickness" Value="{DynamicResource Stroke.Right}" />
+    <Setter Property="Width" Value="{DynamicResource Size.Sidebar.Expanded}" />
+    <Setter Property="Padding" Value="{DynamicResource Pad.16}" />
+  </Style>
+  <Style Selector="Border.topbar">
+    <Setter Property="Background" Value="{DynamicResource Brush.Bg.Canvas}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border.Default}" />
+    <Setter Property="BorderThickness" Value="{DynamicResource Stroke.Bottom}" />
+    <Setter Property="Height" Value="{DynamicResource Size.Topbar}" />
+    <Setter Property="Padding" Value="24,0" />
+  </Style>
+
+  <!-- Status engine di sidebar -->
+  <Style Selector="Border.engine">
+    <Setter Property="Background" Value="{DynamicResource Brush.Bg.Raised}" />
+  </Style>
+  <Style Selector="Border.engine c|Icon">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Secondary}" />
+  </Style>
+  <Style Selector="Border.engine.success">
+    <Setter Property="Background" Value="{DynamicResource Brush.Status.SuccessBg}" />
+  </Style>
+  <Style Selector="Border.engine.success c|Icon">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Status.Success}" />
+  </Style>
+  <Style Selector="Border.engine.success TextBlock.label-small">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Status.Success}" />
+  </Style>
+
+  <!-- Warna ikon menurut nada -->
+  <Style Selector="c|Icon.success"><Setter Property="Foreground" Value="{DynamicResource Brush.Status.Success}" /></Style>
+  <Style Selector="c|Icon.error"><Setter Property="Foreground" Value="{DynamicResource Brush.Status.Error}" /></Style>
+  <Style Selector="c|Icon.warning"><Setter Property="Foreground" Value="{DynamicResource Brush.Status.Warning}" /></Style>
+  <Style Selector="c|Icon.info"><Setter Property="Foreground" Value="{DynamicResource Brush.Status.Info}" /></Style>
+  <Style Selector="c|Icon.accent"><Setter Property="Foreground" Value="{DynamicResource Brush.Accent.Text}" /></Style>
+  <Style Selector="c|Icon.muted"><Setter Property="Foreground" Value="{DynamicResource Brush.Text.Muted}" /></Style>
+
+  <!-- Hasil palet perintah (Item 36 px, terpilih accent/soft) -->
+  <Style Selector="ListBox.palette">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="8" />
+  </Style>
+  <Style Selector="ListBox.palette ListBoxItem">
+    <Setter Property="MinHeight" Value="36" />
+    <Setter Property="Padding" Value="12,6" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Radius.8}" />
+    <Setter Property="Margin" Value="0,0,0,2" />
+  </Style>
+  <Style Selector="ListBox.palette ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Brush.Accent.Soft}" />
+  </Style>
+
+  <!-- Bilah grafik (Chart / Severity bars 36:694): tinggi 6, radius penuh, warna dari nada token. -->
+  <Style Selector="c|ToneBar">
+    <Setter Property="Height" Value="6" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Radius.Full}" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Background" Value="{DynamicResource Brush.Text.Muted}" />
+  </Style>
+  <Style Selector="c|ToneBar:critical"><Setter Property="Background" Value="{DynamicResource Brush.Risk.Critical}" /></Style>
+  <Style Selector="c|ToneBar:high"><Setter Property="Background" Value="{DynamicResource Brush.Risk.High}" /></Style>
+  <Style Selector="c|ToneBar:medium"><Setter Property="Background" Value="{DynamicResource Brush.Risk.Medium}" /></Style>
+  <Style Selector="c|ToneBar:low"><Setter Property="Background" Value="{DynamicResource Brush.Risk.Low}" /></Style>
+  <Style Selector="c|ToneBar:severity-info"><Setter Property="Background" Value="{DynamicResource Brush.Risk.Info}" /></Style>
+  <Style Selector="c|ToneBar:success"><Setter Property="Background" Value="{DynamicResource Brush.Status.Success}" /></Style>
+  <Style Selector="c|ToneBar:error"><Setter Property="Background" Value="{DynamicResource Brush.Status.Error}" /></Style>
+  <Style Selector="c|ToneBar:warning"><Setter Property="Background" Value="{DynamicResource Brush.Status.Warning}" /></Style>
+  <Style Selector="c|ToneBar:info"><Setter Property="Background" Value="{DynamicResource Brush.Status.Info}" /></Style>
+  <Style Selector="c|ToneBar:ai"><Setter Property="Background" Value="{DynamicResource Brush.Ai.Text}" /></Style>
+</Styles>
