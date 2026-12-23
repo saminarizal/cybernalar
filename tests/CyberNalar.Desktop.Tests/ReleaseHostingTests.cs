@@ -5,6 +5,8 @@ namespace CyberNalar.Desktop.Tests;
 /// <summary>Pencarian engine yang dibundel paket rilis dan laporan crash lokal (docs/release).</summary>
 public sealed class ReleaseHostingTests : IDisposable
 {
+    private static readonly string[] IsolatedModuleArgs = ["-I", "-m", "app.main"];
+
     private readonly string _root = Path.Combine(Path.GetTempPath(), "cn-release-" + Guid.NewGuid().ToString("N"));
 
     public ReleaseHostingTests() => Directory.CreateDirectory(_root);
@@ -53,7 +55,7 @@ public sealed class ReleaseHostingTests : IDisposable
 
     [Fact]
     public void Bundled_engine_runs_python_in_isolated_mode() =>
-        Assert.Equal(new[] { "-I", "-m", "app.main" }, BundledEngine.Arguments.Take(3));
+        Assert.Equal(IsolatedModuleArgs, BundledEngine.Arguments.Take(3));
 
     [Fact]
     public void Crash_report_hides_user_and_data_folders_and_exception_message()

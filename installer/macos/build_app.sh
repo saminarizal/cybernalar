@@ -29,12 +29,20 @@ sed -e "s/@SHORT_VERSION@/$short/" -e "s/@BUNDLE_VERSION@/$bundle/" "$root/insta
 plutil -lint "$app/Contents/Info.plist"
 chmod +x "$app/Contents/MacOS/CyberNalar"
 
-# Tanda tangan ad-hoc dari dalam ke luar: setiap Mach-O, lalu bundle.
+# Tanda tangan ad-hoc dari dalam ke luar, lalu bundle. Semua berkas di Contents/MacOS diperlakukan codesign
+# sebagai kode bersarang (termasuk DLL .NET; tanda tangannya disimpan di atribut diperluas), dan setiap Mach-O
+# di Contents/Resources (runtime Python) ditandatangani sendiri. Executable utama ditandatangani lewat bundle.
+main="$app/Contents/MacOS/CyberNalar"
+files=()
 while IFS= read -r -d '' f; do
-  if file -b "$f" | grep -q "Mach-O"; then
-    codesign --force --sign - --timestamp=none "$f"
-  fi
+  [ "$f" = "$main" ] && continue
+  case "$f" in
+    "$app/Contents/MacOS/"*) files+=("$f") ;;
+    *) if file -b "$f" | grep -q "Mach-O"; then files+=("$f"); fi ;;
+  esac
 done < <(find "$app/Contents" -type f -print0)
+printf '%s\0' "${files[@]}" | xargs -0 -n 50 codesign --force --sign - --timestamp=none
+echo "ditandatangani ad-hoc: ${#files[@]} berkas + bundle"
 codesign --force --sign - --timestamp=none "$app"
 codesign --verify --deep --strict --verbose=2 "$app"
 

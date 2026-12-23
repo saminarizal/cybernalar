@@ -22,8 +22,6 @@ env:
   DOTNET_NOLOGO: "1"
   DOTNET_CLI_TELEMETRY_OPTOUT: "1"
   PYTHON_RUNTIME: "3.12.13"
-  # SEMENTARA: lock file belum memuat RID distribusi; dihapus setelah lock file baru di-commit.
-  CYBERNALAR_LOCK_BOOTSTRAP: "true"
 
 jobs:
   version:
@@ -46,7 +44,8 @@ jobs:
         include:
           - { rid: win-x64, os: windows-2025, arch: x64 }
           - { rid: osx-arm64, os: macos-26, arch: arm64 }
-          - { rid: osx-x64, os: macos-15-intel, arch: x64 }
+          # macOS Intel tidak dikirim: ADR-0008 menetapkan Apple Silicon saja dan engines/security/uv.lock tidak
+          # memuat darwin x86_64. Evaluasi kelayakan: docs/release/README.md#macos-intel.
     runs-on: ${{ matrix.os }}
     env:
       VERSION: ${{ needs.version.outputs.version }}
