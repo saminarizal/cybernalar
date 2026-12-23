@@ -142,7 +142,7 @@ public sealed class FindingQueries(WorkspaceDatabase db) : IFindingQueries
                     var first = group.First();
                     var isFirst = entries.Count == 0;
                     entries.Add(new FindingHistoryEntry(first.At, isFirst ? FindingHistoryKind.Detected : FindingHistoryKind.Correlated,
-                        isFirst ? $"Detected by {first.Tool ?? "alat"}" : $"Reported again by {first.Tool ?? "alat"}",
+                        isFirst ? $"Detected by {first.Tool ?? "the tool"}" : $"Reported again by {first.Tool ?? "the tool"}",
                         $"{first.File} · {first.Assessment} · {Counted.Of(group.Count(), "result")} · rule {string.Join(", ", group.Select(g => g.Rule).Distinct())}", first.User));
                 }
             }

@@ -149,7 +149,7 @@ public class ScreenshotTests
     {
         var repo = session.Get<IAiRepository>();
         var now = session.Get<IClock>().UtcNow;
-        var modelId = await repo.EnsureModelAsync("fixture-uji", "127.0.0.1:11434", "llm_analyst", "ollama", AiLocality.Local, "127.0.0.1:11434", now);
+        var modelId = await repo.EnsureModelAsync("fixture-model", "127.0.0.1:11434", "llm_analyst", "ollama", AiLocality.Local, "127.0.0.1:11434", now);
         var output = new JsonObject
         {
             ["summary"] = "Test fixture: the SQL string is built from a request parameter.",

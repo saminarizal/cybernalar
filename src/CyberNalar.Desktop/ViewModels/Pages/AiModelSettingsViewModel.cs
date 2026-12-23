@@ -24,7 +24,7 @@ public sealed record ConsentRowViewModel(ConsentView Consent, DateTimeOffset Now
 {
     public string Id => Consent.Id;
     public string Model => Consent.ModelName;
-    public string Detail => $"Redaction {(Consent.RedactionProfile == "strict" ? "ketat (tanpa kode)" : "standar")} · {string.Join(", ", Consent.DataCategories)}";
+    public string Detail => $"Redaction {(Consent.RedactionProfile == "strict" ? "strict (no code)" : "standard")} · {string.Join(", ", Consent.DataCategories)}";
     public string Validity => Consent.RevokedAt is { } r ? $"Revoked {Format(r)}"
         : Consent.ExpiresAt <= Now ? $"Expires {Format(Consent.ExpiresAt)}"
         : $"Valid until {Format(Consent.ExpiresAt)}";

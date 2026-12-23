@@ -444,7 +444,7 @@ public sealed class ReportBuilder
         blocks.Add(new ReportBlock(BlockKind.KeyValues, Pairs:
         [
             new("Findings with AI analysis", $"{analyses.Count} of {_included.Count}"),
-            new("Model", string.Join(", ", analyses.Select(x => $"{x.ai.ModelName} ({(x.ai.Remote ? "jarak jauh" : "lokal")})").Distinct())),
+            new("Model", string.Join(", ", analyses.Select(x => $"{x.ai.ModelName} ({(x.ai.Remote ? "remote" : "local")})").Distinct())),
             new("Data leaving the device", remote == 0 ? "No; all analysis runs locally" : $"Yes, in {Counted.Of(remote, "analysis", "analyses")} with project consent and redaction"),
             new("Reviewed by analyst", $"{Counted.Of(analyses.Count(x => x.ai.ReviewVerdict is not null), "analysis", "analyses")}"),
             new("Hypothesis without a valid evidence basis", $"{Counted.Of(analyses.Count(x => x.ai.Label is null), "analysis", "analyses")} (not labeled)"),
@@ -636,7 +636,7 @@ public sealed class ReportBuilder
 
     private string AiLine(ReportAiAnalysis ai) =>
         $"AI hypothesis (not evidence): {HypothesisLabel(ai.Label)}. {(ai.Summary is null ? string.Empty : R(ai.Summary) + " ")}"
-        + $"Model {ai.ModelName} ({(ai.Remote ? "jarak jauh" : "lokal")}), {Time(ai.CreatedAt)}; analyst review: {ReviewLabel(ai.ReviewVerdict)}.";
+        + $"Model {ai.ModelName} ({(ai.Remote ? "remote" : "local")}), {Time(ai.CreatedAt)}; analyst review: {ReviewLabel(ai.ReviewVerdict)}.";
 
     private List<ReportFinding> Of(ReportFindingGroup group) => _included.Where(f => Group(f.Validation) == group).ToList();
 

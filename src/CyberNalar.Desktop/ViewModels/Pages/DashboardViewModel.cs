@@ -47,7 +47,7 @@ public sealed partial class DashboardViewModel(IDashboardQueries dashboard, IPro
     public override string NavKey => "dashboard";
 
     public string Subtitle => workspaces.Current is { } w
-        ? $"{SelectedProject?.Name ?? "Semua proyek"} · workspace {w.Name} · all numbers from the local database"
+        ? $"{SelectedProject?.Name ?? "All projects"} · workspace {w.Name} · all numbers from the local database"
         : string.Empty;
 
     public ObservableCollection<ProjectFilterOption> ProjectOptions { get; } = [];

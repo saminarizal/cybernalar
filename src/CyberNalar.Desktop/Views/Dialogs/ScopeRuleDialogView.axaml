@@ -9,8 +9,8 @@
       <ComboBox ItemsSource="{Binding Assets}" SelectedItem="{Binding SelectedAsset}" AutomationProperties.Name="Asset" />
     </c:FormField>
     <StackPanel Orientation="Horizontal" Spacing="16" Margin="0,0,0,16">
-      <RadioButton GroupName="RuleType" Content="Included" IsChecked="{Binding IsInclude}" />
-      <RadioButton GroupName="RuleType" Content="Except" IsChecked="{Binding IsExclude}" />
+      <RadioButton GroupName="RuleType" Content="Include" IsChecked="{Binding IsInclude}" />
+      <RadioButton GroupName="RuleType" Content="Exclude" IsChecked="{Binding IsExclude}" />
     </StackPanel>
     <c:FormField Label="Pattern type" IsRequired="True" Hint="Options depend on the asset type.">
       <ComboBox ItemsSource="{Binding Kinds}" SelectedItem="{Binding SelectedKind}" AutomationProperties.Name="Pattern type" />

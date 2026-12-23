@@ -8,7 +8,7 @@ namespace CyberNalar.Desktop.ViewModels.Findings;
 /// <summary>Satu hasil mentah alat pembentuk temuan, untuk tinjauan bukti.</summary>
 public sealed record RawResultViewModel(RawResultView Raw)
 {
-    public string Header => $"{Raw.Tool ?? "Alat"} · {Raw.RuleId ?? "tanpa aturan"}";
+    public string Header => $"{Raw.Tool ?? "Tool"} · {Raw.RuleId ?? "no rule"}";
     public string Source => $"{Path.GetFileName(Raw.SourceFile)} · sha256 {Labels.ShortHash(Raw.SourceSha256)} · {Raw.JsonPointer}";
     public string Reported => $"Reported: {Raw.ReportedLevel ?? "—"} → {Labels.ForSeverity(Raw.ReportedSeverity).Text}" + (Raw.ReportedConfidence is { } c ? $" · tool confidence {c}" : string.Empty);
     public string? Location => Raw.Location;

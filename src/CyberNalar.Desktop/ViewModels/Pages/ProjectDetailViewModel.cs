@@ -41,7 +41,7 @@ public sealed record AuthorizationItemViewModel(AssessmentAuthorization Authoriz
 
 public sealed record ScopeRuleItemViewModel(ScopeRule Rule, string AssetName)
 {
-    public string RuleText => Rule.RuleType == ScopeRuleType.Include ? "Included" : "Except";
+    public string RuleText => Rule.RuleType == ScopeRuleType.Include ? "Include" : "Exclude";
     public string RuleTone => Rule.RuleType == ScopeRuleType.Include ? "success" : "error";
     public string Kind => ScopeRuleDialogViewModel.KindLabel(Rule.Kind);
     public string Pattern => Rule.Pattern;

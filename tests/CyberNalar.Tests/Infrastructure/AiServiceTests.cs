@@ -58,7 +58,7 @@ public sealed class AiServiceTests : IAsyncLifetime
             var finding = (JsonObject)body["payload"]!["findings"]![0]!;
             var record = new JsonObject
             {
-                ["label"] = "Analisis AI: hipotesis dan narasi, bukan keputusan validasi",
+                ["label"] = "AI analysis: hypothesis and narrative, not a validation decision",
                 ["task"] = "finding_analysis",
                 ["status"] = "completed",
                 ["subject"] = new JsonObject { ["finding_id"] = finding["finding_id"]!.GetValue<string>() },

@@ -82,7 +82,7 @@ public sealed partial class AiAnalystViewModel(
             ProjectOptions.Add(new ProjectFilterOption(p.Project.Id, p.Project.Name));
         }
         var settings = await ai.GetSettingsAsync().ConfigureAwait(true);
-        ModelInfo = $"{settings.Model} · {(settings.Locality == AiLocality.Local ? "lokal" : "jarak jauh")}";
+        ModelInfo = $"{settings.Model} · {(settings.Locality == AiLocality.Local ? "local" : "remote")}";
         _selectedProject = ProjectOptions.FirstOrDefault(o => o.Id == target?.ProjectId) ?? ProjectOptions.FirstOrDefault();
         OnPropertyChanged(nameof(SelectedProject));
         await LoadProjectAsync(target?.FindingId).ConfigureAwait(true);
@@ -154,8 +154,8 @@ public sealed partial class AiAnalystViewModel(
         }
         var tau = ranking.Sensitivity?["one_at_a_time"]?["min_kendall_tau"]?.GetValue<double?>();
         var excluded = ranking.Excluded.Count;
-        RankingInfo = $"{PrioritizationService.Method(ranking.Method)} {ranking.MethodVersion} · {(ranking.Weighting == PriorityWeighting.Entropy ? "bobot entropi" : "bobot sama")}"
-            + $" · {(ranking.UseAiHypothesis ? "memakai hipotesis AI sebagai salah satu masukan keyakinan bukti" : "tanpa hipotesis AI")}"
+        RankingInfo = $"{PrioritizationService.Method(ranking.Method)} {ranking.MethodVersion} · {(ranking.Weighting == PriorityWeighting.Entropy ? "entropy weights" : "equal weights")}"
+            + $" · {(ranking.UseAiHypothesis ? "uses the AI hypothesis as one input to evidence confidence" : "without the AI hypothesis")}"
             + (tau is { } t ? $" · stability (minimum Kendall τ, weights ±20%) {t.ToString("0.00", CultureInfo.InvariantCulture)}" : string.Empty)
             + (excluded > 0 ? $" · {Counted.Of(excluded, "finding")} excluded by analyst decision" : string.Empty)
             + $" · {ranking.CreatedAt.ToLocalTime().ToString("d MMM yyyy HH:mm", CultureInfo.GetCultureInfo("en-US"))}";

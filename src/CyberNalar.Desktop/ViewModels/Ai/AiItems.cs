@@ -160,7 +160,7 @@ public sealed class AiAnalysisDetailViewModel
         _ => "Finding analysis",
     };
 
-    public string ModelLine => $"Model {View.ModelName} · {(View.Locality == AiLocality.Local ? "lokal" : "jarak jauh")} · analysis version {View.VersionNo} · prompt {View.PromptVersion ?? "—"}"
+    public string ModelLine => $"Model {View.ModelName} · {(View.Locality == AiLocality.Local ? "local" : "remote")} · analysis version {View.VersionNo} · prompt {View.PromptVersion ?? "—"}"
         + (View.DataLeftDevice ? " · data sent off the device (with consent)" : string.Empty);
 
     public string When => View.CreatedAt.ToLocalTime().ToString("d MMM yyyy HH:mm", CultureInfo.GetCultureInfo("en-US"));
@@ -192,7 +192,7 @@ public sealed class AiAnalysisDetailViewModel
             }
             var ms = u["total_ms"]?.GetValue<double?>();
             var tps = u["output_tokens_per_s"]?.GetValue<double?>();
-            return $"{(ms is { } m ? (m / 1000).ToString("0.0", CultureInfo.GetCultureInfo("en-US")) + " detik" : "—")}"
+            return $"{(ms is { } m ? (m / 1000).ToString("0.0", CultureInfo.GetCultureInfo("en-US")) + " s" : "—")}"
                 + (tps is { } t ? $" · {t.ToString("0.0", CultureInfo.GetCultureInfo("en-US"))} tokens/s" : string.Empty)
                 + (View.KbSnapshotId is { } kb ? $" · knowledge base {kb}" : " · no knowledge base references");
         }

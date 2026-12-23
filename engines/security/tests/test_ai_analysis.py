@@ -122,7 +122,7 @@ def test_finding_analysis_is_grounded_and_traceable(tmp_path: Path) -> None:
     fake = FakeModel([GOOD])
     rec = analyze_finding(fake.provider(), finding(), kb, Options(top_k=2, retrieval_mode="bm25"))
     out, g = rec["output"], rec["grounding"]
-    assert rec["status"] == "completed" and rec["label"].startswith("Analisis AI")
+    assert rec["status"] == "completed" and rec["label"].startswith("AI analysis")
     # Bukti dengan ID karangan ditolak; inferensi tanpa dasar ditandai.
     assert [o["evidence_id"] for o in out["observed_evidence"]] == ["E2"]
     assert g["rejected_items"][0]["reason"] == "unknown_evidence_id"

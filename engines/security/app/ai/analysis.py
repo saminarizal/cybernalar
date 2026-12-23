@@ -29,7 +29,7 @@ from app.ai.schemas import TASK_MODELS, FindingInput, inline_schema
 from app.core.problems import ProblemCode, ProblemError
 from app.kb.store import KnowledgeBase
 
-LABEL = "Analisis AI: hipotesis dan narasi, bukan keputusan validasi"
+LABEL = "AI analysis: hypothesis and narrative, not a validation decision"
 MAX_CODE_CHARS = 6000
 MAX_TEXT_CHARS = 3000
 MAX_REF_CHARS = 1500

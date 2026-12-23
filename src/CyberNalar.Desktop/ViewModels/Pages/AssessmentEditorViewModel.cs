@@ -23,7 +23,7 @@ public sealed partial class ScopeChoiceViewModel(ScopeRule rule, bool isSelected
     private bool _isSelected = isSelected;
 
     public ScopeRule Rule { get; } = rule;
-    public string Text => $"{(Rule.RuleType == ScopeRuleType.Include ? "Termasuk" : "Kecuali")} · {Rule.Pattern}";
+    public string Text => $"{(Rule.RuleType == ScopeRuleType.Include ? "Include" : "Exclude")} · {Rule.Pattern}";
 }
 
 /// <summary>
