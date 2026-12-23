@@ -7,6 +7,7 @@ using CyberNalar.Application.Services;
 using CyberNalar.Domain;
 using CyberNalar.Domain.Assessments;
 using CyberNalar.Domain.Assets;
+using CyberNalar.Domain.Imports;
 using CyberNalar.Domain.Scopes;
 
 namespace CyberNalar.Application.Imports;
@@ -37,7 +38,6 @@ public sealed class ImportService(
     IDataChangeNotifier changes)
 {
     public static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(200);
-    public static readonly IReadOnlyList<string> ExpectedFormats = ["auto", "sarif-2.1.0", "semgrep-json", "bandit-json", "trivy-json", "osv-json", "zap-json"];
 
     public Task<IReadOnlyList<ImportSourceSummary>> HistoryAsync(string? projectId, string? assessmentId, CancellationToken cancellationToken = default) =>
         imports.ListSourcesAsync(projectId, assessmentId, cancellationToken);
@@ -52,7 +52,7 @@ public sealed class ImportService(
     public async Task<ImportOutcome> ImportAsync(ImportCommand command, IProgress<ImportProgress>? progress = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(command);
-        if (!ExpectedFormats.Contains(command.ExpectedFormat))
+        if (!ImportFormats.IsAccepted(command.ExpectedFormat))
         {
             throw new DomainRuleException("Unknown report format.");
         }

@@ -21,7 +21,7 @@ from app.importers.base import CancelToken, ImportErrorCode
 JobStatus = Literal["queued", "running", "succeeded", "failed", "cancelled"]
 Stage = Literal["reading", "validating", "normalizing", "correlating", "analyzing", "narrating", "indexing"]
 TERMINAL = frozenset({"succeeded", "failed", "cancelled"})
-CONTRACT = "1.2"
+CONTRACT = "1.3"
 
 
 @dataclass(slots=True)

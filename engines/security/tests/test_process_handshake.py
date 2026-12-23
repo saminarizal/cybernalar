@@ -47,7 +47,7 @@ def test_handshake_and_authenticated_call(tmp_path: Path, fake_parent: subproces
     try:
         hs = _read_handshake(proc)
         assert hs["cybernalar_engine"] == "ready" and hs["api"] == "v1"
-        assert hs["contract_versions"] == ["1.0", "1.1", "1.2"]
+        assert hs["contract_versions"] == ["1.0", "1.1", "1.2", "1.3"]
         port, token = int(hs["port"]), str(hs["token"])  # type: ignore[call-overload]
 
         base = f"http://127.0.0.1:{port}"

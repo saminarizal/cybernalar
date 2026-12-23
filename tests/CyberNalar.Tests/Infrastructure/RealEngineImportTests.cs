@@ -4,6 +4,7 @@ using CyberNalar.Application.Persistence;
 using CyberNalar.Application.ReadModels;
 using CyberNalar.Application.Services;
 using CyberNalar.Domain.Assessments;
+using CyberNalar.Domain.Imports;
 using CyberNalar.Domain.Scopes;
 using CyberNalar.Infrastructure.Engine;
 using Microsoft.Extensions.DependencyInjection;
@@ -67,6 +68,15 @@ public sealed class RealEngineImportTests
         var tools = await ws.Get<IEngineClient>().GetToolsAsync(probeVersions: false);
         Assert.Equal("not_available", tools.Orchestration);
         Assert.Contains(tools.Formats, f => f.Id == "zap-json");
+        // Katalog format .NET harus persis sama dengan registri engine.
+        Assert.Equal(
+            ImportFormats.All.Select(f => f.Id).Order(StringComparer.Ordinal),
+            tools.Formats.Select(f => f.Id).Order(StringComparer.Ordinal));
+
+        // Format 0.2.0 lewat kontrak 1.3: fixture nyata Grype dari vulnlab-portal.
+        var grype = await imports.ImportAsync(new ImportCommand(assessment.Id, repo.Id, Fixture(Path.Combine("grype", "grype.json")), ExpectedFormat: "grype-json"));
+        Assert.Equal(("grype-json", "L3", 42), (grype.DetectedFormat, grype.SupportLevel, grype.RawCount));
+        Assert.Equal("Grype JSON", ImportFormats.Label(grype.DetectedFormat));
     }
 
     private sealed class SynchronousProgress<T>(Action<T> report) : IProgress<T>

@@ -33,7 +33,7 @@
             <c:Icon Kind="upload" Width="24" Height="24" Foreground="{DynamicResource Brush.Accent.Default}" HorizontalAlignment="Center" />
             <TextBlock Classes="h3" Text="Choose tool report files" HorizontalAlignment="Center" />
             <TextBlock Classes="body-small muted" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
-                       Text="SARIF 2.1.0 · Semgrep JSON · Bandit JSON · Trivy JSON · OSV-Scanner JSON · ZAP JSON · max. 200 MB per file" />
+                       Text="{Binding FormatSummary}" />
             <Button Command="{Binding PickFilesCommand}" HorizontalAlignment="Center" Margin="0,4,0,0">
               <StackPanel Orientation="Horizontal" Spacing="6">
                 <c:Icon Kind="folder" Width="16" Height="16" />

@@ -238,3 +238,24 @@ def test_tools_inventory_does_not_execute_by_default(
     assert zap["version_probed"] is False
     assert body["orchestration"] == "not_available"
     shutil.rmtree(bindir)
+
+
+def test_new_formats_require_contract_1_3(env: tuple[TestClient, dict[str, str], Path]) -> None:
+    client, headers, _ = env
+    body = {
+        "contract": "1.2",
+        "job_id": "0193e7a2-5b1c-7c3d-8e4f-0a1b2c3d4e71",
+        "kind": "import.parse",
+        "payload": {
+            "source_path": "imports/x",
+            "sha256": "a" * 64,
+            "expected_format": "grype-json",
+            "limits": LIMITS,
+        },
+    }
+    res = client.post("/v1/jobs", json=body, headers=headers)
+    assert res.status_code == 400 and res.json()["code"] == "contract_unsupported"
+    body["payload"]["expected_format"] = "not-a-format"  # type: ignore[index]
+    body["contract"] = "1.3"
+    res = client.post("/v1/jobs", json=body, headers=headers)
+    assert res.status_code == 400 and res.json()["code"] == "validation_failed"

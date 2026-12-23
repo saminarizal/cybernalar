@@ -3,10 +3,10 @@ using System.Text.Json.Serialization;
 
 namespace CyberNalar.Application.Engine;
 
-/// <summary>Versi kontrak IPC yang dipakai aplikasi ini (contracts/ipc/v1, ADR-0016). 1.1 aditif terhadap 1.0.</summary>
+/// <summary>Versi kontrak IPC untuk impor (contracts/ipc/v1, ADR-0016). 1.3 aditif: format alat 0.2.0.</summary>
 public static class EngineContract
 {
-    public const string Version = "1.1";
+    public const string Version = "1.3";
 }
 
 /// <summary>POST /v1/jobs untuk <c>import.parse</c>. <c>job_id</c> dibuat .NET dan menjadi kunci idempotensi.</summary>

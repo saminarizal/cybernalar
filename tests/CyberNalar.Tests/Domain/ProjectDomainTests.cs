@@ -106,11 +106,16 @@ public class AssetTests
             // Tersedia hanya untuk format yang importernya diuji dengan fixture nyata (ADR-0019).
             Assert.All(capabilities, c => Assert.Equal(ImporterStatus.Available, c.Status));
             Assert.All(capabilities, c => Assert.False(string.IsNullOrWhiteSpace(c.FindingCategory)));
-            Assert.DoesNotContain(capabilities, c => c.InputFormats.Any(f => f.Contains("Gitleaks", StringComparison.Ordinal)));
+            // Alat tanpa importer yang diuji tidak boleh tercantum (docs/18).
+            foreach (var unsupported in new[] { "PyRIT", "Burp", "Nessus", "OpenVAS", "Nuclei", "garak", "promptfoo", "CodeQL", "Dependency-Check" })
+            {
+                Assert.DoesNotContain(capabilities, c => c.InputFormats.Any(f => f.Contains(unsupported, StringComparison.Ordinal)));
+            }
         }
         Assert.Contains(AssessmentCapabilityCatalog.For(AssetType.WebApplication), c => c.Type == AssessmentType.Dast);
         Assert.Contains(AssessmentCapabilityCatalog.For(AssetType.SourceRepository), c => c.Type == AssessmentType.Sast);
         Assert.Contains(AssessmentCapabilityCatalog.For(AssetType.DesktopArtifact), c => c.Type == AssessmentType.DesktopArtifact);
+        Assert.Contains(AssessmentCapabilityCatalog.For(AssetType.SourceRepository), c => c.InputFormats.Contains("Gitleaks JSON (secrets)"));
     }
 }
 

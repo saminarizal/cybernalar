@@ -9,6 +9,7 @@ using CyberNalar.Desktop.ViewModels.Imports;
 using CyberNalar.Domain;
 using CyberNalar.Domain.Assessments;
 using CyberNalar.Domain.Assets;
+using CyberNalar.Domain.Imports;
 
 namespace CyberNalar.Desktop.ViewModels.Pages;
 
@@ -22,15 +23,10 @@ public sealed record FormatChoice(string Id, string Label)
     public override string ToString() => Label;
 
     public static IReadOnlyList<FormatChoice> All { get; } =
-    [
-        new("auto", "Auto-detect"),
-        new("sarif-2.1.0", "SARIF 2.1.0"),
-        new("semgrep-json", "Semgrep JSON"),
-        new("bandit-json", "Bandit JSON"),
-        new("trivy-json", "Trivy JSON"),
-        new("osv-json", "OSV-Scanner JSON"),
-        new("zap-json", "ZAP traditional-json"),
-    ];
+        [new(ImportFormats.Auto, "Auto-detect"), .. ImportFormats.All.Select(f => new FormatChoice(f.Id, f.Label))];
+
+    /// <summary>Teks bantuan daftar format, dari katalog yang sama dengan pilihan di atas.</summary>
+    public static string Summary => ImportFormats.Summary + " · max. 200 MB per file";
 }
 
 public sealed record ToolRowViewModel(ToolInfo Tool)
@@ -68,6 +64,8 @@ public sealed partial class ImportViewModel(
     public ObservableCollection<AssetChoice> AssetChoices { get; } = [];
     public ObservableCollection<ToolRowViewModel> Tools { get; } = [];
     public IReadOnlyList<FormatChoice> Formats => FormatChoice.All;
+
+    public string FormatSummary => FormatChoice.Summary;
 
     [ObservableProperty] private Assessment? _assessment;
     [ObservableProperty] private string _assessmentLabel = string.Empty;

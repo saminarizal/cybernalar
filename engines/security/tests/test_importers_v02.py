@@ -342,3 +342,12 @@ def test_mask_config_secrets(text: str, masked: bool, kept: str) -> None:
     out, changed = mask_config_secrets(text)
     assert changed is masked
     assert out is not None and kept in out
+
+
+def test_tool_catalog_formats_all_have_importers() -> None:
+    from app.importers.registry import FORMATS
+    from app.tools.catalog import TOOLS
+
+    known = {f.format_id for f in FORMATS}
+    assert {f for t in TOOLS for f in t.import_formats} <= known
+    assert len({t.tool_id for t in TOOLS}) == len(TOOLS)

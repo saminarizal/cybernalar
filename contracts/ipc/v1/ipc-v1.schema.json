@@ -271,9 +271,17 @@
             "sarif-2.1.0",
             "semgrep-json",
             "bandit-json",
-            "zap-json",
             "trivy-json",
-            "osv-json"
+            "osv-json",
+            "zap-json",
+            "gitleaks-json",
+            "grype-json",
+            "pip-audit-json",
+            "npm-audit-json",
+            "kics-json",
+            "hadolint-json",
+            "modelscan-json",
+            "modelaudit-json"
           ]
         },
         "limits": {
@@ -338,9 +346,17 @@
                 "sarif-2.1.0",
                 "semgrep-json",
                 "bandit-json",
-                "zap-json",
                 "trivy-json",
                 "osv-json",
+                "zap-json",
+                "gitleaks-json",
+                "grype-json",
+                "pip-audit-json",
+                "npm-audit-json",
+                "kics-json",
+                "hadolint-json",
+                "modelscan-json",
+                "modelaudit-json",
                 "unknown"
               ]
             },
@@ -1294,7 +1310,8 @@
                     "dast",
                     "sca",
                     "configuration",
-                    "secrets"
+                    "secrets",
+                    "ai_ml"
                   ]
                 }
               },

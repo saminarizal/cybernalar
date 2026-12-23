@@ -29,8 +29,9 @@ public sealed record AssessmentCapability(AssessmentType Type, IReadOnlyList<str
 public static class AssessmentCapabilityCatalog
 {
     private static readonly string[] SastFormats = ["Semgrep/Opengrep JSON", "Bandit JSON", "SARIF 2.1.0"];
-    private static readonly string[] ScaFormats = ["Trivy JSON", "OSV-Scanner JSON", "SARIF 2.1.0 (Trivy, OSV-Scanner)"];
-    private static readonly string[] ConfigFormats = ["Trivy JSON (misconfig, secret)", "SARIF 2.1.0"];
+    private static readonly string[] ScaFormats = ["Trivy JSON", "OSV-Scanner JSON", "Grype JSON", "pip-audit JSON", "npm audit JSON (v2)", "SARIF 2.1.0 (Trivy, OSV-Scanner, Grype)"];
+    private static readonly string[] ConfigFormats = ["Trivy JSON (misconfig, secret)", "Checkov SARIF", "KICS JSON", "Hadolint JSON", "Gitleaks JSON (secrets)", "SARIF 2.1.0"];
+    private static readonly string[] ModelFormats = ["ModelScan JSON", "ModelAudit JSON", "ModelAudit SARIF"];
     private static readonly string[] ZapFormats = ["ZAP traditional-json", "ZAP sarif-json"];
 
     public static IReadOnlyList<AssessmentCapability> For(AssetType type) => type switch
@@ -40,6 +41,7 @@ public static class AssessmentCapabilityCatalog
             new(AssessmentType.Sast, SastFormats, ImporterStatus.Available, "Static findings from source code (Semgrep, Bandit, or other SARIF tools).") { FindingCategory = "Static security findings" },
             new(AssessmentType.Sca, ScaFormats, ImporterStatus.Available, "Dependency vulnerabilities declared in the repository.") { FindingCategory = "Dependency vulnerabilities" },
             new(AssessmentType.Configuration, ConfigFormats, ImporterStatus.Available, "Dockerfiles, Kubernetes manifests, IaC, and embedded secrets.") { FindingCategory = "Security configuration" },
+            new(AssessmentType.Sca, ModelFormats, ImporterStatus.Available, "Serialized ML model files in the repository (pickle and similar) checked for unsafe operations.") { FindingCategory = "ML model files" },
         ],
         AssetType.WebApplication =>
         [
@@ -58,6 +60,7 @@ public static class AssessmentCapabilityCatalog
         [
             new(AssessmentType.DesktopArtifact, ScaFormats, ImporterStatus.Available, "Third-party components inside an extracted artifact (trivy fs / osv-scanner on the extracted folder).") { FindingCategory = "Desktop artifact findings" },
             new(AssessmentType.Configuration, ConfigFormats, ImporterStatus.Available, "Secrets and configuration packaged inside the artifact.") { FindingCategory = "Desktop artifact findings" },
+            new(AssessmentType.DesktopArtifact, ModelFormats, ImporterStatus.Available, "ML model files shipped inside the artifact.") { FindingCategory = "Desktop artifact findings" },
         ],
         AssetType.Configuration =>
         [

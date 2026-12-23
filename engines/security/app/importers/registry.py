@@ -90,6 +90,12 @@ def detect(document: Any, filename: str) -> tuple[Importer, float] | None:
     return best
 
 
+# Format yang sudah ada sebelum kontrak 1.3; format lain hanya boleh dipaksa lewat kontrak 1.3 ke atas.
+FORMATS_BEFORE_1_3 = frozenset(
+    {"sarif-2.1.0", "semgrep-json", "bandit-json", "zap-json", "trivy-json", "osv-json"}
+)
+
+
 def select_importer(document: Any, filename: str, expected_format: str = "auto") -> Importer:
     """Importer untuk dokumen ini; `expected_format` memaksa format tertentu (tetap diverifikasi isinya)."""
     if expected_format != "auto":

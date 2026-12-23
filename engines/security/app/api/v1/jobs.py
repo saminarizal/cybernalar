@@ -13,13 +13,14 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from app.core.problems import ProblemCode, ProblemError, problem_response
 from app.importers.base import canonical_json, sha256_hex
+from app.importers.registry import FORMATS, FORMATS_BEFORE_1_3
 from app.jobs import ai_jobs
 from app.jobs.import_job import run_import
 from app.jobs.store import TERMINAL, JobContext, JobStore
 
 router = APIRouter(prefix="/v1", tags=["jobs"])
 
-SUPPORTED_CONTRACTS = ("1.0", "1.1", "1.2")
+SUPPORTED_CONTRACTS = ("1.0", "1.1", "1.2", "1.3")
 UUID = r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
 SHA256 = r"^[0-9a-f]{64}$"
 
@@ -37,9 +38,8 @@ class ImportLimits(_Strict):
 class ImportParsePayload(_Strict):
     source_path: Annotated[str, Field(min_length=1, max_length=512)]
     sha256: Annotated[str, Field(pattern=SHA256)]
-    expected_format: Literal[
-        "auto", "sarif-2.1.0", "semgrep-json", "bandit-json", "zap-json", "trivy-json", "osv-json"
-    ] = "auto"
+    # Diverifikasi terhadap registri importer (kontrak 1.3 menambah format alat 0.2.0).
+    expected_format: Annotated[str, Field(min_length=1, max_length=64)] = "auto"
     limits: ImportLimits
     path_bases: Annotated[
         list[Annotated[str, Field(min_length=1, max_length=1024)]], Field(max_length=8)
@@ -118,6 +118,13 @@ async def submit_job(request: Request) -> Response:
         payload = ImportParsePayload.model_validate(req.payload)
     except ValidationError as exc:
         return problem_response(ProblemCode.VALIDATION_FAILED, 400, _first_error(exc, "/payload"))
+    fmt = payload.expected_format
+    if fmt != "auto" and fmt not in {f.format_id for f in FORMATS}:
+        return problem_response(
+            ProblemCode.VALIDATION_FAILED, 400, f"/payload/expected_format: unknown format {fmt}."
+        )
+    if fmt != "auto" and fmt not in FORMATS_BEFORE_1_3 and req.contract in ("1.0", "1.1", "1.2"):
+        return problem_response(ProblemCode.CONTRACT_UNSUPPORTED, 400, f"Format {fmt} requires contract 1.3.")
 
     workspace = request.app.state.workspace
     data = payload.model_dump()

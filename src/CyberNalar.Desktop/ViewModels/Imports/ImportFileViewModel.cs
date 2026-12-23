@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Security.Cryptography;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CyberNalar.Application.Imports;
+using CyberNalar.Domain.Imports;
 
 namespace CyberNalar.Desktop.ViewModels.Imports;
 
@@ -89,16 +90,7 @@ public sealed partial class ImportFileViewModel : ViewModelBase
         _ => "Processing",
     };
 
-    public static string FormatLabel(string format) => format switch
-    {
-        "sarif-2.1.0" => "SARIF 2.1.0",
-        "semgrep-json" => "Semgrep JSON",
-        "bandit-json" => "Bandit JSON",
-        "trivy-json" => "Trivy JSON",
-        "osv-json" => "OSV JSON",
-        "zap-json" => "ZAP JSON",
-        _ => "Unknown",
-    };
+    public static string FormatLabel(string format) => ImportFormats.Label(format);
 
     public static string FormatSize(long bytes) => bytes switch
     {

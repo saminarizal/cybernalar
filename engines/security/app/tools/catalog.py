@@ -1,6 +1,7 @@
 """Katalog alat eksternal yang laporannya dapat diimpor.
 
-Fakta lisensi, format, dan platform diverifikasi 2026-12-20 (docs/14). CyberNalar tidak
+Fakta lisensi, format, dan platform diverifikasi 2026-12-20 (docs/14); alat 0.2.0 diverifikasi
+2026-12-24 (docs/18; lisensi dari PyPI, registri npm, pkg.go.dev, dan Hackage). CyberNalar tidak
 mendistribusikan dan tidak menjalankan pemindaian dengan alat-alat ini; ia membaca laporannya.
 """
 
@@ -15,7 +16,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal
 
-Category = Literal["sast", "dast", "sca", "configuration", "secrets"]
+Category = Literal["sast", "dast", "sca", "configuration", "secrets", "ai_ml"]
 
 
 @dataclass(frozen=True, slots=True)
@@ -96,6 +97,109 @@ TOOLS: tuple[ToolSpec, ...] = (
         export_flags="osv-scanner scan source -r <dir> --format json > results.json",
         platforms="Linux, macOS, Windows",
         executables=("osv-scanner",),
+        probe_version=True,
+    ),
+    ToolSpec(
+        tool_id="gitleaks",
+        name="Gitleaks",
+        categories=("secrets",),
+        license="MIT",
+        import_formats=("gitleaks-json", "sarif-2.1.0"),
+        export_flags="gitleaks dir <dir> --redact --report-format json --report-path results.json",
+        platforms="Linux, macOS, Windows",
+        executables=("gitleaks",),
+        probe_version=False,
+        note="Use --redact; CyberNalar masks secrets on import either way.",
+    ),
+    ToolSpec(
+        tool_id="grype",
+        name="Grype",
+        categories=("sca",),
+        license="Apache-2.0",
+        import_formats=("grype-json", "sarif-2.1.0"),
+        export_flags="grype dir:<dir> -o json --file results.json",
+        platforms="Linux, macOS, Windows",
+        executables=("grype",),
+        probe_version=False,
+    ),
+    ToolSpec(
+        tool_id="pip-audit",
+        name="pip-audit",
+        categories=("sca",),
+        license="Apache-2.0",
+        import_formats=("pip-audit-json",),
+        export_flags="pip-audit -r requirements.txt -f json -o results.json",
+        platforms="All platforms with Python",
+        executables=("pip-audit",),
+        probe_version=True,
+        note="pip-audit reports no severity; findings are imported as medium.",
+    ),
+    ToolSpec(
+        tool_id="npm-audit",
+        name="npm audit",
+        categories=("sca",),
+        license="Artistic-2.0 (npm CLI)",
+        import_formats=("npm-audit-json",),
+        export_flags="npm audit --json > results.json  (npm 7 or later)",
+        platforms="Linux, macOS, Windows (Node.js)",
+        executables=("npm",),
+        probe_version=True,
+        note="Only auditReportVersion 2 (npm 7+) is supported.",
+    ),
+    ToolSpec(
+        tool_id="checkov",
+        name="Checkov",
+        categories=("configuration", "secrets"),
+        license="Apache-2.0",
+        import_formats=("sarif-2.1.0",),
+        export_flags="checkov -d <dir> -o sarif --output-file-path <out-dir> --soft-fail",
+        platforms="Linux, macOS, Windows (Python)",
+        executables=("checkov",),
+        probe_version=True,
+        note="Import the SARIF report; the JSON report is not supported.",
+    ),
+    ToolSpec(
+        tool_id="kics",
+        name="KICS",
+        categories=("configuration",),
+        license="Apache-2.0",
+        import_formats=("kics-json", "sarif-2.1.0"),
+        export_flags="kics scan -p <dir> -o <out-dir> --report-formats json --output-name results",
+        platforms="Linux, macOS, Windows, Docker",
+        executables=("kics",),
+        probe_version=False,
+    ),
+    ToolSpec(
+        tool_id="hadolint",
+        name="Hadolint",
+        categories=("configuration",),
+        license="GPL-3.0-only",
+        import_formats=("hadolint-json", "sarif-2.1.0"),
+        export_flags="hadolint --no-fail -f json Dockerfile > results.json",
+        platforms="Linux, macOS, Windows, Docker",
+        executables=("hadolint",),
+        probe_version=True,
+    ),
+    ToolSpec(
+        tool_id="modelscan",
+        name="ModelScan",
+        categories=("ai_ml",),
+        license="Apache-2.0",
+        import_formats=("modelscan-json",),
+        export_flags="modelscan -p <model-dir> -r json -o results.json",
+        platforms="All platforms with Python",
+        executables=("modelscan",),
+        probe_version=True,
+    ),
+    ToolSpec(
+        tool_id="modelaudit",
+        name="ModelAudit",
+        categories=("ai_ml",),
+        license="MIT",
+        import_formats=("modelaudit-json", "sarif-2.1.0"),
+        export_flags="modelaudit scan <model-dir> --format json --output results.json",
+        platforms="All platforms with Python",
+        executables=("modelaudit",),
         probe_version=True,
     ),
 )
