@@ -15,7 +15,7 @@ namespace CyberNalar.Tests.Qa;
 /// </summary>
 public sealed class SecurityTests
 {
-    [Theory]
+    [Theory(Timeout = 120_000)]
     [InlineData("'; DROP TABLE findings; --")]
     [InlineData("\" OR 1=1 --")]
     [InlineData("%")]
@@ -33,7 +33,7 @@ public sealed class SecurityTests
         Assert.Equal(2, await TestSeed.ScalarAsync(ws, "SELECT count(*) FROM findings"));
     }
 
-    [Fact]
+    [Fact(Timeout = 120_000)]
     public async Task Report_title_cannot_steer_the_export_path_outside_the_workspace()
     {
         await using var ws = await TestWorkspace.CreateAsync();
@@ -48,7 +48,7 @@ public sealed class SecurityTests
         Assert.DoesNotContain("..", exported.Export.FilePath!, StringComparison.Ordinal);
     }
 
-    [Fact]
+    [Fact(Timeout = 120_000)]
     public async Task Secrets_in_findings_and_evidence_do_not_reach_exports_or_audit_log()
     {
         await using var ws = await TestWorkspace.CreateAsync();

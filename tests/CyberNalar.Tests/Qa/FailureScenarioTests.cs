@@ -76,7 +76,7 @@ public sealed class FailureScenarioTests : IAsyncLifetime
 
     // ------------------------------------------------------------------ bukti rusak / hilang
 
-    [Fact]
+    [Fact(Timeout = 120_000)]
     public async Task Missing_evidence_file_is_reported_as_failed_integrity_not_a_crash()
     {
         await ImportAsync();
@@ -85,7 +85,7 @@ public sealed class FailureScenarioTests : IAsyncLifetime
         Assert.Equal(IntegrityStatus.Failed, await _ws.Get<EvidenceService>().VerifyAsync(evidenceId));
     }
 
-    [Fact]
+    [Fact(Timeout = 120_000)]
     public async Task Corrupted_evidence_is_labelled_in_the_report()
     {
         await ImportAsync();
@@ -102,7 +102,7 @@ public sealed class FailureScenarioTests : IAsyncLifetime
         Assert.Contains("Gagal", cells);
     }
 
-    [Fact]
+    [Fact(Timeout = 120_000)]
     public async Task Evidence_with_failed_integrity_cannot_back_a_confirmation()
     {
         await ImportAsync();
@@ -115,7 +115,7 @@ public sealed class FailureScenarioTests : IAsyncLifetime
 
     // ------------------------------------------------------------------ ekspor laporan gagal
 
-    [Fact]
+    [Fact(Timeout = 120_000)]
     public async Task Failed_export_records_nothing_and_succeeds_on_retry()
     {
         await ImportAsync();
@@ -140,7 +140,7 @@ public sealed class FailureScenarioTests : IAsyncLifetime
 
     // ------------------------------------------------------------------ basis data
 
-    [Fact]
+    [Fact(Timeout = 120_000)]
     public async Task Locked_database_write_fails_cleanly_and_works_after_release()
     {
         await ImportAsync();
@@ -166,7 +166,7 @@ public sealed class FailureScenarioTests : IAsyncLifetime
         Assert.Equal(before + 1, await TestSeed.ScalarAsync(_ws, "SELECT count(*) FROM finding_evidence"));
     }
 
-    [Fact]
+    [Fact(Timeout = 120_000)]
     public async Task Corrupted_database_file_is_refused_and_left_untouched_for_recovery()
     {
         await ImportAsync();
@@ -195,37 +195,51 @@ public sealed class FailureScenarioTests : IAsyncLifetime
 
     // ------------------------------------------------------------------ impor terputus
 
-    [Fact]
+    [Fact(Timeout = 120_000)]
     public async Task Import_interrupted_by_app_exit_can_be_imported_again_after_restart()
     {
-        _engine.PollsUntilDone = int.MaxValue;
-        var running = _ws.Get<ImportService>().ImportAsync(new ImportCommand(_assessment.Id, _repoId, _reportPath));
-        await Task.Delay(800);
-        await _ws.RestartAsync(); // aplikasi berhenti di tengah impor
-        await Assert.ThrowsAnyAsync<Exception>(() => running);
-        await _ws.Get<WorkspaceSetupService>().TryOpenLastAsync();
+        await InterruptImportAsync();
         _engine.PollsUntilDone = 2;
         var outcome = await _ws.Get<ImportService>().ImportAsync(new ImportCommand(_assessment.Id, _repoId, _reportPath));
         Assert.True(outcome.NewFindingCount > 0);
     }
 
-    [Fact]
-    public async Task Import_interrupted_by_app_exit_leaves_no_findings()
+    /// <summary>
+    /// Meniru aplikasi berhenti di tengah impor: layanan dibuang saat job engine masih berjalan. Tugas impor lama
+    /// dihentikan lewat token hanya agar uji tidak menggantung (aplikasi yang benar-benar mati tidak sempat
+    /// mencatat apa pun); setelah itu workspace dibuka lagi.
+    /// </summary>
+    private async Task InterruptImportAsync()
     {
         _engine.PollsUntilDone = int.MaxValue;
-        var running = _ws.Get<ImportService>().ImportAsync(new ImportCommand(_assessment.Id, _repoId, _reportPath));
+        using var cts = new CancellationTokenSource();
+        var running = _ws.Get<ImportService>().ImportAsync(new ImportCommand(_assessment.Id, _repoId, _reportPath), null, cts.Token);
         await Task.Delay(800);
         await _ws.RestartAsync();
-        await Assert.ThrowsAnyAsync<Exception>(() => running);
+        await cts.CancelAsync();
+        try
+        {
+            await running.WaitAsync(TimeSpan.FromSeconds(30));
+        }
+        catch (Exception)
+        {
+            // Diharapkan: layanan sudah dibuang atau dibatalkan.
+        }
         await _ws.Get<WorkspaceSetupService>().TryOpenLastAsync();
+    }
+
+    [Fact(Timeout = 120_000)]
+    public async Task Import_interrupted_by_app_exit_leaves_no_findings()
+    {
+        await InterruptImportAsync();
         Assert.Equal(0, await TestSeed.ScalarAsync(_ws, "SELECT count(*) FROM findings"));
-        var status = await TestSeed.ScalarAsync(_ws, "SELECT count(*) FROM assessment_sources WHERE processing_status NOT IN ('completed','failed','cancelled')");
-        Console.WriteLine($"=====QA interrupted_import_unfinished_sources={status}");
+        var unfinished = await TestSeed.ScalarAsync(_ws, "SELECT count(*) FROM assessment_sources WHERE processing_status NOT IN ('completed','failed','cancelled')");
+        Console.WriteLine($"=====QA interrupted_import_unfinished_sources={unfinished}");
     }
 
     // ------------------------------------------------------------------ engine / model AI tidak tersedia, luring
 
-    [Fact]
+    [Fact(Timeout = 120_000)]
     public async Task Engine_connection_lost_during_ai_analysis_saves_nothing()
     {
         await ImportAsync();
@@ -235,7 +249,7 @@ public sealed class FailureScenarioTests : IAsyncLifetime
         Assert.Equal(ValidationStatus.NotValidated, (await _ws.Get<IFindingQueries>().GetAsync(_findings[0].Id))!.Summary.Validation);
     }
 
-    [Fact]
+    [Fact(Timeout = 120_000)]
     public async Task Model_unavailable_job_failure_is_surfaced_and_saves_nothing()
     {
         await ImportAsync();
@@ -255,7 +269,7 @@ public sealed class FailureScenarioTests : IAsyncLifetime
         Assert.Equal(0, await TestSeed.ScalarAsync(_ws, "SELECT count(*) FROM ai_analyses"));
     }
 
-    [Fact]
+    [Fact(Timeout = 120_000)]
     public async Task Knowledge_base_update_from_internet_is_blocked_in_offline_workspace()
     {
         Assert.True(_ws.Get<IWorkspaceManager>().Current!.OfflineMode);

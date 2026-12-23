@@ -24,7 +24,7 @@ public sealed class PerformanceTests(ITestOutputHelper output)
     private const int Findings = 2000;
     private const int Confirmed = 200;
 
-    [Fact]
+    [Fact(Timeout = 600_000)]
     public async Task Large_workspace_queries_reports_and_exports()
     {
         await using var ws = await TestWorkspace.CreateAsync();
