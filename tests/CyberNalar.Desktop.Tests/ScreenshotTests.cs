@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using CyberNalar.Application.Abstractions;
 using CyberNalar.Application.Ai;
 using CyberNalar.Application.Persistence;
+using CyberNalar.Application.ReadModels;
 using CyberNalar.Application.Remediation;
 using CyberNalar.Application.Reports;
 using CyberNalar.Application.Services;
