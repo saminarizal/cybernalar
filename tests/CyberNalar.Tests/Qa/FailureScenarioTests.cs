@@ -232,7 +232,7 @@ public sealed class FailureScenarioTests : IAsyncLifetime
         _engine.JsonResponder = (_, _, _, _) => throw new HttpRequestException("Connection refused (127.0.0.1)");
         await Assert.ThrowsAnyAsync<Exception>(() => _ws.Get<AiAnalysisService>().AnalyzeFindingAsync(_findings[0].Id));
         Assert.Equal(0, await TestSeed.ScalarAsync(_ws, "SELECT count(*) FROM ai_analyses"));
-        Assert.Equal(ValidationStatus.NotValidated, (await _ws.Get<IFindingQueries>().GetAsync(_findings[0].Id))!.Validation);
+        Assert.Equal(ValidationStatus.NotValidated, (await _ws.Get<IFindingQueries>().GetAsync(_findings[0].Id))!.Summary.Validation);
     }
 
     [Fact]
