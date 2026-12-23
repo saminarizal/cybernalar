@@ -44,6 +44,13 @@ jobs:
             echo "::warning::Secret CLOUDFLARE_API_TOKEN belum diset; deploy dilewati."
             exit 0
           fi
+          # Diagnosis tanpa membuka nilai token: panjang, spasi tersisip, dan status dari endpoint verify.
+          printf 'token: %s karakter, spasi/baris baru: %s\n' "${#CLOUDFLARE_API_TOKEN}" \
+            "$([[ "$CLOUDFLARE_API_TOKEN" =~ [[:space:]] ]] && echo ada || echo tidak)"
+          for url in "user/tokens/verify" "accounts/$CLOUDFLARE_ACCOUNT_ID/tokens/verify"; do
+            curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/$url" \
+              | jq -c --arg u "$url" '{endpoint: $u, success, status: .result.status, errors: [.errors[]?.code]}'
+          done
           npx -y wrangler@4 pages deploy website/dist --project-name cybernalar --branch main --commit-hash "$GITHUB_SHA" --commit-dirty=true
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
