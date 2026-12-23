@@ -59,7 +59,8 @@ Fixture nyata dibuat oleh `.github/workflows/generate-fixtures-vulnlab.yml` terh
 | Hadolint 2.17.0 | JSON, SARIF | `hadolint-json` (L3); SARIF generik | Laporan dari stdin tidak memuat nama Dockerfile (diberi peringatan). |
 | ModelScan 0.8.8 | JSON | `modelscan-json` (L3) | CWE-502 untuk pemindai operator tidak aman. |
 | ModelAudit 0.3.3 | JSON, SARIF | `modelaudit-json` (L3); SARIF generik | |
-| Nuclei v3.11.1, promptfoo 0.128.0 | ada | belum | Berikutnya. |
+| Nuclei v3.11.1 (templates v10.5.4) | JSONL | `nuclei-jsonl` (L3) | `rule_id` = template:matcher; header otorisasi/cookie di `curl-command`, `request`, `response` disamarkan. |
+| promptfoo 0.128.0 | JSON (results v3) | `promptfoo-json` (L3) | Uji gagal = temuan, uji lulus = status `pass`. Nilai yang dijaga asersi `not-contains` disamarkan bila tidak ada di masukan uji. Tanpa severity/CWE dari alat. |
 | garak 0.18.0 | belum | belum | garak dan PyRIT tidak dapat dipasang di satu lingkungan (versi `openai` berbeda); garak dijalankan di lingkungan sendiri. |
 | Dependency-Check, CodeQL | belum | belum | Dependency-Check perlu data NVD; CodeQL hanya untuk riset akademik. |
 | Burp, Nessus, OpenVAS | menunggu berkas pengguna | belum | |
@@ -70,7 +71,7 @@ secret, token, api_key, private_key, access_key, credential) dan pasangan env Ku
 sebelum disimpan; rujukan seperti `var.x`, `${...}`, `{{ ... }}` tidak diubah.
 
 **Kontrak dan basis data.** Kontrak IPC 1.3 (aditif) menambah format baru dan kategori alat `ai_ml`. Migrasi
-`0005_import_formats_0_2` memperluas CHECK `assessment_sources.detected_format`. Satu katalog format di .NET
+`0005_import_formats_0_2` memperluas CHECK `assessment_sources.detected_format`; migrasi ini dibuat oleh `scripts/db/gen_0005_import_formats.py` dan dibuat ulang setiap format bertambah sampai 0.2.0 dirilis. Satu katalog format di .NET
 (`CyberNalar.Domain.Imports.ImportFormats`) dipakai validasi impor, label, dan layar Import; tes memastikan katalog,
 skema kontrak, CHECK basis data, dan registri engine sama.
 

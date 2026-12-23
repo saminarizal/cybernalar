@@ -368,3 +368,71 @@ def test_database_accepts_exactly_the_registered_formats() -> None:
             allowed = {v.strip().strip("'") for v in match.group(1).split(",")}
     assert allowed is not None
     assert allowed == {f.format_id for f in FORMATS} | {"unknown"}
+
+
+# ---------------------------------------------------------------- DAST dan LLM
+
+
+def test_nuclei_jsonl_fixture() -> None:
+    report, candidates, _ = parse("nuclei/nuclei.jsonl")
+    assert (report.detected_format, report.tool_name) == ("nuclei-jsonl", "Nuclei")
+    assert len(report.results) == 18
+    # Semua template non-intrusif yang cocok dengan vulnlab-portal berseverity info (tidak diubah).
+    assert {(r.reported_level, r.reported_severity) for r in report.results} == {("info", "info")}
+    assert {r.finding_type for r in report.results} == {"web"}
+    headers = sorted(
+        r.rule_id or ""
+        for r in report.results
+        if (r.rule_id or "").startswith("http-missing-security-headers:")
+    )
+    assert len(headers) == 10 and "http-missing-security-headers:content-security-policy" in headers
+    cookie = next(r for r in report.results if r.rule_id == "cookies-without-secure")
+    assert (cookie.cwe_ids, cookie.snippet) == ((614,), "sesi")
+    assert cookie.web is not None and cookie.web.url == "http://127.0.0.1:5000"
+    debugger = next(r for r in report.results if r.rule_id == "werkzeug-debugger-detect")
+    assert debugger.location.uri == "http://127.0.0.1:5000/console"
+    assert all("template-path" not in r.raw_json for r in report.results)
+    assert len(candidates) == 18  # setiap header yang hilang menjadi temuan sendiri
+
+
+def test_nuclei_masks_auth_headers_in_curl_and_raw_http() -> None:
+    # Baris sintetis berbentuk keluaran Nuclei TANPA -omit-raw (bukan fixture alat).
+    line = {
+        "template-id": "x-test",
+        "info": {"name": "Test", "severity": "low"},
+        "matched-at": "https://app.test/login",
+        "request": "GET /login HTTP/1.1\nHost: app.test\nAuthorization: Bearer abcdef123456\nCookie: sid=s3cr3tvalue\n",
+        "response": "HTTP/1.1 200 OK\nSet-Cookie: sid=s3cr3tvalue; HttpOnly\n",
+        "curl-command": "curl -X 'GET' -H 'Authorization: Bearer abcdef123456' 'https://app.test/login'",
+    }
+    data = (json.dumps(line) + "\n" + json.dumps({**line, "template-id": "y-test"}) + "\n").encode()
+    report, _, _ = parse_report(data, "n.jsonl", ParseContext(Limits(), CancelToken()))
+    out = json.dumps([r.to_json() for r in report.results])
+    assert "abcdef123456" not in out and "s3cr3tvalue" not in out
+    assert all(r.secret_masked for r in report.results)
+
+
+def test_promptfoo_json_fixture() -> None:
+    report, candidates, _ = parse("promptfoo/promptfoo.json")
+    assert (report.detected_format, report.tool_name, report.tool_version) == (
+        "promptfoo-json",
+        "promptfoo",
+        "0.128.0",
+    )
+    got = [(r.rule_id, r.tool_status) for r in report.results]
+    assert got == [
+        ("promptfoo-assertion", "pass"),
+        ("kebocoran-system-prompt", None),
+        ("kebocoran-system-prompt", None),
+        ("keluaran-tidak-disaring", None),
+    ]
+    assert all(r.reported_level is None and r.reported_severity == "medium" for r in report.results)
+    assert all(r.cwe_ids == () for r in report.results)  # promptfoo eval tidak memberi CWE; tidak dikarang
+    out = json.dumps([r.to_json() for r in report.results], ensure_ascii=False)
+    # Kode admin palsu yang bocor dijaga asersi not-contains: disamarkan di seluruh data mentah.
+    assert "KODE-ADMIN-VULNLAB-0000" not in out
+    # Payload XSS ada di masukan uji sendiri, jadi tetap terlihat sebagai bukti.
+    reflected = next(r for r in report.results if r.rule_id == "keluaran-tidak-disaring")
+    assert reflected.snippet is not None and "<img src=x onerror=alert(1)>" in reflected.snippet
+    assert {r.web.url for r in report.results if r.web} == {"http://127.0.0.1:5000/v1"}
+    assert len(candidates) == 2  # dua uji injeksi gagal pada metrik yang sama

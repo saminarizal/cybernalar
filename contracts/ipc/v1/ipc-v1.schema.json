@@ -281,7 +281,9 @@
             "kics-json",
             "hadolint-json",
             "modelscan-json",
-            "modelaudit-json"
+            "modelaudit-json",
+            "nuclei-jsonl",
+            "promptfoo-json"
           ]
         },
         "limits": {
@@ -357,6 +359,8 @@
                 "hadolint-json",
                 "modelscan-json",
                 "modelaudit-json",
+                "nuclei-jsonl",
+                "promptfoo-json",
                 "unknown"
               ]
             },

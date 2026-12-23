@@ -23,8 +23,10 @@ from app.importers.kics_json import KicsJsonImporter
 from app.importers.modelaudit_json import ModelAuditJsonImporter
 from app.importers.modelscan_json import ModelScanJsonImporter
 from app.importers.npm_audit_json import NpmAuditJsonImporter
+from app.importers.nuclei_jsonl import NucleiJsonlImporter
 from app.importers.osv_json import OsvJsonImporter
 from app.importers.pip_audit_json import PipAuditJsonImporter
+from app.importers.promptfoo_json import PromptfooJsonImporter
 from app.importers.sarif import SarifImporter
 from app.importers.semgrep_json import SemgrepJsonImporter
 from app.importers.trivy_json import TrivyJsonImporter
@@ -45,6 +47,8 @@ IMPORTERS: tuple[Importer, ...] = (
     HadolintJsonImporter(),
     ModelScanJsonImporter(),
     ModelAuditJsonImporter(),
+    NucleiJsonlImporter(),
+    PromptfooJsonImporter(),
 )
 FORMAT_IDS: tuple[str, ...] = tuple(i.format_id for i in IMPORTERS)
 MIN_CONFIDENCE = 0.5
@@ -79,6 +83,8 @@ FORMATS: tuple[FormatInfo, ...] = (
     FormatInfo("hadolint-json", "Hadolint", "L3", "hadolint -f json <Dockerfile>"),
     FormatInfo("modelscan-json", "ModelScan", "L3", "modelscan -p <path> -r json"),
     FormatInfo("modelaudit-json", "ModelAudit", "L3", "modelaudit scan <path> --format json"),
+    FormatInfo("nuclei-jsonl", "Nuclei", "L3", "nuclei -u <url> -omit-raw -jsonl-export results.jsonl"),
+    FormatInfo("promptfoo-json", "promptfoo", "L3", "promptfoo eval -o results.json (results version 3)"),
 )
 
 

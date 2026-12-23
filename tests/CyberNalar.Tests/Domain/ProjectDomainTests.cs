@@ -107,7 +107,7 @@ public class AssetTests
             Assert.All(capabilities, c => Assert.Equal(ImporterStatus.Available, c.Status));
             Assert.All(capabilities, c => Assert.False(string.IsNullOrWhiteSpace(c.FindingCategory)));
             // Alat tanpa importer yang diuji tidak boleh tercantum (docs/18).
-            foreach (var unsupported in new[] { "PyRIT", "Burp", "Nessus", "OpenVAS", "Nuclei", "garak", "promptfoo", "CodeQL", "Dependency-Check" })
+            foreach (var unsupported in new[] { "PyRIT", "Burp", "Nessus", "OpenVAS", "garak", "CodeQL", "Dependency-Check" })
             {
                 Assert.DoesNotContain(capabilities, c => c.InputFormats.Any(f => f.Contains(unsupported, StringComparison.Ordinal)));
             }

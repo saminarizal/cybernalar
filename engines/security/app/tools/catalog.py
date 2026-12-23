@@ -202,6 +202,32 @@ TOOLS: tuple[ToolSpec, ...] = (
         executables=("modelaudit",),
         probe_version=True,
     ),
+    ToolSpec(
+        tool_id="nuclei",
+        name="Nuclei",
+        categories=("dast",),
+        license="MIT",
+        import_formats=("nuclei-jsonl",),
+        export_flags=(
+            "nuclei -u <authorized-url> -etags intrusive,dos,fuzz -omit-raw -jsonl-export results.jsonl"
+        ),
+        platforms="Linux, macOS, Windows",
+        executables=("nuclei",),
+        probe_version=False,
+        note="Only scan targets you are authorized to test; -omit-raw keeps raw requests out of the report.",
+    ),
+    ToolSpec(
+        tool_id="promptfoo",
+        name="promptfoo",
+        categories=("ai_ml", "dast"),
+        license="MIT",
+        import_formats=("promptfoo-json",),
+        export_flags="promptfoo eval -c promptfooconfig.yaml --no-share -o results.json",
+        platforms="Linux, macOS, Windows (Node.js)",
+        executables=("promptfoo",),
+        probe_version=False,
+        note="Eval results only; red-team reports and shared evals are not imported.",
+    ),
 )
 
 _VERSION = re.compile(r"(\d+\.\d+(?:\.\d+)?(?:[-+][0-9A-Za-z.]+)?)")

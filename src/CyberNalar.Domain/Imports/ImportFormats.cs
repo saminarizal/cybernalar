@@ -28,6 +28,8 @@ public static class ImportFormats
         new("hadolint-json", "Hadolint JSON", "Hadolint"),
         new("modelscan-json", "ModelScan JSON", "ModelScan"),
         new("modelaudit-json", "ModelAudit JSON", "ModelAudit"),
+        new("nuclei-jsonl", "Nuclei JSONL", "Nuclei"),
+        new("promptfoo-json", "promptfoo JSON", "promptfoo"),
     ];
 
     public static bool IsAccepted(string id) => id == Auto || All.Any(f => f.Id == id);
