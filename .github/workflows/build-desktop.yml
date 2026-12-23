@@ -91,7 +91,7 @@ jobs:
         if: runner.os == 'Linux'
         shell: bash
         run: |
-          for f in $(git ls-files --others --exclude-standard -- '*packages.lock.json'); do
+          for f in $(git ls-files --others --modified --exclude-standard -- '*packages.lock.json'); do
             echo "=====LOCK $f"; cat "$f"; echo; echo "=====END"
           done
       - name: Vulnerable packages

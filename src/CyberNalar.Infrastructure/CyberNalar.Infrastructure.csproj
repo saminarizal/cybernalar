@@ -6,10 +6,16 @@
     <PackageReference Include="Microsoft.Data.Sqlite" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+    <PackageReference Include="SkiaSharp" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux" />
+    <PackageReference Include="DocumentFormat.OpenXml" />
   </ItemGroup>
   <ItemGroup>
     <!-- Migrasi SQL adalah sumber tunggal di db/migrations; disematkan sebagai resource. -->
     <EmbeddedResource Include="..\..\db\migrations\*.sql" LogicalName="Migrations.%(Filename)%(Extension)" />
+    <!-- Logo resmi dan fon (OFL) untuk ekspor laporan; sumber tunggal di aset desktop. -->
+    <EmbeddedResource Include="..\CyberNalar.Desktop\Assets\Brand\logo-horizontal-light.png" LogicalName="Brand.logo-horizontal-light.png" />
+    <EmbeddedResource Include="..\CyberNalar.Desktop\Assets\Fonts\*.ttf" LogicalName="Fonts.%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="CyberNalar.Tests" />

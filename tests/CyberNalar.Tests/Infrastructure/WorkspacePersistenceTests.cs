@@ -20,8 +20,8 @@ public class WorkspacePersistenceTests
         await using var ws = await TestWorkspace.CreateAsync();
         var info = await ws.Get<IDatabaseMaintenance>().GetInfoAsync();
         Assert.True(info.IntegrityOk);
-        Assert.Equal(3, info.SchemaVersion);
-        Assert.Equal(3, info.Migrations.Count);
+        Assert.Equal(4, info.SchemaVersion);
+        Assert.Equal(4, info.Migrations.Count);
         Assert.Equal(1, await TestSeed.ScalarAsync(ws, "SELECT count(*) FROM workspaces"));
         Assert.Equal(1, await TestSeed.ScalarAsync(ws, "SELECT count(*) FROM users"));
     }

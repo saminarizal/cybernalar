@@ -48,6 +48,14 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddSingleton<IEngineClient, EngineHttpClient>();
         services.AddSingleton<IAiRepository, AiRepository>();
         services.AddSingleton<ISecretStore, SessionSecretStore>();
+        services.AddSingleton<Application.Remediation.IRemediationRepository, RemediationRepository>();
+        services.AddSingleton<Application.Reports.IReportRepository, Reports.ReportRepository>();
+        services.AddSingleton<Application.Reports.IReportDataSource, Reports.ReportDataSource>();
+        services.AddSingleton<Application.Reports.IReportFileStore, Reports.ReportFileStore>();
+        services.AddSingleton<Application.Reports.IReportRenderer, Reports.Renderers.PdfReportRenderer>();
+        services.AddSingleton<Application.Reports.IReportRenderer, Reports.Renderers.DocxReportRenderer>();
+        services.AddSingleton<Application.Reports.IReportRenderer, Reports.Renderers.JsonReportRenderer>();
+        services.AddSingleton<Application.Reports.IReportRenderer, Reports.Renderers.CsvReportRenderer>();
         return services;
     }
 }

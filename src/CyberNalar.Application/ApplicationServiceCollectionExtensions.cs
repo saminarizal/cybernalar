@@ -22,6 +22,8 @@ public static class ApplicationServiceCollectionExtensions
         services.AddSingleton<AiAnalysisService>();
         services.AddSingleton<PrioritizationService>();
         services.AddSingleton<KnowledgeBaseService>();
+        services.AddSingleton<Remediation.RemediationService>();
+        services.AddSingleton<Reports.ReportService>();
         return services;
     }
 }

@@ -259,6 +259,100 @@ def check_0003(con: sqlite3.Connection, u: str, p: str, a: str, f: str, h: str, 
     con.execute("UPDATE assets SET criticality=4")
 
 
+def check_0004(con: sqlite3.Connection, u: str, p: str, f: str, t: str) -> None:
+    """Aturan migrasi 0004 (ADR-0023, ADR-0024)."""
+    ins = "INSERT INTO remediation_tasks (id,project_id,title,status,priority,created_by,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?)"
+    expect_fail(con, ins, (uid(), p, "Prepared statement", "resolved", "high", u, t, t), "baru selalu berstatus open", "item baru langsung resolved")
+    task = uid()
+    con.execute(ins, (task, p, "Ganti query dengan prepared statement", "open", "high", u, t, t))
+    con.execute("INSERT INTO remediation_task_findings VALUES (?,?)", (task, f))
+    expect_fail(con, "UPDATE remediation_tasks SET status='resolved', progress_percent=100 WHERE id=?", (task,), "memerlukan verifikasi", "resolved tanpa verifikasi")
+    ev, other_f, other_ev = uid(), uid(), uid()
+    con.execute(
+        "INSERT INTO finding_evidence (id,finding_id,evidence_type,origin,summary,created_by,created_at) VALUES (?,?,?,?,?,?,?)",
+        (ev, f, "note", "analyst", "Uji ulang setelah perbaikan", u, t),
+    )
+    con.execute(
+        "INSERT INTO findings (id,project_id,first_assessment_id,display_key,fingerprint,finding_type,title,reported_severity,first_seen_at,last_seen_at) "
+        "SELECT ?,?,first_assessment_id,?,?,?,?,?,?,? FROM findings WHERE id=?",
+        (other_f, p, "FND-0900", "b" * 64, "code", "Temuan lain", "low", t, t, f),
+    )
+    con.execute(
+        "INSERT INTO finding_evidence (id,finding_id,evidence_type,origin,summary,created_by,created_at) VALUES (?,?,?,?,?,?,?)",
+        (other_ev, other_f, "note", "analyst", "Bukti temuan lain", u, t),
+    )
+    ver = uid()
+    expect_fail(
+        con, "INSERT INTO remediation_verifications VALUES (?,?,?,?,?,?)", (ver, task, "approved", "terlalu pendek", u, t),
+        "CHECK", "pernyataan persetujuan terlalu pendek",
+    )
+    con.execute(
+        "INSERT INTO remediation_verifications VALUES (?,?,?,?,?,?)",
+        (ver, task, "approved", "Query diuji ulang dengan sqlmap; tidak lagi rentan.", u, t),
+    )
+    expect_fail(
+        con, "INSERT INTO remediation_verification_evidence VALUES (?,?,?)", (ver, other_f, other_ev),
+        "harus milik temuan", "bukti temuan yang tidak terkait",
+    )
+    expect_fail(
+        con, "INSERT INTO remediation_verification_evidence VALUES (?,?,?)", (ver, f, other_ev),
+        "harus milik temuan", "bukti milik temuan lain",
+    )
+    expect_fail(
+        con, "UPDATE remediation_tasks SET status='resolved', progress_percent=100, resolved_verification_id=? WHERE id=?", (ver, task),
+        "memerlukan verifikasi", "resolved tanpa bukti per temuan",
+    )
+    con.execute("INSERT INTO remediation_verification_evidence VALUES (?,?,?)", (ver, f, ev))
+    expect_fail(
+        con, "UPDATE remediation_tasks SET status='resolved', progress_percent=90, resolved_verification_id=? WHERE id=?", (ver, task),
+        "CHECK", "resolved dengan progres di bawah 100",
+    )
+    con.execute("UPDATE remediation_tasks SET status='resolved', progress_percent=100, resolved_verification_id=? WHERE id=?", (ver, task))
+    rejected = uid()
+    con.execute(
+        "INSERT INTO remediation_verifications VALUES (?,?,?,?,?,?)",
+        (rejected, task, "rejected", "Bukti belum menunjukkan perbaikan di produksi.", u, t),
+    )
+    expect_fail(
+        con, "UPDATE remediation_tasks SET resolved_verification_id=?, status='resolved' WHERE id=?", (rejected, task),
+        "memerlukan verifikasi", "resolved dengan verifikasi yang ditolak",
+    )
+    print("ok  0004: resolved hanya dengan verifikasi bersetuju dan bukti per temuan")
+    expect_fail(con, "UPDATE remediation_tasks SET status='accepted_risk' WHERE id=?", (task,), "CHECK", "risiko diterima tanpa tanggal tinjau")
+    h = uid()
+    con.execute("INSERT INTO remediation_status_history VALUES (?,?,?,?,?,?,?,?)", (h, task, None, "open", "Dibuat", None, u, t))
+    expect_fail(con, "UPDATE remediation_status_history SET reason='x' WHERE id=?", (h,), "append-only", "ubah riwayat status")
+    expect_fail(con, "DELETE FROM remediation_status_history WHERE id=?", (h,), "purge", "hapus riwayat status")
+    expect_fail(
+        con, "INSERT INTO remediation_notes VALUES (?,?,?,?,?,?,?)", (uid(), task, "progress", "Setengah jalan", None, u, t),
+        "CHECK", "catatan progres tanpa persen",
+    )
+
+    rep, v1 = uid(), uid()
+    con.execute("INSERT INTO reports VALUES (?,?,?,?,?,?,?)", (rep, p, None, "technical", "Asesmen Portal", u, t))
+    con.execute(
+        "INSERT INTO report_versions VALUES (?,?,?,?,?,?,?,?,?)", (v1, rep, 1, "{}", '{"sections":[]}', H, 1, u, t),
+    )
+    expect_fail(
+        con, "INSERT INTO report_version_items VALUES (?,?,?,?,?)", (v1, f, "validated", None, None),
+        "CHECK", "temuan tervalidasi tanpa keputusan",
+    )
+    con.execute("INSERT INTO report_version_items VALUES (?,?,?,?,?)", (v1, f, "unverified", None, None))
+    expect_fail(
+        con, "INSERT INTO report_versions VALUES (?,?,?,?,?,?,?,?,?)", (uid(), rep, 1, "{}", "{}", H, 0, u, t),
+        "UNIQUE", "nomor versi ganda",
+    )
+    expect_fail(con, "UPDATE report_versions SET content_json='{}' WHERE id=?", (v1,), "append-only", "ubah isi versi laporan")
+    con.execute(
+        "INSERT INTO report_exports VALUES (?,?,?,?,?,?,?,?,?)", (uid(), v1, "pdf", "exports/a.pdf", H, 10, "{}", u, t),
+    )
+    expect_fail(
+        con, "INSERT INTO report_exports VALUES (?,?,?,?,?,?,?,?,?)", (uid(), v1, "exe", None, None, None, "{}", u, t),
+        "CHECK", "format ekspor tak dikenal",
+    )
+    print("ok  0004: versi laporan dan riwayat ekspor append-only")
+
+
 def main() -> int:
     # Data dibuat pada skema 0001, lalu migrasi berikutnya diterapkan di atasnya (uji jalur peningkatan).
     con = connect(upto=1)
@@ -317,8 +411,29 @@ def main() -> int:
         (an_old, f, m_old, "hypothesis", "completed", "likely_true_positive", 0.7, 1, "shap", H, 1, "0.1.0", T),
     )
     con.execute("INSERT INTO ai_attributions VALUES (?,?,?,?,?,?)", (an_old, "shap", 1, "taint", 0.3, None))
+    # Baris skema lama untuk remediasi dan laporan (0001 tidak pernah ditulis aplikasi, tetapi migrasi harus aman).
+    t_old, r_old = uid(), uid()
+    con.execute(
+        "INSERT INTO remediation_tasks (id,project_id,title,owner_name,status,review_due_at,created_by,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?)",
+        (t_old, p, "Rotasi kunci", "Tim Infra", "ready_for_verification", None, u, T, T),
+    )
+    con.execute("INSERT INTO remediation_task_findings VALUES (?,?)", (t_old, f))
+    con.execute(
+        "INSERT INTO reports (id,project_id,template,format,title,content_sha256,metadata_json,status,generated_by,generated_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
+        (r_old, p, "developer_remediation", "html", "Laporan lama", H, '{"tools":1}', "generated", u, T),
+    )
+    con.execute("INSERT INTO report_items (report_id,finding_id,section) VALUES (?,?,?)", (r_old, f, "status"))
     for m in MIGRATIONS[1:]:
         apply(con, m)
+    row = con.execute("SELECT status, assignee, priority FROM remediation_tasks WHERE id=?", (t_old,)).fetchone()
+    assert row == ("pending_verification", "Tim Infra", "medium"), row
+    row = con.execute(
+        "SELECT r.template, v.version_no, v.content_sha256, (SELECT count(*) FROM report_version_items WHERE version_id=v.id), "
+        "(SELECT format FROM report_exports WHERE version_id=v.id) FROM reports r JOIN report_versions v ON v.report_id=r.id WHERE r.id=?",
+        (r_old,),
+    ).fetchone()
+    assert row == ("remediation", 1, H, 1, "html"), row
+    print("ok  0004: item remediasi dan laporan skema lama dipindahkan")
     row = con.execute("SELECT analysis_kind, label, version_no FROM ai_analyses WHERE id=?", (an_old,)).fetchone()
     assert row == ("hypothesis", "likely_true_positive", 1), row
     assert con.execute("SELECT count(*) FROM ai_attributions WHERE analysis_id=?", (an_old,)).fetchone()[0] == 1
@@ -419,12 +534,7 @@ def main() -> int:
     print("ok  status terkini = keputusan terakhir (riwayat tetap)")
     rs = uid()
     con.execute("INSERT INTO risk_scores VALUES (?,?,?,?,?,?,?,?)", (rs, f, d2, "prio-v1", 92, '{"severity":0.9}', None, T))
-    expect_fail(
-        con,
-        "INSERT INTO remediation_tasks (id,project_id,title,status,created_by,created_at,updated_at) VALUES (?,?,?,?,?,?,?)",
-        (uid(), p, "Prepared statement", "verified", u, T, T),
-        "CHECK", "remediasi terverifikasi tanpa bukti",
-    )
+    check_0004(con, u, p, f, T)
     expect_fail(con, "UPDATE validation_decisions SET status='false_positive' WHERE id=?", (d2,), "append-only", "ubah keputusan")
     expect_fail(
         con,

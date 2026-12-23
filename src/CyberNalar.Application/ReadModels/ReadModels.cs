@@ -1,6 +1,7 @@
 using CyberNalar.Domain.Assessments;
 using CyberNalar.Domain.Findings;
 using CyberNalar.Domain.Projects;
+using CyberNalar.Domain.Remediation;
 
 namespace CyberNalar.Application.ReadModels;
 
@@ -186,7 +187,32 @@ public sealed record DashboardSnapshot(
     int FindingCount,
     IReadOnlyDictionary<Severity, int> BySeverity,
     IReadOnlyDictionary<ValidationStatus, int> ByValidation,
-    IReadOnlyList<ExpiringAuthorization> ExpiringAuthorizations);
+    IReadOnlyList<ExpiringAuthorization> ExpiringAuthorizations)
+{
+    /// <summary>Temuan yang belum selesai: bukan positif palsu, duplikat, tidak berlaku, perbaikan terverifikasi, atau risiko diterima.</summary>
+    public int Unresolved { get; init; }
+
+    /// <summary>Severity alat dari temuan yang belum selesai.</summary>
+    public IReadOnlyDictionary<Severity, int> UnresolvedBySeverity { get; init; } = new Dictionary<Severity, int>();
+
+    public IReadOnlyDictionary<RemediationStatus, int> RemediationByStatus { get; init; } = new Dictionary<RemediationStatus, int>();
+    public int RemediationOverdue { get; init; }
+    public DashboardCoverage Coverage { get; init; } = new(0, 0, 0, 0, 0, 0);
+    public DashboardAiStatus Ai { get; init; } = new(0, 0, 0, 0, new Dictionary<string, int>());
+    public IReadOnlyList<DashboardPriority> TopPriorities { get; init; } = [];
+    public IReadOnlyList<DashboardActivity> Activity { get; init; } = [];
+    public int ActivityLast7Days { get; init; }
+}
+
+/// <summary>Cakupan asesmen: aset dan asesmen yang sudah punya hasil alat terimpor; temuan yang punya keputusan manusia.</summary>
+public sealed record DashboardCoverage(int Assets, int AssetsWithImports, int Assessments, int AssessmentsWithImports, int Findings, int FindingsDecided);
+
+/// <summary>Analisis AI: temuan yang punya analisis terakhir yang selesai, jumlah analisis, yang sudah ditinjau, dan yang datanya keluar perangkat.</summary>
+public sealed record DashboardAiStatus(int FindingsAnalyzed, int Analyses, int Reviewed, int DataLeftDevice, IReadOnlyDictionary<string, int> LatestLabels);
+
+public sealed record DashboardPriority(string FindingId, string DisplayKey, string Title, Severity Severity, int Rank, double Score, string ProjectName);
+
+public sealed record DashboardActivity(DateTimeOffset At, string Action, string ObjectType, string? ProjectName);
 
 public enum SearchResultKind
 {
