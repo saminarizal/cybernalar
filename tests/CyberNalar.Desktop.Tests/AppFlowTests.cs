@@ -188,9 +188,9 @@ public class AppFlowTests
             search.Open();
             search.Query = "portal";
             await session.WaitForAsync(() => search.Results.Count >= 2, "hasil pencarian");
-            Assert.Contains(search.Results, r => r.Kind == "Projects");
+            Assert.Contains(search.Results, r => r.Kind == "Project");
             Assert.Contains(search.Results, r => r.Kind == "Asset");
-            search.Selected = search.Results.First(r => r.Kind == "Projects");
+            search.Selected = search.Results.First(r => r.Kind == "Project");
             await search.OpenResultCommand.ExecuteAsync(null);
             Assert.False(search.IsOpen);
             Assert.IsType<ProjectDetailViewModel>(session.Shell.CurrentPage);
