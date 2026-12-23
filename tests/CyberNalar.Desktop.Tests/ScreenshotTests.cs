@@ -115,6 +115,17 @@ public class ScreenshotTests
             await preview.ExportPdfCommand.ExecuteAsync(null);
             await session.WaitForAsync(() => preview.Exports.Count > 0, "riwayat ekspor");
             session.Capture(Name("20-report-preview"));
+            if (width == 1440 && theme == "light")
+            {
+                // Berkas ekspor nyata dari versi beku, disalin ke folder artefak untuk diperiksa secara visual.
+                await preview.ExportDocxCommand.ExecuteAsync(null);
+                await session.WaitForAsync(() => preview.Exports.Count > 1, "ekspor DOCX");
+                var shotDir = Path.GetDirectoryName(session.Capture(Name("20-report-preview-exported")))!;
+                foreach (var row in preview.Exports)
+                {
+                    File.Copy(row.AbsolutePath, Path.Combine(shotDir, "report-export" + Path.GetExtension(row.AbsolutePath)), overwrite: true);
+                }
+            }
 
             shell.Search.Open();
             shell.Search.Query = "sql";

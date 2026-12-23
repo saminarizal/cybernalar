@@ -87,6 +87,10 @@ jobs:
             [ -f "$f" ] || continue
             echo "=====PNG $(basename "$f")"; base64 -w 4000 "$f"; echo "=====END"
           done
+          for f in "$RUNNER_TEMP"/screenshots/report-export.*; do
+            [ -f "$f" ] || continue
+            echo "=====FILE $(basename "$f")"; base64 -w 4000 "$f"; echo "=====END"
+          done
       - name: Print lock files not yet committed (bootstrap)
         if: runner.os == 'Linux' && always()
         shell: bash
