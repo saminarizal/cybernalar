@@ -54,10 +54,25 @@ Fixture nyata dibuat oleh `.github/workflows/generate-fixtures-vulnlab.yml` terh
 | Grype v0.124.0 | JSON, SARIF | `grype-json` (L3) | Severity asli disimpan; KEV, EPSS, CVSS tetap di data mentah. |
 | pip-audit 2.10.1 | JSON | `pip-audit-json` (L3) | |
 | npm audit (npm 10) | JSON v2 | `npm-audit-json` (L3) | Versi terpasang tidak dilaporkan npm audit. |
-| Checkov, KICS, Hadolint, ModelScan, ModelAudit, Nuclei, promptfoo | ada | belum | Berikutnya. |
+| Checkov 3.4.16 | SARIF, JSON | SARIF generik, profil `configuration` | JSON tidak didukung: severity null di versi open source, path absolut runner. |
+| KICS v2.2.3 | JSON, SARIF | `kics-json` (L3); SARIF generik | JSON membawa CRITICAL dan CWE. |
+| Hadolint 2.17.0 | JSON, SARIF | `hadolint-json` (L3); SARIF generik | Laporan dari stdin tidak memuat nama Dockerfile (diberi peringatan). |
+| ModelScan 0.8.8 | JSON | `modelscan-json` (L3) | CWE-502 untuk pemindai operator tidak aman. |
+| ModelAudit 0.3.3 | JSON, SARIF | `modelaudit-json` (L3); SARIF generik | |
+| Nuclei v3.11.1, promptfoo 0.128.0 | ada | belum | Berikutnya. |
 | garak 0.18.0 | belum | belum | garak dan PyRIT tidak dapat dipasang di satu lingkungan (versi `openai` berbeda); garak dijalankan di lingkungan sendiri. |
 | Dependency-Check, CodeQL | belum | belum | Dependency-Check perlu data NVD; CodeQL hanya untuk riset akademik. |
 | Burp, Nessus, OpenVAS | menunggu berkas pengguna | belum | |
+
+**Snippet konfigurasi disamarkan.** Checkov menaruh seluruh manifest Kubernetes, termasuk nilai env `ADMIN_API_KEY`,
+di snippet setiap hasil. Untuk semua temuan `configuration` (SARIF, KICS, Hadolint), nilai kunci sensitif (password,
+secret, token, api_key, private_key, access_key, credential) dan pasangan env Kubernetes `name`/`value` disamarkan
+sebelum disimpan; rujukan seperti `var.x`, `${...}`, `{{ ... }}` tidak diubah.
+
+**Kontrak dan basis data.** Kontrak IPC 1.3 (aditif) menambah format baru dan kategori alat `ai_ml`. Migrasi
+`0005_import_formats_0_2` memperluas CHECK `assessment_sources.detected_format`. Satu katalog format di .NET
+(`CyberNalar.Domain.Imports.ImportFormats`) dipakai validasi impor, label, dan layar Import; tes memastikan katalog,
+skema kontrak, CHECK basis data, dan registri engine sama.
 
 **Kebijakan severity untuk alat tanpa severity** (Gitleaks, pip-audit): field severity asli dibiarkan kosong dan hasil
 diberi `medium`, setara level bawaan SARIF (`warning`). Prioritas akhir tetap dari analis dan TOPSIS; severity dari alat
