@@ -1,0 +1,19 @@
+{
+  "files": {
+    "gitleaks.json": {
+      "command": "gitleaks dir . --redact --report-format json",
+      "generated_at": "2026-12-23T19:33:11Z",
+      "sha256": "963fca3710b4dd38916249d21f6b5fbc9867fd6d1051ba64182f1f853944d239",
+      "source": "tests/sample-apps/vulnlab-portal",
+      "tool_version": "v8.30.1 (go install)"
+    },
+    "gitleaks.sarif": {
+      "command": "gitleaks dir . --redact --report-format sarif",
+      "generated_at": "2026-12-23T19:33:11Z",
+      "sha256": "5a5b47e25be15c208a6eb048004c887a1d356a3ce54504fe5360a55a2ea964c2",
+      "source": "tests/sample-apps/vulnlab-portal",
+      "tool_version": "v8.30.1 (go install)"
+    }
+  },
+  "tool": "gitleaks"
+}

@@ -1,0 +1,12 @@
+{
+  "files": {
+    "modelscan.json": {
+      "command": "modelscan -p <models dari ml/make_models.py> -r json",
+      "generated_at": "2026-12-23T19:35:01Z",
+      "sha256": "a4af5084fff402140fab82196d717ac08b8756b1755034133da4b342b45ad183",
+      "source": "tests/sample-apps/vulnlab-portal",
+      "tool_version": "0.8.8"
+    }
+  },
+  "tool": "modelscan"
+}

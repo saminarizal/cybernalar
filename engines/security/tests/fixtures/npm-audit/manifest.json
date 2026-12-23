@@ -1,0 +1,12 @@
+{
+  "files": {
+    "npm-audit.json": {
+      "command": "npm audit --json --package-lock-only",
+      "generated_at": "2026-12-23T19:34:20Z",
+      "sha256": "c17fac48bf6b687464563bd163ba0aa40f0548cea25ba842130dbb139fc8144d",
+      "source": "tests/sample-apps/vulnlab-portal",
+      "tool_version": "npm 11.21.3"
+    }
+  },
+  "tool": "npm-audit"
+}

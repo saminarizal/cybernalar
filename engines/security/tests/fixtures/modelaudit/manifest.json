@@ -1,0 +1,19 @@
+{
+  "files": {
+    "modelaudit.json": {
+      "command": "modelaudit scan <models> --format json",
+      "generated_at": "2026-12-23T19:35:03Z",
+      "sha256": "58987a2cf7dc7835beeb886ecb25f5a3cc7a1533a999c79be3aaa05bbfd95b58",
+      "source": "tests/sample-apps/vulnlab-portal",
+      "tool_version": "0.3.3"
+    },
+    "modelaudit.sarif": {
+      "command": "modelaudit scan <models> --format sarif",
+      "generated_at": "2026-12-23T19:35:04Z",
+      "sha256": "aa4921450b3a58f1f80787c76a10efd2a85e5926bcc263327d4b2c83fc81dd00",
+      "source": "tests/sample-apps/vulnlab-portal",
+      "tool_version": "0.3.3"
+    }
+  },
+  "tool": "modelaudit"
+}

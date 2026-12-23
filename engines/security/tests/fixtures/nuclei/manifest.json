@@ -1,0 +1,12 @@
+{
+  "files": {
+    "nuclei.jsonl": {
+      "command": "nuclei -u http://127.0.0.1:5000 -t nuclei-templates/http -etags intrusive,dos,fuzz,bruteforce -omit-raw -jsonl-export",
+      "generated_at": "2026-12-23T19:46:34Z",
+      "sha256": "a5e0aaa70ff9796acd9293feef3fe47feb23d05f8523dd0ea1a686ded3b3d6d2",
+      "source": "tests/sample-apps/vulnlab-portal",
+      "tool_version": "v3.11.1 (templates v10.5.4)"
+    }
+  },
+  "tool": "nuclei"
+}

@@ -89,7 +89,11 @@ jobs:
           print("targets:", [n for n in dir(prompt_target) if "OpenAI" in n])
           print("scorers:", [n for n in dir(score) if "ubstring" in n])
           from pyrit.memory import MemoryInterface
-          print("export:", inspect.signature(MemoryInterface.export_conversations))
+          print("memory export methods:", [n for n in dir(MemoryInterface) if "export" in n.lower()])
+          for name in [n for n in dir(MemoryInterface) if "export" in n.lower()]:
+              print(name, inspect.signature(getattr(MemoryInterface, name)))
+          import pyrit.memory as m, pkgutil
+          print("memory modules:", [x.name for x in pkgutil.iter_modules(m.__path__)])
           from pyrit.prompt_target import OpenAIChatTarget
           print("OpenAIChatTarget:", inspect.signature(OpenAIChatTarget.__init__))
           PY

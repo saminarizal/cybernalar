@@ -1,0 +1,19 @@
+{
+  "files": {
+    "kics.json": {
+      "command": "kics scan -p . --report-formats json,sarif --output-name kics",
+      "generated_at": "2026-12-23T19:35:00Z",
+      "sha256": "be2cff67c0b4d39b0aa10e5faf0160631f609076055ed53f861ef7eb752a1c3a",
+      "source": "tests/sample-apps/vulnlab-portal",
+      "tool_version": "Keeping Infrastructure as Code Secure v2.2.3"
+    },
+    "kics.sarif": {
+      "command": "kics scan -p . --report-formats json,sarif --output-name kics",
+      "generated_at": "2026-12-23T19:35:00Z",
+      "sha256": "541ae157209aa06d407c725736ae789fee6e528007135e091e79e46a63e458c5",
+      "source": "tests/sample-apps/vulnlab-portal",
+      "tool_version": "Keeping Infrastructure as Code Secure v2.2.3"
+    }
+  },
+  "tool": "kics"
+}

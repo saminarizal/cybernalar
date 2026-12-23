@@ -14,11 +14,15 @@ import hashlib
 import json
 import re
 import threading
+import xml.etree.ElementTree as StdET  # hanya tipe Element; parsing selalu lewat defusedxml
 from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import PurePosixPath
 from typing import Any, Literal, Protocol
+
+from defusedxml import DefusedXmlException, DTDForbidden
+from defusedxml import ElementTree as SafeET
 
 Severity = Literal["critical", "high", "medium", "low", "info", "none"]
 Confidence = Literal["high", "medium", "low"]
@@ -57,6 +61,10 @@ class Limits:
     max_bytes: int = 200 * 1024 * 1024
     max_results: int = 500_000
     max_json_depth: int = 64
+    # JSON Lines (Nuclei, garak): batas per baris agar satu baris raksasa tidak menghabiskan memori.
+    max_line_bytes: int = 16 * 1024 * 1024
+    # XML (Burp, Nessus, OpenVAS): batas jumlah elemen; entitas dan referensi eksternal selalu ditolak.
+    max_xml_elements: int = 5_000_000
 
 
 class CancelToken:
@@ -245,35 +253,15 @@ def _pairs_no_duplicates(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
 
 def load_json(data: bytes, limits: Limits) -> Any:
     """Mem-parsing JSON tidak tepercaya dengan batas ukuran dan kedalaman."""
-    if len(data) > limits.max_bytes:
-        raise ImportFailure(
-            ImportErrorCode.TOO_LARGE, f"File size exceeds the limit of {limits.max_bytes} bytes."
-        )
-    text_bytes = data[3:] if data.startswith(b"\xef\xbb\xbf") else data
-    try:
-        text = text_bytes.decode("utf-8")
-    except UnicodeDecodeError as exc:
-        raise ImportFailure(ImportErrorCode.UNSUPPORTED_FORMAT, "The file is not UTF-8 text.") from exc
+    text = _decode(data, limits)
     if not text.lstrip().startswith(("{", "[")):
-        raise ImportFailure(
-            ImportErrorCode.UNSUPPORTED_FORMAT,
-            "The file is not JSON. Supported formats: SARIF 2.1.0 and native tool JSON.",
-        )
+        raise ImportFailure(ImportErrorCode.UNSUPPORTED_FORMAT, "The file is not JSON.")
     try:
-        document = json.loads(text, object_pairs_hook=_pairs_no_duplicates, parse_constant=_reject_constant)
-    except RecursionError as exc:
-        raise ImportFailure(ImportErrorCode.SCHEMA_INVALID, "The JSON structure is too deep.") from exc
+        return _parse_json_text(text, limits)
     except json.JSONDecodeError as exc:
         raise ImportFailure(
             ImportErrorCode.SCHEMA_INVALID, f"Invalid JSON at line {exc.lineno}, column {exc.colno}."
         ) from exc
-    depth = json_depth(document)
-    if depth > limits.max_json_depth:
-        raise ImportFailure(
-            ImportErrorCode.SCHEMA_INVALID,
-            f"JSON depth {depth} exceeds the limit {limits.max_json_depth}.",
-        )
-    return document
 
 
 def json_depth(value: Any) -> int:
@@ -289,6 +277,144 @@ def json_depth(value: Any) -> int:
             best = max(best, depth)
             stack.extend((v, depth + 1) for v in node)
     return best
+
+
+@dataclass(frozen=True, slots=True)
+class JsonLine:
+    line: int  # nomor baris berbasis 1 di berkas asli
+    value: dict[str, Any]
+
+
+@dataclass(frozen=True, slots=True)
+class JsonLines:
+    """Dokumen JSON Lines: satu objek JSON per baris (Nuclei `-jsonl-export`, garak report/hitlog)."""
+
+    lines: tuple[JsonLine, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class XmlDocument:
+    """Dokumen XML yang sudah diparse tanpa entitas, DTD eksternal, atau referensi eksternal."""
+
+    root: StdET.Element
+
+
+def _decode(data: bytes, limits: Limits) -> str:
+    if len(data) > limits.max_bytes:
+        raise ImportFailure(
+            ImportErrorCode.TOO_LARGE, f"File size exceeds the limit of {limits.max_bytes} bytes."
+        )
+    text_bytes = data[3:] if data.startswith(b"\xef\xbb\xbf") else data
+    try:
+        return text_bytes.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise ImportFailure(ImportErrorCode.UNSUPPORTED_FORMAT, "The file is not UTF-8 text.") from exc
+
+
+def _parse_json_text(text: str, limits: Limits, line: int | None = None) -> Any:
+    where = f" on line {line}" if line is not None else ""
+    try:
+        document = json.loads(text, object_pairs_hook=_pairs_no_duplicates, parse_constant=_reject_constant)
+    except RecursionError as exc:
+        detail = f"The JSON structure{where} is too deep."
+        raise ImportFailure(ImportErrorCode.SCHEMA_INVALID, detail) from exc
+    depth = json_depth(document)
+    if depth > limits.max_json_depth:
+        raise ImportFailure(
+            ImportErrorCode.SCHEMA_INVALID,
+            f"JSON depth {depth}{where} exceeds the limit {limits.max_json_depth}.",
+        )
+    return document
+
+
+def load_json_lines(text: str, limits: Limits) -> JsonLines:
+    """JSON Lines dibaca baris demi baris; setiap baris yang tidak kosong harus berupa objek JSON."""
+    out: list[JsonLine] = []
+    for number, raw in enumerate(text.splitlines(), start=1):
+        if not raw.strip():
+            continue
+        if len(raw.encode("utf-8")) > limits.max_line_bytes:
+            raise ImportFailure(
+                ImportErrorCode.TOO_LARGE,
+                f"Line {number} exceeds the per-line limit of {limits.max_line_bytes} bytes.",
+            )
+        try:
+            value = _parse_json_text(raw, limits, number)
+        except json.JSONDecodeError as exc:
+            raise ImportFailure(
+                ImportErrorCode.SCHEMA_INVALID, f"Invalid JSON on line {number}, column {exc.colno}."
+            ) from exc
+        if not isinstance(value, dict):
+            raise ImportFailure(ImportErrorCode.SCHEMA_INVALID, f"Line {number} is not a JSON object.")
+        out.append(JsonLine(number, value))
+        if len(out) > limits.max_results:
+            raise ImportFailure(
+                ImportErrorCode.TOO_LARGE,
+                f"The file contains more than {limits.max_results} results (import limit).",
+            )
+    return JsonLines(tuple(out))
+
+
+def load_xml(text: str, limits: Limits) -> XmlDocument:
+    """XML tidak tepercaya: deklarasi entitas dan referensi eksternal ditolak (XXE, billion laughs).
+
+    DTD internal yang hanya berisi deklarasi elemen (ekspor Burp) tetap diterima.
+    """
+    parser = SafeET.DefusedXMLParser(forbid_dtd=False, forbid_entities=True, forbid_external=True)
+
+    def doctype(name: str, sysid: str | None, pubid: str | None, has_internal_subset: bool) -> None:
+        # DTD eksternal (SYSTEM/PUBLIC) tidak pernah diambil oleh expat, tetapi tetap ditolak:
+        # format yang didukung tidak memakainya.
+        if sysid or pubid:
+            raise DTDForbidden(name, sysid, pubid)
+
+    parser.parser.StartDoctypeDeclHandler = doctype
+    try:
+        parser.feed(text)
+        root = parser.close()
+    except DefusedXmlException as exc:
+        raise ImportFailure(
+            ImportErrorCode.SCHEMA_INVALID,
+            "The XML file declares entities or external references, which are not allowed.",
+        ) from exc
+    except StdET.ParseError as exc:
+        line, column = getattr(exc, "position", (0, 0))
+        raise ImportFailure(
+            ImportErrorCode.SCHEMA_INVALID, f"Invalid XML at line {line}, column {column}."
+        ) from exc
+    count = 0
+    for _ in root.iter():
+        count += 1
+        if count > limits.max_xml_elements:
+            raise ImportFailure(
+                ImportErrorCode.TOO_LARGE,
+                f"The XML file contains more than {limits.max_xml_elements} elements (import limit).",
+            )
+    return XmlDocument(root)
+
+
+def load_document(data: bytes, limits: Limits) -> Any:
+    """Memuat laporan tidak tepercaya sebagai JSON, JSON Lines, atau XML menurut isinya."""
+    text = _decode(data, limits)
+    head = text.lstrip()
+    if not head:
+        raise ImportFailure(ImportErrorCode.UNSUPPORTED_FORMAT, "The file is empty.")
+    if head.startswith("<"):
+        return load_xml(text, limits)
+    if not head.startswith(("{", "[")):
+        raise ImportFailure(
+            ImportErrorCode.UNSUPPORTED_FORMAT,
+            "The file is not JSON, JSON Lines, or XML.",
+        )
+    try:
+        return _parse_json_text(text, limits)
+    except json.JSONDecodeError as exc:
+        # "Extra data" setelah objek pertama: kemungkinan JSON Lines.
+        if head.startswith("{") and exc.msg == "Extra data":
+            return load_json_lines(text, limits)
+        raise ImportFailure(
+            ImportErrorCode.SCHEMA_INVALID, f"Invalid JSON at line {exc.lineno}, column {exc.colno}."
+        ) from exc
 
 
 # ---------------------------------------------------------------- utilitas

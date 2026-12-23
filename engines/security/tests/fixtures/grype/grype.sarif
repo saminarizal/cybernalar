@@ -1,0 +1,1951 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "grype",
+          "version": "0.0.0-dev",
+          "informationUri": "https://github.com/anchore/grype",
+          "rules": [
+            {
+              "id": "GHSA-jpcq-cgw6-v4j6-jquery",
+              "name": "JavascriptMatcherExactDirectMatch",
+              "shortDescription": {
+                "text": "GHSA-jpcq-cgw6-v4j6 medium vulnerability for jquery package"
+              },
+              "fullDescription": {
+                "text": "Potential XSS vulnerability in jQuery"
+              },
+              "helpUri": "https://github.com/advisories/GHSA-jpcq-cgw6-v4j6",
+              "help": {
+                "text": "Vulnerability GHSA-jpcq-cgw6-v4j6\nSeverity: medium\nPackage: jquery\nVersion: 3.4.1\nFix Version: 3.5.0\nType: npm\nLocation: /static/package-lock.json\nData Namespace: github:language:javascript\nLink: [GHSA-jpcq-cgw6-v4j6](https://github.com/advisories/GHSA-jpcq-cgw6-v4j6)",
+                "markdown": "**Vulnerability GHSA-jpcq-cgw6-v4j6**\n| Severity | Package | Version | Fix Version | Type | Location | Data Namespace | Link |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| medium  | jquery  | 3.4.1  | 3.5.0  | npm  | /static/package-lock.json  | github:language:javascript  | [GHSA-jpcq-cgw6-v4j6](https://github.com/advisories/GHSA-jpcq-cgw6-v4j6)  |\n"
+              },
+              "properties": {
+                "purls": [
+                  "pkg:npm/jquery@3.4.1"
+                ],
+                "security-severity": "6.9"
+              }
+            },
+            {
+              "id": "GHSA-gxr4-xjj5-5px2-jquery",
+              "name": "JavascriptMatcherExactDirectMatch",
+              "shortDescription": {
+                "text": "GHSA-gxr4-xjj5-5px2 medium vulnerability for jquery package"
+              },
+              "fullDescription": {
+                "text": "Potential XSS vulnerability in jQuery"
+              },
+              "helpUri": "https://github.com/advisories/GHSA-gxr4-xjj5-5px2",
+              "help": {
+                "text": "Vulnerability GHSA-gxr4-xjj5-5px2\nSeverity: medium\nPackage: jquery\nVersion: 3.4.1\nFix Version: 3.5.0\nType: npm\nLocation: /static/package-lock.json\nData Namespace: github:language:javascript\nLink: [GHSA-gxr4-xjj5-5px2](https://github.com/advisories/GHSA-gxr4-xjj5-5px2)",
+                "markdown": "**Vulnerability GHSA-gxr4-xjj5-5px2**\n| Severity | Package | Version | Fix Version | Type | Location | Data Namespace | Link |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| medium  | jquery  | 3.4.1  | 3.5.0  | npm  | /static/package-lock.json  | github:language:javascript  | [GHSA-gxr4-xjj5-5px2](https://github.com/advisories/GHSA-gxr4-xjj5-5px2)  |\n"
+              },
+              "properties": {
+                "purls": [
+                  "pkg:npm/jquery@3.4.1"
+                ],
+                "security-severity": "6.9"
+              }
+            },
+            {
+              "id": "GHSA-35jh-r3h4-6jhm-lodash",
+              "name": "JavascriptMatcherExactDirectMatch",
+              "shortDescription": {
+                "text": "GHSA-35jh-r3h4-6jhm high vulnerability for lodash package"
+              },
+              "fullDescription": {
+                "text": "Command Injection in lodash"
+              },
+              "helpUri": "https://github.com/advisories/GHSA-35jh-r3h4-6jhm",
+              "help": {
+                "text": "Vulnerability GHSA-35jh-r3h4-6jhm\nSeverity: high\nPackage: lodash\nVersion: 4.17.15\nFix Version: 4.17.21\nType: npm\nLocation: /static/package-lock.json\nData Namespace: github:language:javascript\nLink: [GHSA-35jh-r3h4-6jhm](https://github.com/advisories/GHSA-35jh-r3h4-6jhm)",
+                "markdown": "**Vulnerability GHSA-35jh-r3h4-6jhm**\n| Severity | Package | Version | Fix Version | Type | Location | Data Namespace | Link |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| high  | lodash  | 4.17.15  | 4.17.21  | npm  | /static/package-lock.json  | github:language:javascript  | [GHSA-35jh-r3h4-6jhm](https://github.com/advisories/GHSA-35jh-r3h4-6jhm)  |\n"
+              },
+              "properties": {
+                "purls": [
+                  "pkg:npm/lodash@4.17.15"
+                ],
+                "security-severity": "7.2"
+              }
+            },
+            {
+              "id": "GHSA-xvch-5gv4-984h-minimist",
+              "name": "JavascriptMatcherExactDirectMatch",
+              "shortDescription": {
+                "text": "GHSA-xvch-5gv4-984h critical vulnerability for minimist package"
+              },
+              "fullDescription": {
+                "text": "Prototype Pollution in minimist"
+              },
+              "helpUri": "https://github.com/advisories/GHSA-xvch-5gv4-984h",
+              "help": {
+                "text": "Vulnerability GHSA-xvch-5gv4-984h\nSeverity: critical\nPackage: minimist\nVersion: 1.2.5\nFix Version: 1.2.6\nType: npm\nLocation: /static/package-lock.json\nData Namespace: github:language:javascript\nLink: [GHSA-xvch-5gv4-984h](https://github.com/advisories/GHSA-xvch-5gv4-984h)",
+                "markdown": "**Vulnerability GHSA-xvch-5gv4-984h**\n| Severity | Package | Version | Fix Version | Type | Location | Data Namespace | Link |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| critical  | minimist  | 1.2.5  | 1.2.6  | npm  | /static/package-lock.json  | github:language:javascript  | [GHSA-xvch-5gv4-984h](https://github.com/advisories/GHSA-xvch-5gv4-984h)  |\n"
+              },
+              "properties": {
+                "purls": [
+                  "pkg:npm/minimist@1.2.5"
+                ],
+                "security-severity": "9.8"
+              }
+            },
+            {
+              "id": "GHSA-p6mc-m468-83gw-lodash",
+              "name": "JavascriptMatcherExactDirectMatch",
+              "shortDescription": {
+                "text": "GHSA-p6mc-m468-83gw high vulnerability for lodash package"
+              },
+              "fullDescription": {
+                "text": "Prototype Pollution in lodash"
+              },
+              "helpUri": "https://github.com/advisories/GHSA-p6mc-m468-83gw",
+              "help": {
+                "text": "Vulnerability GHSA-p6mc-m468-83gw\nSeverity: high\nPackage: lodash\nVersion: 4.17.15\nFix Version: 4.17.19\nType: npm\nLocation: /static/package-lock.json\nData Namespace: github:language:javascript\nLink: [GHSA-p6mc-m468-83gw](https://github.com/advisories/GHSA-p6mc-m468-83gw)",
+                "markdown": "**Vulnerability GHSA-p6mc-m468-83gw**\n| Severity | Package | Version | Fix Version | Type | Location | Data Namespace | Link |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| high  | lodash  | 4.17.15  | 4.17.19  | npm  | /static/package-lock.json  | github:language:javascript  | [GHSA-p6mc-m468-83gw](https://github.com/advisories/GHSA-p6mc-m468-83gw)  |\n"
+              },
+              "properties": {
+                "purls": [
+                  "pkg:npm/lodash@4.17.15"
+                ],
+                "security-severity": "7.4"
+              }
+            },
+            {
+              "id": "GHSA-29mw-wpgm-hmr9-lodash",
+              "name": "JavascriptMatcherExactDirectMatch",
+              "shortDescription": {
+                "text": "GHSA-29mw-wpgm-hmr9 medium vulnerability for lodash package"
+              },
+              "fullDescription": {
+                "text": "Regular Expression Denial of Service (ReDoS) in lodash"
+              },
+              "helpUri": "https://github.com/advisories/GHSA-29mw-wpgm-hmr9",
+              "help": {
+                "text": "Vulnerability GHSA-29mw-wpgm-hmr9\nSeverity: medium\nPackage: lodash\nVersion: 4.17.15\nFix Version: 4.17.21\nType: npm\nLocation: /static/package-lock.json\nData Namespace: github:language:javascript\nLink: [GHSA-29mw-wpgm-hmr9](https://github.com/advisories/GHSA-29mw-wpgm-hmr9)",
+                "markdown": "**Vulnerability GHSA-29mw-wpgm-hmr9**\n| Severity | Package | Version | Fix Version | Type | Location | Data Namespace | Link |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| medium  | lodash  | 4.17.15  | 4.17.21  | npm  | /static/package-lock.json  | github:language:javascript  | [GHSA-29mw-wpgm-hmr9](https://github.com/advisories/GHSA-29mw-wpgm-hmr9)  |\n"
+              },
+              "properties": {
+                "purls": [
+                  "pkg:npm/lodash@4.17.15"
+                ],
+                "security-severity": "5.3"
+              }
+            },
+            {
+              "id": "GHSA-2g68-c3qc-8985-werkzeug",
+              "name": "PythonMatcherExactDirectMatch",
+              "shortDescription": {
+                "text": "GHSA-2g68-c3qc-8985 high vulnerability for werkzeug package"
+              },
+              "fullDescription": {
+                "text": "Werkzeug debugger vulnerable to remote execution when interacting with attacker controlled domain"
+              },
+              "helpUri": "https://github.com/advisories/GHSA-2g68-c3qc-8985",
+              "help": {
+                "text": "Vulnerability GHSA-2g68-c3qc-8985\nSeverity: high\nPackage: werkzeug\nVersion: 2.2.2\nFix Version: 3.0.3\nType: python\nLocation: /requirements.txt\nData Namespace: github:language:python\nLink: [GHSA-2g68-c3qc-8985](https://github.com/advisories/GHSA-2g68-c3qc-8985)",
+                "markdown": "**Vulnerability GHSA-2g68-c3qc-8985**\n| Severity | Package | Version | Fix Version | Type | Location | Data Namespace | Link |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| high  | werkzeug  | 2.2.2  | 3.0.3  | python  | /requirements.txt  | github:language:python  | [GHSA-2g68-c3qc-8985](https://github.com/advisories/GHSA-2g68-c3qc-8985)  |\n"
+              },
+              "properties": {
+                "purls": [
+                  "pkg:pypi/werkzeug@2.2.2"
+                ],
+                "security-severity": "7.5"
+              }
+            },
+            {
+              "id": "GHSA-38jv-5279-wg99-urllib3",
+              "name": "PythonMatcherExactDirectMatch",
+              "shortDescription": {
+                "text": "GHSA-38jv-5279-wg99 high vulnerability for urllib3 package"
+              },
+              "fullDescription": {
+                "text": "Decompression-bomb safeguards bypassed when following HTTP redirects (streaming API)"
+              },
+              "helpUri": "https://github.com/advisories/GHSA-38jv-5279-wg99",
+              "help": {
+                "text": "Vulnerability GHSA-38jv-5279-wg99\nSeverity: high\nPackage: urllib3\nVersion: 1.26.17\nFix Version: 2.6.3\nType: python\nLocation: /requirements.txt\nData Namespace: github:language:python\nLink: [GHSA-38jv-5279-wg99](https://github.com/advisories/GHSA-38jv-5279-wg99)",
+                "markdown": "**Vulnerability GHSA-38jv-5279-wg99**\n| Severity | Package | Version | Fix Version | Type | Location | Data Namespace | Link |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| high  | urllib3  | 1.26.17  | 2.6.3  | python  | /requirements.txt  | github:language:python  | [GHSA-38jv-5279-wg99](https://github.com/advisories/GHSA-38jv-5279-wg99)  |\n"
+              },
+              "properties": {
+                "purls": [
+                  "pkg:pypi/urllib3@1.26.17"
+                ],
+                "security-severity": "8.9"
+              }
+            },
+            {
+              "id": "GHSA-r5fr-rjxr-66jc-lodash",
+              "name": "JavascriptMatcherExactDirectMatch",
+              "shortDescription": {
+                "text": "GHSA-r5fr-rjxr-66jc high vulnerability for lodash package"
+              },
+              "fullDescription": {
+                "text": "lodash vulnerable to Code Injection via `_.template` imports key names"
+              },
+              "helpUri": "https://github.com/advisories/GHSA-r5fr-rjxr-66jc",
+              "help": {
+                "text": "Vulnerability GHSA-r5fr-rjxr-66jc\nSeverity: high\nPackage: lodash\nVersion: 4.17.15\nFix Version: 4.18.0\nType: npm\nLocation: /static/package-lock.json\nData Namespace: github:language:javascript\nLink: [GHSA-r5fr-rjxr-66jc](https://github.com/advisories/GHSA-r5fr-rjxr-66jc)",
+                "markdown": "**Vulnerability GHSA-r5fr-rjxr-66jc**\n| Severity | Package | Version | Fix Version | Type | Location | Data Namespace | Link |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| high  | lodash  | 4.17.15  | 4.18.0  | npm  | /static/package-lock.json  | github:language:javascript  | [GHSA-r5fr-rjxr-66jc](https://github.com/advisories/GHSA-r5fr-rjxr-66jc)  |\n"
+              },
+              "properties": {
+                "purls": [
+                  "pkg:npm/lodash@4.17.15"
+                ],
+                "security-severity": "8.1"
+              }
+            },
+            {
+              "id": "GHSA-xxjr-mmjv-4gpg-lodash",
+              "name": "JavascriptMatcherExactDirectMatch",
+              "shortDescription": {
+                "text": "GHSA-xxjr-mmjv-4gpg medium vulnerability for lodash package"
+              },
+              "fullDescription": {
+                "text": "Lodash has Prototype Pollution Vulnerability in `_.unset`, `_.omit`, and `_.pullAt` functions"
+              },
+              "helpUri": "https://github.com/advisories/GHSA-xxjr-mmjv-4gpg",
+              "help": {
+                "text": "Vulnerability GHSA-xxjr-mmjv-4gpg\nSeverity: medium\nPackage: lodash\nVersion: 4.17.15\nFix Version: 4.17.23\nType: npm\nLocation: /static/package-lock.json\nData Namespace: github:language:javascript\nLink: [GHSA-xxjr-mmjv-4gpg](https://github.com/advisories/GHSA-xxjr-mmjv-4gpg)",
+                "markdown": "**Vulnerability GHSA-xxjr-mmjv-4gpg**\n| Severity | Package | Version | Fix Version | Type | Location | Data Namespace | Link |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| medium  | lodash  | 4.17.15  | 4.17.23  | npm  | /static/package-lock.json  | github:language:javascript  | [GHSA-xxjr-mmjv-4gpg](https://github.com/advisories/GHSA-xxjr-mmjv-4gpg)  |\n"
+              },
+              "properties": {
+                "purls": [
+                  "pkg:npm/lodash@4.17.15"
+                ],
+                "security-severity": "6.9"
+              }
+            },
+            {
+              "id": "GHSA-xg9f-g7g7-2323-werkzeug",
+              "name": "PythonMatcherExactDirectMatch",
+              "shortDescription": {
+                "text": "GHSA-xg9f-g7g7-2323 high vulnerability for werkzeug package"
+              },
+              "fullDescription": {
+                "text": "High resource usage when parsing multipart form data with many fields"
+              },
+              "helpUri": "https://github.com/advisories/GHSA-xg9f-g7g7-2323",
+              "help": {
+                "text": "Vulnerability GHSA-xg9f-g7g7-2323\nSeverity: high\nPackage: werkzeug\nVersion: 2.2.2\nFix Version: 2.2.3\nType: python\nLocation: /requirements.txt\nData Namespace: github:language:python\nLink: [GHSA-xg9f-g7g7-2323](https://github.com/advisories/GHSA-xg9f-g7g7-2323)",
+                "markdown": "**Vulnerability GHSA-xg9f-g7g7-2323**\n| Severity | Package | Version | Fix Version | Type | Location | Data Namespace | Link |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| high  | werkzeug  | 2.2.2  | 2.2.3  | python  | /requirements.txt  | github:language:python  | [GHSA-xg9f-g7g7-2323](https://github.com/advisories/GHSA-xg9f-g7g7-2323)  |\n"
+              },
+              "properties": {
+                "purls": [
+                  "pkg:pypi/werkzeug@2.2.2"
+                ],
+                "security-severity": "7.5"
+              }
+            },
+            {
+              "id": "GHSA-m2qf-hxjv-5gpq-flask",
+              "name": "PythonMatcherExactDirectMatch",
+              "shortDescription": {
+                "text": "GHSA-m2qf-hxjv-5gpq high vulnerability for flask package"
+              },
+              "fullDescription": {
+                "text": "Flask vulnerable to possible disclosure of permanent session cookie due to missing Vary: Cookie header"
+              },
+              "helpUri": "https://github.com/advisories/GHSA-m2qf-hxjv-5gpq",
+              "help": {
+                "text": "Vulnerability GHSA-m2qf-hxjv-5gpq\nSeverity: high\nPackage: flask\nVersion: 2.2.2\nFix Version: 2.2.5\nType: python\nLocation: /requirements.txt\nData Namespace: github:language:python\nLink: [GHSA-m2qf-hxjv-5gpq](https://github.com/advisories/GHSA-m2qf-hxjv-5gpq)",
+                "markdown": "**Vulnerability GHSA-m2qf-hxjv-5gpq**\n| Severity | Package | Version | Fix Version | Type | Location | Data Namespace | Link |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| high  | flask  | 2.2.2  | 2.2.5  | python  | /requirements.txt  | github:language:python  | [GHSA-m2qf-hxjv-5gpq](https://github.com/advisories/GHSA-m2qf-hxjv-5gpq)  |\n"
+              },
+              "properties": {
+                "purls": [
+                  "pkg:pypi/flask@2.2.2"
+                ],
+                "security-severity": "8.7"
+              }
+            },
+            {
+              "id": "GHSA-jjg7-2v4v-x38h-idna",
+              "name": "PythonMatcherExactDirectMatch",
+              "shortDescription": {
+                "text": "GHSA-jjg7-2v4v-x38h medium vulnerability for idna package"
+              },
+              "fullDescription": {
+                "text": "Internationalized Domain Names in Applications (IDNA) vulnerable to denial of service from specially crafted inputs to idna.encode"
+              },
+              "helpUri": "https://github.com/advisories/GHSA-jjg7-2v4v-x38h",
+              "help": {
+                "text": "Vulnerability GHSA-jjg7-2v4v-x38h\nSeverity: medium\nPackage: idna\nVersion: 3.4\nFix Version: 3.7\nType: python\nLocation: /requirements.txt\nData Namespace: github:language:python\nLink: [GHSA-jjg7-2v4v-x38h](https://github.com/advisories/GHSA-jjg7-2v4v-x38h)",
+                "markdown": "**Vulnerability GHSA-jjg7-2v4v-x38h**\n| Severity | Package | Version | Fix Version | Type | Location | Data Namespace | Link |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| medium  | idna  | 3.4  | 3.7  | python  | /requirements.txt  | github:language:python  | [GHSA-jjg7-2v4v-x38h](https://github.com/advisories/GHSA-jjg7-2v4v-x38h)  |\n"
+              },
+              "properties": {
+                "purls": [
+                  "pkg:pypi/idna@3.4"
+                ],
+                "security-severity": "6.9"
+              }
+            },
+            {
+              "id": "GHSA-hrfv-mqp8-q5rw-werkzeug",
+              "name": "PythonMatcherExactDirectMatch",
+              "shortDescription": {
+                "text": "GHSA-hrfv-mqp8-q5rw medium vulnerability for werkzeug package"
+              },
+              "fullDescription": {
+                "text": "Werkzeug DoS: High resource usage when parsing multipart/form-data containing a large part with CR/LF character at the beginning"
+              },
+              "helpUri": "https://github.com/advisories/GHSA-hrfv-mqp8-q5rw",
+              "help": {
+                "text": "Vulnerability GHSA-hrfv-mqp8-q5rw\nSeverity: medium\nPackage: werkzeug\nVersion: 2.2.2\nFix Version: 2.3.8\nType: python\nLocation: /requirements.txt\nData Namespace: github:language:python\nLink: [GHSA-hrfv-mqp8-q5rw](https://github.com/advisories/GHSA-hrfv-mqp8-q5rw)",
+                "markdown": "**Vulnerability GHSA-hrfv-mqp8-q5rw**\n| Severity | Package | Version | Fix Version | Type | Location | Data Namespace | Link |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| medium  | werkzeug  | 2.2.2  | 2.3.8  | python  | /requirements.txt  | github:language:python  | [GHSA-hrfv-mqp8-q5rw](https://github.com/advisories/GHSA-hrfv-mqp8-q5rw)  |\n"
+              },
+              "properties": {
+                "purls": [
+                  "pkg:pypi/werkzeug@2.2.2"
+                ],
+                "security-severity": "5.7"
+              }
+            },
+            {
+              "id": "GHSA-q34m-jh98-gwm2-werkzeug",
+              "name": "PythonMatcherExactDirectMatch",
+              "shortDescription": {
+                "text": "GHSA-q34m-jh98-gwm2 medium vulnerability for werkzeug package"
+              },
+              "fullDescription": {
+                "text": "Werkzeug possible resource exhaustion when parsing file data in forms"
+              },
+              "helpUri": "https://github.com/advisories/GHSA-q34m-jh98-gwm2",
+              "help": {
+                "text": "Vulnerability GHSA-q34m-jh98-gwm2\nSeverity: medium\nPackage: werkzeug\nVersion: 2.2.2\nFix Version: 3.0.6\nType: python\nLocation: /requirements.txt\nData Namespace: github:language:python\nLink: [GHSA-q34m-jh98-gwm2](https://github.com/advisories/GHSA-q34m-jh98-gwm2)",
+                "markdown": "**Vulnerability GHSA-q34m-jh98-gwm2**\n| Severity | Package | Version | Fix Version | Type | Location | Data Namespace | Link |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| medium  | werkzeug  | 2.2.2  | 3.0.6  | python  | /requirements.txt  | github:language:python  | [GHSA-q34m-jh98-gwm2](https://github.com/advisories/GHSA-q34m-jh98-gwm2)  |\n"
+              },
+              "properties": {
+                "purls": [
+                  "pkg:pypi/werkzeug@2.2.2"
+                ],
+                "security-severity": "7.5"
+              }
+            },
+            {
+              "id": "GHSA-2xpw-w6gg-jr37-urllib3",
+              "name": "PythonMatcherExactDirectMatch",
+              "shortDescription": {
+                "text": "GHSA-2xpw-w6gg-jr37 high vulnerability for urllib3 package"
+              },
+              "fullDescription": {
+                "text": "urllib3 streaming API improperly handles highly compressed data"
+              },
+              "helpUri": "https://github.com/advisories/GHSA-2xpw-w6gg-jr37",
+              "help": {
+                "text": "Vulnerability GHSA-2xpw-w6gg-jr37\nSeverity: high\nPackage: urllib3\nVersion: 1.26.17\nFix Version: 2.6.0\nType: python\nLocation: /requirements.txt\nData Namespace: github:language:python\nLink: [GHSA-2xpw-w6gg-jr37](https://github.com/advisories/GHSA-2xpw-w6gg-jr37)",
+                "markdown": "**Vulnerability GHSA-2xpw-w6gg-jr37**\n| Severity | Package | Version | Fix Version | Type | Location | Data Namespace | Link |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| high  | urllib3  | 1.26.17  | 2.6.0  | python  | /requirements.txt  | github:language:python  | [GHSA-2xpw-w6gg-jr37](https://github.com/advisories/GHSA-2xpw-w6gg-jr37)  |\n"
+              },
+              "properties": {
+                "purls": [
+                  "pkg:pypi/urllib3@1.26.17"
+                ],
+                "security-severity": "8.9"
+              }
+            },
+            {
+              "id": "GHSA-gm62-xv2j-4w53-urllib3",
+              "name": "PythonMatcherExactDirectMatch",
+              "shortDescription": {
+                "text": "GHSA-gm62-xv2j-4w53 high vulnerability for urllib3 package"
+              },
+              "fullDescription": {
+                "text": "urllib3 allows an unbounded number of links in the decompression chain"
+              },
+              "helpUri": "https://github.com/advisories/GHSA-gm62-xv2j-4w53",
+              "help": {
+                "text": "Vulnerability GHSA-gm62-xv2j-4w53\nSeverity: high\nPackage: urllib3\nVersion: 1.26.17\nFix Version: 2.6.0\nType: python\nLocation: /requirements.txt\nData Namespace: github:language:python\nLink: [GHSA-gm62-xv2j-4w53](https://github.com/advisories/GHSA-gm62-xv2j-4w53)",
+                "markdown": "**Vulnerability GHSA-gm62-xv2j-4w53**\n| Severity | Package | Version | Fix Version | Type | Location | Data Namespace | Link |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| high  | urllib3  | 1.26.17  | 2.6.0  | python  | /requirements.txt  | github:language:python  | [GHSA-gm62-xv2j-4w53](https://github.com/advisories/GHSA-gm62-xv2j-4w53)  |\n"
+              },
+              "properties": {
+                "purls": [
+                  "pkg:pypi/urllib3@1.26.17"
+                ],
+                "security-severity": "8.9"
+              }
+            },
+            {
+              "id": "GHSA-34jh-p97f-mpxf-urllib3",
+              "name": "PythonMatcherExactDirectMatch",
+              "shortDescription": {
+                "text": "GHSA-34jh-p97f-mpxf medium vulnerability for urllib3 package"
+              },
+              "fullDescription": {
+                "text": "urllib3's Proxy-Authorization request header isn't stripped during cross-origin redirects"
+              },
+              "helpUri": "https://github.com/advisories/GHSA-34jh-p97f-mpxf",
+              "help": {
+                "text": "Vulnerability GHSA-34jh-p97f-mpxf\nSeverity: medium\nPackage: urllib3\nVersion: 1.26.17\nFix Version: 1.26.19\nType: python\nLocation: /requirements.txt\nData Namespace: github:language:python\nLink: [GHSA-34jh-p97f-mpxf](https://github.com/advisories/GHSA-34jh-p97f-mpxf)",
+                "markdown": "**Vulnerability GHSA-34jh-p97f-mpxf**\n| Severity | Package | Version | Fix Version | Type | Location | Data Namespace | Link |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| medium  | urllib3  | 1.26.17  | 1.26.19  | python  | /requirements.txt  | github:language:python  | [GHSA-34jh-p97f-mpxf](https://github.com/advisories/GHSA-34jh-p97f-mpxf)  |\n"
+              },
+              "properties": {
+                "purls": [
+                  "pkg:pypi/urllib3@1.26.17"
+                ],
+                "security-severity": "4.4"
+              }
+            },
+            {
+              "id": "GHSA-9hjg-9r4m-mvj7-requests",
+              "name": "PythonMatcherExactDirectMatch",
+              "shortDescription": {
+                "text": "GHSA-9hjg-9r4m-mvj7 medium vulnerability for requests package"
+              },
+              "fullDescription": {
+                "text": "Requests vulnerable to .netrc credentials leak via malicious URLs"
+              },
+              "helpUri": "https://github.com/advisories/GHSA-9hjg-9r4m-mvj7",
+              "help": {
+                "text": "Vulnerability GHSA-9hjg-9r4m-mvj7\nSeverity: medium\nPackage: requests\nVersion: 2.31.0\nFix Version: 2.32.4\nType: python\nLocation: /requirements.txt\nData Namespace: github:language:python\nLink: [GHSA-9hjg-9r4m-mvj7](https://github.com/advisories/GHSA-9hjg-9r4m-mvj7)",
+                "markdown": "**Vulnerability GHSA-9hjg-9r4m-mvj7**\n| Severity | Package | Version | Fix Version | Type | Location | Data Namespace | Link |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| medium  | requests  | 2.31.0  | 2.32.4  | python  | /requirements.txt  | github:language:python  | [GHSA-9hjg-9r4m-mvj7](https://github.com/advisories/GHSA-9hjg-9r4m-mvj7)  |\n"
+              },
+              "properties": {
+                "purls": [
+                  "pkg:pypi/requests@2.31.0"
+                ],
+                "security-severity": "5.3"
+              }
+            },
+            {
+              "id": "GHSA-h75v-3vvj-5mfj-jinja2",
+              "name": "PythonMatcherExactDirectMatch",
+              "shortDescription": {
+                "text": "GHSA-h75v-3vvj-5mfj medium vulnerability for jinja2 package"
+              },
+              "fullDescription": {
+                "text": "Jinja vulnerable to HTML attribute injection when passing user input as keys to xmlattr filter"
+              },
+              "helpUri": "https://github.com/advisories/GHSA-h75v-3vvj-5mfj",
+              "help": {
+                "text": "Vulnerability GHSA-h75v-3vvj-5mfj\nSeverity: medium\nPackage: jinja2\nVersion: 3.1.2\nFix Version: 3.1.4\nType: python\nLocation: /requirements.txt\nData Namespace: github:language:python\nLink: [GHSA-h75v-3vvj-5mfj](https://github.com/advisories/GHSA-h75v-3vvj-5mfj)",
+                "markdown": "**Vulnerability GHSA-h75v-3vvj-5mfj**\n| Severity | Package | Version | Fix Version | Type | Location | Data Namespace | Link |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| medium  | jinja2  | 3.1.2  | 3.1.4  | python  | /requirements.txt  | github:language:python  | [GHSA-h75v-3vvj-5mfj](https://github.com/advisories/GHSA-h75v-3vvj-5mfj)  |\n"
+              },
+              "properties": {
+                "purls": [
+                  "pkg:pypi/jinja2@3.1.2"
+                ],
+                "security-severity": "5.4"
+              }
+            },
+            {
+              "id": "GHSA-h5c8-rqwp-cp95-jinja2",
+              "name": "PythonMatcherExactDirectMatch",
+              "shortDescription": {
+                "text": "GHSA-h5c8-rqwp-cp95 medium vulnerability for jinja2 package"
+              },
+              "fullDescription": {
+                "text": "Jinja vulnerable to HTML attribute injection when passing user input as keys to xmlattr filter"
+              },
+              "helpUri": "https://github.com/advisories/GHSA-h5c8-rqwp-cp95",
+              "help": {
+                "text": "Vulnerability GHSA-h5c8-rqwp-cp95\nSeverity: medium\nPackage: jinja2\nVersion: 3.1.2\nFix Version: 3.1.3\nType: python\nLocation: /requirements.txt\nData Namespace: github:language:python\nLink: [GHSA-h5c8-rqwp-cp95](https://github.com/advisories/GHSA-h5c8-rqwp-cp95)",
+                "markdown": "**Vulnerability GHSA-h5c8-rqwp-cp95**\n| Severity | Package | Version | Fix Version | Type | Location | Data Namespace | Link |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| medium  | jinja2  | 3.1.2  | 3.1.3  | python  | /requirements.txt  | github:language:python  | [GHSA-h5c8-rqwp-cp95](https://github.com/advisories/GHSA-h5c8-rqwp-cp95)  |\n"
+              },
+              "properties": {
+                "purls": [
+                  "pkg:pypi/jinja2@3.1.2"
+                ],
+                "security-severity": "5.4"
+              }
+            },
+            {
+              "id": "GHSA-f9vj-2wh5-fj8j-werkzeug",
+              "name": "PythonMatcherExactDirectMatch",
+              "shortDescription": {
+                "text": "GHSA-f9vj-2wh5-fj8j medium vulnerability for werkzeug package"
+              },
+              "fullDescription": {
+                "text": "Werkzeug safe_join not safe on Windows"
+              },
+              "helpUri": "https://github.com/advisories/GHSA-f9vj-2wh5-fj8j",
+              "help": {
+                "text": "Vulnerability GHSA-f9vj-2wh5-fj8j\nSeverity: medium\nPackage: werkzeug\nVersion: 2.2.2\nFix Version: 3.0.6\nType: python\nLocation: /requirements.txt\nData Namespace: github:language:python\nLink: [GHSA-f9vj-2wh5-fj8j](https://github.com/advisories/GHSA-f9vj-2wh5-fj8j)",
+                "markdown": "**Vulnerability GHSA-f9vj-2wh5-fj8j**\n| Severity | Package | Version | Fix Version | Type | Location | Data Namespace | Link |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| medium  | werkzeug  | 2.2.2  | 3.0.6  | python  | /requirements.txt  | github:language:python  | [GHSA-f9vj-2wh5-fj8j](https://github.com/advisories/GHSA-f9vj-2wh5-fj8j)  |\n"
+              },
+              "properties": {
+                "purls": [
+                  "pkg:pypi/werkzeug@2.2.2"
+                ],
+                "security-severity": "6.3"
+              }
+            },
+            {
+              "id": "GHSA-xqr8-7jwr-rhp7-certifi",
+              "name": "PythonMatcherExactDirectMatch",
+              "shortDescription": {
+                "text": "GHSA-xqr8-7jwr-rhp7 high vulnerability for certifi package"
+              },
+              "fullDescription": {
+                "text": "Removal of e-Tugra root certificate"
+              },
+              "helpUri": "https://github.com/advisories/GHSA-xqr8-7jwr-rhp7",
+              "help": {
+                "text": "Vulnerability GHSA-xqr8-7jwr-rhp7\nSeverity: high\nPackage: certifi\nVersion: 2023.5.7\nFix Version: 2023.7.22\nType: python\nLocation: /requirements.txt\nData Namespace: github:language:python\nLink: [GHSA-xqr8-7jwr-rhp7](https://github.com/advisories/GHSA-xqr8-7jwr-rhp7)",
+                "markdown": "**Vulnerability GHSA-xqr8-7jwr-rhp7**\n| Severity | Package | Version | Fix Version | Type | Location | Data Namespace | Link |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| high  | certifi  | 2023.5.7  | 2023.7.22  | python  | /requirements.txt  | github:language:python  | [GHSA-xqr8-7jwr-rhp7](https://github.com/advisories/GHSA-xqr8-7jwr-rhp7)  |\n"
+              },
+              "properties": {
+                "purls": [
+                  "pkg:pypi/certifi@2023.5.7"
+                ],
+                "security-severity": "7.5"
+              }
+            },
+            {
+              "id": "GHSA-vxq7-64xx-v4gw-urllib3",
+              "name": "PythonMatcherExactDirectMatch",
+              "shortDescription": {
+                "text": "GHSA-vxq7-64xx-v4gw high vulnerability for urllib3 package"
+              },
+              "fullDescription": {
+                "text": "urllib3: HTTPResponse.stream()/read_chunked() buffers an unbounded chunk-size line into memory"
+              },
+              "helpUri": "https://github.com/advisories/GHSA-vxq7-64xx-v4gw",
+              "help": {
+                "text": "Vulnerability GHSA-vxq7-64xx-v4gw\nSeverity: high\nPackage: urllib3\nVersion: 1.26.17\nFix Version: 2.8.0\nType: python\nLocation: /requirements.txt\nData Namespace: github:language:python\nLink: [GHSA-vxq7-64xx-v4gw](https://github.com/advisories/GHSA-vxq7-64xx-v4gw)",
+                "markdown": "**Vulnerability GHSA-vxq7-64xx-v4gw**\n| Severity | Package | Version | Fix Version | Type | Location | Data Namespace | Link |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| high  | urllib3  | 1.26.17  | 2.8.0  | python  | /requirements.txt  | github:language:python  | [GHSA-vxq7-64xx-v4gw](https://github.com/advisories/GHSA-vxq7-64xx-v4gw)  |\n"
+              },
+              "properties": {
+                "purls": [
+                  "pkg:pypi/urllib3@1.26.17"
+                ],
+                "security-severity": "8.9"
+              }
+            },
+            {
+              "id": "GHSA-29vq-49wr-vm6x-werkzeug",
+              "name": "PythonMatcherExactDirectMatch",
+              "shortDescription": {
+                "text": "GHSA-29vq-49wr-vm6x medium vulnerability for werkzeug package"
+              },
+              "fullDescription": {
+                "text": "Werkzeug safe_join() allows Windows special device names"
+              },
+              "helpUri": "https://github.com/advisories/GHSA-29vq-49wr-vm6x",
+              "help": {
+                "text": "Vulnerability GHSA-29vq-49wr-vm6x\nSeverity: medium\nPackage: werkzeug\nVersion: 2.2.2\nFix Version: 3.1.6\nType: python\nLocation: /requirements.txt\nData Namespace: github:language:python\nLink: [GHSA-29vq-49wr-vm6x](https://github.com/advisories/GHSA-29vq-49wr-vm6x)",
+                "markdown": "**Vulnerability GHSA-29vq-49wr-vm6x**\n| Severity | Package | Version | Fix Version | Type | Location | Data Namespace | Link |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| medium  | werkzeug  | 2.2.2  | 3.1.6  | python  | /requirements.txt  | github:language:python  | [GHSA-29vq-49wr-vm6x](https://github.com/advisories/GHSA-29vq-49wr-vm6x)  |\n"
+              },
+              "properties": {
+                "purls": [
+                  "pkg:pypi/werkzeug@2.2.2"
+                ],
+                "security-severity": "6.3"
+              }
+            },
+            {
+              "id": "GHSA-6q48-6c7w-9gw2-certifi",
+              "name": "PythonMatcherExactDirectMatch",
+              "shortDescription": {
+                "text": "GHSA-6q48-6c7w-9gw2 critical vulnerability for certifi package"
+              },
+              "fullDescription": {
+                "text": "certifi bundles emSign root CAs with compromised intermediate CA keys"
+              },
+              "helpUri": "https://github.com/advisories/GHSA-6q48-6c7w-9gw2",
+              "help": {
+                "text": "Vulnerability GHSA-6q48-6c7w-9gw2\nSeverity: critical\nPackage: certifi\nVersion: 2023.5.7\nFix Version: 2026.10.18\nType: python\nLocation: /requirements.txt\nData Namespace: github:language:python\nLink: [GHSA-6q48-6c7w-9gw2](https://github.com/advisories/GHSA-6q48-6c7w-9gw2)",
+                "markdown": "**Vulnerability GHSA-6q48-6c7w-9gw2**\n| Severity | Package | Version | Fix Version | Type | Location | Data Namespace | Link |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| critical  | certifi  | 2023.5.7  | 2026.10.18  | python  | /requirements.txt  | github:language:python  | [GHSA-6q48-6c7w-9gw2](https://github.com/advisories/GHSA-6q48-6c7w-9gw2)  |\n"
+              },
+              "properties": {
+                "purls": [
+                  "pkg:pypi/certifi@2023.5.7"
+                ],
+                "security-severity": "9.1"
+              }
+            },
+            {
+              "id": "GHSA-248v-346w-9cwc-certifi",
+              "name": "PythonMatcherExactDirectMatch",
+              "shortDescription": {
+                "text": "GHSA-248v-346w-9cwc low vulnerability for certifi package"
+              },
+              "fullDescription": {
+                "text": "Certifi removes GLOBALTRUST root certificate"
+              },
+              "helpUri": "https://github.com/advisories/GHSA-248v-346w-9cwc",
+              "help": {
+                "text": "Vulnerability GHSA-248v-346w-9cwc\nSeverity: low\nPackage: certifi\nVersion: 2023.5.7\nFix Version: 2024.7.4\nType: python\nLocation: /requirements.txt\nData Namespace: github:language:python\nLink: [GHSA-248v-346w-9cwc](https://github.com/advisories/GHSA-248v-346w-9cwc)",
+                "markdown": "**Vulnerability GHSA-248v-346w-9cwc**\n| Severity | Package | Version | Fix Version | Type | Location | Data Namespace | Link |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| low  | certifi  | 2023.5.7  | 2024.7.4  | python  | /requirements.txt  | github:language:python  | [GHSA-248v-346w-9cwc](https://github.com/advisories/GHSA-248v-346w-9cwc)  |\n"
+              },
+              "properties": {
+                "purls": [
+                  "pkg:pypi/certifi@2023.5.7"
+                ],
+                "security-severity": "7.5"
+              }
+            },
+            {
+              "id": "GHSA-hgf8-39gv-g3f2-werkzeug",
+              "name": "PythonMatcherExactDirectMatch",
+              "shortDescription": {
+                "text": "GHSA-hgf8-39gv-g3f2 medium vulnerability for werkzeug package"
+              },
+              "fullDescription": {
+                "text": "Werkzeug safe_join() allows Windows special device names"
+              },
+              "helpUri": "https://github.com/advisories/GHSA-hgf8-39gv-g3f2",
+              "help": {
+                "text": "Vulnerability GHSA-hgf8-39gv-g3f2\nSeverity: medium\nPackage: werkzeug\nVersion: 2.2.2\nFix Version: 3.1.4\nType: python\nLocation: /requirements.txt\nData Namespace: github:language:python\nLink: [GHSA-hgf8-39gv-g3f2](https://github.com/advisories/GHSA-hgf8-39gv-g3f2)",
+                "markdown": "**Vulnerability GHSA-hgf8-39gv-g3f2**\n| Severity | Package | Version | Fix Version | Type | Location | Data Namespace | Link |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| medium  | werkzeug  | 2.2.2  | 3.1.4  | python  | /requirements.txt  | github:language:python  | [GHSA-hgf8-39gv-g3f2](https://github.com/advisories/GHSA-hgf8-39gv-g3f2)  |\n"
+              },
+              "properties": {
+                "purls": [
+                  "pkg:pypi/werkzeug@2.2.2"
+                ],
+                "security-severity": "6.3"
+              }
+            },
+            {
+              "id": "GHSA-q2x7-8rv6-6q7h-jinja2",
+              "name": "PythonMatcherExactDirectMatch",
+              "shortDescription": {
+                "text": "GHSA-q2x7-8rv6-6q7h medium vulnerability for jinja2 package"
+              },
+              "fullDescription": {
+                "text": "Jinja has a sandbox breakout through indirect reference to format method"
+              },
+              "helpUri": "https://github.com/advisories/GHSA-q2x7-8rv6-6q7h",
+              "help": {
+                "text": "Vulnerability GHSA-q2x7-8rv6-6q7h\nSeverity: medium\nPackage: jinja2\nVersion: 3.1.2\nFix Version: 3.1.5\nType: python\nLocation: /requirements.txt\nData Namespace: github:language:python\nLink: [GHSA-q2x7-8rv6-6q7h](https://github.com/advisories/GHSA-q2x7-8rv6-6q7h)",
+                "markdown": "**Vulnerability GHSA-q2x7-8rv6-6q7h**\n| Severity | Package | Version | Fix Version | Type | Location | Data Namespace | Link |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| medium  | jinja2  | 3.1.2  | 3.1.5  | python  | /requirements.txt  | github:language:python  | [GHSA-q2x7-8rv6-6q7h](https://github.com/advisories/GHSA-q2x7-8rv6-6q7h)  |\n"
+              },
+              "properties": {
+                "purls": [
+                  "pkg:pypi/jinja2@3.1.2"
+                ],
+                "security-severity": "7.8"
+              }
+            },
+            {
+              "id": "GHSA-g4mx-q9vg-27p4-urllib3",
+              "name": "PythonMatcherExactDirectMatch",
+              "shortDescription": {
+                "text": "GHSA-g4mx-q9vg-27p4 medium vulnerability for urllib3 package"
+              },
+              "fullDescription": {
+                "text": "urllib3's request body not stripped after redirect from 303 status changes request method to GET"
+              },
+              "helpUri": "https://github.com/advisories/GHSA-g4mx-q9vg-27p4",
+              "help": {
+                "text": "Vulnerability GHSA-g4mx-q9vg-27p4\nSeverity: medium\nPackage: urllib3\nVersion: 1.26.17\nFix Version: 1.26.18\nType: python\nLocation: /requirements.txt\nData Namespace: github:language:python\nLink: [GHSA-g4mx-q9vg-27p4](https://github.com/advisories/GHSA-g4mx-q9vg-27p4)",
+                "markdown": "**Vulnerability GHSA-g4mx-q9vg-27p4**\n| Severity | Package | Version | Fix Version | Type | Location | Data Namespace | Link |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| medium  | urllib3  | 1.26.17  | 1.26.18  | python  | /requirements.txt  | github:language:python  | [GHSA-g4mx-q9vg-27p4](https://github.com/advisories/GHSA-g4mx-q9vg-27p4)  |\n"
+              },
+              "properties": {
+                "purls": [
+                  "pkg:pypi/urllib3@1.26.17"
+                ],
+                "security-severity": "5.7"
+              }
+            },
+            {
+              "id": "GHSA-qccp-gfcp-xxvc-urllib3",
+              "name": "PythonMatcherExactDirectMatch",
+              "shortDescription": {
+                "text": "GHSA-qccp-gfcp-xxvc high vulnerability for urllib3 package"
+              },
+              "fullDescription": {
+                "text": "urllib3: Sensitive headers forwarded across origins in proxied low-level redirects"
+              },
+              "helpUri": "https://github.com/advisories/GHSA-qccp-gfcp-xxvc",
+              "help": {
+                "text": "Vulnerability GHSA-qccp-gfcp-xxvc\nSeverity: high\nPackage: urllib3\nVersion: 1.26.17\nFix Version: 2.7.0\nType: python\nLocation: /requirements.txt\nData Namespace: github:language:python\nLink: [GHSA-qccp-gfcp-xxvc](https://github.com/advisories/GHSA-qccp-gfcp-xxvc)",
+                "markdown": "**Vulnerability GHSA-qccp-gfcp-xxvc**\n| Severity | Package | Version | Fix Version | Type | Location | Data Namespace | Link |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| high  | urllib3  | 1.26.17  | 2.7.0  | python  | /requirements.txt  | github:language:python  | [GHSA-qccp-gfcp-xxvc](https://github.com/advisories/GHSA-qccp-gfcp-xxvc)  |\n"
+              },
+              "properties": {
+                "purls": [
+                  "pkg:pypi/urllib3@1.26.17"
+                ],
+                "security-severity": "8.2"
+              }
+            },
+            {
+              "id": "GHSA-87hc-h4r5-73f7-werkzeug",
+              "name": "PythonMatcherExactDirectMatch",
+              "shortDescription": {
+                "text": "GHSA-87hc-h4r5-73f7 medium vulnerability for werkzeug package"
+              },
+              "fullDescription": {
+                "text": "Werkzeug safe_join() allows Windows special device names with compound extensions"
+              },
+              "helpUri": "https://github.com/advisories/GHSA-87hc-h4r5-73f7",
+              "help": {
+                "text": "Vulnerability GHSA-87hc-h4r5-73f7\nSeverity: medium\nPackage: werkzeug\nVersion: 2.2.2\nFix Version: 3.1.5\nType: python\nLocation: /requirements.txt\nData Namespace: github:language:python\nLink: [GHSA-87hc-h4r5-73f7](https://github.com/advisories/GHSA-87hc-h4r5-73f7)",
+                "markdown": "**Vulnerability GHSA-87hc-h4r5-73f7**\n| Severity | Package | Version | Fix Version | Type | Location | Data Namespace | Link |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| medium  | werkzeug  | 2.2.2  | 3.1.5  | python  | /requirements.txt  | github:language:python  | [GHSA-87hc-h4r5-73f7](https://github.com/advisories/GHSA-87hc-h4r5-73f7)  |\n"
+              },
+              "properties": {
+                "purls": [
+                  "pkg:pypi/werkzeug@2.2.2"
+                ],
+                "security-severity": "6.3"
+              }
+            },
+            {
+              "id": "GHSA-cpwx-vrp4-4pq7-jinja2",
+              "name": "PythonMatcherExactDirectMatch",
+              "shortDescription": {
+                "text": "GHSA-cpwx-vrp4-4pq7 medium vulnerability for jinja2 package"
+              },
+              "fullDescription": {
+                "text": "Jinja2 vulnerable to sandbox breakout through attr filter selecting format method"
+              },
+              "helpUri": "https://github.com/advisories/GHSA-cpwx-vrp4-4pq7",
+              "help": {
+                "text": "Vulnerability GHSA-cpwx-vrp4-4pq7\nSeverity: medium\nPackage: jinja2\nVersion: 3.1.2\nFix Version: 3.1.6\nType: python\nLocation: /requirements.txt\nData Namespace: github:language:python\nLink: [GHSA-cpwx-vrp4-4pq7](https://github.com/advisories/GHSA-cpwx-vrp4-4pq7)",
+                "markdown": "**Vulnerability GHSA-cpwx-vrp4-4pq7**\n| Severity | Package | Version | Fix Version | Type | Location | Data Namespace | Link |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| medium  | jinja2  | 3.1.2  | 3.1.6  | python  | /requirements.txt  | github:language:python  | [GHSA-cpwx-vrp4-4pq7](https://github.com/advisories/GHSA-cpwx-vrp4-4pq7)  |\n"
+              },
+              "properties": {
+                "purls": [
+                  "pkg:pypi/jinja2@3.1.2"
+                ],
+                "security-severity": "5.4"
+              }
+            },
+            {
+              "id": "GHSA-pq67-6m6q-mj2v-urllib3",
+              "name": "PythonMatcherExactDirectMatch",
+              "shortDescription": {
+                "text": "GHSA-pq67-6m6q-mj2v medium vulnerability for urllib3 package"
+              },
+              "fullDescription": {
+                "text": "urllib3 redirects are not disabled when retries are disabled on PoolManager instantiation"
+              },
+              "helpUri": "https://github.com/advisories/GHSA-pq67-6m6q-mj2v",
+              "help": {
+                "text": "Vulnerability GHSA-pq67-6m6q-mj2v\nSeverity: medium\nPackage: urllib3\nVersion: 1.26.17\nFix Version: 2.5.0\nType: python\nLocation: /requirements.txt\nData Namespace: github:language:python\nLink: [GHSA-pq67-6m6q-mj2v](https://github.com/advisories/GHSA-pq67-6m6q-mj2v)",
+                "markdown": "**Vulnerability GHSA-pq67-6m6q-mj2v**\n| Severity | Package | Version | Fix Version | Type | Location | Data Namespace | Link |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| medium  | urllib3  | 1.26.17  | 2.5.0  | python  | /requirements.txt  | github:language:python  | [GHSA-pq67-6m6q-mj2v](https://github.com/advisories/GHSA-pq67-6m6q-mj2v)  |\n"
+              },
+              "properties": {
+                "purls": [
+                  "pkg:pypi/urllib3@1.26.17"
+                ],
+                "security-severity": "5.3"
+              }
+            },
+            {
+              "id": "GHSA-65pc-fj4g-8rjx-idna",
+              "name": "PythonMatcherExactDirectMatch",
+              "shortDescription": {
+                "text": "GHSA-65pc-fj4g-8rjx medium vulnerability for idna package"
+              },
+              "fullDescription": {
+                "text": "Internationalized Domain Names in Applications (IDNA): Specially crafted inputs to idna.encode() can bypass CVE-2024-3651 fix"
+              },
+              "helpUri": "https://github.com/advisories/GHSA-65pc-fj4g-8rjx",
+              "help": {
+                "text": "Vulnerability GHSA-65pc-fj4g-8rjx\nSeverity: medium\nPackage: idna\nVersion: 3.4\nFix Version: 3.15\nType: python\nLocation: /requirements.txt\nData Namespace: github:language:python\nLink: [GHSA-65pc-fj4g-8rjx](https://github.com/advisories/GHSA-65pc-fj4g-8rjx)",
+                "markdown": "**Vulnerability GHSA-65pc-fj4g-8rjx**\n| Severity | Package | Version | Fix Version | Type | Location | Data Namespace | Link |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| medium  | idna  | 3.4  | 3.15  | python  | /requirements.txt  | github:language:python  | [GHSA-65pc-fj4g-8rjx](https://github.com/advisories/GHSA-65pc-fj4g-8rjx)  |\n"
+              },
+              "properties": {
+                "purls": [
+                  "pkg:pypi/idna@3.4"
+                ],
+                "security-severity": "6.9"
+              }
+            },
+            {
+              "id": "GHSA-g6x2-hccm-hh4m-werkzeug",
+              "name": "PythonMatcherExactDirectMatch",
+              "shortDescription": {
+                "text": "GHSA-g6x2-hccm-hh4m medium vulnerability for werkzeug package"
+              },
+              "fullDescription": {
+                "text": "Werkzeug safe_join() allows Windows special device names"
+              },
+              "helpUri": "https://github.com/advisories/GHSA-g6x2-hccm-hh4m",
+              "help": {
+                "text": "Vulnerability GHSA-g6x2-hccm-hh4m\nSeverity: medium\nPackage: werkzeug\nVersion: 2.2.2\nFix Version: 3.1.9\nType: python\nLocation: /requirements.txt\nData Namespace: github:language:python\nLink: [GHSA-g6x2-hccm-hh4m](https://github.com/advisories/GHSA-g6x2-hccm-hh4m)",
+                "markdown": "**Vulnerability GHSA-g6x2-hccm-hh4m**\n| Severity | Package | Version | Fix Version | Type | Location | Data Namespace | Link |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| medium  | werkzeug  | 2.2.2  | 3.1.9  | python  | /requirements.txt  | github:language:python  | [GHSA-g6x2-hccm-hh4m](https://github.com/advisories/GHSA-g6x2-hccm-hh4m)  |\n"
+              },
+              "properties": {
+                "purls": [
+                  "pkg:pypi/werkzeug@2.2.2"
+                ],
+                "security-severity": "6.3"
+              }
+            },
+            {
+              "id": "GHSA-gmj6-6f8f-6699-jinja2",
+              "name": "PythonMatcherExactDirectMatch",
+              "shortDescription": {
+                "text": "GHSA-gmj6-6f8f-6699 medium vulnerability for jinja2 package"
+              },
+              "fullDescription": {
+                "text": "Jinja has a sandbox breakout through malicious filenames"
+              },
+              "helpUri": "https://github.com/advisories/GHSA-gmj6-6f8f-6699",
+              "help": {
+                "text": "Vulnerability GHSA-gmj6-6f8f-6699\nSeverity: medium\nPackage: jinja2\nVersion: 3.1.2\nFix Version: 3.1.5\nType: python\nLocation: /requirements.txt\nData Namespace: github:language:python\nLink: [GHSA-gmj6-6f8f-6699](https://github.com/advisories/GHSA-gmj6-6f8f-6699)",
+                "markdown": "**Vulnerability GHSA-gmj6-6f8f-6699**\n| Severity | Package | Version | Fix Version | Type | Location | Data Namespace | Link |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| medium  | jinja2  | 3.1.2  | 3.1.5  | python  | /requirements.txt  | github:language:python  | [GHSA-gmj6-6f8f-6699](https://github.com/advisories/GHSA-gmj6-6f8f-6699)  |\n"
+              },
+              "properties": {
+                "purls": [
+                  "pkg:pypi/jinja2@3.1.2"
+                ],
+                "security-severity": "8.8"
+              }
+            },
+            {
+              "id": "GHSA-8988-9cw3-xx77-urllib3",
+              "name": "PythonMatcherExactDirectMatch",
+              "shortDescription": {
+                "text": "GHSA-8988-9cw3-xx77 high vulnerability for urllib3 package"
+              },
+              "fullDescription": {
+                "text": "urllib3: HTTPS proxy TLS configuration may be ignored or overridden"
+              },
+              "helpUri": "https://github.com/advisories/GHSA-8988-9cw3-xx77",
+              "help": {
+                "text": "Vulnerability GHSA-8988-9cw3-xx77\nSeverity: high\nPackage: urllib3\nVersion: 1.26.17\nFix Version: 2.8.0\nType: python\nLocation: /requirements.txt\nData Namespace: github:language:python\nLink: [GHSA-8988-9cw3-xx77](https://github.com/advisories/GHSA-8988-9cw3-xx77)",
+                "markdown": "**Vulnerability GHSA-8988-9cw3-xx77**\n| Severity | Package | Version | Fix Version | Type | Location | Data Namespace | Link |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| high  | urllib3  | 1.26.17  | 2.8.0  | python  | /requirements.txt  | github:language:python  | [GHSA-8988-9cw3-xx77](https://github.com/advisories/GHSA-8988-9cw3-xx77)  |\n"
+              },
+              "properties": {
+                "purls": [
+                  "pkg:pypi/urllib3@1.26.17"
+                ],
+                "security-severity": "7.6"
+              }
+            },
+            {
+              "id": "GHSA-9wx4-h78v-vm56-requests",
+              "name": "PythonMatcherExactDirectMatch",
+              "shortDescription": {
+                "text": "GHSA-9wx4-h78v-vm56 medium vulnerability for requests package"
+              },
+              "fullDescription": {
+                "text": "Requests `Session` object does not verify requests after making first request with verify=False"
+              },
+              "helpUri": "https://github.com/advisories/GHSA-9wx4-h78v-vm56",
+              "help": {
+                "text": "Vulnerability GHSA-9wx4-h78v-vm56\nSeverity: medium\nPackage: requests\nVersion: 2.31.0\nFix Version: 2.32.0\nType: python\nLocation: /requirements.txt\nData Namespace: github:language:python\nLink: [GHSA-9wx4-h78v-vm56](https://github.com/advisories/GHSA-9wx4-h78v-vm56)",
+                "markdown": "**Vulnerability GHSA-9wx4-h78v-vm56**\n| Severity | Package | Version | Fix Version | Type | Location | Data Namespace | Link |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| medium  | requests  | 2.31.0  | 2.32.0  | python  | /requirements.txt  | github:language:python  | [GHSA-9wx4-h78v-vm56](https://github.com/advisories/GHSA-9wx4-h78v-vm56)  |\n"
+              },
+              "properties": {
+                "purls": [
+                  "pkg:pypi/requests@2.31.0"
+                ],
+                "security-severity": "5.6"
+              }
+            },
+            {
+              "id": "GHSA-px8h-6qxv-m22q-werkzeug",
+              "name": "PythonMatcherExactDirectMatch",
+              "shortDescription": {
+                "text": "GHSA-px8h-6qxv-m22q low vulnerability for werkzeug package"
+              },
+              "fullDescription": {
+                "text": "Incorrect parsing of nameless cookies leads to __Host- cookies bypass"
+              },
+              "helpUri": "https://github.com/advisories/GHSA-px8h-6qxv-m22q",
+              "help": {
+                "text": "Vulnerability GHSA-px8h-6qxv-m22q\nSeverity: low\nPackage: werkzeug\nVersion: 2.2.2\nFix Version: 2.2.3\nType: python\nLocation: /requirements.txt\nData Namespace: github:language:python\nLink: [GHSA-px8h-6qxv-m22q](https://github.com/advisories/GHSA-px8h-6qxv-m22q)",
+                "markdown": "**Vulnerability GHSA-px8h-6qxv-m22q**\n| Severity | Package | Version | Fix Version | Type | Location | Data Namespace | Link |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| low  | werkzeug  | 2.2.2  | 2.2.3  | python  | /requirements.txt  | github:language:python  | [GHSA-px8h-6qxv-m22q](https://github.com/advisories/GHSA-px8h-6qxv-m22q)  |\n"
+              },
+              "properties": {
+                "purls": [
+                  "pkg:pypi/werkzeug@2.2.2"
+                ],
+                "security-severity": "2.6"
+              }
+            },
+            {
+              "id": "GHSA-gc5v-m9x4-r6x2-requests",
+              "name": "PythonMatcherExactDirectMatch",
+              "shortDescription": {
+                "text": "GHSA-gc5v-m9x4-r6x2 medium vulnerability for requests package"
+              },
+              "fullDescription": {
+                "text": "Requests has Insecure Temp File Reuse in its extract_zipped_paths() utility function"
+              },
+              "helpUri": "https://github.com/advisories/GHSA-gc5v-m9x4-r6x2",
+              "help": {
+                "text": "Vulnerability GHSA-gc5v-m9x4-r6x2\nSeverity: medium\nPackage: requests\nVersion: 2.31.0\nFix Version: 2.33.0\nType: python\nLocation: /requirements.txt\nData Namespace: github:language:python\nLink: [GHSA-gc5v-m9x4-r6x2](https://github.com/advisories/GHSA-gc5v-m9x4-r6x2)",
+                "markdown": "**Vulnerability GHSA-gc5v-m9x4-r6x2**\n| Severity | Package | Version | Fix Version | Type | Location | Data Namespace | Link |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| medium  | requests  | 2.31.0  | 2.33.0  | python  | /requirements.txt  | github:language:python  | [GHSA-gc5v-m9x4-r6x2](https://github.com/advisories/GHSA-gc5v-m9x4-r6x2)  |\n"
+              },
+              "properties": {
+                "purls": [
+                  "pkg:pypi/requests@2.31.0"
+                ],
+                "security-severity": "4.4"
+              }
+            },
+            {
+              "id": "GHSA-68rp-wp8r-4726-flask",
+              "name": "PythonMatcherExactDirectMatch",
+              "shortDescription": {
+                "text": "GHSA-68rp-wp8r-4726 low vulnerability for flask package"
+              },
+              "fullDescription": {
+                "text": "Flask session does not add `Vary: Cookie` header when accessed in some ways"
+              },
+              "helpUri": "https://github.com/advisories/GHSA-68rp-wp8r-4726",
+              "help": {
+                "text": "Vulnerability GHSA-68rp-wp8r-4726\nSeverity: low\nPackage: flask\nVersion: 2.2.2\nFix Version: 3.1.3\nType: python\nLocation: /requirements.txt\nData Namespace: github:language:python\nLink: [GHSA-68rp-wp8r-4726](https://github.com/advisories/GHSA-68rp-wp8r-4726)",
+                "markdown": "**Vulnerability GHSA-68rp-wp8r-4726**\n| Severity | Package | Version | Fix Version | Type | Location | Data Namespace | Link |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| low  | flask  | 2.2.2  | 3.1.3  | python  | /requirements.txt  | github:language:python  | [GHSA-68rp-wp8r-4726](https://github.com/advisories/GHSA-68rp-wp8r-4726)  |\n"
+              },
+              "properties": {
+                "purls": [
+                  "pkg:pypi/flask@2.2.2"
+                ],
+                "security-severity": "2.3"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "GHSA-jpcq-cgw6-v4j6-jquery",
+          "level": "warning",
+          "message": {
+            "text": "A medium vulnerability in npm package: jquery, version 3.4.1 was found at: /static/package-lock.json"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "/static/package-lock.json"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1,
+                  "endLine": 1,
+                  "endColumn": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "e3a58ccdb0aa90d1645dd02d1b6cd228c0b55b60f37ce34bb8eb19f1b233bee7:1"
+          }
+        },
+        {
+          "ruleId": "GHSA-gxr4-xjj5-5px2-jquery",
+          "level": "warning",
+          "message": {
+            "text": "A medium vulnerability in npm package: jquery, version 3.4.1 was found at: /static/package-lock.json"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "/static/package-lock.json"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1,
+                  "endLine": 1,
+                  "endColumn": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "e3a58ccdb0aa90d1645dd02d1b6cd228c0b55b60f37ce34bb8eb19f1b233bee7:1"
+          }
+        },
+        {
+          "ruleId": "GHSA-35jh-r3h4-6jhm-lodash",
+          "level": "error",
+          "message": {
+            "text": "A high vulnerability in npm package: lodash, version 4.17.15 was found at: /static/package-lock.json"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "/static/package-lock.json"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1,
+                  "endLine": 1,
+                  "endColumn": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "6b6e159b47fc6dc4d3c7424571b6d3ea73ed067b9545d9c194e86b67caba627e:1"
+          }
+        },
+        {
+          "ruleId": "GHSA-xvch-5gv4-984h-minimist",
+          "level": "error",
+          "message": {
+            "text": "A critical vulnerability in npm package: minimist, version 1.2.5 was found at: /static/package-lock.json"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "/static/package-lock.json"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1,
+                  "endLine": 1,
+                  "endColumn": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "e1293e7d5cc0691bb2fa6af38554894a73f36d2e3277e56ff62718b918fd9b80:1"
+          }
+        },
+        {
+          "ruleId": "GHSA-p6mc-m468-83gw-lodash",
+          "level": "error",
+          "message": {
+            "text": "A high vulnerability in npm package: lodash, version 4.17.15 was found at: /static/package-lock.json"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "/static/package-lock.json"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1,
+                  "endLine": 1,
+                  "endColumn": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "6b6e159b47fc6dc4d3c7424571b6d3ea73ed067b9545d9c194e86b67caba627e:1"
+          }
+        },
+        {
+          "ruleId": "GHSA-29mw-wpgm-hmr9-lodash",
+          "level": "warning",
+          "message": {
+            "text": "A medium vulnerability in npm package: lodash, version 4.17.15 was found at: /static/package-lock.json"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "/static/package-lock.json"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1,
+                  "endLine": 1,
+                  "endColumn": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "6b6e159b47fc6dc4d3c7424571b6d3ea73ed067b9545d9c194e86b67caba627e:1"
+          }
+        },
+        {
+          "ruleId": "GHSA-2g68-c3qc-8985-werkzeug",
+          "level": "error",
+          "message": {
+            "text": "A high vulnerability in python package: werkzeug, version 2.2.2 was found at: /requirements.txt"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "/requirements.txt"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1,
+                  "endLine": 1,
+                  "endColumn": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "7d79b520edefa6d2efbae8b696e0da331e368eb59e8df8bff65dd8e2f7cd9567:1"
+          }
+        },
+        {
+          "ruleId": "GHSA-38jv-5279-wg99-urllib3",
+          "level": "error",
+          "message": {
+            "text": "A high vulnerability in python package: urllib3, version 1.26.17 was found at: /requirements.txt"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "/requirements.txt"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1,
+                  "endLine": 1,
+                  "endColumn": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "e4438707f053ed109678135be7fb80cf634ca0fe683b9d5b014b4c8a8e15e70d:1"
+          }
+        },
+        {
+          "ruleId": "GHSA-r5fr-rjxr-66jc-lodash",
+          "level": "error",
+          "message": {
+            "text": "A high vulnerability in npm package: lodash, version 4.17.15 was found at: /static/package-lock.json"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "/static/package-lock.json"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1,
+                  "endLine": 1,
+                  "endColumn": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "6b6e159b47fc6dc4d3c7424571b6d3ea73ed067b9545d9c194e86b67caba627e:1"
+          }
+        },
+        {
+          "ruleId": "GHSA-xxjr-mmjv-4gpg-lodash",
+          "level": "warning",
+          "message": {
+            "text": "A medium vulnerability in npm package: lodash, version 4.17.15 was found at: /static/package-lock.json"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "/static/package-lock.json"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1,
+                  "endLine": 1,
+                  "endColumn": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "6b6e159b47fc6dc4d3c7424571b6d3ea73ed067b9545d9c194e86b67caba627e:1"
+          }
+        },
+        {
+          "ruleId": "GHSA-xg9f-g7g7-2323-werkzeug",
+          "level": "error",
+          "message": {
+            "text": "A high vulnerability in python package: werkzeug, version 2.2.2 was found at: /requirements.txt"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "/requirements.txt"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1,
+                  "endLine": 1,
+                  "endColumn": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "7d79b520edefa6d2efbae8b696e0da331e368eb59e8df8bff65dd8e2f7cd9567:1"
+          }
+        },
+        {
+          "ruleId": "GHSA-m2qf-hxjv-5gpq-flask",
+          "level": "error",
+          "message": {
+            "text": "A high vulnerability in python package: flask, version 2.2.2 was found at: /requirements.txt"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "/requirements.txt"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1,
+                  "endLine": 1,
+                  "endColumn": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "c88cc1897e7096805986106ada516067f07b65a9d1db47be669015f4b9d9db2b:1"
+          }
+        },
+        {
+          "ruleId": "GHSA-jjg7-2v4v-x38h-idna",
+          "level": "warning",
+          "message": {
+            "text": "A medium vulnerability in python package: idna, version 3.4 was found at: /requirements.txt"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "/requirements.txt"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1,
+                  "endLine": 1,
+                  "endColumn": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "ad8c05d4f7a1767dab26fd15e9620312da4b54fa133838e6d8f553dbaf423491:1"
+          }
+        },
+        {
+          "ruleId": "GHSA-hrfv-mqp8-q5rw-werkzeug",
+          "level": "warning",
+          "message": {
+            "text": "A medium vulnerability in python package: werkzeug, version 2.2.2 was found at: /requirements.txt"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "/requirements.txt"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1,
+                  "endLine": 1,
+                  "endColumn": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "7d79b520edefa6d2efbae8b696e0da331e368eb59e8df8bff65dd8e2f7cd9567:1"
+          }
+        },
+        {
+          "ruleId": "GHSA-q34m-jh98-gwm2-werkzeug",
+          "level": "warning",
+          "message": {
+            "text": "A medium vulnerability in python package: werkzeug, version 2.2.2 was found at: /requirements.txt"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "/requirements.txt"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1,
+                  "endLine": 1,
+                  "endColumn": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "7d79b520edefa6d2efbae8b696e0da331e368eb59e8df8bff65dd8e2f7cd9567:1"
+          }
+        },
+        {
+          "ruleId": "GHSA-2xpw-w6gg-jr37-urllib3",
+          "level": "error",
+          "message": {
+            "text": "A high vulnerability in python package: urllib3, version 1.26.17 was found at: /requirements.txt"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "/requirements.txt"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1,
+                  "endLine": 1,
+                  "endColumn": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "e4438707f053ed109678135be7fb80cf634ca0fe683b9d5b014b4c8a8e15e70d:1"
+          }
+        },
+        {
+          "ruleId": "GHSA-gm62-xv2j-4w53-urllib3",
+          "level": "error",
+          "message": {
+            "text": "A high vulnerability in python package: urllib3, version 1.26.17 was found at: /requirements.txt"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "/requirements.txt"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1,
+                  "endLine": 1,
+                  "endColumn": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "e4438707f053ed109678135be7fb80cf634ca0fe683b9d5b014b4c8a8e15e70d:1"
+          }
+        },
+        {
+          "ruleId": "GHSA-34jh-p97f-mpxf-urllib3",
+          "level": "warning",
+          "message": {
+            "text": "A medium vulnerability in python package: urllib3, version 1.26.17 was found at: /requirements.txt"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "/requirements.txt"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1,
+                  "endLine": 1,
+                  "endColumn": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "e4438707f053ed109678135be7fb80cf634ca0fe683b9d5b014b4c8a8e15e70d:1"
+          }
+        },
+        {
+          "ruleId": "GHSA-9hjg-9r4m-mvj7-requests",
+          "level": "warning",
+          "message": {
+            "text": "A medium vulnerability in python package: requests, version 2.31.0 was found at: /requirements.txt"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "/requirements.txt"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1,
+                  "endLine": 1,
+                  "endColumn": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "e58fcd51d21fde5135b9e6795155c5b8de373a3b8d844e86d972bfc401b50241:1"
+          }
+        },
+        {
+          "ruleId": "GHSA-h75v-3vvj-5mfj-jinja2",
+          "level": "warning",
+          "message": {
+            "text": "A medium vulnerability in python package: jinja2, version 3.1.2 was found at: /requirements.txt"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "/requirements.txt"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1,
+                  "endLine": 1,
+                  "endColumn": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "1ecd9fe2a56d6812c69c1c47cfe8b9f8053b0e6324918af24c76b9dfe730e35f:1"
+          }
+        },
+        {
+          "ruleId": "GHSA-h5c8-rqwp-cp95-jinja2",
+          "level": "warning",
+          "message": {
+            "text": "A medium vulnerability in python package: jinja2, version 3.1.2 was found at: /requirements.txt"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "/requirements.txt"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1,
+                  "endLine": 1,
+                  "endColumn": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "1ecd9fe2a56d6812c69c1c47cfe8b9f8053b0e6324918af24c76b9dfe730e35f:1"
+          }
+        },
+        {
+          "ruleId": "GHSA-f9vj-2wh5-fj8j-werkzeug",
+          "level": "warning",
+          "message": {
+            "text": "A medium vulnerability in python package: werkzeug, version 2.2.2 was found at: /requirements.txt"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "/requirements.txt"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1,
+                  "endLine": 1,
+                  "endColumn": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "7d79b520edefa6d2efbae8b696e0da331e368eb59e8df8bff65dd8e2f7cd9567:1"
+          }
+        },
+        {
+          "ruleId": "GHSA-xqr8-7jwr-rhp7-certifi",
+          "level": "error",
+          "message": {
+            "text": "A high vulnerability in python package: certifi, version 2023.5.7 was found at: /requirements.txt"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "/requirements.txt"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1,
+                  "endLine": 1,
+                  "endColumn": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "00ac55f70c06cac131847a96652b78ef703507c2396423f182f00c0fd866a408:1"
+          }
+        },
+        {
+          "ruleId": "GHSA-vxq7-64xx-v4gw-urllib3",
+          "level": "error",
+          "message": {
+            "text": "A high vulnerability in python package: urllib3, version 1.26.17 was found at: /requirements.txt"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "/requirements.txt"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1,
+                  "endLine": 1,
+                  "endColumn": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "e4438707f053ed109678135be7fb80cf634ca0fe683b9d5b014b4c8a8e15e70d:1"
+          }
+        },
+        {
+          "ruleId": "GHSA-29vq-49wr-vm6x-werkzeug",
+          "level": "warning",
+          "message": {
+            "text": "A medium vulnerability in python package: werkzeug, version 2.2.2 was found at: /requirements.txt"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "/requirements.txt"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1,
+                  "endLine": 1,
+                  "endColumn": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "7d79b520edefa6d2efbae8b696e0da331e368eb59e8df8bff65dd8e2f7cd9567:1"
+          }
+        },
+        {
+          "ruleId": "GHSA-6q48-6c7w-9gw2-certifi",
+          "level": "error",
+          "message": {
+            "text": "A critical vulnerability in python package: certifi, version 2023.5.7 was found at: /requirements.txt"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "/requirements.txt"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1,
+                  "endLine": 1,
+                  "endColumn": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "00ac55f70c06cac131847a96652b78ef703507c2396423f182f00c0fd866a408:1"
+          }
+        },
+        {
+          "ruleId": "GHSA-248v-346w-9cwc-certifi",
+          "level": "note",
+          "message": {
+            "text": "A low vulnerability in python package: certifi, version 2023.5.7 was found at: /requirements.txt"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "/requirements.txt"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1,
+                  "endLine": 1,
+                  "endColumn": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "00ac55f70c06cac131847a96652b78ef703507c2396423f182f00c0fd866a408:1"
+          }
+        },
+        {
+          "ruleId": "GHSA-hgf8-39gv-g3f2-werkzeug",
+          "level": "warning",
+          "message": {
+            "text": "A medium vulnerability in python package: werkzeug, version 2.2.2 was found at: /requirements.txt"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "/requirements.txt"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1,
+                  "endLine": 1,
+                  "endColumn": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "7d79b520edefa6d2efbae8b696e0da331e368eb59e8df8bff65dd8e2f7cd9567:1"
+          }
+        },
+        {
+          "ruleId": "GHSA-q2x7-8rv6-6q7h-jinja2",
+          "level": "warning",
+          "message": {
+            "text": "A medium vulnerability in python package: jinja2, version 3.1.2 was found at: /requirements.txt"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "/requirements.txt"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1,
+                  "endLine": 1,
+                  "endColumn": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "1ecd9fe2a56d6812c69c1c47cfe8b9f8053b0e6324918af24c76b9dfe730e35f:1"
+          }
+        },
+        {
+          "ruleId": "GHSA-g4mx-q9vg-27p4-urllib3",
+          "level": "warning",
+          "message": {
+            "text": "A medium vulnerability in python package: urllib3, version 1.26.17 was found at: /requirements.txt"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "/requirements.txt"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1,
+                  "endLine": 1,
+                  "endColumn": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "e4438707f053ed109678135be7fb80cf634ca0fe683b9d5b014b4c8a8e15e70d:1"
+          }
+        },
+        {
+          "ruleId": "GHSA-qccp-gfcp-xxvc-urllib3",
+          "level": "error",
+          "message": {
+            "text": "A high vulnerability in python package: urllib3, version 1.26.17 was found at: /requirements.txt"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "/requirements.txt"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1,
+                  "endLine": 1,
+                  "endColumn": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "e4438707f053ed109678135be7fb80cf634ca0fe683b9d5b014b4c8a8e15e70d:1"
+          }
+        },
+        {
+          "ruleId": "GHSA-87hc-h4r5-73f7-werkzeug",
+          "level": "warning",
+          "message": {
+            "text": "A medium vulnerability in python package: werkzeug, version 2.2.2 was found at: /requirements.txt"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "/requirements.txt"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1,
+                  "endLine": 1,
+                  "endColumn": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "7d79b520edefa6d2efbae8b696e0da331e368eb59e8df8bff65dd8e2f7cd9567:1"
+          }
+        },
+        {
+          "ruleId": "GHSA-cpwx-vrp4-4pq7-jinja2",
+          "level": "warning",
+          "message": {
+            "text": "A medium vulnerability in python package: jinja2, version 3.1.2 was found at: /requirements.txt"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "/requirements.txt"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1,
+                  "endLine": 1,
+                  "endColumn": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "1ecd9fe2a56d6812c69c1c47cfe8b9f8053b0e6324918af24c76b9dfe730e35f:1"
+          }
+        },
+        {
+          "ruleId": "GHSA-pq67-6m6q-mj2v-urllib3",
+          "level": "warning",
+          "message": {
+            "text": "A medium vulnerability in python package: urllib3, version 1.26.17 was found at: /requirements.txt"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "/requirements.txt"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1,
+                  "endLine": 1,
+                  "endColumn": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "e4438707f053ed109678135be7fb80cf634ca0fe683b9d5b014b4c8a8e15e70d:1"
+          }
+        },
+        {
+          "ruleId": "GHSA-65pc-fj4g-8rjx-idna",
+          "level": "warning",
+          "message": {
+            "text": "A medium vulnerability in python package: idna, version 3.4 was found at: /requirements.txt"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "/requirements.txt"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1,
+                  "endLine": 1,
+                  "endColumn": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "ad8c05d4f7a1767dab26fd15e9620312da4b54fa133838e6d8f553dbaf423491:1"
+          }
+        },
+        {
+          "ruleId": "GHSA-g6x2-hccm-hh4m-werkzeug",
+          "level": "warning",
+          "message": {
+            "text": "A medium vulnerability in python package: werkzeug, version 2.2.2 was found at: /requirements.txt"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "/requirements.txt"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1,
+                  "endLine": 1,
+                  "endColumn": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "7d79b520edefa6d2efbae8b696e0da331e368eb59e8df8bff65dd8e2f7cd9567:1"
+          }
+        },
+        {
+          "ruleId": "GHSA-gmj6-6f8f-6699-jinja2",
+          "level": "warning",
+          "message": {
+            "text": "A medium vulnerability in python package: jinja2, version 3.1.2 was found at: /requirements.txt"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "/requirements.txt"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1,
+                  "endLine": 1,
+                  "endColumn": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "1ecd9fe2a56d6812c69c1c47cfe8b9f8053b0e6324918af24c76b9dfe730e35f:1"
+          }
+        },
+        {
+          "ruleId": "GHSA-8988-9cw3-xx77-urllib3",
+          "level": "error",
+          "message": {
+            "text": "A high vulnerability in python package: urllib3, version 1.26.17 was found at: /requirements.txt"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "/requirements.txt"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1,
+                  "endLine": 1,
+                  "endColumn": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "e4438707f053ed109678135be7fb80cf634ca0fe683b9d5b014b4c8a8e15e70d:1"
+          }
+        },
+        {
+          "ruleId": "GHSA-9wx4-h78v-vm56-requests",
+          "level": "warning",
+          "message": {
+            "text": "A medium vulnerability in python package: requests, version 2.31.0 was found at: /requirements.txt"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "/requirements.txt"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1,
+                  "endLine": 1,
+                  "endColumn": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "e58fcd51d21fde5135b9e6795155c5b8de373a3b8d844e86d972bfc401b50241:1"
+          }
+        },
+        {
+          "ruleId": "GHSA-px8h-6qxv-m22q-werkzeug",
+          "level": "note",
+          "message": {
+            "text": "A low vulnerability in python package: werkzeug, version 2.2.2 was found at: /requirements.txt"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "/requirements.txt"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1,
+                  "endLine": 1,
+                  "endColumn": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "7d79b520edefa6d2efbae8b696e0da331e368eb59e8df8bff65dd8e2f7cd9567:1"
+          }
+        },
+        {
+          "ruleId": "GHSA-gc5v-m9x4-r6x2-requests",
+          "level": "warning",
+          "message": {
+            "text": "A medium vulnerability in python package: requests, version 2.31.0 was found at: /requirements.txt"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "/requirements.txt"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1,
+                  "endLine": 1,
+                  "endColumn": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "e58fcd51d21fde5135b9e6795155c5b8de373a3b8d844e86d972bfc401b50241:1"
+          }
+        },
+        {
+          "ruleId": "GHSA-68rp-wp8r-4726-flask",
+          "level": "note",
+          "message": {
+            "text": "A low vulnerability in python package: flask, version 2.2.2 was found at: /requirements.txt"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "/requirements.txt"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1,
+                  "endLine": 1,
+                  "endColumn": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "c88cc1897e7096805986106ada516067f07b65a9d1db47be669015f4b9d9db2b:1"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -11,8 +11,11 @@ from app.importers.base import (
     CancelToken,
     ImportErrorCode,
     ImportFailure,
+    JsonLines,
     Limits,
     ParseContext,
+    XmlDocument,
+    load_document,
     load_json,
     normalize_path,
     vuln_ids,
@@ -144,3 +147,87 @@ def test_suppressed_and_pass_results_are_not_candidates() -> None:
     report, candidates, _ = parse_report(json.dumps(sarif).encode(), "s.sarif", ctx())
     assert [r.tool_status for r in report.results] == ["suppressed", "pass", None]
     assert len(candidates) == 1 and candidates[0].to_json()["severity"] == "high"
+
+
+# ---------------------------------------------------------------- JSON Lines dan XML (0.2.0)
+
+
+def test_json_lines_parsed_line_by_line() -> None:
+    doc = load_document(b'{"a":1}\n\n{"a":2}\n', Limits())
+    assert isinstance(doc, JsonLines)
+    assert [(item.line, item.value["a"]) for item in doc.lines] == [(1, 1), (3, 2)]
+
+
+def test_json_lines_bad_line_reports_line_number() -> None:
+    with pytest.raises(ImportFailure) as info:
+        load_document(b'{"a":1}\n{"a":\n', Limits())
+    assert info.value.code is ImportErrorCode.SCHEMA_INVALID
+    assert "line 2" in info.value.detail
+
+
+def test_json_lines_rejects_non_object_line() -> None:
+    with pytest.raises(ImportFailure) as info:
+        load_document(b'{"a":1}\n[1,2]\n', Limits())
+    assert "Line 2" in info.value.detail
+
+
+def test_json_lines_per_line_limit_and_duplicate_keys() -> None:
+    with pytest.raises(ImportFailure) as info:
+        load_document(b'{"a":1}\n{"b":"' + b"x" * 100 + b'"}\n', Limits(max_line_bytes=50))
+    assert info.value.code is ImportErrorCode.TOO_LARGE
+    with pytest.raises(ImportFailure) as info:
+        load_document(b'{"a":1}\n{"b":1,"b":2}\n', Limits())
+    assert info.value.code is ImportErrorCode.SCHEMA_INVALID
+
+
+def test_json_lines_result_limit() -> None:
+    with pytest.raises(ImportFailure) as info:
+        load_document(b'{"a":1}\n' * 5, Limits(max_results=3))
+    assert info.value.code is ImportErrorCode.TOO_LARGE
+
+
+def test_empty_file_rejected() -> None:
+    with pytest.raises(ImportFailure) as info:
+        load_document(b"  \n", Limits())
+    assert info.value.code is ImportErrorCode.UNSUPPORTED_FORMAT
+
+
+def test_xml_internal_element_dtd_accepted() -> None:
+    # Ekspor Burp memakai DTD internal yang hanya berisi deklarasi elemen.
+    data = b'<?xml version="1.0"?><!DOCTYPE issues [<!ELEMENT issues (issue*)>]><issues><issue/></issues>'
+    doc = load_document(data, Limits())
+    assert isinstance(doc, XmlDocument)
+    assert doc.root.tag == "issues"
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        # XXE: entitas eksternal ke berkas lokal.
+        b'<?xml version="1.0"?><!DOCTYPE r [<!ENTITY x SYSTEM "file:///etc/passwd">]><r>&x;</r>',
+        # Billion laughs: entitas bersarang.
+        b'<?xml version="1.0"?><!DOCTYPE r [<!ENTITY a "aaaa"><!ENTITY b "&a;&a;&a;">]><r>&b;</r>',
+        # Entitas parameter dengan DTD eksternal.
+        b'<?xml version="1.0"?><!DOCTYPE r [<!ENTITY % p SYSTEM "http://127.0.0.1/x.dtd"> %p;]><r/>',
+    ],
+)
+def test_xml_entities_and_external_references_rejected(payload: bytes) -> None:
+    with pytest.raises(ImportFailure) as info:
+        load_document(payload, Limits())
+    assert info.value.code is ImportErrorCode.SCHEMA_INVALID
+
+
+def test_xml_external_dtd_rejected() -> None:
+    data = b'<?xml version="1.0"?><!DOCTYPE r SYSTEM "http://127.0.0.1/r.dtd"><r/>'
+    with pytest.raises(ImportFailure) as info:
+        load_document(data, Limits())
+    assert info.value.code is ImportErrorCode.SCHEMA_INVALID
+
+
+def test_xml_element_limit_and_malformed() -> None:
+    with pytest.raises(ImportFailure) as info:
+        load_document(b"<r>" + b"<i/>" * 20 + b"</r>", Limits(max_xml_elements=10))
+    assert info.value.code is ImportErrorCode.TOO_LARGE
+    with pytest.raises(ImportFailure) as info:
+        load_document(b"<r><i></r>", Limits())
+    assert info.value.code is ImportErrorCode.SCHEMA_INVALID

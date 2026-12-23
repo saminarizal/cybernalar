@@ -1,0 +1,19 @@
+{
+  "files": {
+    "grype.json": {
+      "command": "grype dir:. -o json",
+      "generated_at": "2026-12-23T19:34:13Z",
+      "sha256": "7130e928def666c104b75137583850002e6e90cd4b67de603f82248995971f2a",
+      "source": "tests/sample-apps/vulnlab-portal",
+      "tool_version": "v0.124.0 (go install)"
+    },
+    "grype.sarif": {
+      "command": "grype dir:. -o sarif",
+      "generated_at": "2026-12-23T19:34:15Z",
+      "sha256": "3935e2beaa42e31552908f3d95c8466e47d8c47b7e08ce341b3d7c8578bc3227",
+      "source": "tests/sample-apps/vulnlab-portal",
+      "tool_version": "v0.124.0 (go install)"
+    }
+  },
+  "tool": "grype"
+}

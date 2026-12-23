@@ -1,0 +1,42 @@
+[
+ {
+  "RuleID": "hashicorp-tf-password",
+  "Description": "Identified a HashiCorp Terraform password field, risking unauthorized infrastructure configuration and security breaches.",
+  "StartLine": 29,
+  "EndLine": 29,
+  "StartColumn": 4,
+  "EndColumn": 47,
+  "Match": "password            = REDACTED",
+  "Secret": "REDACTED",
+  "File": "infra/main.tf",
+  "SymlinkFile": "",
+  "Commit": "",
+  "Entropy": 3.9705732,
+  "Author": "",
+  "Email": "",
+  "Date": "",
+  "Message": "",
+  "Tags": [],
+  "Fingerprint": "infra/main.tf:hashicorp-tf-password:29"
+ },
+ {
+  "RuleID": "generic-api-key",
+  "Description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations.",
+  "StartLine": 35,
+  "EndLine": 35,
+  "StartColumn": 2,
+  "EndColumn": 55,
+  "Match": "ADMIN_API_KEY = \"REDACTED\"",
+  "Secret": "REDACTED",
+  "File": "app/portal.py",
+  "SymlinkFile": "",
+  "Commit": "",
+  "Entropy": 4.239098,
+  "Author": "",
+  "Email": "",
+  "Date": "",
+  "Message": "",
+  "Tags": [],
+  "Fingerprint": "app/portal.py:generic-api-key:35"
+ }
+]

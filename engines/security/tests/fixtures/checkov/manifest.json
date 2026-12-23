@@ -1,0 +1,19 @@
+{
+  "files": {
+    "checkov.json": {
+      "command": "checkov -d . -o json --soft-fail",
+      "generated_at": "2026-12-23T19:34:30Z",
+      "sha256": "abde9e78aed4ac6a8c3073cb8a17cc333bcab9b60d0cba04a5a455f04975abca",
+      "source": "tests/sample-apps/vulnlab-portal",
+      "tool_version": "3.4.16"
+    },
+    "checkov.sarif": {
+      "command": "checkov -d . -o sarif --soft-fail",
+      "generated_at": "2026-12-23T19:34:27Z",
+      "sha256": "bfd67a6ee3727a9ca678ba7bc23007973259982e5143446a50ebbadbc61a68e7",
+      "source": "tests/sample-apps/vulnlab-portal",
+      "tool_version": "3.4.16"
+    }
+  },
+  "tool": "checkov"
+}

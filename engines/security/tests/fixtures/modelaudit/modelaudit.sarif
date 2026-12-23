@@ -1,0 +1,308 @@
+{
+  "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "ModelAudit",
+          "version": "0.3.3",
+          "informationUri": "https://github.com/protectai/modelaudit",
+          "rules": [
+            {
+              "id": "S902",
+              "name": "Jax Checkpoint Check",
+              "shortDescription": {
+                "text": "Potentially unsafe pickle operation detected"
+              },
+              "fullDescription": {
+                "text": "Potentially unsafe pickle operation detected"
+              },
+              "defaultConfiguration": {
+                "enabled": true,
+                "level": "error",
+                "rank": 90.0
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "ml-model",
+                  "pickle",
+                  "deserialization",
+                  "code-execution"
+                ],
+                "precision": "high",
+                "problem.severity": "error",
+                "rule_code": "S902"
+              }
+            },
+            {
+              "id": "S104",
+              "name": "Pickle Check",
+              "shortDescription": {
+                "text": "Code execution vulnerability"
+              },
+              "fullDescription": {
+                "text": "Code execution vulnerability Direct access to builtin functions can be used to bypass restrictions or access dangerous functionality like eval/exec."
+              },
+              "defaultConfiguration": {
+                "enabled": true,
+                "level": "error",
+                "rank": 90.0
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "ml-model",
+                  "code-execution"
+                ],
+                "precision": "high",
+                "problem.severity": "error",
+                "rule_code": "S104"
+              },
+              "help": {
+                "text": "Direct access to builtin functions can be used to bypass restrictions or access dangerous functionality like eval/exec.",
+                "markdown": "Direct access to builtin functions can be used to bypass restrictions or access dangerous functionality like eval/exec."
+              }
+            },
+            {
+              "id": "MALICENSE_WARNING",
+              "name": "License Warning",
+              "shortDescription": {
+                "text": "License compliance issue"
+              },
+              "fullDescription": {
+                "text": "License compliance issue"
+              },
+              "defaultConfiguration": {
+                "enabled": true,
+                "level": "note",
+                "rank": 30.0
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "ml-model",
+                  "license"
+                ],
+                "precision": "high",
+                "problem.severity": "note"
+              }
+            }
+          ],
+          "notifications": [],
+          "taxa": [],
+          "semanticVersion": "0.3.3",
+          "language": "en-US",
+          "contents": [
+            "localizedData",
+            "nonLocalizedData"
+          ],
+          "isComprehensive": false
+        }
+      },
+      "invocations": [
+        {
+          "executionSuccessful": true,
+          "commandLine": "modelaudit /tmp/tmp.Om74UOUjUy",
+          "arguments": [
+            "/tmp/tmp.Om74UOUjUy"
+          ],
+          "workingDirectory": {
+            "uri": "file:///tmp/tmp.Om74UOUjUy"
+          },
+          "exitCode": 1,
+          "exitCodeDescription": "Security issues detected",
+          "exitSignalName": null,
+          "exitSignalNumber": null,
+          "processStartFailureMessage": null,
+          "machine": null,
+          "account": null,
+          "processId": null,
+          "executableLocation": null,
+          "stdin": null,
+          "stdout": null,
+          "stderr": null,
+          "stdoutStderr": null,
+          "properties": {
+            "filesScanned": 2,
+            "bytesScanned": 123,
+            "duration": 0.14069199562072754,
+            "scanners": [
+              "jax_checkpoint",
+              "pickle"
+            ],
+            "processCompleted": true,
+            "securityCoverageComplete": true,
+            "incompleteCoverage": false,
+            "operationalErrors": false
+          }
+        }
+      ],
+      "results": [
+        {
+          "ruleId": "S902",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "Dangerous pickle opcode detected: STACK_GLOBAL builtins.eval"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "model_berbahaya.pkl",
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "107f017ee4f00bc4"
+          },
+          "relatedLocations": [],
+          "suppressions": [],
+          "baselineState": "new",
+          "rank": 90.0,
+          "kind": "fail",
+          "properties": {
+            "opcode": "STACK_GLOBAL",
+            "position": 29,
+            "global": "builtins.eval",
+            "rule_code": "S902",
+            "issue_type": "jax_checkpoint_check"
+          }
+        },
+        {
+          "ruleId": "S104",
+          "ruleIndex": 1,
+          "level": "error",
+          "message": {
+            "text": "Found REDUCE opcode invoking dangerous global: builtins.eval"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "model_berbahaya.pkl%20%28pos%2055%29",
+                  "uriBaseId": "%SRCROOT%"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "e83c94d040c07cce"
+          },
+          "relatedLocations": [],
+          "suppressions": [],
+          "baselineState": "new",
+          "rank": 90.0,
+          "kind": "fail",
+          "properties": {
+            "pickle_source": "/tmp/tmp.Om74UOUjUy/model_berbahaya.pkl",
+            "opcode": "REDUCE",
+            "module": "builtins",
+            "name": "eval",
+            "import_reference": "builtins.eval",
+            "global_position": 29,
+            "opcode_position": 55,
+            "function": "eval",
+            "associated_global": "builtins.eval",
+            "pickle_rule_code": "DANGEROUS_CALL",
+            "legacy_rule_aliases": [
+              "S115"
+            ],
+            "rule_code": "S104",
+            "issue_type": "pickle_check"
+          }
+        },
+        {
+          "ruleId": "MALICENSE_WARNING",
+          "ruleIndex": 2,
+          "level": "note",
+          "message": {
+            "text": ".pkl files with unspecified licenses detected (2 files). Verify usage rights for any data they contain."
+          },
+          "locations": [],
+          "partialFingerprints": {
+            "primaryLocationLineHash": "aa47a9cb5d061734"
+          },
+          "relatedLocations": [],
+          "suppressions": [],
+          "baselineState": "new",
+          "rank": 30.0,
+          "kind": "informational",
+          "properties": {
+            "files": [
+              "/tmp/tmp.Om74UOUjUy/model_aman.pkl",
+              "/tmp/tmp.Om74UOUjUy/model_berbahaya.pkl"
+            ],
+            "total_count": 2,
+            "impact": "May restrict commercial use or redistribution",
+            "issue_type": "license_warning"
+          }
+        }
+      ],
+      "artifacts": [
+        {
+          "location": {
+            "uri": ".",
+            "uriBaseId": "%SRCROOT%"
+          },
+          "mimeType": "application/octet-stream",
+          "properties": {
+            "type": "jax_checkpoint"
+          }
+        },
+        {
+          "location": {
+            "uri": "model_aman.pkl",
+            "uriBaseId": "%SRCROOT%"
+          },
+          "mimeType": "application/octet-stream",
+          "properties": {
+            "type": "pickle"
+          },
+          "length": 65,
+          "hashes": {
+            "sha-256": "bf4793ef57e38ca9efee01e5540168e8e1cb2ce4b2bd1b7055206819b65adaf1",
+            "md5": "f59534f070e5471c0183fce1574617c6"
+          }
+        },
+        {
+          "location": {
+            "uri": "model_berbahaya.pkl",
+            "uriBaseId": "%SRCROOT%"
+          },
+          "mimeType": "application/octet-stream",
+          "properties": {
+            "type": "pickle"
+          },
+          "length": 58,
+          "hashes": {
+            "sha-256": "0b658146e452dec3bdb66b7f09eb0308e0f7ce4cc605f2ee9827847e6fc156ff",
+            "md5": "039b136b4cc7ab2d8e530591ce4eff33"
+          }
+        }
+      ],
+      "automationDetails": {
+        "description": {
+          "text": "ModelAudit security scan for ML model files"
+        },
+        "id": "modelaudit-scan-1798054504"
+      },
+      "threadFlowLocations": [],
+      "taxonomies": [],
+      "addresses": [],
+      "translations": [],
+      "policies": [],
+      "webRequests": [],
+      "webResponses": [],
+      "properties": {
+        "totalChecks": 18,
+        "passedChecks": 16,
+        "failedChecks": 2
+      }
+    }
+  ]
+}

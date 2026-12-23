@@ -1,0 +1,506 @@
+{
+  "bytes_scanned": 123,
+  "issues": [
+    {
+      "message": "Dangerous pickle opcode detected: STACK_GLOBAL builtins.eval",
+      "severity": "critical",
+      "location": "/tmp/tmp.Om74UOUjUy/model_berbahaya.pkl",
+      "details": {
+        "opcode": "STACK_GLOBAL",
+        "position": 29,
+        "global": "builtins.eval"
+      },
+      "timestamp": 1798054503.4842968,
+      "type": "jax_checkpoint_check",
+      "rule_code": "S902"
+    },
+    {
+      "message": "Found REDUCE opcode invoking dangerous global: builtins.eval",
+      "severity": "critical",
+      "location": "/tmp/tmp.Om74UOUjUy/model_berbahaya.pkl (pos 55)",
+      "details": {
+        "pickle_source": "/tmp/tmp.Om74UOUjUy/model_berbahaya.pkl",
+        "opcode": "REDUCE",
+        "module": "builtins",
+        "name": "eval",
+        "import_reference": "builtins.eval",
+        "global_position": 29,
+        "opcode_position": 55,
+        "function": "eval",
+        "associated_global": "builtins.eval",
+        "pickle_rule_code": "DANGEROUS_CALL",
+        "legacy_rule_aliases": [
+          "S115"
+        ]
+      },
+      "why": "Direct access to builtin functions can be used to bypass restrictions or access dangerous functionality like eval/exec.",
+      "timestamp": 1798054503.619503,
+      "type": "pickle_check",
+      "rule_code": "S104"
+    },
+    {
+      "message": ".pkl files with unspecified licenses detected (2 files). Verify usage rights for any data they contain.",
+      "severity": "info",
+      "location": "",
+      "details": {
+        "files": [
+          "/tmp/tmp.Om74UOUjUy/model_aman.pkl",
+          "/tmp/tmp.Om74UOUjUy/model_berbahaya.pkl"
+        ],
+        "total_count": 2,
+        "impact": "May restrict commercial use or redistribution"
+      },
+      "timestamp": 1798054503.6212008,
+      "type": "license_warning"
+    }
+  ],
+  "checks": [
+    {
+      "name": "Path Exists",
+      "status": "passed",
+      "message": "Path exists",
+      "location": "/tmp/tmp.Om74UOUjUy",
+      "details": {
+        "path": "/tmp/tmp.Om74UOUjUy"
+      },
+      "timestamp": 1798054503.483951
+    },
+    {
+      "name": "Path Readable",
+      "status": "passed",
+      "message": "Path is readable",
+      "location": "/tmp/tmp.Om74UOUjUy",
+      "details": {
+        "path": "/tmp/tmp.Om74UOUjUy"
+      },
+      "timestamp": 1798054503.4839747
+    },
+    {
+      "name": "File Integrity Hash",
+      "status": "passed",
+      "message": "File integrity hashes calculated",
+      "location": "/tmp/tmp.Om74UOUjUy",
+      "details": {
+        "md5": null,
+        "sha256": null,
+        "sha512": null,
+        "file_size": 0
+      },
+      "timestamp": 1798054503.483999
+    },
+    {
+      "name": "Pickle Opcode Security Check",
+      "status": "failed",
+      "message": "Dangerous pickle opcode detected: STACK_GLOBAL builtins.eval",
+      "severity": "critical",
+      "location": "/tmp/tmp.Om74UOUjUy/model_berbahaya.pkl",
+      "details": {
+        "opcode": "STACK_GLOBAL",
+        "position": 29,
+        "global": "builtins.eval"
+      },
+      "rule_code": "S902",
+      "timestamp": 1798054503.4842649
+    },
+    {
+      "name": "Path Exists",
+      "status": "passed",
+      "message": "Path exists",
+      "location": "/tmp/tmp.Om74UOUjUy/model_aman.pkl",
+      "details": {
+        "path": "/tmp/tmp.Om74UOUjUy/model_aman.pkl"
+      },
+      "timestamp": 1798054503.6155288
+    },
+    {
+      "name": "Path Readable",
+      "status": "passed",
+      "message": "Path is readable",
+      "location": "/tmp/tmp.Om74UOUjUy/model_aman.pkl",
+      "details": {
+        "path": "/tmp/tmp.Om74UOUjUy/model_aman.pkl"
+      },
+      "timestamp": 1798054503.6155472
+    },
+    {
+      "name": "File Type Validation",
+      "status": "passed",
+      "message": "File type validation passed",
+      "location": "/tmp/tmp.Om74UOUjUy/model_aman.pkl",
+      "details": {},
+      "timestamp": 1798054503.6155622
+    },
+    {
+      "name": "File Size Limit",
+      "status": "passed",
+      "message": "File size within limit",
+      "location": "/tmp/tmp.Om74UOUjUy/model_aman.pkl",
+      "details": {
+        "file_size": 65,
+        "max_file_read_size": 536870912
+      },
+      "timestamp": 1798054503.6155856
+    },
+    {
+      "name": "File Integrity Hash",
+      "status": "passed",
+      "message": "File integrity hashes calculated",
+      "location": "/tmp/tmp.Om74UOUjUy/model_aman.pkl",
+      "details": {
+        "md5": "f59534f070e5471c0183fce1574617c6",
+        "sha256": "bf4793ef57e38ca9efee01e5540168e8e1cb2ce4b2bd1b7055206819b65adaf1",
+        "sha512": "d218fcd6e55d4bc2fc49562b4aebc0a9ff4a00d58fa226284e8052c16f2b8fec4113963b1bceddb5d392635be0e4ed971a8be812149160de8385f34e1efb3e8d",
+        "file_size": 65
+      },
+      "timestamp": 1798054503.6158228
+    },
+    {
+      "name": "Standalone Pickle Scan",
+      "status": "passed",
+      "message": "No suspicious pickle content detected",
+      "location": "/tmp/tmp.Om74UOUjUy/model_aman.pkl",
+      "details": {
+        "pickle_source": "/tmp/tmp.Om74UOUjUy/model_aman.pkl"
+      },
+      "timestamp": 1798054503.6166742
+    },
+    {
+      "name": "Network Communication Detection",
+      "status": "passed",
+      "message": "No network communication patterns detected",
+      "location": "/tmp/tmp.Om74UOUjUy/model_aman.pkl",
+      "details": {},
+      "timestamp": 1798054503.6168654
+    },
+    {
+      "name": "Path Exists",
+      "status": "passed",
+      "message": "Path exists",
+      "location": "/tmp/tmp.Om74UOUjUy/model_berbahaya.pkl",
+      "details": {
+        "path": "/tmp/tmp.Om74UOUjUy/model_berbahaya.pkl"
+      },
+      "timestamp": 1798054503.6187525
+    },
+    {
+      "name": "Path Readable",
+      "status": "passed",
+      "message": "Path is readable",
+      "location": "/tmp/tmp.Om74UOUjUy/model_berbahaya.pkl",
+      "details": {
+        "path": "/tmp/tmp.Om74UOUjUy/model_berbahaya.pkl"
+      },
+      "timestamp": 1798054503.6187649
+    },
+    {
+      "name": "File Type Validation",
+      "status": "passed",
+      "message": "File type validation passed",
+      "location": "/tmp/tmp.Om74UOUjUy/model_berbahaya.pkl",
+      "details": {},
+      "timestamp": 1798054503.6187785
+    },
+    {
+      "name": "File Size Limit",
+      "status": "passed",
+      "message": "File size within limit",
+      "location": "/tmp/tmp.Om74UOUjUy/model_berbahaya.pkl",
+      "details": {
+        "file_size": 58,
+        "max_file_read_size": 536870912
+      },
+      "timestamp": 1798054503.6188
+    },
+    {
+      "name": "File Integrity Hash",
+      "status": "passed",
+      "message": "File integrity hashes calculated",
+      "location": "/tmp/tmp.Om74UOUjUy/model_berbahaya.pkl",
+      "details": {
+        "md5": "039b136b4cc7ab2d8e530591ce4eff33",
+        "sha256": "0b658146e452dec3bdb66b7f09eb0308e0f7ce4cc605f2ee9827847e6fc156ff",
+        "sha512": "6352b51025822cabde175787ac59f837dd4481fb7407ef4b4cff58a0567baba65aa00abb8c8a62e767ae42badefeb069eb682e23d00a86ebff4c2704ed245e0e",
+        "file_size": 58
+      },
+      "timestamp": 1798054503.6189694
+    },
+    {
+      "name": "REDUCE Opcode Safety Check",
+      "status": "failed",
+      "message": "Found REDUCE opcode invoking dangerous global: builtins.eval",
+      "severity": "critical",
+      "location": "/tmp/tmp.Om74UOUjUy/model_berbahaya.pkl (pos 55)",
+      "details": {
+        "component_count": 2,
+        "findings": [
+          {
+            "pickle_source": "/tmp/tmp.Om74UOUjUy/model_berbahaya.pkl",
+            "opcode": "REDUCE",
+            "module": "builtins",
+            "name": "eval",
+            "import_reference": "builtins.eval",
+            "global_position": 29,
+            "opcode_position": 55,
+            "function": "eval",
+            "associated_global": "builtins.eval",
+            "pickle_rule_code": "DANGEROUS_CALL",
+            "legacy_rule_aliases": [
+              "S115"
+            ]
+          },
+          {
+            "pickle_source": "/tmp/tmp.Om74UOUjUy/model_berbahaya.pkl",
+            "opcode": "REDUCE",
+            "module": "builtins",
+            "name": "eval",
+            "import_reference": "builtins.eval",
+            "global_position": 29,
+            "opcode_position": 55,
+            "function": "eval",
+            "associated_global": "builtins.eval",
+            "pickle_rule_code": "DANGEROUS_CALL",
+            "legacy_rule_aliases": [
+              "S115"
+            ],
+            "supporting_rule_code": true,
+            "primary_rule_code": "S104"
+          }
+        ]
+      },
+      "why": "Direct access to builtin functions can be used to bypass restrictions or access dangerous functionality like eval/exec.",
+      "timestamp": 1798054503.6196532
+    },
+    {
+      "name": "JIT/Script Code Execution Detection",
+      "status": "passed",
+      "message": "No JIT/Script code execution risks detected",
+      "location": "/tmp/tmp.Om74UOUjUy/model_berbahaya.pkl",
+      "details": {},
+      "timestamp": 1798054503.6201003
+    }
+  ],
+  "files_scanned": 2,
+  "assets": [
+    {
+      "path": "/tmp/tmp.Om74UOUjUy",
+      "type": "jax_checkpoint",
+      "size": 0
+    },
+    {
+      "path": "/tmp/tmp.Om74UOUjUy/model_aman.pkl",
+      "type": "pickle",
+      "size": 65
+    },
+    {
+      "path": "/tmp/tmp.Om74UOUjUy/model_berbahaya.pkl",
+      "type": "pickle",
+      "size": 58
+    }
+  ],
+  "has_errors": false,
+  "scanner_names": [
+    "jax_checkpoint",
+    "pickle"
+  ],
+  "file_metadata": {
+    "/tmp/tmp.Om74UOUjUy": {
+      "file_size": 0,
+      "file_hashes": {},
+      "member_file_hashes": {},
+      "license_info": [],
+      "copyright_notices": [],
+      "license_files_nearby": [],
+      "risk_score": 0.0,
+      "scan_timestamp": 1798054503.486051,
+      "scanner_dependency_ids": [
+        "jax_checkpoint"
+      ],
+      "checkpoint_type": "directory",
+      "path_type": "directory",
+      "orbax_files_inspected": 2,
+      "directory_accounting_scope": "orbax_selected_files",
+      "total_size": 123,
+      "directory_owner_scan": true,
+      "directory_owner_bytes_scanned": 123,
+      "aggregate_bytes_accounted_by": "child_file_walk_and_owner_only_sources",
+      "analysis": {
+        "status": "unverified",
+        "scanner": "jax_checkpoint",
+        "failed_checks": [
+          {
+            "name": "Pickle Opcode Security Check",
+            "location": "/tmp/tmp.Om74UOUjUy/model_berbahaya.pkl",
+            "scanner": "jax_checkpoint"
+          }
+        ]
+      }
+    },
+    "/tmp/tmp.Om74UOUjUy/model_aman.pkl": {
+      "file_size": 65,
+      "file_hashes": {
+        "md5": "f59534f070e5471c0183fce1574617c6",
+        "sha256": "bf4793ef57e38ca9efee01e5540168e8e1cb2ce4b2bd1b7055206819b65adaf1",
+        "sha512": "d218fcd6e55d4bc2fc49562b4aebc0a9ff4a00d58fa226284e8052c16f2b8fec4113963b1bceddb5d392635be0e4ed971a8be812149160de8385f34e1efb3e8d"
+      },
+      "member_file_hashes": {},
+      "opcode_count": 19,
+      "license_info": [],
+      "copyright_notices": [],
+      "license_files_nearby": [],
+      "is_model": true,
+      "risk_score": 0.0,
+      "scan_timestamp": 1798054503.6176014,
+      "scanner_dependency_ids": [
+        "pickle"
+      ],
+      "opcode_counts": {
+        "MEMOIZE": 4,
+        "EMPTY_LIST": 1,
+        "MARK": 2,
+        "BININT1": 1,
+        "SHORT_BINUNICODE": 2,
+        "SETITEMS": 1,
+        "STOP": 1,
+        "APPENDS": 1,
+        "FRAME": 1,
+        "BINFLOAT": 3,
+        "PROTO": 1,
+        "EMPTY_DICT": 1
+      },
+      "nested_opcode_counts": {},
+      "follow_on_opcode_counts": {},
+      "globals_count": 0,
+      "import_references": [],
+      "import_references_truncated": false,
+      "callable_invocations": [],
+      "callable_invocations_truncated": false,
+      "non_allowlisted_global_imports_truncated": false,
+      "protocols": [
+        4
+      ],
+      "first_pickle_end_pos": 65,
+      "pickle_report_status": "complete",
+      "pickle_verdict": "clean",
+      "pickle_source": "/tmp/tmp.Om74UOUjUy/model_aman.pkl",
+      "pickle_coverage": {
+        "bytes_scanned": 65,
+        "bytes_total": 65,
+        "opcode_count": 19,
+        "raw_scan_complete": true,
+        "opcode_scan_complete": true
+      },
+      "pickle_primary_engine": "rust",
+      "pickle_raw_text_detector_skipped": true,
+      "pickle_cve_streams_analyzed": 1,
+      "pickle_cve_raw_detector_skipped": true,
+      "pickle_expensive_raw_detectors_skipped": true,
+      "pickle_expensive_raw_detector_skip_reason": "rust_complete_clean_no_expensive_raw_seeds",
+      "analysis": {
+        "status": "unverified",
+        "scanner": "pickle",
+        "failed_checks": []
+      },
+      "content_hash": "bf4793ef57e38ca9efee01e5540168e8e1cb2ce4b2bd1b7055206819b65adaf1"
+    },
+    "/tmp/tmp.Om74UOUjUy/model_berbahaya.pkl": {
+      "file_size": 58,
+      "file_hashes": {
+        "md5": "039b136b4cc7ab2d8e530591ce4eff33",
+        "sha256": "0b658146e452dec3bdb66b7f09eb0308e0f7ce4cc605f2ee9827847e6fc156ff",
+        "sha512": "6352b51025822cabde175787ac59f837dd4481fb7407ef4b4cff58a0567baba65aa00abb8c8a62e767ae42badefeb069eb682e23d00a86ebff4c2704ed245e0e"
+      },
+      "member_file_hashes": {},
+      "opcode_count": 15,
+      "license_info": [],
+      "copyright_notices": [],
+      "license_files_nearby": [],
+      "is_model": true,
+      "risk_score": 0.0,
+      "scan_timestamp": 1798054503.6207664,
+      "scanner_dependency_ids": [
+        "pickle"
+      ],
+      "opcode_counts": {
+        "STOP": 1,
+        "REDUCE": 1,
+        "SHORT_BINUNICODE": 3,
+        "MEMOIZE": 6,
+        "STACK_GLOBAL": 1,
+        "TUPLE1": 1,
+        "PROTO": 1,
+        "FRAME": 1
+      },
+      "nested_opcode_counts": {},
+      "follow_on_opcode_counts": {},
+      "globals_count": 1,
+      "import_references": [
+        {
+          "opcode": "STACK_GLOBAL",
+          "module": "builtins",
+          "name": "eval",
+          "import_reference": "builtins.eval",
+          "position": 29,
+          "is_dangerous": true
+        }
+      ],
+      "import_references_truncated": false,
+      "callable_invocations": [
+        {
+          "opcode": "REDUCE",
+          "module": "builtins",
+          "name": "eval",
+          "import_reference": "builtins.eval",
+          "global_position": 29,
+          "opcode_position": 55,
+          "positional_arg_count": 1,
+          "template_execution_complete": false
+        }
+      ],
+      "callable_invocations_truncated": false,
+      "non_allowlisted_global_imports_truncated": false,
+      "protocols": [
+        4
+      ],
+      "first_pickle_end_pos": 58,
+      "pickle_report_status": "complete",
+      "pickle_verdict": "malicious",
+      "pickle_source": "/tmp/tmp.Om74UOUjUy/model_berbahaya.pkl",
+      "pickle_coverage": {
+        "bytes_scanned": 58,
+        "bytes_total": 58,
+        "opcode_count": 15,
+        "raw_scan_complete": true,
+        "opcode_scan_complete": true
+      },
+      "pickle_primary_engine": "rust",
+      "pickle_cve_streams_analyzed": 1,
+      "pickle_secrets_raw_detector_skipped": true,
+      "pickle_network_raw_detector_skipped": true,
+      "analysis": {
+        "status": "unverified",
+        "scanner": "pickle",
+        "failed_checks": [
+          {
+            "name": "REDUCE Opcode Safety Check",
+            "location": "/tmp/tmp.Om74UOUjUy/model_berbahaya.pkl (pos 55)",
+            "scanner": "pickle"
+          },
+          {
+            "name": "REDUCE Opcode Safety Check",
+            "location": "/tmp/tmp.Om74UOUjUy/model_berbahaya.pkl (pos 55)",
+            "scanner": "pickle"
+          }
+        ]
+      },
+      "content_hash": "0b658146e452dec3bdb66b7f09eb0308e0f7ce4cc605f2ee9827847e6fc156ff"
+    }
+  },
+  "content_hash": "c43bb0426be295c7e051c206c7e4e3de502e465d8b443d077b7ca22051517f5a",
+  "start_time": 1798054503.053106,
+  "duration": 0.5689926147460938,
+  "total_checks": 18,
+  "passed_checks": 16,
+  "failed_checks": 2,
+  "success": true,
+  "incomplete_coverage": false
+}

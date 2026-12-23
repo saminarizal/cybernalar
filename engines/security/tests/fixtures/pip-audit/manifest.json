@@ -1,0 +1,12 @@
+{
+  "files": {
+    "pip-audit.json": {
+      "command": "pip-audit -r requirements.txt --no-deps --disable-pip --desc on -f json",
+      "generated_at": "2026-12-23T19:34:16Z",
+      "sha256": "de9932ff642e39439067392180368552b75900bec435351049ff43ee3a3762ee",
+      "source": "tests/sample-apps/vulnlab-portal",
+      "tool_version": "2.10.1"
+    }
+  },
+  "tool": "pip-audit"
+}

@@ -13,9 +13,10 @@ from app.importers.base import (
     ImportFailure,
     ParseContext,
     ParsedReport,
-    load_json,
+    load_document,
 )
 from app.importers.correlate import Candidate, correlate
+from app.importers.gitleaks_json import GitleaksJsonImporter
 from app.importers.osv_json import OsvJsonImporter
 from app.importers.sarif import SarifImporter
 from app.importers.semgrep_json import SemgrepJsonImporter
@@ -29,6 +30,7 @@ IMPORTERS: tuple[Importer, ...] = (
     TrivyJsonImporter(),
     OsvJsonImporter(),
     ZapJsonImporter(),
+    GitleaksJsonImporter(),
 )
 FORMAT_IDS: tuple[str, ...] = tuple(i.format_id for i in IMPORTERS)
 MIN_CONFIDENCE = 0.5
@@ -55,6 +57,7 @@ FORMATS: tuple[FormatInfo, ...] = (
     FormatInfo("trivy-json", "Trivy", "L3", "trivy fs|image --format json"),
     FormatInfo("osv-json", "OSV-Scanner v2", "L3", "osv-scanner scan --format json"),
     FormatInfo("zap-json", "ZAP by Checkmarx", "L3", "traditional-json report"),
+    FormatInfo("gitleaks-json", "Gitleaks", "L3", "gitleaks dir|git --redact --report-format json"),
 )
 
 
@@ -72,7 +75,11 @@ def select_importer(document: Any, filename: str, expected_format: str = "auto")
         importer = next((i for i in IMPORTERS if i.format_id == expected_format), None)
         if importer is None:
             raise ImportFailure(ImportErrorCode.UNSUPPORTED_FORMAT, f"Format {expected_format} is unknown.")
-        if importer.detect(document, filename) < MIN_CONFIDENCE:
+        # Laporan kosong (mis. `[]` dari Gitleaks) tidak dapat dideteksi otomatis, tetapi sah bila
+        # pengguna memilih formatnya sendiri.
+        accepts_empty = getattr(importer, "accepts_empty", None)
+        empty_ok = callable(accepts_empty) and bool(accepts_empty(document))
+        if not empty_ok and importer.detect(document, filename) < MIN_CONFIDENCE:
             raise ImportFailure(
                 ImportErrorCode.UNSUPPORTED_FORMAT,
                 f"The file content does not match the {expected_format} format.",
@@ -97,7 +104,7 @@ def parse_report(
 
     Mengembalikan (laporan, kandidat, parser_version).
     """
-    document = load_json(data, ctx.limits)
+    document = load_document(data, ctx.limits)
     importer = select_importer(document, filename, expected_format)
     report = importer.parse(document, ctx)
     ctx.cancel.raise_if_cancelled()

@@ -9,7 +9,7 @@ from typing import Any
 
 from app.core.problems import ProblemCode, ProblemError
 from app.core.workspace import Workspace
-from app.importers.base import ImportErrorCode, ImportFailure, Limits, ParseContext, load_json
+from app.importers.base import ImportErrorCode, ImportFailure, Limits, ParseContext, load_document
 from app.importers.correlate import correlate
 from app.importers.registry import select_importer
 from app.jobs.store import JobContext
@@ -59,7 +59,7 @@ def run_import(
             progress=ctx.progress,
             path_bases=tuple(str(b) for b in payload.get("path_bases", []) if isinstance(b, str)),
         )
-        document = load_json(data, limits)
+        document = load_document(data, limits)
         importer = select_importer(document, path.name, str(payload.get("expected_format", "auto")))
 
         ctx.stage("normalizing")

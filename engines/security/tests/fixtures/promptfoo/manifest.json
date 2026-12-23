@@ -1,0 +1,12 @@
+{
+  "files": {
+    "promptfoo.json": {
+      "command": "promptfoo eval -c scripts/fixtures/promptfoo-vulnlab.yaml -o promptfoo.json",
+      "generated_at": "2026-12-23T19:47:00Z",
+      "sha256": "037223c5a2d80cad3d09cd516d015f00837afd799150aa78c4cef82b60844dce",
+      "source": "tests/sample-apps/vulnlab-portal",
+      "tool_version": "0.128.0"
+    }
+  },
+  "tool": "promptfoo"
+}
