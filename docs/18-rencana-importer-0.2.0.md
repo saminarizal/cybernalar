@@ -24,15 +24,15 @@ CyberNalar tetap hanya **mengimpor** hasil. Semua alat di bawah dijalankan pengg
 | Format umum | CycloneDX SBOM/VEX | JSON 1.4 sampai 1.6, `vulnerabilities[].analysis.state` | Spesifikasi CycloneDX (Ecma-424), use case VEX | Didukung. Status VEX (misalnya `not_affected`) disimpan sebagai **pernyataan pemasok/alat**, tidak mengubah status validasi analis. |
 | AI/LLM | garak | `*.hitlog.jsonl` (dan `report.jsonl`) | reference.garak.ai, Reporting | Didukung dengan versi garak yang dipin. Dokumentasi garak menyatakan format laporan dapat berubah pada kenaikan versi minor. |
 | AI/LLM | promptfoo | `results.json` (`version: 3`) dari `eval -o` atau `redteam eval -o` | promptfoo.dev, Output Formats | Didukung untuk skema versi 3. |
-| AI/LLM | PyRIT | Tidak ada berkas laporan bawaan; hasil ada di memori (SQLite/DuckDB) dan dapat diekspor ke JSON lewat API | Dokumentasi PyRIT, Exporting data | **Belum didukung.** Skema ekspor bergantung pada kode pengguna, jadi belum ada format laporan yang stabil untuk diimpor. |
+| AI/LLM | PyRIT | Ekspor JSON dari memori PyRIT (`export_conversations(..., export_type="json")`), berisi percakapan dan skor | Dokumentasi PyRIT, Exporting data; parser DefectDojo untuk ekspor JSON PyRIT | Didukung lewat berkas ekspor itu. PyRIT tidak menulis laporan sendiri, jadi pengguna menjalankan satu langkah ekspor; skema diuji dengan ekspor nyata dari versi PyRIT yang dipin. |
 | AI/ML | ModelScan | JSON (`-r json -o berkas.json`) | README ModelScan | Didukung. |
-| AI/ML | picklescan | Hanya keluaran teks dan kode keluar | README picklescan | **Tidak didukung**: tidak ada format keluaran yang dapat dibaca mesin. Alternatif yang punya JSON/SARIF adalah ModelAudit; belum ditambahkan tanpa persetujuan pemilik proyek. |
+| AI/ML | ModelAudit (pengganti picklescan) | JSON, SARIF (`--format json/sarif`) | Pengumuman open-source ModelAudit (promptfoo) dan dokumentasi `promptfoo scan-model` | Didukung. picklescan diganti karena hanya menghasilkan keluaran teks dan kode keluar, tanpa format yang dapat dibaca mesin (README picklescan). |
 
-Jumlah: dari 18 alat yang diperiksa, 16 direncanakan didukung (3 di antaranya, yaitu Burp, Nessus, dan OpenVAS, menunggu contoh berkas nyata), 1 belum didukung (PyRIT), dan 1 tidak didukung (picklescan). CycloneDX SBOM/VEX didukung sebagai format umum.
+Jumlah: 18 alat direncanakan untuk 0.2.0, semuanya dengan format laporan terdokumentasi. 15 dapat langsung dibuat dengan berkas uji dari CI; 3 (Burp, Nessus, OpenVAS) dibuat setelah tersedia berkas ekspor asli karena memerlukan lisensi atau server sendiri. Bersama 5 alat yang sudah didukung di 0.1.0, totalnya 23 alat. SARIF generik dan CycloneDX SBOM/VEX dihitung terpisah sebagai format umum.
 
 ## Sumber berkas uji
 
-- **Dapat dibuat di CI** terhadap aplikasi contoh di `tests/sample-apps` (dalam runner, tanpa target luar): Gitleaks, Grype, pip-audit, npm audit, Dependency-Check, Checkov, KICS, Hadolint, CodeQL (riset akademik), ModelScan (berkas model contoh), promptfoo (penyedia `echo`), garak (generator uji bawaan), Nuclei (terhadap layanan lokal di runner).
+- **Dapat dibuat di CI** terhadap aplikasi contoh di `tests/sample-apps` (dalam runner, tanpa target luar): Gitleaks, Grype, pip-audit, npm audit, Dependency-Check, Checkov, KICS, Hadolint, CodeQL (riset akademik), ModelScan (berkas model contoh), promptfoo (penyedia `echo`), garak (generator uji bawaan), PyRIT (target uji lokal, lalu ekspor memori), ModelAudit (berkas model contoh), Nuclei (terhadap layanan lokal di runner).
 - **Perlu berkas dari pengguna** karena lisensi atau infrastruktur: Burp Suite Professional, Nessus, OpenVAS.
 
 ## Urutan kerja
