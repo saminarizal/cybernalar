@@ -18,7 +18,7 @@
 | Target | Runner | Paket |
 |---|---|---|
 | `win-x64` | `windows-2025` | Installer Inno Setup per pengguna |
-| `osx-arm64` | `macos-26` (Apple Silicon) | `.app` dalam DMG |
+| `osx-arm64` | `macos-15` (Apple Silicon, versi minimum yang didukung) | `.app` dalam DMG |
 
 Setiap target: `dotnet publish -c Release -r <rid> --self-contained` (runtime .NET 10 ikut), engine dibundel oleh `tools/release/bundle_engine.py` (CPython 3.12.13 dari python-build-standalone lewat uv; dependensi dari `uv.lock` dengan `--require-hashes`; bytecode `unchecked-hash`), `THIRD-PARTY-NOTICES.txt` dan SBOM CycloneDX oleh `tools/release/third_party_notices.py`. Job `release` menggabungkan berkas, menulis `SHA256SUMS.txt` dan `release-manifest.json`, lalu, hanya pada `draft_release`, membuat atestasi provenance dan draft pre-release.
 
