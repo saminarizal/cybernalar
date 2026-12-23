@@ -2,22 +2,22 @@
   "product": "CyberNalar",
   "version": "0.1.0-rc.1",
   "prerelease": true,
-  "commit": "6cfac20f2d67b5ee4d5822bdad575074c60a6307",
-  "workflow_run": "51371120890",
+  "commit": "a59af146bf7e5b297bb7e6a993257d12c7173bc4",
+  "workflow_run": "51375493340",
   "signed": false,
   "notarized": false,
   "files": [
     {
       "name": "CyberNalar-0.1.0-rc.1-macos-arm64.dmg",
-      "size": 102145607,
-      "sha256": "9ee981e6322caed4a889119618c627222ed4fc2ce97b7d9059bcb937f61c63c1",
+      "size": 102143971,
+      "sha256": "712d15c54d00b4f923bdcf34c64f7c69f1d07a5cb9ae1f1e6ce8149459acb390",
       "kind": "installer",
       "platform": "macOS Apple Silicon"
     },
     {
       "name": "CyberNalar-0.1.0-rc.1-osx-arm64-engine-manifest.json",
       "size": 1923,
-      "sha256": "e193f1cff989fcdb283374ce5c2f8a5dab9784cb23ae000fc45d9283f57e667d",
+      "sha256": "d62fba0541100fb365e7dffe359d57f8aade7de09fb5933fd7b96c7e68073537",
       "kind": "engine-manifest",
       "platform": "macOS Apple Silicon"
     },
@@ -31,14 +31,14 @@
     {
       "name": "CyberNalar-0.1.0-rc.1-win-x64-engine-manifest.json",
       "size": 2030,
-      "sha256": "7ab900b0be997fa9173c3c778c82d68ebb37bbd181ed052d3885f3fff9113026",
+      "sha256": "2933819e5332c88fffabd19a535f27d48ac75bd04017eced3eb4251c73aacbfd",
       "kind": "engine-manifest",
       "platform": "Windows x64"
     },
     {
       "name": "CyberNalar-0.1.0-rc.1-win-x64-setup.exe",
-      "size": 80798760,
-      "sha256": "06f1a6b1498a2eab414121c9f966347f8b9509eb9e875590075d180492b1fddb",
+      "size": 80793578,
+      "sha256": "d0b37da8e826cc0ece2e964818dd0453e9b3044767c483d5cae7ea40b9149e34",
       "kind": "installer",
       "platform": "Windows x64"
     },
@@ -52,7 +52,7 @@
     {
       "name": "SHA256SUMS.txt",
       "size": 658,
-      "sha256": "c3e2daad92b4672b6442e72d79a0dd79a466b890994b579e8ed58ac2c1c0b6e7",
+      "sha256": "ae65412c45c9eb4d2d8950902c731ef94ce8042d09b30f779153d5f8e7749e1c",
       "kind": "checksums",
       "platform": null
     }

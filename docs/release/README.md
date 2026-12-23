@@ -61,5 +61,10 @@ Laporan crash hanya lokal (`<data>/logs/crash/crash-*.txt`, maksimum 20 berkas):
 - Data aplikasi per pengguna: Windows `%LOCALAPPDATA%\CyberNalar`, macOS `~/Library/Application Support/CyberNalar`.
 - Uninstall Windows menghapus folder aplikasi, pintasan, dan entri registri HKCU; data dihapus hanya bila pengguna memilihnya (atau `/DELETEUSERDATA` pada mode senyap). Di macOS, menghapus bundle tidak menghapus data; langkah manual ada di panduan.
 
-## 9. Lisensi pihak ketiga
+## 9. Website
+Situs statis di `website/` dibangun oleh `website/build.py` (cek tautan internal ikut dijalankan) dan di-deploy oleh `.github/workflows/deploy-website.yml` ke Cloudflare Pages, proyek `cybernalar` (https://cybernalar.pages.dev), dengan proses yang sama seperti website CiteNalar: `wrangler pages deploy` memakai secret `CLOUDFLARE_API_TOKEN`; tanpa secret, deploy dilewati.
+
+Data unduhan berasal dari `website/data/release.json` (manifest CI). Saat build, `tools/release/check_published.py` menanyakan GitHub apakah rilis untuk versi itu sudah terbit. Tautan unduhan hanya dibuat bila rilis terbit dan setiap berkas manifest ada sebagai aset dengan digest SHA-256 yang sama; bila ada yang berbeda, deploy gagal.
+
+## 10. Lisensi pihak ketiga
 `THIRD-PARTY-NOTICES.txt` di setiap paket disusun dari data build (target RID di `project.assets.json`, nuspec dan berkas lisensi paket NuGet, runtime pack .NET, metadata distribusi Python, lisensi CPython, font OFL). Skrip gagal bila ada komponen tanpa lisensi yang terbaca. SBOM CycloneDX memuat komponen yang sama.

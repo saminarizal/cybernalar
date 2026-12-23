@@ -145,7 +145,14 @@ def main(argv: list[str] | None = None) -> int:
     left = sorted({t for f in out.glob("*.html") for t in re.findall(r"\{\{[^}]+\}\}", f.read_text(encoding="utf-8"))})
     if left:
         raise SystemExit(f"placeholder tidak terisi: {left}")
-    print(f"{len(NAV)} halaman ditulis ke {out}")
+    broken = []
+    for f in out.glob("*.html"):
+        for ref in re.findall(r'(?:href|src)="([^"#:]+)(?:#[^"]*)?"', f.read_text(encoding="utf-8")):
+            if not (out / ref).exists():
+                broken.append(f"{f.name}: {ref}")
+    if broken:
+        raise SystemExit("tautan internal rusak:\n  " + "\n  ".join(broken))
+    print(f"{len(NAV)} halaman ditulis ke {out}; tautan internal diperiksa")
     return 0
 
 

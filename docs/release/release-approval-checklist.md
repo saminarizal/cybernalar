@@ -18,9 +18,9 @@
 | 8 | Uji di instalasi OS bersih dan perangkat pengguna | ❌ | Belum dilakukan; runner GitHub bukan OS bersih |
 | 9 | Tanda tangan kode dan notarisasi | ❌ | Tidak ada sertifikat; diumumkan di catatan rilis, website, dan panduan instalasi |
 | 10 | `SHA256SUMS.txt` dan manifest rilis dari CI | ✅ | Job `release` |
-| 11 | Atestasi provenance build | ⏳ | Dibuat saat workflow dijalankan dengan `draft_release=true` |
+| 11 | Atestasi provenance build | ✅ | Run 51375493340: 6 berkas, Sigstore Rekor log index 4568018188 |
 | 12 | SBOM dan pemberitahuan pihak ketiga di setiap paket | ✅ | `*.cdx.json`, `THIRD-PARTY-NOTICES.txt`; 81 komponen, semua lisensi teridentifikasi |
 | 13 | Teks lisensi lengkap untuk setiap komponen | ❌ | 26 paket NuGet (antara lain Avalonia, DocumentFormat.OpenXml, Microsoft.Data.Sqlite.Core) hanya memuat ID SPDX dan URL proyek karena paketnya tidak menyertakan berkas lisensi; teks lengkap perlu ditambahkan sebelum rilis final |
 | 14 | Catatan rilis, changelog, panduan instalasi dan verifikasi | ✅ | docs/release, CHANGELOG.md |
 | 15 | Website hanya menampilkan berkas dan checksum terverifikasi | ✅ | `website/build.py` membaca `release-manifest.json`; tautan unduhan hanya bila rilis terbit |
-| 16 | Persetujuan manusia untuk menerbitkan | ⏳ | Menunggu pemilik proyek |
+| 16 | Persetujuan manusia untuk menerbitkan | ✅ / ⏳ | Pemilik menyetujui penerbitan pra-rilis dan website publik (2026-12-23). Draft v0.1.0-rc.1 sudah dibuat dan aset dicocokkan dengan manifest; tombol terbit ditekan pemilik di GitHub Releases |

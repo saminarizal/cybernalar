@@ -1,0 +1,52 @@
+name: deploy-website
+
+# Bangun website (website/build.py, termasuk cek tautan internal) lalu deploy ke Cloudflare Pages, proyek
+# "cybernalar" (https://cybernalar.pages.dev). Proses sama dengan website CiteNalar: token disimpan sebagai
+# secret CLOUDFLARE_API_TOKEN; tanpa secret, deploy dilewati. Publikasi disetujui pemilik proyek 2026-12-23.
+on:
+  push:
+    branches: [main, feat/release]
+    paths: ["website/**", "docs/release/**", "CHANGELOG.md", ".github/workflows/deploy-website.yml"]
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-website
+  cancel-in-progress: false
+
+jobs:
+  website:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+      - name: Release status from GitHub (download links only for a published release)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(python3 -c "import json;print(json.load(open('website/data/release.json'))['version'])")
+          (gh api "repos/${{ github.repository }}/releases/tags/v$v" 2>/dev/null || true) | python3 tools/release/check_published.py website/data/release.json
+      - name: Build website
+        run: uv run --no-project --with "markdown==3.10" python website/build.py
+      - name: Deploy to Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          # ID akun bukan rahasia (tampil di URL dashboard).
+          CLOUDFLARE_ACCOUNT_ID: a084976477f806daa81b39d4128b633a
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::warning::Secret CLOUDFLARE_API_TOKEN belum diset; deploy dilewati."
+            exit 0
+          fi
+          npx -y wrangler@4 pages deploy website/dist --project-name cybernalar --branch main --commit-hash "$GITHUB_SHA" --commit-dirty=true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: website-dist
+          path: website/dist
+          retention-days: 14
