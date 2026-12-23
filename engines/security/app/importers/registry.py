@@ -18,6 +18,10 @@ from app.importers.base import (
 from app.importers.correlate import Candidate, correlate
 from app.importers.gitleaks_json import GitleaksJsonImporter
 from app.importers.grype_json import GrypeJsonImporter
+from app.importers.hadolint_json import HadolintJsonImporter
+from app.importers.kics_json import KicsJsonImporter
+from app.importers.modelaudit_json import ModelAuditJsonImporter
+from app.importers.modelscan_json import ModelScanJsonImporter
 from app.importers.npm_audit_json import NpmAuditJsonImporter
 from app.importers.osv_json import OsvJsonImporter
 from app.importers.pip_audit_json import PipAuditJsonImporter
@@ -37,6 +41,10 @@ IMPORTERS: tuple[Importer, ...] = (
     GrypeJsonImporter(),
     PipAuditJsonImporter(),
     NpmAuditJsonImporter(),
+    KicsJsonImporter(),
+    HadolintJsonImporter(),
+    ModelScanJsonImporter(),
+    ModelAuditJsonImporter(),
 )
 FORMAT_IDS: tuple[str, ...] = tuple(i.format_id for i in IMPORTERS)
 MIN_CONFIDENCE = 0.5
@@ -67,6 +75,10 @@ FORMATS: tuple[FormatInfo, ...] = (
     FormatInfo("grype-json", "Grype", "L3", "grype <source> -o json"),
     FormatInfo("pip-audit-json", "pip-audit", "L3", "pip-audit -f json"),
     FormatInfo("npm-audit-json", "npm audit", "L3", "npm audit --json (auditReportVersion 2)"),
+    FormatInfo("kics-json", "KICS", "L3", "kics scan --report-formats json"),
+    FormatInfo("hadolint-json", "Hadolint", "L3", "hadolint -f json <Dockerfile>"),
+    FormatInfo("modelscan-json", "ModelScan", "L3", "modelscan -p <path> -r json"),
+    FormatInfo("modelaudit-json", "ModelAudit", "L3", "modelaudit scan <path> --format json"),
 )
 
 

@@ -34,6 +34,8 @@ from app.importers.base import (
     cwe_from_tag,
     cwe_list,
     iter_with_index,
+    mask_config_in_json,
+    mask_config_secrets,
     mask_secret,
     normalize_path,
     parse_score,
@@ -61,6 +63,11 @@ PROFILES: dict[str, ToolProfile] = {
     "trivy": ToolProfile("trivy", "Trivy", "dependency"),
     "osv-scanner": ToolProfile("osv-scanner", "OSV-Scanner", "dependency"),
     "zap": ToolProfile("zap", "ZAP", "web"),
+    # IaC dan kontainer (0.2.0): snippet berisi blok konfigurasi, jadi nilai rahasia disamarkan.
+    "checkov": ToolProfile("checkov", "Checkov", "configuration"),
+    "kics": ToolProfile("kics", "KICS", "configuration"),
+    "hadolint": ToolProfile("hadolint", "Hadolint", "configuration"),
+    "gitleaks": ToolProfile("gitleaks", "Gitleaks", "code"),
 }
 
 
@@ -390,6 +397,11 @@ def _parse_result(
             snippet = mask_string_literals(snippet)[0]
         if message:
             message = mask_string_literals(message)[0]
+    if finding_type == "configuration":
+        raw_json, config_masked = mask_config_in_json(raw_json)
+        snippet, snippet_masked = mask_config_secrets(snippet)
+        message, message_masked = mask_config_secrets(message)
+        secret_masked = secret_masked or config_masked or snippet_masked or message_masked
     suppressed = bool(as_list(result.get("suppressions")))
     tool_status = "suppressed" if suppressed else kind if kind in NON_FINDING_KINDS else None
     title = as_str(as_dict(rule.get("shortDescription")).get("text")) or as_str(rule.get("name"))

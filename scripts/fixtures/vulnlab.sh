@@ -86,9 +86,10 @@ run_kics() {
 
 run_hadolint() {
   local d v; d="$(out hadolint)"; v="$(docker run --rm "$HADOLINT_IMAGE" hadolint --version)"
-  docker run --rm -i "$HADOLINT_IMAGE" hadolint --no-fail -f json - < "$APP/Dockerfile" > "$d/hadolint.json"
+  # Berkas dipasang read-only dan dibaca lewat path, agar laporan memuat nama Dockerfile (bukan "-").
+  docker run --rm -v "$APP:/src:ro" -w /src "$HADOLINT_IMAGE" hadolint --no-fail -f json Dockerfile > "$d/hadolint.json"
   record hadolint "$v" hadolint.json "hadolint --no-fail -f json Dockerfile"
-  docker run --rm -i "$HADOLINT_IMAGE" hadolint --no-fail -f sarif - < "$APP/Dockerfile" > "$d/hadolint.sarif"
+  docker run --rm -v "$APP:/src:ro" -w /src "$HADOLINT_IMAGE" hadolint --no-fail -f sarif Dockerfile > "$d/hadolint.sarif"
   record hadolint "$v" hadolint.sarif "hadolint --no-fail -f sarif Dockerfile"
 }
 

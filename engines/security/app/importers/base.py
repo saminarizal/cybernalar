@@ -589,6 +589,67 @@ def mask_secret(value: str) -> str:
     return f"[disamarkan:{len(value)}]…{tail}"
 
 
+_SENSITIVE_KEY = (
+    r"[\w.-]*(?:pass(?:word|wd)?|secret|token|api[_-]?key|private[_-]?key|access[_-]?key|credential)[\w.-]*"
+)
+# `password = "x"`, `api_key: x`, `DB_PASSWORD=x`, `"token": "x"` (HCL, YAML, env, JSON).
+_CONFIG_KV = re.compile(
+    rf"""(?P<k>["']?\b{_SENSITIVE_KEY}\b["']?\s*[:=]\s*)(?P<q>["']?)(?P<v>[^\s"'#,}}\]]+[^"'\n#,}}\]]*?)(?P=q)(?=\s*(?:[,}}\]#]|$))""",
+    re.IGNORECASE | re.MULTILINE,
+)
+# Variabel lingkungan Kubernetes: `- name: ADMIN_API_KEY` lalu `value: x` di baris berikutnya.
+_K8S_ENV = re.compile(
+    rf"""(?P<k>name:\s*["']?{_SENSITIVE_KEY}["']?\s*\n\s*value:\s*)(?P<q>["']?)(?P<v>[^"'\n]+?)(?P=q)\s*$""",
+    re.IGNORECASE | re.MULTILINE,
+)
+
+
+def mask_config_secrets(text: str | None) -> tuple[str | None, bool]:
+    """Menyamarkan nilai kunci sensitif (password, token, api_key, secret, ...) di potongan konfigurasi.
+
+    Dipakai untuk temuan IaC dan kontainer: alat seperti Checkov dan KICS menyertakan seluruh blok
+    sumber daya sebagai snippet, termasuk nilai rahasia. Nilai yang sudah tersamarkan atau berupa
+    rujukan (`var.x`, `${...}`, `{{ ... }}`) tidak diubah.
+    """
+    if not text:
+        return text, False
+    masked = False
+
+    def repl(match: re.Match[str]) -> str:
+        nonlocal masked
+        value = match.group("v").strip()
+        if (
+            not value
+            or "*" in value
+            or "…" in value
+            or value.startswith(("var.", "${", "{{", "$(", "secretKeyRef"))
+        ):
+            return match.group(0)
+        masked = True
+        return match.group("k") + match.group("q") + mask_secret(value) + match.group("q")
+
+    out = _K8S_ENV.sub(repl, text)
+    out = _CONFIG_KV.sub(repl, out)
+    return out, masked
+
+
+def mask_config_in_json(value: Any) -> tuple[Any, bool]:
+    """`mask_config_secrets` pada setiap string di struktur JSON (salinan baru)."""
+    if isinstance(value, str):
+        return mask_config_secrets(value)
+    if isinstance(value, list):
+        pairs = [mask_config_in_json(v) for v in value]
+        return [p[0] for p in pairs], any(p[1] for p in pairs)
+    if isinstance(value, dict):
+        out: dict[str, Any] = {}
+        changed = False
+        for key, item in value.items():
+            out[key], c = mask_config_in_json(item)
+            changed = changed or c
+        return out, changed
+    return value, False
+
+
 def mask_in_text(text: str | None, secret: str | None) -> str | None:
     if text is None or not secret:
         return text

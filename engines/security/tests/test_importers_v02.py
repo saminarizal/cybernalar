@@ -190,3 +190,155 @@ def test_npm_audit_v1_is_not_supported() -> None:
     doc = {"advisories": {}, "metadata": {}, "actions": []}
     with pytest.raises(ImportFailure):
         parse_report(json.dumps(doc).encode(), "a.json", ParseContext(Limits(), CancelToken()))
+
+
+# ---------------------------------------------------------------- IaC dan kontainer
+
+FAKE_KEY = "vlk_9f3b7c1e5a2d8046b1c9e7f3a5d2b8c4"  # kunci palsu milik vulnlab-portal
+
+
+def test_checkov_sarif_is_configuration_and_masks_secrets_in_snippets() -> None:
+    report, candidates, _ = parse("checkov/checkov.sarif")
+    assert (report.detected_format, report.tool_name) == ("sarif-2.1.0", "Checkov")
+    assert len(report.results) == 48
+    assert {r.finding_type for r in report.results} == {"configuration"}
+    out = json.dumps([r.to_json() for r in report.results], ensure_ascii=False)
+    # Checkov menaruh seluruh manifest Kubernetes (termasuk env ADMIN_API_KEY) di snippet.
+    assert FAKE_KEY not in out
+    assert "…b8c4" in out
+    assert any(r.secret_masked for r in report.results)
+    assert len(candidates) <= 48
+
+
+def test_checkov_json_is_not_a_supported_format() -> None:
+    # docs/18: Checkov didukung lewat SARIF; JSON-nya hanya berisi severity null dan path absolut runner.
+    from app.importers.base import ImportFailure
+
+    with pytest.raises(ImportFailure):
+        parse("checkov/checkov.json")
+
+
+def test_kics_json_fixture() -> None:
+    report, candidates, _ = parse("kics/kics.json", bases=("../../path/",))
+    assert (report.detected_format, report.tool_name, report.tool_version) == ("kics-json", "KICS", "v2.2.3")
+    assert len(report.results) == 51
+    counts: dict[str, int] = {}
+    for r in report.results:
+        counts[r.reported_severity] = counts.get(r.reported_severity, 0) + 1
+    # Sama dengan severity_counters milik KICS sendiri di laporan.
+    assert counts == {"critical": 2, "high": 6, "medium": 20, "low": 15, "info": 8}
+    assert {r.location.uri for r in report.results} == {
+        "Dockerfile",
+        "deploy/deployment.yaml",
+        "infra/main.tf",
+    }
+    rds = next(r for r in report.results if r.rule_id == "35113e6f-2c6b-414d-beec-7a9482d3b2d1")
+    assert (rds.cwe_ids, rds.location.start_line, rds.title) == (
+        (668,),
+        30,
+        "RDS DB Instance Publicly Accessible",
+    )
+    assert not report.warnings
+    assert len(candidates) == 50
+
+
+def test_kics_json_without_project_root_warns_about_relative_paths() -> None:
+    report, _, _ = parse("kics/kics.json", bases=())
+    assert report.warnings and "../" in report.warnings[0]
+
+
+def test_kics_sarif_goes_through_generic_sarif_as_configuration() -> None:
+    report, _, _ = parse("kics/kics.sarif")
+    assert report.tool_name == "KICS"
+    assert {r.finding_type for r in report.results} == {"configuration"}
+
+
+def test_hadolint_json_fixture_from_stdin() -> None:
+    report, _, _ = parse("hadolint/hadolint.json")
+    assert (report.detected_format, report.tool_name) == ("hadolint-json", "Hadolint")
+    rules = [(r.rule_id, r.reported_level, r.reported_severity) for r in report.results]
+    assert rules[0] == ("DL3020", "error", "high")
+    assert len(rules) == 6
+    assert {r.finding_type for r in report.results} == {"configuration"}
+    # Fixture ini dibuat dari stdin: nama berkas "-", lokasi dikosongkan dan diberi peringatan.
+    if json.loads((FIX / "hadolint/hadolint.json").read_text())[0]["file"] == "-":
+        assert {r.location.uri for r in report.results} == {None}
+        assert report.warnings
+    else:
+        assert {r.location.uri for r in report.results} == {"Dockerfile"}
+
+
+def test_hadolint_sarif_goes_through_generic_sarif() -> None:
+    report, _, _ = parse("hadolint/hadolint.sarif")
+    assert report.tool_name == "Hadolint"
+    assert len(report.results) == 6
+
+
+# ---------------------------------------------------------------- model ML
+
+
+def test_modelscan_json_fixture() -> None:
+    report, candidates, _ = parse("modelscan/modelscan.json")
+    assert (report.detected_format, report.tool_name, report.tool_version) == (
+        "modelscan-json",
+        "ModelScan",
+        "0.8.8",
+    )
+    [issue] = report.results
+    assert (issue.reported_level, issue.reported_severity) == ("CRITICAL", "critical")
+    assert (issue.location.uri, issue.cwe_ids) == ("model_berbahaya.pkl", (502,))
+    assert issue.title == "Unsafe operator builtins.eval"
+    assert len(candidates) == 1
+
+
+def test_modelaudit_json_fixture() -> None:
+    bases = (
+        json.loads((FIX / "modelaudit/modelaudit.json").read_text())["issues"][0]["location"].rsplit("/", 1)[
+            0
+        ]
+        + "/",
+    )
+    report, candidates, _ = parse("modelaudit/modelaudit.json", bases=bases)
+    assert (report.detected_format, report.tool_name) == ("modelaudit-json", "ModelAudit")
+    got = [(r.rule_id, r.reported_severity, r.location.uri, r.cwe_ids) for r in report.results]
+    assert got == [
+        ("S902", "critical", "model_berbahaya.pkl", (502,)),
+        ("S104", "critical", "model_berbahaya.pkl", (502,)),
+        ("license_warning", "info", None, ()),
+    ]
+    assert not report.warnings
+    assert len(candidates) == 2  # dua pemeriksaan pickle pada berkas yang sama berkorelasi
+
+
+def test_modelaudit_sarif_goes_through_generic_sarif() -> None:
+    report, _, _ = parse("modelaudit/modelaudit.sarif")
+    assert report.tool_name == "ModelAudit"
+    assert len(report.results) == 3
+
+
+# ---------------------------------------------------------------- penyamaran konfigurasi
+
+
+@pytest.mark.parametrize(
+    ("text", "masked", "kept"),
+    [
+        ('  password = "portal-rahasia-123"\n', True, "-123"),
+        ("DB_PASSWORD=hunter2hunter\n", True, "nter"),
+        ('{"api_key": "abcd1234efgh"}', True, "efgh"),
+        (
+            "env:\n  - name: ADMIN_API_KEY\n    value: vlk_0000aaaa\n  - name: MODE\n    value: dev\n",
+            True,
+            "value: dev",
+        ),
+        ("  password = var.db_password\n", False, "var.db_password"),
+        ('  password = "porta**********"\n', False, "porta**"),
+        ("token: ${TOKEN}\n", False, "${TOKEN}"),
+        ('author = "Samin"\nauthorization = "NONE"\n', False, "Samin"),
+    ],
+)
+def test_mask_config_secrets(text: str, masked: bool, kept: str) -> None:
+    from app.importers.base import mask_config_secrets
+
+    out, changed = mask_config_secrets(text)
+    assert changed is masked
+    assert out is not None and kept in out
