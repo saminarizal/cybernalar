@@ -278,7 +278,7 @@ public sealed class FailureScenarioTests : IAsyncLifetime
     {
         Assert.True(_ws.Get<IWorkspaceManager>().Current!.OfflineMode);
         var error = await Assert.ThrowsAsync<DomainRuleException>(() => _ws.Get<KnowledgeBaseService>().UpdateOfficialAsync("owasp-cheatsheets"));
-        Assert.Contains("luring", error.Message, StringComparison.Ordinal);
+        Assert.Contains("offline mode", error.Message, StringComparison.Ordinal);
         Assert.Empty(_engine.JsonCalls);
     }
 }

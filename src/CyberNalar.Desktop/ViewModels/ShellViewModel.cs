@@ -56,7 +56,7 @@ public sealed partial class ShellViewModel : ViewModelBase
         [
             new("dashboard", "Overview", "grid", typeof(DashboardViewModel)),
             new("projects", "Projects", "folder", typeof(ProjectListViewModel)),
-            new("assessments", "Assessment", "layers", typeof(AssessmentHistoryViewModel)),
+            new("assessments", "Assessments", "layers", typeof(AssessmentHistoryViewModel)),
             new("findings", "Findings", "list", typeof(FindingsViewModel)),
             new("evidence", "Evidence", "file-text", typeof(EvidenceViewModel)),
             new("ai", "AI Analyst", "sparkle", typeof(AiAnalystViewModel)),

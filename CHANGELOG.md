@@ -5,6 +5,18 @@ Versi produk ditulis di `Directory.Build.props`; proses rilis di [docs/release](
 
 ## [Belum dirilis]
 
+## [0.1.0-rc.2] - 2026-12-23
+Kandidat rilis kedua, pra-rilis. Fitur dan cacat yang diketahui sama dengan rc.1; lihat [catatan rilis](docs/release/notes/v0.1.0-rc.2.md) ([English](docs/release/notes/en/v0.1.0-rc.2.md)).
+
+### Diubah
+- Antarmuka aplikasi desktop, dialog, pesan validasi dan galat, serta isi laporan PDF, DOCX, JSON, dan CSV berbahasa Inggris; format tanggal dan angka en-US.
+- Header CSV laporan berbahasa Inggris (`key`, `title`, `group`, `validation_status`, ...). Skrip yang membaca CSV rc.1 perlu disesuaikan.
+- Pesan engine untuk pengguna (galat impor, kemampuan, kriteria prioritas) berbahasa Inggris. Templat prompt AI, penanda penyamaran untuk model, dan isi basis pengetahuan tidak diubah.
+- Judul temuan dependensi baru berbentuk "… in paket versi".
+- Logo horizontal berlatar transparan; bentuk, tipografi, dan warna tidak berubah.
+- DMG macOS memuat panduan instalasi bahasa Inggris dan Indonesia; catatan rilis GitHub dwibahasa.
+- Website resmi dwibahasa: Indonesia di akar, Inggris di `/en/`, dengan pengalih bahasa.
+
 ## [0.1.0-rc.1] - 2026-12-23
 Kandidat rilis pertama, pra-rilis. QA memutuskan belum siap untuk produksi; lihat [catatan rilis](docs/release/notes/v0.1.0-rc.1.md).
 
@@ -23,5 +35,6 @@ Kandidat rilis pertama, pra-rilis. QA memutuskan belum siap untuk produksi; liha
 - Cacat terbuka DEF-QA-01, 02, 04 sampai 13 (`docs/qa/defect-register.md`), 6 di antaranya Mayor.
 - Paket tidak ditandatangani dengan Authenticode/Developer ID dan tidak dinotarisasi.
 
-[Belum dirilis]: https://github.com/saminarizal/cybernalar/compare/v0.1.0-rc.1...HEAD
+[Belum dirilis]: https://github.com/saminarizal/cybernalar/compare/v0.1.0-rc.2...HEAD
+[0.1.0-rc.2]: https://github.com/saminarizal/cybernalar/releases/tag/v0.1.0-rc.2
 [0.1.0-rc.1]: https://github.com/saminarizal/cybernalar/releases/tag/v0.1.0-rc.1

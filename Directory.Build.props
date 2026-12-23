@@ -13,7 +13,7 @@
     <Copyright>Copyright 2026 Samin Arizal and CyberNalar contributors. Licensed under Apache-2.0.</Copyright>
     <!-- Versi produk (SemVer 2.0). Satu-satunya sumber versi; tag rilis harus v$(Version) (dicek CI). -->
     <VersionPrefix>0.1.0</VersionPrefix>
-    <VersionSuffix>rc.1</VersionSuffix>
+    <VersionSuffix>rc.2</VersionSuffix>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <CentralPackageFloatingVersionsEnabled>true</CentralPackageFloatingVersionsEnabled>
   </PropertyGroup>

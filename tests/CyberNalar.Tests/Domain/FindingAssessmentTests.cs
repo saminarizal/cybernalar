@@ -161,11 +161,16 @@ public class ValidationTests
     }
 
     [Fact]
-    public void Every_status_has_an_indonesian_label()
+    public void Every_status_has_a_readable_label()
     {
-        foreach (var status in Enum.GetValues<ValidationStatus>())
+        var statuses = Enum.GetValues<ValidationStatus>();
+        foreach (var status in statuses)
         {
-            Assert.NotEqual(status.ToString(), ValidationPolicy.Label(status));
+            var label = ValidationPolicy.Label(status);
+            Assert.False(string.IsNullOrWhiteSpace(label));
+            Assert.DoesNotContain("_", label, StringComparison.Ordinal);
+            Assert.True(char.IsUpper(label[0]), label);
         }
+        Assert.Equal(statuses.Length, statuses.Select(ValidationPolicy.Label).Distinct(StringComparer.Ordinal).Count());
     }
 }

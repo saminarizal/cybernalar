@@ -23,7 +23,7 @@
 Setiap target: `dotnet publish -c Release -r <rid> --self-contained` (runtime .NET 10 ikut), engine dibundel oleh `tools/release/bundle_engine.py` (CPython 3.12.13 dari python-build-standalone lewat uv; dependensi dari `uv.lock` dengan `--require-hashes`; bytecode `unchecked-hash`), `THIRD-PARTY-NOTICES.txt` dan SBOM CycloneDX oleh `tools/release/third_party_notices.py`. Job `release` menggabungkan berkas, menulis `SHA256SUMS.txt` dan `release-manifest.json`, lalu, hanya pada `draft_release`, membuat atestasi provenance dan draft pre-release.
 
 ### macOS Intel
-**Tidak dikirim di 0.1.0-rc.1.** ADR-0008 menetapkan macOS hanya Apple Silicon, dan `[tool.uv] environments` di `engines/security/pyproject.toml` tidak memuat `darwin x86_64`. Akibatnya, percobaan paket Intel di CI (run `51357042987`, `51358908063`) gagal: tidak ada dependensi engine yang terpasang karena semua requirement bermarker di luar platform itu.
+**Tidak dikirim di 0.1.0-rc.1 dan 0.1.0-rc.2.** ADR-0008 menetapkan macOS hanya Apple Silicon, dan `[tool.uv] environments` di `engines/security/pyproject.toml` tidak memuat `darwin x86_64`. Akibatnya, percobaan paket Intel di CI (run `51357042987`, `51358908063`) gagal: tidak ada dependensi engine yang terpasang karena semua requirement bermarker di luar platform itu.
 
 Evaluasi kelayakan (2026-12-23): dependensi engine yang berisi kode native tersedia sebagai wheel macOS x86_64 untuk Python 3.12 di PyPI (`numpy-2.5.5-cp312-cp312-macosx_10_13_x86_64.whl`, `pydantic_core-2.50.5-cp312-cp312-macosx_10_12_x86_64.whl`, `psutil-7.2.2-cp36-abi3-macosx_10_9_x86_64.whl`). .NET 10 mendukung macOS x64. Runner GitHub `macos-15-intel` adalah image x64 terakhir dan didukung sampai Agustus 2027; sesudahnya paket Intel tidak dapat lagi diuji di perangkat keras Intel pada GitHub Actions. Mendukung Intel memerlukan revisi ADR-0008, penambahan marker Intel ke `uv.lock`, dan entri matriks `osx-x64` di workflow rilis.
 
@@ -34,7 +34,7 @@ Evaluasi kelayakan (2026-12-23): dependensi engine yang berisi kode native terse
 - Belum direproduksi: installer Inno Setup dan DMG (keduanya memuat stempel waktu pembuatan), serta build di mesin selain runner GitHub.
 
 ## 4. Penandatanganan kode
-**Status 0.1.0-rc.1: tidak ditandatangani.** Tidak ada sertifikat Authenticode maupun Apple Developer ID. Bundle macOS hanya bertanda tangan ad-hoc, yang diperlukan agar biner arm64 dapat berjalan dan isi bundle tersegel.
+**Status 0.1.0-rc.1 dan 0.1.0-rc.2: tidak ditandatangani.** Tidak ada sertifikat Authenticode maupun Apple Developer ID. Bundle macOS hanya bertanda tangan ad-hoc, yang diperlukan agar biner arm64 dapat berjalan dan isi bundle tersegel.
 
 Bila sertifikat tersedia (belum diterapkan dan belum diuji di repo ini):
 - **Windows:** Microsoft merekomendasikan Azure Artifact Signing (dahulu Trusted Signing) untuk distribusi di luar Store; kelayakan akun individu terbatas pada negara tertentu, sehingga alternatifnya adalah sertifikat OV dari CA. Tandatangani `CyberNalar.exe`, DLL aplikasi, dan installer (ISCC `SignTool`). Reputasi SmartScreen tetap dibangun bertahap.
@@ -63,6 +63,8 @@ Laporan crash hanya lokal (`<data>/logs/crash/crash-*.txt`, maksimum 20 berkas):
 
 ## 9. Website
 Situs statis di `website/` dibangun oleh `website/build.py` (cek tautan internal ikut dijalankan) dan di-deploy oleh `.github/workflows/deploy-website.yml` ke Cloudflare Pages, proyek `cybernalar` (https://cybernalar.pages.dev), dengan proses yang sama seperti website CiteNalar: `wrangler pages deploy` memakai secret `CLOUDFLARE_API_TOKEN`; tanpa secret, deploy dilewati.
+
+Situs dwibahasa: halaman bahasa Indonesia di akar (`website/src/pages/id/`) dan bahasa Inggris di `/en/` (`website/src/pages/en/`), dengan pengalih bahasa dan `hreflang`. Panduan instalasi dan catatan rilis bahasa Inggris ada di `docs/release/en/` dan `docs/release/notes/en/`; catatan rilis GitHub memuat keduanya (Inggris lalu Indonesia).
 
 Data unduhan berasal dari `website/data/release.json` (manifest CI). Saat build, `tools/release/check_published.py` menanyakan GitHub apakah rilis untuk versi itu sudah terbit. Tautan unduhan hanya dibuat bila rilis terbit dan setiap berkas manifest ada sebagai aset dengan digest SHA-256 yang sama; bila ada yang berbeda, deploy gagal.
 

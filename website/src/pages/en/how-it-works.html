@@ -1,0 +1,41 @@
+<!-- {"title": "How it works", "description": "The CyberNalar assessment workflow from authorization to report, and the local architecture of the desktop app and engine."} -->
+<section class="page-head"><div class="wrap"><h1>How it works</h1><p>The assessment workflow from authorization to report, and what runs on your computer.</p></div></section>
+
+<section class="band">
+  <div class="wrap split">
+    <div>
+      <h2>Assessment workflow</h2>
+      <p>The color of each step number shows who produces the information: tools and the app (gray), AI (purple), or the analyst (green).</p>
+    </div>
+    <ol class="steps">
+      <li class="human"><div><h3>Create a project and record the authorization</h3><p>Who grants it, how long it is valid, and the authorization document. Without an active authorization, imports are rejected.</p></div></li>
+      <li class="human"><div><h3>Register assets and scope</h3><p>For example a source code repository or an API, with include and exclude rules.</p></div></li>
+      <li><div><h3>Run your own tools, then import the results</h3><p>Outside CyberNalar, in an authorized environment. The app normalizes severity, CWE, location, and fingerprint, then correlates the same finding across several tools.</p></div></li>
+      <li><div><h3>Attach and check evidence</h3><p>Raw tool results, notes, and attachments are stored with SHA-256 hashes.</p></div></li>
+      <li class="ai"><div><h3>Ask for an AI analysis</h3><p>A local model drafts a structured hypothesis with references to the evidence and the knowledge base. The result does not change any status.</p></div></li>
+      <li class="human"><div><h3>Decide validation</h3><p><em>Confirmed</em>, <em>False positive</em>, <em>Duplicate</em>, <em>Needs investigation</em>, or <em>Accepted risk</em>, always with a reason.</p></div></li>
+      <li><div><h3>Compute priority</h3><p>A contextual ranking for confirmed findings, with each criterion's contribution.</p></div></li>
+      <li class="human"><div><h3>Manage remediation</h3><p>Owner, due date, progress, then evidence-backed verification and approval.</p></div></li>
+      <li class="human"><div><h3>Freeze and export the report</h3><p>A report version with a hash, exported to PDF, DOCX, JSON, or CSV.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>What runs on your computer</h2>
+    <p>CyberNalar consists of a desktop app and a local analysis engine. Both are in the installation package.</p>
+    <div class="arch" role="list">
+      <div class="box dev" role="listitem"><h3>Desktop app</h3><p>.NET 10 and Avalonia. The interface, domain rules, SQLite workspace, audit log, reports, and backups.</p></div>
+      <div class="link" role="presentation">HTTP on 127.0.0.1, a session token per launch</div>
+      <div class="box dev" role="listitem"><h3>Local engine</h3><p>Bundled Python 3.12 (FastAPI). Importers, normalization, knowledge base, priority, and requests to AI models.</p></div>
+      <div class="link" role="presentation">Only if you turn on AI</div>
+      <div class="box opt" role="listitem"><h3>AI model</h3><p>Ollama on your computer (default). Remote providers only with per-project consent. Not included in the package.</p></div>
+    </div>
+    <ul class="plain" style="margin-top:24px">
+      <li>The engine listens only on the loopback address, rejects requests without the session token, and checks the Host header.</li>
+      <li>The bundled engine runs in Python isolated mode and loads only packages whose hashes were verified at build time.</li>
+      <li>The engine stops when the desktop app stops.</li>
+    </ul>
+  </div>
+</section>

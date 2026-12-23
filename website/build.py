@@ -1,11 +1,12 @@
-"""Membangun website statis CyberNalar ke website/dist.
+"""Membangun website statis CyberNalar (Indonesia di akar, Inggris di /en/) ke website/dist.
 
     uv run --no-project --with markdown python website/build.py [--release website/data/release.json]
 
 Sumber:
-- website/src/layout.html + website/src/pages/*.html (isi tiap halaman; baris pertama komentar JSON meta)
+- website/src/layout.html + website/src/pages/{id,en}/*.html (isi tiap halaman; baris pertama komentar JSON meta)
 - logo resmi turunan (assets/brand/derived) dan font aplikasi (src/CyberNalar.Desktop/Assets/Fonts, OFL)
-- docs/release/*.md dan docs/release/notes/*.md (dokumentasi unduhan dan catatan rilis, dirender dari Markdown)
+- docs/release/*.md dan docs/release/notes/*.md (Indonesia), docs/release/en/*.md dan docs/release/notes/en/*.md
+  (Inggris): dokumentasi unduhan dan catatan rilis, dirender dari Markdown
 - website/data/release.json: manifest rilis dari CI (tools/release/release_manifest.py) + status terbit.
   Tanpa berkas ini halaman Unduhan menyatakan belum ada rilis. Tautan unduhan hanya dibuat bila
   "published": true, karena URL rilis GitHub baru ada setelah rilis diterbitkan.
@@ -18,11 +19,11 @@ import html
 import json
 import re
 import shutil
+import sys
 from pathlib import Path
 
 import markdown
 
-import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools" / "release"))
 from version import read_version  # noqa: E402  versi produk dari Directory.Build.props
 
@@ -30,12 +31,68 @@ ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "website"
 SRC = SITE / "src"
 REPO = "https://github.com/saminarizal/cybernalar"
-NAV = [
-    ("index", "Beranda"), ("features", "Fitur"), ("how-it-works", "Cara kerja"), ("research", "Riset"),
-    ("downloads", "Unduhan"), ("docs", "Dokumentasi"), ("release-notes", "Catatan rilis"),
-    ("security", "Keamanan & privasi"), ("about", "Tentang"),
-]
+PAGES = ["index", "features", "how-it-works", "research", "downloads", "docs", "release-notes", "security", "about"]
 META = re.compile(r"^<!--\s*(\{.*?\})\s*-->\s*", re.S)
+
+# Teks antarmuka website per bahasa. Isi halaman ada di src/pages/<lang>/.
+LANGS: dict[str, dict] = {
+    "id": {
+        "dir": "", "base": "", "docs": ROOT / "docs/release", "notes": ROOT / "docs/release/notes",
+        "nav": ["Beranda", "Fitur", "Cara kerja", "Riset", "Unduhan", "Dokumentasi", "Catatan rilis",
+                "Keamanan & privasi", "Tentang"],
+        "t": {
+            "search": "Website resmi CyberNalar, aplikasi desktop asesmen keamanan aplikasi berbantuan AI yang "
+                      "memisahkan hasil alat, hipotesis AI, dan keputusan analis. Tersedia dalam bahasa Indonesia "
+                      "dan Inggris: fitur, cara kerja, riset, unduhan dengan checksum SHA-256, dokumentasi "
+                      "instalasi, catatan rilis, serta keamanan dan privasi.",
+            "skip": "Langsung ke isi", "home_label": "CyberNalar, beranda", "nav_label": "Navigasi utama",
+            "lang_label": "English version of this page", "lang_short": "EN",
+            "theme_label": "Ganti tema", "theme_auto": "Tema: otomatis",
+            "foot_license": "Kode berlisensi Apache-2.0. Nama dan logo CyberNalar tidak termasuk dalam lisensi kode.",
+            "foot_version": "Versi saat ini:", "prerelease": "pra-rilis",
+            "foot_source": "Kode sumber di GitHub", "foot_report": "Laporkan kerentanan",
+            "foot_thesis": "Bagian dari tesis XAI-VD, Magister Teknologi Informasi, Universitas Bina Sarana Informatika.",
+            "foot_fonts": 'Font Inter dan JetBrains Mono di bawah <a href="{{base}}assets/fonts/OFL-Inter.txt">SIL Open Font License</a>.',
+        },
+        "dl": {
+            "none": "Belum ada berkas rilis yang dibangun dan diverifikasi CI.",
+            "sbom": "SBOM CycloneDX ({p})", "manifest": "Manifest engine ({p})", "sums": "Checksum SHA-256",
+            "published": 'Diterbitkan sebagai pra-rilis di <a href="{url}">GitHub Releases</a>.',
+            "waiting": "Berkas di bawah sudah dibangun dan diuji oleh CI, tetapi rilis <strong>belum diterbitkan</strong>. "
+                       "Tautan unduhan muncul di sini setelah rilis disetujui dan diterbitkan.",
+            "meta": 'Versi {v}, commit {commit}, dibangun oleh <a href="{run_url}">workflow run {run}</a>.',
+            "cols": ("Untuk", "Berkas", "Ukuran", "SHA-256"), "sums_file": "Isi SHA256SUMS.txt", "copy": "Salin",
+        },
+    },
+    "en": {
+        "dir": "en", "base": "../", "docs": ROOT / "docs/release/en", "notes": ROOT / "docs/release/notes/en",
+        "nav": ["Home", "Features", "How it works", "Research", "Downloads", "Documentation", "Release notes",
+                "Security & privacy", "About"],
+        "t": {
+            "search": "Official website of CyberNalar, an AI-assisted application security assessment desktop app "
+                      "that keeps tool results, AI hypotheses, and analyst decisions apart. Available in Indonesian "
+                      "and English: features, how it works, research, downloads with SHA-256 checksums, "
+                      "installation guides, release notes, and security and privacy.",
+            "skip": "Skip to content", "home_label": "CyberNalar, home", "nav_label": "Main navigation",
+            "lang_label": "Versi bahasa Indonesia halaman ini", "lang_short": "ID",
+            "theme_label": "Change theme", "theme_auto": "Theme: auto",
+            "foot_license": "Code licensed under Apache-2.0. The CyberNalar name and logo are not covered by the code license.",
+            "foot_version": "Current version:", "prerelease": "pre-release",
+            "foot_source": "Source code on GitHub", "foot_report": "Report a vulnerability",
+            "foot_thesis": "Part of the XAI-VD thesis, Master of Information Technology, Universitas Bina Sarana Informatika.",
+            "foot_fonts": 'Inter and JetBrains Mono fonts under the <a href="{{base}}assets/fonts/OFL-Inter.txt">SIL Open Font License</a>.',
+        },
+        "dl": {
+            "none": "No release files have been built and verified by CI yet.",
+            "sbom": "CycloneDX SBOM ({p})", "manifest": "Engine manifest ({p})", "sums": "SHA-256 checksums",
+            "published": 'Published as a pre-release on <a href="{url}">GitHub Releases</a>.',
+            "waiting": "The files below have been built and tested by CI, but the release <strong>is not published yet</strong>. "
+                       "Download links appear here once the release is approved and published.",
+            "meta": 'Version {v}, commit {commit}, built by <a href="{run_url}">workflow run {run}</a>.',
+            "cols": ("For", "File", "Size", "SHA-256"), "sums_file": "Contents of SHA256SUMS.txt", "copy": "Copy",
+        },
+    },
+}
 
 
 def esc(v: object) -> str:
@@ -55,42 +112,103 @@ def md(path: Path, repo_ref: str) -> str:
     return re.sub(r'href="([^"]+)"', fix, out)
 
 
-def shot(name: str, alt: str, caption: str = "", eager: bool = False) -> str:
+def shot(base: str, name: str, alt: str, caption: str = "", eager: bool = False) -> str:
     load = 'fetchpriority="high"' if eager else 'loading="lazy"'
     cap = f"<figcaption>{caption}</figcaption>" if caption else ""
-    return (f'<figure class="shot"><img class="th-light" src="assets/shots/{name}-light.webp" alt="{esc(alt)}" width="1440" '
-            f'height="900" {load} decoding="async"><img class="th-dark" src="assets/shots/{name}-dark.webp" alt="" '
-            f'aria-hidden="true" width="1440" height="900" loading="lazy" decoding="async">{cap}</figure>')
+    return (f'<figure class="shot"><img class="th-light" src="{base}assets/shots/{name}-light.webp" alt="{esc(alt)}" '
+            f'width="1440" height="900" {load} decoding="async"><img class="th-dark" '
+            f'src="{base}assets/shots/{name}-dark.webp" alt="" aria-hidden="true" width="1440" height="900" '
+            f'loading="lazy" decoding="async">{cap}</figure>')
 
 
 def human_size(n: int) -> str:
     return f"{n / 1_048_576:.1f} MB" if n >= 1_048_576 else f"{n / 1024:.0f} KB"
 
 
-def downloads(release: dict | None) -> str:
+def downloads(release: dict | None, t: dict) -> str:
     if not release:
-        return '<p class="note">Belum ada berkas rilis yang dibangun dan diverifikasi CI.</p>'
+        return f'<p class="note">{t["none"]}</p>'
     v, tag = release["version"], f'v{release["version"]}'
     published = bool(release.get("published"))
     rows = []
     for f in release["files"]:
-        label = {"installer": f.get("platform") or "", "sbom": f"SBOM CycloneDX ({f.get('platform')})",
-                 "engine-manifest": f"Manifest engine ({f.get('platform')})", "checksums": "Checksum SHA-256"}.get(f["kind"], f["kind"])
+        p = f.get("platform") or ""
+        label = {"installer": p, "sbom": t["sbom"].format(p=p), "engine-manifest": t["manifest"].format(p=p),
+                 "checksums": t["sums"]}.get(f["kind"], f["kind"])
         name = esc(f["name"])
         link = f'<a href="{REPO}/releases/download/{tag}/{name}">{name}</a>' if published else name
         rows.append(f'<tr class="k-{esc(f["kind"])}"><td>{esc(label)}</td><td class="fname">{link}</td>'
                     f'<td>{human_size(f["size"])}</td><td><code class="hash">{esc(f["sha256"])}</code></td></tr>')
-    status = (f'<p class="status ok">Diterbitkan sebagai pra-rilis di <a href="{REPO}/releases/tag/{tag}">GitHub Releases</a>.</p>'
-              if published else
-              '<p class="status wait">Berkas di bawah sudah dibangun dan diuji oleh CI, tetapi rilis <strong>belum diterbitkan</strong>. '
-              'Tautan unduhan muncul di sini setelah rilis disetujui dan diterbitkan.</p>')
+    status = (f'<p class="status ok">{t["published"].format(url=f"{REPO}/releases/tag/{tag}")}</p>' if published
+              else f'<p class="status wait">{t["waiting"]}</p>')
+    commit = f'<a href="{REPO}/commit/{esc(release["commit"])}"><code>{esc(release["commit"][:12])}</code></a>'
+    meta = t["meta"].format(v=esc(v), commit=commit, run=esc(release["workflow_run"]),
+                            run_url=f'{REPO}/actions/runs/{esc(release["workflow_run"])}')
     sums = "".join(f'{esc(f["sha256"])}  {esc(f["name"])}\n' for f in release["files"] if f["kind"] != "checksums")
-    return (f'{status}<p class="meta-line">Versi {esc(v)}, commit <a href="{REPO}/commit/{esc(release["commit"])}"><code>{esc(release["commit"][:12])}</code></a>, '
-            f'dibangun oleh <a href="{REPO}/actions/runs/{esc(release["workflow_run"])}">workflow run {esc(release["workflow_run"])}</a>.</p>'
-            f'<div class="scroll"><table class="files"><thead><tr><th>Untuk</th><th>Berkas</th><th>Ukuran</th><th>SHA-256</th></tr></thead>'
+    head = "".join(f"<th>{c}</th>" for c in t["cols"])
+    return (f'{status}<p class="meta-line">{meta}</p>'
+            f'<div class="scroll"><table class="files"><thead><tr>{head}</tr></thead>'
             f'<tbody>{"".join(rows)}</tbody></table></div>'
-            f'<details class="sums"><summary>Isi SHA256SUMS.txt</summary><pre><code>{sums}</code></pre>'
-            f'<button type="button" class="btn copy" data-copy="sums">Salin</button></details>')
+            f'<details class="sums"><summary>{t["sums_file"]}</summary><pre><code>{sums}</code></pre>'
+            f'<button type="button" class="btn copy" data-copy="sums">{t["copy"]}</button></details>')
+
+
+def version_key(p: Path) -> tuple:
+    # v0.1.0-rc.2 > v0.1.0-rc.1; rilis final (tanpa sufiks) di atas kandidatnya.
+    m = re.match(r"v(\d+)\.(\d+)\.(\d+)(?:-rc\.(\d+))?$", p.stem)
+    if not m:
+        return (0, 0, 0, 0)
+    a, b, c, rc = m.groups()
+    return (int(a), int(b), int(c), int(rc) if rc else 10_000)
+
+
+def build_lang(code: str, cfg: dict, out_root: Path, release: dict | None, ref: str, version: str) -> list[Path]:
+    out = out_root / cfg["dir"] if cfg["dir"] else out_root
+    out.mkdir(parents=True, exist_ok=True)
+    base, t = cfg["base"], cfg["t"]
+    other = "en" if code == "id" else "id"
+    notes = sorted(cfg["notes"].glob("v*.md"), key=version_key, reverse=True)
+    blocks = {
+        "{{downloads}}": downloads(release, cfg["dl"]),
+        "{{version}}": esc(version),
+        "{{doc:install-windows}}": md(cfg["docs"] / "install-windows.md", ref),
+        "{{doc:install-macos}}": md(cfg["docs"] / "install-macos.md", ref),
+        "{{doc:verify}}": md(cfg["docs"] / "verify.md", ref),
+        "{{notes}}": "".join(f'<article class="note-md" id="{esc(n.stem)}">{md(n, ref)}</article>' for n in notes),
+        "{{repo}}": REPO,
+        "{{ref}}": esc(ref),
+    }
+    layout = (SRC / "layout.html").read_text(encoding="utf-8")
+    for key, val in t.items():
+        layout = layout.replace("{{t:" + key + "}}", val if key == "foot_fonts" else esc(val))
+    written = []
+    for page, label in zip(PAGES, cfg["nav"], strict=True):
+        raw = (SRC / "pages" / code / f"{page}.html").read_text(encoding="utf-8")
+        m = META.match(raw)
+        meta = json.loads(m.group(1)) if m else {}
+        body = raw[m.end():] if m else raw
+
+        def expand(s: re.Match[str]) -> str:
+            cap = s.group(3)
+            return shot(base, s.group(1), s.group(2), cap.removesuffix(" eager"), cap.endswith(" eager"))
+
+        body = re.sub(r"\{\{shot:(\w+)\|([^|}]*)\|?([^}]*)\}\}", expand, body)
+        for k, v in blocks.items():
+            body = body.replace(k, v)
+        nav = "".join(f'<a href="{p}.html"{" aria-current=page" if p == page else ""}>{esc(lab)}</a>'
+                      for p, lab in zip(PAGES, cfg["nav"], strict=True))
+        alt_href = f"en/{page}.html" if code == "id" else f"../{page}.html"
+        html_out = (layout.replace("{{lang}}", code)
+                    .replace("{{title}}", esc(meta.get("title", label)))
+                    .replace("{{description}}", esc(meta.get("description", "")))
+                    .replace("{{nav}}", nav).replace("{{content}}", body)
+                    .replace("{{alt_href}}", alt_href).replace("{{alt_lang}}", other)
+                    .replace("{{page}}", page).replace("{{repo}}", REPO)
+                    .replace("{{version}}", blocks["{{version}}"]).replace("{{base}}", base))
+        target = out / f"{page}.html"
+        target.write_text(html_out, encoding="utf-8")
+        written.append(target)
+    return written
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -100,6 +218,7 @@ def main(argv: list[str] | None = None) -> int:
     a = p.parse_args(argv)
     release = json.loads(a.release.read_text(encoding="utf-8")) if a.release.exists() else None
     ref = release["commit"] if release else "main"
+    version = release["version"] if release else read_version()[0]
     out: Path = a.out
     if out.exists():
         shutil.rmtree(out)
@@ -113,46 +232,21 @@ def main(argv: list[str] | None = None) -> int:
     for f in ("logo-horizontal-dark.png", "logo-horizontal-light.png", "app-icon-1024.png"):
         shutil.copy2(brand / f, out / "assets" / f)
 
-    blocks = {
-        "{{downloads}}": downloads(release),
-        "{{version}}": esc(release["version"] if release else read_version()[0]),
-        "{{doc:install-windows}}": md(ROOT / "docs/release/install-windows.md", ref),
-        "{{doc:install-macos}}": md(ROOT / "docs/release/install-macos.md", ref),
-        "{{doc:verify}}": md(ROOT / "docs/release/verify.md", ref),
-        "{{notes}}": "".join(f'<article class="note-md" id="{esc(n.stem)}">{md(n, ref)}</article>'
-                             for n in sorted((ROOT / "docs/release/notes").glob("v*.md"), reverse=True)),
-        "{{repo}}": REPO,
-        "{{ref}}": esc(ref),
-    }
-    layout = (SRC / "layout.html").read_text(encoding="utf-8")
-    for page, label in NAV:
-        raw = (SRC / "pages" / f"{page}.html").read_text(encoding="utf-8")
-        m = META.match(raw)
-        meta = json.loads(m.group(1)) if m else {}
-        body = raw[m.end():] if m else raw
-        def expand(s: re.Match[str]) -> str:
-            cap = s.group(3)
-            return shot(s.group(1), s.group(2), cap.removesuffix(" eager"), cap.endswith(" eager"))
-        body = re.sub(r"\{\{shot:(\w+)\|([^|}]*)\|?([^}]*)\}\}", expand, body)
-        for k, v in blocks.items():
-            body = body.replace(k, v)
-        nav = "".join(f'<a href="{p}.html"{" aria-current=page" if p == page else ""}>{esc(lab)}</a>' for p, lab in NAV)
-        html_out = (layout.replace("{{title}}", esc(meta.get("title", label)))
-                    .replace("{{description}}", esc(meta.get("description", "")))
-                    .replace("{{nav}}", nav).replace("{{content}}", body).replace("{{repo}}", REPO)
-                    .replace("{{version}}", blocks["{{version}}"]))
-        (out / f"{page}.html").write_text(html_out, encoding="utf-8")
-    left = sorted({t for f in out.glob("*.html") for t in re.findall(r"\{\{[^}]+\}\}", f.read_text(encoding="utf-8"))})
+    files: list[Path] = []
+    for code, cfg in LANGS.items():
+        files += build_lang(code, cfg, out, release, ref, version)
+
+    left = sorted({t for f in files for t in re.findall(r"\{\{[^}]+\}\}", f.read_text(encoding="utf-8"))})
     if left:
         raise SystemExit(f"placeholder tidak terisi: {left}")
     broken = []
-    for f in out.glob("*.html"):
-        for ref in re.findall(r'(?:href|src)="([^"#:]+)(?:#[^"]*)?"', f.read_text(encoding="utf-8")):
-            if not (out / ref).exists():
-                broken.append(f"{f.name}: {ref}")
+    for f in files:
+        for href in re.findall(r'(?:href|src)="([^"#:]+)(?:#[^"]*)?"', f.read_text(encoding="utf-8")):
+            if not (f.parent / href).resolve().exists():
+                broken.append(f"{f.relative_to(out)}: {href}")
     if broken:
         raise SystemExit("tautan internal rusak:\n  " + "\n  ".join(broken))
-    print(f"{len(NAV)} halaman ditulis ke {out}; tautan internal diperiksa")
+    print(f"{len(files)} halaman ({len(LANGS)} bahasa) ditulis ke {out}; tautan internal diperiksa")
     return 0
 
 

@@ -1,23 +1,26 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="{{lang}}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{title}} | CyberNalar</title>
-<meta name="claude:search" content="Website resmi CyberNalar, aplikasi desktop asesmen keamanan aplikasi berbantuan AI yang memisahkan hasil alat, hipotesis AI, dan keputusan analis. Halaman fitur, cara kerja, riset, unduhan dengan checksum SHA-256, dokumentasi instalasi, catatan rilis, serta keamanan dan privasi. Tampilan biru tua dan hijau merek dengan tema terang dan gelap.">
+<meta name="claude:search" content="{{t:search}}">
 <meta name="description" content="{{description}}">
-<link rel="icon" type="image/png" href="assets/app-icon-1024.png">
-<link rel="stylesheet" href="assets/site.css">
+<link rel="alternate" hreflang="id" href="{{base}}{{page}}.html">
+<link rel="alternate" hreflang="en" href="{{base}}en/{{page}}.html">
+<link rel="icon" type="image/png" href="{{base}}assets/app-icon-1024.png">
+<link rel="stylesheet" href="{{base}}assets/site.css">
 <script>try{const t=localStorage.getItem('cn-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
-<a class="skip" href="#main">Langsung ke isi</a>
+<a class="skip" href="#main">{{t:skip}}</a>
 <header class="top">
   <div class="wrap bar">
-    <a class="brand" href="index.html" aria-label="CyberNalar, beranda"><img src="assets/logo-horizontal-dark.png" alt="CyberNalar" width="168" height="58"></a>
+    <a class="brand" href="index.html" aria-label="{{t:home_label}}"><img src="{{base}}assets/logo-horizontal-dark.png" alt="CyberNalar" width="168" height="58"></a>
     <button type="button" class="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
-    <nav id="nav" aria-label="Navigasi utama">{{nav}}</nav>
-    <button type="button" class="theme-btn" id="theme" aria-label="Ganti tema">Tema: otomatis</button>
+    <nav id="nav" aria-label="{{t:nav_label}}">{{nav}}</nav>
+    <a class="lang-link" href="{{alt_href}}" hreflang="{{alt_lang}}" lang="{{alt_lang}}" aria-label="{{t:lang_label}}">{{t:lang_short}}</a>
+    <button type="button" class="theme-btn" id="theme" aria-label="{{t:theme_label}}">{{t:theme_auto}}</button>
   </div>
 </header>
 <main id="main">
@@ -26,20 +29,20 @@
 <footer class="foot">
   <div class="wrap foot-grid">
     <div>
-      <img src="assets/logo-horizontal-dark.png" alt="CyberNalar" width="168" height="58">
-      <p>Kode berlisensi Apache-2.0. Nama dan logo CyberNalar tidak termasuk dalam lisensi kode.</p>
+      <img src="{{base}}assets/logo-horizontal-dark.png" alt="CyberNalar" width="168" height="58">
+      <p>{{t:foot_license}}</p>
     </div>
     <div>
-      <p><strong>Versi saat ini:</strong> {{version}} (pra-rilis)</p>
-      <p><a href="{{repo}}">Kode sumber di GitHub</a></p>
-      <p><a href="{{repo}}/security/advisories/new">Laporkan kerentanan</a></p>
+      <p><strong>{{t:foot_version}}</strong> {{version}} ({{t:prerelease}})</p>
+      <p><a href="{{repo}}">{{t:foot_source}}</a></p>
+      <p><a href="{{repo}}/security/advisories/new">{{t:foot_report}}</a></p>
     </div>
     <div>
-      <p>Bagian dari tesis XAI-VD, Magister Teknologi Informasi, Universitas Bina Sarana Informatika.</p>
-      <p>Font Inter dan JetBrains Mono di bawah <a href="assets/fonts/OFL-Inter.txt">SIL Open Font License</a>.</p>
+      <p>{{t:foot_thesis}}</p>
+      <p>{{t:foot_fonts}}</p>
     </div>
   </div>
 </footer>
-<script src="assets/site.js"></script>
+<script src="{{base}}assets/site.js"></script>
 </body>
 </html>

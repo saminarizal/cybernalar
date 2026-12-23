@@ -1,0 +1,35 @@
+<!-- {"title": "Downloads", "description": "Download CyberNalar for Windows and macOS: release files built by CI, SHA-256 checksums, system requirements, and code signing status."} -->
+<section class="page-head"><div class="wrap"><h1>Downloads</h1><p>Version {{version}}. A release candidate for testing and research, not for production use.</p></div></section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Release files</h2>
+    {{downloads}}
+    <p class="note" style="margin-top:24px">The packages are not signed with a publisher certificate. The Windows installer has no Authenticode signature, so SmartScreen warns and Smart App Control on Windows 11 may block it. The macOS app has only an ad-hoc signature, with no Developer ID and no Apple notarization, so Gatekeeper blocks the first launch. Compare the checksum before installing: <a href="docs.html#verify">how to verify</a>.</p>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap split">
+    <div>
+      <h2>System requirements</h2>
+      <div class="scroll"><table>
+        <thead><tr><th>Platform</th><th>Requirements</th></tr></thead>
+        <tbody>
+          <tr><td>Windows</td><td>Windows 11 x64. Windows 10 x64 only in editions that .NET 10 still supports. No administrator rights needed.</td></tr>
+          <tr><td>macOS</td><td>macOS 15 Sequoia or later, a Mac with Apple Silicon (M-series chip).</td></tr>
+          <tr><td>No package yet</td><td>Intel Macs, Windows on Arm, Linux.</td></tr>
+        </tbody>
+      </table></div>
+      <p class="meta-line">The .NET 10 and Python 3.12 runtimes are included. AI analysis needs a local model installed separately, for example Ollama, and hardware that suits that model.</p>
+    </div>
+    <div>
+      <h2>How to install</h2>
+      <p><strong>Windows:</strong> run the installer. If SmartScreen appears and the checksum matches, choose More info, then Run anyway. The app is installed for your account and appears in the Start menu.</p>
+      <p><strong>macOS:</strong> open the DMG and drag CyberNalar to Applications. On first launch, allow it in System Settings, Privacy &amp; Security, Open Anyway.</p>
+      <p><a href="docs.html">Full guide: installation, first use, updates, and removal</a></p>
+      <h3>Package testing</h3>
+      <p>Every package is installed, launched, engine-checked, and removed automatically on GitHub Actions runners for Windows and macOS Apple Silicon. Those runners are not truly clean OS installations, and the packages have not been tested by hand on users' devices.</p>
+    </div>
+  </div>
+</section>

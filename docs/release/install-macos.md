@@ -2,7 +2,7 @@
 
 **Persyaratan:** macOS 15 (Sequoia) atau lebih baru di Mac dengan Apple Silicon (chip M). Mac Intel belum didukung. Cek di menu Apple > About This Mac: baris Chip harus menyebut Apple M.
 
-> **Penting:** CyberNalar 0.1.0-rc.1 **belum ditandatangani dengan Developer ID dan belum dinotarisasi Apple**. Paket hanya memiliki tanda tangan ad-hoc. macOS akan menolak membukanya pertama kali. Pasang hanya bila Anda telah memverifikasi checksum (lihat `verify.md` / halaman Unduhan).
+> **Penting:** CyberNalar 0.1.0-rc.2 **belum ditandatangani dengan Developer ID dan belum dinotarisasi Apple**. Paket hanya memiliki tanda tangan ad-hoc. macOS akan menolak membukanya pertama kali. Pasang hanya bila Anda telah memverifikasi checksum (lihat `verify.md` / halaman Unduhan).
 
 ## Memasang
 1. Verifikasi berkas unduhan: `shasum -a 256 CyberNalar-<versi>-macos-arm64.dmg`, lalu cocokkan dengan `SHA256SUMS.txt` dari halaman rilis.

@@ -1,0 +1,59 @@
+<!-- {"title": "Application security assessment that reasons from evidence", "description": "CyberNalar is a desktop app for security analysts: import tool results, keep evidence, ask a local AI model for hypotheses, and decide every finding yourself. Your data stays on your device."} -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <p><span class="pill">Release candidate {{version}}, not for production</span></p>
+      <h1>Application security assessment that reasons from evidence</h1>
+      <p class="lead">CyberNalar is a desktop app for security analysts. Import the results of tools you run yourself, keep the evidence, let a local AI model draft hypotheses, then decide every finding. Your data stays on your device.</p>
+      <div class="actions">
+        <a class="btn primary" href="downloads.html">See downloads</a>
+        <a class="btn ghost" href="how-it-works.html">Learn how it works</a>
+      </div>
+    </div>
+    {{shot:validation|CyberNalar Validation review screen: findings not yet decided and the analyst decision panel with a required reason|Real screenshot from the automated UI tests, with test data. eager}}
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Three kinds of information that are never mixed</h2>
+    <p>On every screen, report, and export, CyberNalar keeps apart what a tool reported, what the AI suspects, and what the analyst decided.</p>
+    <div class="lanes">
+      <div class="lane tool"><span class="tag">Tool result</span><h3>Reported by a scanner</h3><p>Findings from Semgrep, Bandit, Trivy, OSV-Scanner, ZAP, or generic SARIF. The original severity is kept as reported and labeled unverified.</p></div>
+      <div class="lane ai"><span class="tag">AI hypothesis</span><h3>Suspected by a model</h3><p>Structured analysis from a local model, with references to evidence and the knowledge base. Always labeled a hypothesis, and it cannot change the validation status.</p></div>
+      <div class="lane human"><span class="tag">Analyst decision</span><h3>Decided by a person</h3><p>The validation status changes only through your decision, with a required reason and an audit trail. Remediation is only done once there is verification evidence and approval.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap split">
+    <div>
+      <h2>One place for the whole assessment</h2>
+      <ul class="plain">
+        <li>Projects, assessment authorizations, assets, and scope. Imports are rejected outside the scope or after the authorization ends.</li>
+        <li>Evidence with SHA-256 hashes that can be re-verified at any time.</li>
+        <li>Contextual priority that can be explained per criterion.</li>
+        <li>Remediation with six statuses and evidence-backed verification.</li>
+        <li>Versioned reports from frozen content, exported to PDF, DOCX, JSON, and CSV.</li>
+      </ul>
+      <p><a href="features.html">All features</a></p>
+    </div>
+    {{shot:dashboard|Overview screen: finding counts, validation status, severity, scope, and project activity|The Overview reads every number from the local workspace database.}}
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap grid3">
+    <div><h3>Does not scan targets</h3><p>CyberNalar only reads result files from tools you run yourself, with permission. There is no exploitation automation.</p></div>
+    <div><h3>Local by default</h3><p>No account, no telemetry. Remote AI models are used only if you consent per project.</p></div>
+    <div><h3>Open to inspection</h3><p>Open source code (Apache-2.0), packages built in public CI, and a published checksum for every file.</p></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Platforms</h2>
+    <p>Windows 11 x64 and macOS 15 or later on Apple Silicon. Intel Macs are not supported yet. The {{version}} packages are not signed with a publisher certificate, so Windows and macOS show a warning when they are opened. <a href="downloads.html">Downloads and system requirements</a>.</p>
+  </div>
+</section>

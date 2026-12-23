@@ -6,7 +6,8 @@ Jangan membuka issue publik untuk kerentanan. Gunakan **GitHub Security Advisori
 ## Versi yang didukung
 | Versi | Didukung |
 |---|---|
-| 0.1.0-rc.1 (pra-rilis) | Ya, untuk pengujian; perbaikan masuk ke kandidat berikutnya |
+| 0.1.0-rc.2 (pra-rilis) | Ya, untuk pengujian; perbaikan masuk ke kandidat berikutnya |
+| 0.1.0-rc.1 (pra-rilis) | Tidak; perbarui ke 0.1.0-rc.2 |
 | Lebih lama | Tidak ada |
 
 Paket rilis belum ditandatangani dengan sertifikat penerbit. Verifikasi checksum dan atestasi sesuai [docs/release/verify.md](docs/release/verify.md).

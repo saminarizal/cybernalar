@@ -189,8 +189,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          notes="docs/release/notes/v$VERSION.md"
-          test -f "$notes"
+          en="docs/release/notes/en/v$VERSION.md"
+          id="docs/release/notes/v$VERSION.md"
+          test -f "$en" && test -f "$id"
+          notes="$RUNNER_TEMP/release-notes.md"
+          { cat "$en"; printf '\n\n---\n\n'; cat "$id"; } > "$notes"
           prerelease=$([[ "$VERSION" == *-* ]] && echo --prerelease || true)
           gh release create "v$VERSION" dist/* --draft $prerelease --target "$GITHUB_SHA" \
             --title "CyberNalar $VERSION" --notes-file "$notes"

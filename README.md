@@ -7,7 +7,7 @@ Avalonia UI dan .NET 10. CyberNalar membantu analis mengelola proyek asesmen yan
 cakupannya, mengimpor hasil pemindaian yang sah, mengorelasikan bukti, mengajukan hipotesis AI yang dapat
 dijelaskan (SHAP/LIME, model XAI-VD), dan menyerahkan keputusan akhir kepada manusia.
 
-> **Status: kandidat rilis 0.1.0-rc.1 (pra-rilis).** Workspace, proyek, otorisasi, cakupan, impor hasil alat,
+> **Status: kandidat rilis 0.1.0-rc.2 (pra-rilis).** Antarmuka aplikasi dan laporan berbahasa Inggris. Workspace, proyek, otorisasi, cakupan, impor hasil alat,
 > bukti, analisis AI lokal dengan RAG, validasi manusia, prioritas, remediasi, dan laporan sudah berfungsi.
 > Evaluasi QA memutuskan aplikasi **belum siap untuk produksi** (6 cacat Mayor terbuka,
 > [docs/qa](docs/qa/README.md)). Paket Windows dan macOS dibangun dan diuji otomatis di CI tetapi belum

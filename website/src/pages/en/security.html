@@ -1,0 +1,49 @@
+<!-- {"title": "Security and privacy", "description": "How CyberNalar handles assessment data: local processing, network use, storage, remote AI with consent, local crash reports, package signing status, and vulnerability reporting."} -->
+<section class="page-head"><div class="wrap"><h1>Security and privacy</h1><p>Security assessment data is sensitive. Here is what CyberNalar does and does not do with your data.</p></div></section>
+
+<section class="band">
+  <div class="wrap grid3">
+    <div><h3>Processed on your device</h3><p>Workspaces, evidence, analyses, and reports are stored in a local folder. There is no account, CyberNalar server, telemetry, or analytics.</p></div>
+    <div><h3>As little network as possible</h3><p>The app and the engine talk over 127.0.0.1 with a session token. The knowledge base is updated only when you ask, as a download of whole files, not per-CVE queries.</p></div>
+    <div><h3>Remote AI only with consent</h3><p>Local models are the default. Remote providers need a per-project consent valid for 1 to 90 days, which can be revoked and is recorded in the audit log. Offline mode blocks them.</p></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap split">
+    <div>
+      <h2>Data handling</h2>
+      <ul class="plain">
+        <li>Imported files are treated as untrusted input, with size and depth limits and path checks.</li>
+        <li>Before anything is sent to a model, PEM keys, secret assignments, and tokens are redacted, local models included. For remote models, email addresses, absolute paths, and internal hosts are redacted too.</li>
+        <li>Credentials for remote AI providers are kept in memory only while the app is open. Storage in the OS keychain is not built yet.</li>
+        <li>Report exports redact secrets and local paths by pattern. Pattern-based redaction can miss formats it does not recognize; check a report before you share it.</li>
+        <li>Crash reports are written only to the local log folder, without exception messages, with profile and data paths redacted.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Release integrity</h2>
+      <ul class="plain">
+        <li>A SHA-256 checksum for every release file, taken from the manifest that CI produces.</li>
+        <li>GitHub build provenance attestations (Sigstore) for release files built by the release workflow.</li>
+        <li>A CycloneDX SBOM and third-party license notices in every package.</li>
+        <li>Python dependencies are installed with hashes from the lock file; .NET packages are locked with lock files.</li>
+        <li>Every GitHub Action is pinned to a commit SHA.</li>
+      </ul>
+      <p class="note">The {{version}} packages are not signed with Authenticode or a Developer ID and are not notarized by Apple. CyberNalar has no security certification or third-party audit.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap split">
+    <div>
+      <h2>Permitted use</h2>
+      <p>CyberNalar is built for assessments authorized by the system owner. The app does not scan, attack, or automate exploitation; it reads the results of tools you run yourself in an authorized environment.</p>
+    </div>
+    <div>
+      <h2>Reporting a vulnerability</h2>
+      <p>Do not open a public issue for a vulnerability. Report it privately through <a href="{{repo}}/security/advisories/new">GitHub Security Advisories</a> in the CyberNalar repository.</p>
+    </div>
+  </div>
+</section>

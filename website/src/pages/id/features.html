@@ -1,5 +1,5 @@
 <!-- {"title": "Fitur", "description": "Fitur CyberNalar 0.1: proyek dan otorisasi, impor hasil alat, bukti, analisis AI lokal dengan RAG, validasi analis, prioritas kontekstual, remediasi berbukti, dan laporan berversi."} -->
-<section class="page-head"><div class="wrap"><h1>Fitur</h1><p>Yang ada di {{version}}, beserta batasannya. Semua tangkapan layar berasal dari uji UI otomatis dengan data uji.</p></div></section>
+<section class="page-head"><div class="wrap"><h1>Fitur</h1><p>Yang ada di {{version}}, beserta batasannya. Semua tangkapan layar berasal dari uji UI otomatis dengan data uji. Antarmuka aplikasi berbahasa Inggris.</p></div></section>
 
 <div class="wrap">
 <section class="feature split" id="proyek">
@@ -7,7 +7,7 @@
     <h2>Proyek, otorisasi, dan cakupan</h2>
     <p>Setiap asesmen dimulai dari proyek dengan otorisasi tertulis: siapa yang mengizinkan, sampai kapan, dan aset mana. Aturan cakupan menentukan berkas hasil mana yang boleh diimpor. Impor di luar cakupan dikarantina, dan impor setelah otorisasi berakhir ditolak.</p>
   </div>
-  {{shot:scope|Layar cakupan proyek dengan aturan termasuk dan pengecualian per aset|}}
+  {{shot:scope|Layar cakupan (Scope) proyek dengan aturan termasuk dan pengecualian per aset|}}
 </section>
 
 <section class="feature split rev" id="impor">
@@ -27,16 +27,16 @@
     </table></div>
     <p class="meta-line">Belum didukung: Gitleaks, Burp Suite, Nessus/OpenVAS, CycloneDX/VEX.</p>
   </div>
-  {{shot:import|Layar Impor hasil alat dengan pilihan asesmen, aset, format, dan daftar alat yang didukung|}}
+  {{shot:import|Layar Import dengan pilihan asesmen, aset, format, dan daftar alat yang didukung|}}
 </section>
 
 <section class="feature split" id="bukti">
   <div>
     <h2>Bukti yang dapat diverifikasi</h2>
     <p>Bukti bersifat hanya-baca. Setiap lampiran disalin ke workspace dengan hash SHA-256, dan Anda dapat memverifikasi ulang semua hash kapan saja. Bukti yang integritasnya gagal ditandai di layar dan di laporan.</p>
-    <p class="note">Cacat yang diketahui (DEF-QA-02): bukti yang integritasnya gagal saat ini masih dapat dipilih sebagai dasar keputusan Terkonfirmasi.</p>
+    <p class="note">Cacat yang diketahui (DEF-QA-02): bukti yang integritasnya gagal saat ini masih dapat dipilih sebagai dasar keputusan <em>Confirmed</em>.</p>
   </div>
-  {{shot:evidence|Layar Bukti dengan tombol verifikasi semua hash dan filter integritas gagal|}}
+  {{shot:evidence|Layar Evidence dengan tombol verifikasi semua hash dan filter integritas gagal|}}
 </section>
 
 <section class="feature split rev" id="ai">
@@ -45,15 +45,15 @@
     <p>Engine lokal meminta model AI (Ollama secara bawaan) menyusun analisis terstruktur: bukti yang diamati, inferensi model, rekomendasi, dan rujukan ke basis pengetahuan. Kutipan yang tidak dapat dicocokkan dengan bukti dibuang. Hasilnya berlabel hipotesis dan disimpan berversi.</p>
     <p>Model jarak jauh (penyedia yang kompatibel dengan OpenAI atau gateway milik Anda) hanya dipakai setelah persetujuan per proyek yang tercatat di audit. Sebelum dikirim, rahasia, kunci, path absolut, dan host internal disamarkan.</p>
   </div>
-  {{shot:ai|Layar Analis AI: antrean temuan dan analisis terstruktur dengan bukti teramati, inferensi, dan rujukan|}}
+  {{shot:ai|Layar AI Analyst: antrean temuan dan analisis terstruktur dengan bukti teramati, inferensi, dan rujukan|}}
 </section>
 
 <section class="feature split" id="validasi">
   <div>
     <h2>Keputusan tetap milik analis</h2>
-    <p>Tinjauan validasi menampilkan hipotesis di samping bukti. Anda memilih status (misalnya Terkonfirmasi, Positif palsu, Duplikat, Risiko diterima) dan menulis alasan. Setiap keputusan dicatat di log audit berantai hash dan tidak dapat diubah, hanya diganti dengan keputusan baru.</p>
+    <p>Layar <em>Validation review</em> menampilkan hipotesis di samping bukti. Anda memilih status (misalnya <em>Confirmed</em>, <em>False positive</em>, <em>Duplicate</em>, <em>Accepted risk</em>) dan menulis alasan. Setiap keputusan dicatat di log audit berantai hash dan tidak dapat diubah, hanya diganti dengan keputusan baru.</p>
   </div>
-  {{shot:validation|Layar Tinjauan validasi dengan panel keputusan dan alasan wajib|}}
+  {{shot:validation|Layar Validation review dengan panel keputusan dan alasan wajib|}}
 </section>
 
 <section class="feature" id="prioritas">
@@ -65,7 +65,7 @@
 <section class="feature split rev" id="remediasi">
   <div>
     <h2>Remediasi berbukti</h2>
-    <p>Item remediasi bergerak melalui enam status: Terbuka, Dikerjakan, Menunggu verifikasi, Terselesaikan, Dibuka kembali, dan Risiko diterima. Status Terselesaikan hanya dapat dicapai dengan bukti verifikasi untuk setiap temuan terkait dan persetujuan analis. Risiko diterima memerlukan pemilik dan tanggal tinjau ulang.</p>
+    <p>Item remediasi bergerak melalui enam status: <em>Open</em>, <em>In progress</em>, <em>Pending verification</em>, <em>Resolved</em>, <em>Reopened</em>, dan <em>Accepted risk</em>. Status <em>Resolved</em> hanya dapat dicapai dengan bukti verifikasi untuk setiap temuan terkait dan persetujuan analis. <em>Accepted risk</em> memerlukan pemilik dan tanggal tinjau ulang.</p>
     <p class="meta-line">Belum ada: pemisahan tugas antara pelaksana dan penyetuju, serta verifikasi otomatis lewat impor ulang.</p>
   </div>
   {{shot:remediation|Papan remediasi dengan enam kolom status|}}

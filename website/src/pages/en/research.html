@@ -1,0 +1,62 @@
+<!-- {"title": "Research", "description": "Summary of the CyberNalar research evaluation: scanner results, LLM analysis, RAG-based analysis, and contextual priority compared on 309 labeled OWASP Benchmark Python findings, including negative results and threats to validity."} -->
+<section class="page-head"><div class="wrap"><h1>Research</h1><p>CyberNalar supports the XAI-VD thesis on explainable AI for vulnerability detection. These are the evaluation results as they are, including those that do not support the hypothesis.</p></div></section>
+
+<section class="band">
+  <div class="wrap split">
+    <div>
+      <h2>Experiment design</h2>
+      <p>Four conditions are compared on 309 labeled Bandit and Semgrep findings (191 real vulnerabilities, 118 false positives) from OWASP Benchmark Python.</p>
+      <ul class="plain">
+        <li><strong>A</strong>: scanner results as reported.</li>
+        <li><strong>B</strong>: LLM analysis without references.</li>
+        <li><strong>C</strong>: LLM analysis with the knowledge base (hybrid BM25 + dense RAG, top-4).</li>
+        <li><strong>D</strong>: C plus TOPSIS contextual priority.</li>
+      </ul>
+      <p class="meta-line">Local qwen3:4b model through Ollama, one prompt, one seed. Exact McNemar test and 95% bootstrap confidence intervals. The dataset can be rebuilt from pinned commits, and the rebuild matched 309 of 309 units.</p>
+    </div>
+    <div>
+      <h2>Triage: how many false positives get through</h2>
+      <p>False positive rate, lower is better. A lets every finding through.</p>
+      <div class="bars" role="list">
+        <div class="bar-row base" role="listitem"><span>A scanner</span><div class="track"><div class="fill" style="width:100%"></div></div><b>1.000</b></div>
+        <div class="bar-row ai" role="listitem"><span>B LLM</span><div class="track"><div class="fill" style="width:75.4%"></div></div><b>0.754</b></div>
+        <div class="bar-row ai" role="listitem"><span>C LLM + RAG</span><div class="track"><div class="fill" style="width:94.1%"></div></div><b>0.941</b></div>
+      </div>
+      <p>B filters out 29 false positives but also drops 13 of the 191 real vulnerabilities (FNR 6.8%); its difference from A is significant (p = 0.0195). C barely filters (FNR 1.0%) and does not differ meaningfully from A (p = 0.18). Adding RAG made the model less likely to reject a tool's report.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap split rev">
+    <div>
+      <h2>Ranking: not yet better than random</h2>
+      <p>Average precision against the real-vulnerability labels (higher is better).</p>
+      <div class="bars" role="list">
+        <div class="bar-row base" role="listitem"><span>Random order</span><div class="track"><div class="fill" style="width:62.5%"></div></div><b>0.625</b></div>
+        <div class="bar-row" role="listitem"><span>Tool severity</span><div class="track"><div class="fill" style="width:50.1%"></div></div><b>0.501</b></div>
+        <div class="bar-row" role="listitem"><span>prio-v1 / TOPSIS</span><div class="track"><div class="fill" style="width:54.1%"></div></div><b>0.541</b></div>
+        <div class="bar-row ai" role="listitem"><span>D: TOPSIS + C</span><div class="track"><div class="fill" style="width:54.2%"></div></div><b>0.542</b></div>
+      </div>
+    </div>
+    <div>
+      <p>Every ranking variant is below the mean of random order (0.625, interval 0.574 to 0.679). On this dataset, the severity reported by the tools is inversely related to the labels: low-severity findings are more often real vulnerabilities than high-severity ones. The contextual criteria that motivate model D (asset criticality, KEV, EPSS) are not in the dataset, so their contribution is untested.</p>
+      <h3>Retrieval</h3>
+      <p>The references given to the model in condition C are relevant at the first position for 65.4% of queries, and 92.2% of queries have at least one relevant reference in the top four. Relevance is measured with a CWE proxy, not human judgment.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Limitations and work not done yet</h2>
+    <ul class="plain">
+      <li>OWASP Benchmark labels judge the CWE match per test file, not exploitability.</li>
+      <li>One small model, one prompt, one seed, with no repeated runs for stochastic variation.</li>
+      <li>One language (Python), synthetic benchmark code, two SAST scanners. The results cannot be generalized to production code.</li>
+      <li>No expert review of the AI rationales yet. Recall@K was not computed.</li>
+      <li>No usability test with participants (SUS and tasks) yet.</li>
+    </ul>
+    <p>Full reports (in Indonesian): <a href="{{repo}}/blob/{{ref}}/docs/qa/experimental-evaluation-report.md">experimental evaluation A to D</a> and <a href="{{repo}}/blob/{{ref}}/docs/16-kerangka-eksperimen.md">experiment framework</a>. Raw data is in the repository's <code>research/results</code> folder.</p>
+  </div>
+</section>

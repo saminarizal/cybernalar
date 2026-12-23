@@ -1,0 +1,33 @@
+<!-- {"title": "Documentation", "description": "Guides for installing CyberNalar on Windows and macOS, verifying release files, local data, backups, updates, and removal."} -->
+<section class="page-head"><div class="wrap"><h1>Documentation</h1><p>Guides for installation and basic use. The full technical documentation is in the repository.</p></div></section>
+
+<div class="wrap band">
+  <ul class="toc"><li><a href="#windows">Windows</a></li><li><a href="#macos">macOS</a></li><li><a href="#verify">Verification</a></li><li><a href="#data">Data and backups</a></li><li><a href="#more">Technical documentation</a></li></ul>
+  <section class="doc-md" id="windows">{{doc:install-windows}}</section>
+  <section class="doc-md" id="macos">{{doc:install-macos}}</section>
+  <section class="doc-md" id="verify">{{doc:verify}}</section>
+  <section class="doc-md" id="data">
+    <h1>Data, backups, and diagnostics</h1>
+    <div class="scroll"><table>
+      <thead><tr><th>Contents</th><th>Windows</th><th>macOS</th></tr></thead>
+      <tbody>
+        <tr><td>Application</td><td><code>%LOCALAPPDATA%\Programs\CyberNalar</code></td><td><code>/Applications/CyberNalar.app</code></td></tr>
+        <tr><td>Preferences, logs, crash reports, default workspace</td><td><code>%LOCALAPPDATA%\CyberNalar</code></td><td><code>~/Library/Application Support/CyberNalar</code></td></tr>
+      </tbody>
+    </table></div>
+    <p><strong>Backup and restore:</strong> in <em>Settings</em>, under <em>Backup and restore</em>, create a backup of the workspace database in the workspace <code>backups</code> folder, with optional AES-256-GCM encryption from your passphrase (PBKDF2-SHA256), then restore from a backup when needed. An encrypted backup cannot be opened without its passphrase. Because backups are inside the workspace folder, also copy them elsewhere before updating or removing the app.</p>
+    <p><strong>Crash reports:</strong> if the app stops because of an error, a report is written to <code>logs/crash</code> in the data folder. The report contains the version, OS, exception types, and stack trace, with the profile folder and data folder redacted. Reports are not sent anywhere; attach one yourself if you report a problem.</p>
+    <p><strong>Engine diagnostics:</strong> run the app with <code>--check-engine</code>. The app starts the local engine, checks its health, and exits without opening a window.</p>
+  </section>
+  <section class="doc-md" id="more">
+    <h1>Technical documentation</h1>
+    <p>The technical documentation in the repository is written in Indonesian.</p>
+    <ul class="plain">
+      <li><a href="{{repo}}/blob/{{ref}}/docs/release/README.md">Release process, versions, reproducibility, and update strategy</a></li>
+      <li><a href="{{repo}}/blob/{{ref}}/docs/02-arsitektur.md">Architecture</a> and <a href="{{repo}}/tree/{{ref}}/docs/adr">architecture decision records (ADR)</a></li>
+      <li><a href="{{repo}}/blob/{{ref}}/docs/04-importer-dan-format.md">Importers and input formats</a></li>
+      <li><a href="{{repo}}/blob/{{ref}}/docs/07-keamanan-dan-privasi.md">Security and privacy</a></li>
+      <li><a href="{{repo}}/blob/{{ref}}/docs/qa/README.md">QA documentation</a></li>
+    </ul>
+  </section>
+</div>

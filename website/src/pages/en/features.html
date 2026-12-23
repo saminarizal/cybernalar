@@ -1,0 +1,92 @@
+<!-- {"title": "Features", "description": "CyberNalar 0.1 features: projects and authorization, tool result import, evidence, local AI analysis with RAG, analyst validation, contextual priority, evidence-backed remediation, and versioned reports."} -->
+<section class="page-head"><div class="wrap"><h1>Features</h1><p>What is in {{version}}, and its limits. All screenshots come from the automated UI tests with test data.</p></div></section>
+
+<div class="wrap">
+<section class="feature split" id="projects">
+  <div>
+    <h2>Projects, authorization, and scope</h2>
+    <p>Every assessment starts from a project with a written authorization: who grants it, until when, and for which assets. Scope rules decide which result files may be imported. Out-of-scope imports are quarantined, and imports after the authorization ends are rejected.</p>
+  </div>
+  {{shot:scope|Project Scope screen with include and exclude rules per asset|}}
+</section>
+
+<section class="feature split rev" id="import">
+  <div>
+    <h2>Tool result import</h2>
+    <p>CyberNalar does not run scanners. You run the tools yourself, then import their results. Files are copied into the workspace, hashed, and processed as untrusted input with size and depth limits. Secrets in tool results are redacted on import.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Tool</th><th>Format</th></tr></thead>
+      <tbody>
+        <tr><td>Generic SARIF</td><td>SARIF 2.1.0</td></tr>
+        <tr><td>Semgrep CE / Opengrep</td><td>JSON, SARIF</td></tr>
+        <tr><td>Bandit</td><td>JSON, SARIF</td></tr>
+        <tr><td>Trivy</td><td>JSON, SARIF</td></tr>
+        <tr><td>OSV-Scanner v2</td><td>JSON, SARIF</td></tr>
+        <tr><td>ZAP by Checkmarx</td><td>Traditional JSON, SARIF</td></tr>
+      </tbody>
+    </table></div>
+    <p class="meta-line">Not supported yet: Gitleaks, Burp Suite, Nessus/OpenVAS, CycloneDX/VEX.</p>
+  </div>
+  {{shot:import|Import screen with assessment, asset, and format choices and the list of supported tools|}}
+</section>
+
+<section class="feature split" id="evidence">
+  <div>
+    <h2>Verifiable evidence</h2>
+    <p>Evidence is read-only. Every attachment is copied into the workspace with a SHA-256 hash, and you can re-verify all hashes at any time. Evidence that fails its integrity check is flagged on screen and in reports.</p>
+    <p class="note">Known defect (DEF-QA-02): evidence that failed its integrity check can currently still be selected as the basis of a <em>Confirmed</em> decision.</p>
+  </div>
+  {{shot:evidence|Evidence screen with the verify-all-hashes button and the failed-integrity filter|}}
+</section>
+
+<section class="feature split rev" id="ai">
+  <div>
+    <h2>Local AI analysis as a hypothesis</h2>
+    <p>The local engine asks an AI model (Ollama by default) for a structured analysis: observed evidence, model inference, recommendations, and references to the knowledge base. Citations that cannot be matched against the evidence are dropped. The result is labeled a hypothesis and stored with versions.</p>
+    <p>Remote models (OpenAI-compatible providers or your own gateway) are used only after a per-project consent that is recorded in the audit log. Before anything is sent, secrets, keys, absolute paths, and internal hosts are redacted.</p>
+  </div>
+  {{shot:ai|AI Analyst screen: the finding queue and a structured analysis with observed evidence, inference, and references|}}
+</section>
+
+<section class="feature split" id="validation">
+  <div>
+    <h2>The decision stays with the analyst</h2>
+    <p>Validation review shows the hypothesis next to the evidence. You choose a status (for example <em>Confirmed</em>, <em>False positive</em>, <em>Duplicate</em>, <em>Accepted risk</em>) and write a reason. Every decision is recorded in a hash-chained audit log and cannot be edited, only superseded by a new decision.</p>
+  </div>
+  {{shot:validation|Validation review screen with the decision panel and the required reason|}}
+</section>
+
+<section class="feature" id="priority">
+  <h2>Contextual priority</h2>
+  <p>Confirmed findings are ordered with criteria that can be explained: tool severity, evidence confidence, cross-tool correlation, and asset criticality. A rule model <code>prio-v1</code> and a TOPSIS candidate are available, with weight sensitivity analysis. On the research dataset, this ranking is not yet better than random order; see <a href="research.html">Research</a>.</p>
+  <p class="note">Known defects: the Score column in the findings list is always empty (DEF-QA-05), and sensitivity analysis is slow on large projects (DEF-QA-07).</p>
+</section>
+
+<section class="feature split rev" id="remediation">
+  <div>
+    <h2>Evidence-backed remediation</h2>
+    <p>Remediation items move through six statuses: <em>Open</em>, <em>In progress</em>, <em>Pending verification</em>, <em>Resolved</em>, <em>Reopened</em>, and <em>Accepted risk</em>. <em>Resolved</em> can only be reached with verification evidence for every related finding and analyst approval. <em>Accepted risk</em> requires an owner and a review date.</p>
+    <p class="meta-line">Not yet available: separation of duties between implementer and approver, and automatic verification by re-import.</p>
+  </div>
+  {{shot:remediation|Remediation board with six status columns|}}
+</section>
+
+<section class="feature split" id="reports">
+  <div>
+    <h2>Versioned reports</h2>
+    <p>The preview is built from current data. Saving a version freezes its content with a SHA-256 hash, and every export format (PDF, DOCX, JSON, CSV) is built from the same frozen content. Validated findings, unverified tool results, and AI hypotheses are in separate sections. Secrets, tokens, credentials in URLs, local paths, email addresses, and internal hosts are redacted by pattern.</p>
+  </div>
+  {{shot:report|Technical report preview with a warning that the preview is not frozen yet|}}
+</section>
+
+<section class="feature" id="workspace">
+  <h2>Local workspace</h2>
+  <ul class="plain">
+    <li>A workspace is one folder: an SQLite database, hash-addressed evidence files, and backups.</li>
+    <li>A hash-chained audit log for every important change.</li>
+    <li>Backups with optional AES-256-GCM encryption from a passphrase, and restore from a backup.</li>
+    <li>Offline mode per workspace: remote AI models and knowledge base updates from the internet are blocked.</li>
+    <li>Local crash reports that redact paths and are never sent.</li>
+  </ul>
+</section>
+</div>

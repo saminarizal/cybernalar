@@ -79,7 +79,7 @@ public sealed class RemediationAndReportDomainTests
     public void Redactor_hides_local_paths_and_limits_excerpts()
     {
         var r = new ReportRedactor(RedactionOptions.Default with { MaxExcerptLines = 5 }, ["/data/ws"]);
-        Assert.Equal("[lokal]/files/a.json dan [lokal]/x", r.Redact("/data/ws/files/a.json dan /home/samin/x").Text);
+        Assert.Equal("[local]/files/a.json and [local]/x", r.Redact("/data/ws/files/a.json and /home/samin/x").Text);
         var excerpt = r.Excerpt(string.Join('\n', Enumerable.Range(1, 40)), isCode: true);
         Assert.Equal(6, excerpt.Text.Split('\n').Length);
         Assert.Contains("truncated", excerpt.Applied);
