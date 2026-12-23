@@ -15,7 +15,7 @@ Kandidat rilis pertama, pra-rilis. QA memutuskan belum siap untuk produksi; liha
 - AI Intelligence Engine: analisis terstruktur dari Ollama lokal (penyedia jarak jauh hanya dengan persetujuan per proyek), basis pengetahuan RAG, prioritas `prio-v1` dan kandidat TOPSIS dengan analisis sensitivitas, kerangka eksperimen A sampai D.
 - Remediasi 6 status dengan verifikasi berbukti dan persetujuan; laporan berversi dari isi beku dengan ekspor PDF, DOCX, JSON, CSV; ikhtisar dari basis data.
 - Dokumentasi dan uji QA: skenario gagal, keamanan, aksesibilitas, luring, performa, evaluasi heuristik, register cacat.
-- Distribusi: installer Windows per pengguna, DMG macOS Apple Silicon dan Intel dengan engine Python terbundel, `SHA256SUMS.txt`, SBOM CycloneDX, `THIRD-PARTY-NOTICES.txt`, atestasi provenance build, uji instal/jalan/uninstal otomatis, cek reprodusibilitas.
+- Distribusi: installer Windows per pengguna, DMG macOS Apple Silicon dengan engine Python terbundel, `SHA256SUMS.txt`, SBOM CycloneDX, `THIRD-PARTY-NOTICES.txt`, atestasi provenance build, uji instal/jalan/uninstal otomatis, cek reprodusibilitas.
 - Opsi `--check-engine`; laporan crash lokal yang menyamarkan path.
 - Website resmi (`website/`).
 

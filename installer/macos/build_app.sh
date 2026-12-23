@@ -41,8 +41,15 @@ while IFS= read -r -d '' f; do
     *) if file -b "$f" | grep -q "Mach-O"; then files+=("$f"); fi ;;
   esac
 done < <(find "$app/Contents" -type f -print0)
-printf '%s\0' "${files[@]}" | xargs -0 -n 50 codesign --force --sign - --timestamp=none
-echo "ditandatangani ad-hoc: ${#files[@]} berkas + bundle"
+failed=0
+for f in "${files[@]}"; do
+  if ! out=$(codesign --force --sign - --timestamp=none "$f" 2>&1); then
+    echo "codesign gagal: $f: $out" >&2
+    failed=$((failed + 1))
+  fi
+done
+echo "ditandatangani ad-hoc: $((${#files[@]} - failed)) dari ${#files[@]} berkas"
+[ "$failed" -eq 0 ]
 codesign --force --sign - --timestamp=none "$app"
 codesign --verify --deep --strict --verbose=2 "$app"
 

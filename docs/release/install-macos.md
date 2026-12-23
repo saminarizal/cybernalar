@@ -1,11 +1,11 @@
 # Memasang CyberNalar di macOS
 
-**Persyaratan:** macOS 15 (Sequoia) atau lebih baru. Ada dua paket: Apple Silicon (`macos-arm64`) untuk Mac dengan chip M, dan Intel (`macos-x64`). Pilih yang sesuai dengan Mac Anda (menu Apple > About This Mac > Chip/Processor).
+**Persyaratan:** macOS 15 (Sequoia) atau lebih baru di Mac dengan Apple Silicon (chip M). Mac Intel belum didukung. Cek di menu Apple > About This Mac: baris Chip harus menyebut Apple M.
 
 > **Penting:** CyberNalar 0.1.0-rc.1 **belum ditandatangani dengan Developer ID dan belum dinotarisasi Apple**. Paket hanya memiliki tanda tangan ad-hoc. macOS akan menolak membukanya pertama kali. Pasang hanya bila Anda telah memverifikasi checksum (lihat `verify.md` / halaman Unduhan).
 
 ## Memasang
-1. Verifikasi berkas unduhan: `shasum -a 256 CyberNalar-<versi>-macos-<arch>.dmg`, lalu cocokkan dengan `SHA256SUMS.txt` dari halaman rilis.
+1. Verifikasi berkas unduhan: `shasum -a 256 CyberNalar-<versi>-macos-arm64.dmg`, lalu cocokkan dengan `SHA256SUMS.txt` dari halaman rilis.
 2. Buka DMG, seret **CyberNalar** ke folder **Applications**.
 3. Buka CyberNalar dari Applications. macOS menampilkan peringatan bahwa aplikasi tidak dapat diverifikasi; tutup peringatan itu.
 4. Buka **System Settings > Privacy & Security**, gulir ke bawah, klik **Open Anyway** untuk CyberNalar, lalu klik **Open** pada peringatan berikutnya. Langkah ini diperlukan sekali; setelahnya aplikasi dapat dibuka seperti biasa.

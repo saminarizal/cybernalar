@@ -19,11 +19,13 @@
 |---|---|---|
 | `win-x64` | `windows-2025` | Installer Inno Setup per pengguna |
 | `osx-arm64` | `macos-26` (Apple Silicon) | `.app` dalam DMG |
-| `osx-x64` | `macos-15-intel` | `.app` dalam DMG |
 
 Setiap target: `dotnet publish -c Release -r <rid> --self-contained` (runtime .NET 10 ikut), engine dibundel oleh `tools/release/bundle_engine.py` (CPython 3.12.13 dari python-build-standalone lewat uv; dependensi dari `uv.lock` dengan `--require-hashes`; bytecode `unchecked-hash`), `THIRD-PARTY-NOTICES.txt` dan SBOM CycloneDX oleh `tools/release/third_party_notices.py`. Job `release` menggabungkan berkas, menulis `SHA256SUMS.txt` dan `release-manifest.json`, lalu, hanya pada `draft_release`, membuat atestasi provenance dan draft pre-release.
 
-macOS: label `macos-15-intel` adalah runner x64 terakhir dari GitHub dan didukung sampai Agustus 2027 (pengumuman GitHub Changelog, 2025-09-19). Setelah itu paket Intel perlu runner lain atau dibangun silang dan tidak lagi diuji di perangkat keras Intel.
+### macOS Intel
+**Tidak dikirim di 0.1.0-rc.1.** ADR-0008 menetapkan macOS hanya Apple Silicon, dan `[tool.uv] environments` di `engines/security/pyproject.toml` tidak memuat `darwin x86_64`. Akibatnya, percobaan paket Intel di CI (run `51357042987`, `51358908063`) gagal: tidak ada dependensi engine yang terpasang karena semua requirement bermarker di luar platform itu.
+
+Evaluasi kelayakan (2026-12-23): dependensi engine yang berisi kode native tersedia sebagai wheel macOS x86_64 untuk Python 3.12 di PyPI (`numpy-2.5.5-cp312-cp312-macosx_10_13_x86_64.whl`, `pydantic_core-2.50.5-cp312-cp312-macosx_10_12_x86_64.whl`, `psutil-7.2.2-cp36-abi3-macosx_10_9_x86_64.whl`). .NET 10 mendukung macOS x64. Runner GitHub `macos-15-intel` adalah image x64 terakhir dan didukung sampai Agustus 2027; sesudahnya paket Intel tidak dapat lagi diuji di perangkat keras Intel pada GitHub Actions. Mendukung Intel memerlukan revisi ADR-0008, penambahan marker Intel ke `uv.lock`, dan entri matriks `osx-x64` di workflow rilis.
 
 ## 3. Reprodusibilitas
 - .NET: `ContinuousIntegrationBuild` dan `Deterministic` di CI, paket NuGet dikunci `packages.lock.json` (locked mode).

@@ -17,9 +17,8 @@
         <thead><tr><th>Platform</th><th>Persyaratan</th></tr></thead>
         <tbody>
           <tr><td>Windows</td><td>Windows 11 x64. Windows 10 x64 hanya edisi yang masih didukung .NET 10. Tanpa hak administrator.</td></tr>
-          <tr><td>macOS Apple Silicon</td><td>macOS 15 Sequoia atau lebih baru, Mac dengan chip M.</td></tr>
-          <tr><td>macOS Intel</td><td>macOS 15 Sequoia atau lebih baru, Mac Intel.</td></tr>
-          <tr><td>Belum ada paket</td><td>Windows on Arm, Linux.</td></tr>
+          <tr><td>macOS</td><td>macOS 15 Sequoia atau lebih baru, Mac dengan Apple Silicon (chip M).</td></tr>
+          <tr><td>Belum ada paket</td><td>Mac Intel, Windows on Arm, Linux.</td></tr>
         </tbody>
       </table></div>
       <p class="meta-line">Runtime .NET 10 dan Python 3.12 sudah termasuk. Analisis AI memerlukan model lokal yang dipasang terpisah, misalnya Ollama, dan sumber daya perangkat keras yang sesuai dengan model tersebut.</p>
@@ -30,7 +29,7 @@
       <p><strong>macOS:</strong> buka DMG dan seret CyberNalar ke Applications. Saat dibuka pertama kali, izinkan di System Settings, Privacy &amp; Security, Open Anyway.</p>
       <p><a href="docs.html">Panduan lengkap: instalasi, penggunaan pertama, pembaruan, dan penghapusan</a></p>
       <h3>Pengujian paket</h3>
-      <p>Setiap paket dipasang, dijalankan, diperiksa engine-nya, dan dihapus secara otomatis di runner GitHub Actions untuk Windows, macOS Apple Silicon, dan macOS Intel. Runner tersebut bukan instalasi OS yang benar-benar bersih, dan paket belum diuji manual di perangkat pengguna.</p>
+      <p>Setiap paket dipasang, dijalankan, diperiksa engine-nya, dan dihapus secara otomatis di runner GitHub Actions untuk Windows dan macOS Apple Silicon. Runner tersebut bukan instalasi OS yang benar-benar bersih, dan paket belum diuji manual di perangkat pengguna.</p>
     </div>
   </div>
 </section>
