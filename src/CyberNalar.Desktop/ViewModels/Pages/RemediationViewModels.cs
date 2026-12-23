@@ -6,6 +6,7 @@ using CyberNalar.Application.Abstractions;
 using CyberNalar.Application.Persistence;
 using CyberNalar.Application.ReadModels;
 using CyberNalar.Application.Remediation;
+using CyberNalar.Application.Services;
 using CyberNalar.Desktop.Services;
 using CyberNalar.Desktop.ViewModels.Ai;
 using CyberNalar.Domain.Findings;
