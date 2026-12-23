@@ -57,12 +57,12 @@ public sealed class FilePickerService
         return file?.TryGetLocalPath();
     }
 
-    public static readonly FilePickerFileType Pdf = new("Dokumen PDF") { Patterns = ["*.pdf"], MimeTypes = ["application/pdf"] };
+    public static readonly FilePickerFileType Pdf = new("PDF document") { Patterns = ["*.pdf"], MimeTypes = ["application/pdf"] };
 
-    public static readonly FilePickerFileType Backup = new("Cadangan CyberNalar") { Patterns = ["*.db", "*.cnbak"] };
+    public static readonly FilePickerFileType Backup = new("CyberNalar backup") { Patterns = ["*.db", "*.cnbak"] };
 
     public static readonly FilePickerFileType Any = FilePickerFileTypes.All;
 
     /// <summary>Laporan alat: SARIF 2.1.0 dan JSON asli Semgrep, Bandit, Trivy, OSV-Scanner, ZAP.</summary>
-    public static readonly FilePickerFileType Reports = new("Laporan alat (SARIF, JSON)") { Patterns = ["*.sarif", "*.json", "*.sarif.json"], MimeTypes = ["application/json", "application/sarif+json"] };
+    public static readonly FilePickerFileType Reports = new("Tool reports (SARIF, JSON)") { Patterns = ["*.sarif", "*.json", "*.sarif.json"], MimeTypes = ["application/json", "application/sarif+json"] };
 }

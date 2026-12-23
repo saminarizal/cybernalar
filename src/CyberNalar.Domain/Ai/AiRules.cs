@@ -85,11 +85,11 @@ public sealed partial record AiAnalysisReview
         var clean = (note ?? string.Empty).Trim();
         if (clean.Length > 2000)
         {
-            throw new DomainRuleException("Catatan tinjauan maksimal 2000 karakter.");
+            throw new DomainRuleException("Review notes are limited to 2,000 characters.");
         }
         if (verdict != AiReviewVerdict.Accepted && clean.Length < MinimumNoteLength)
         {
-            throw new DomainRuleException($"Menolak atau meminta revisi analisis AI membutuhkan catatan minimal {MinimumNoteLength} karakter.");
+            throw new DomainRuleException($"Rejecting or requesting revision of an AI analysis requires a note of at least {MinimumNoteLength} characters.");
         }
         var list = new List<AiReviewItem>();
         var seen = new HashSet<string>(StringComparer.Ordinal);
@@ -97,12 +97,12 @@ public sealed partial record AiAnalysisReview
         {
             if (!ItemPathPattern().IsMatch(item.ItemPath) || !seen.Add(item.ItemPath))
             {
-                throw new DomainRuleException($"Butir tinjauan tidak valid: {item.ItemPath}");
+                throw new DomainRuleException($"Invalid review item: {item.ItemPath}");
             }
             var itemNote = item.Note?.Trim();
             if (item.Verdict == AiItemVerdict.Disagree && string.IsNullOrEmpty(itemNote))
             {
-                throw new DomainRuleException("Butir yang tidak disetujui membutuhkan catatan.");
+                throw new DomainRuleException("Items that are not approved need a note.");
             }
             list.Add(item with { Note = string.IsNullOrEmpty(itemNote) ? null : itemNote });
         }

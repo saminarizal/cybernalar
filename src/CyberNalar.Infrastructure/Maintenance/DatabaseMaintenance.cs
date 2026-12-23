@@ -63,7 +63,7 @@ public sealed partial class DatabaseMaintenance(WorkspaceDatabase db, IWorkspace
 
     public async Task RestoreAsync(string backupPath, string? passphrase, CancellationToken cancellationToken = default)
     {
-        var profile = workspaces.Current ?? throw new InvalidOperationException("Buka workspace sebelum memulihkan cadangan.");
+        var profile = workspaces.Current ?? throw new InvalidOperationException("Open a workspace before restoring a backup.");
         var layout = db.Layout;
         AppPaths.CreatePrivateDirectory(layout.TempDirectory);
         var candidate = Path.Combine(layout.TempDirectory, $"restore-{Guid.NewGuid():N}.db");
@@ -73,7 +73,7 @@ public sealed partial class DatabaseMaintenance(WorkspaceDatabase db, IWorkspace
             {
                 if (string.IsNullOrEmpty(passphrase))
                 {
-                    throw new InvalidDataException("Cadangan ini terenkripsi; masukkan frasa sandinya.");
+                    throw new InvalidDataException("This backup is encrypted; enter its passphrase.");
                 }
                 await BackupCrypto.DecryptAsync(backupPath, candidate, passphrase, cancellationToken).ConfigureAwait(false);
             }
@@ -129,7 +129,7 @@ public sealed partial class DatabaseMaintenance(WorkspaceDatabase db, IWorkspace
         {
             if ((string?)await integrity.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false) != "ok")
             {
-                throw new InvalidDataException("Cadangan gagal pemeriksaan integritas SQLite.");
+                throw new InvalidDataException("The backup failed the SQLite integrity check.");
             }
         }
         _ = await MigrationRunner.PendingAsync(c, cancellationToken).ConfigureAwait(false);
@@ -137,13 +137,13 @@ public sealed partial class DatabaseMaintenance(WorkspaceDatabase db, IWorkspace
         {
             if ((string?)await ws.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false) != workspaceId)
             {
-                throw new InvalidDataException("Cadangan ini milik workspace lain.");
+                throw new InvalidDataException("This backup belongs to another workspace.");
             }
         }
         var audit = await VerifyAsync(c, cancellationToken).ConfigureAwait(false);
         if (!audit.IsIntact)
         {
-            throw new InvalidDataException($"Rantai audit di cadangan rusak sejak entri {audit.FirstBrokenSeq}.");
+            throw new InvalidDataException($"The audit chain in the backup is broken from entry {audit.FirstBrokenSeq}.");
         }
     }
 
@@ -153,9 +153,9 @@ public sealed partial class DatabaseMaintenance(WorkspaceDatabase db, IWorkspace
         return new BackupInfo(path, new DateTimeOffset(info.LastWriteTimeUtc, TimeSpan.Zero), info.Length, path.EndsWith(EncryptedExtension, StringComparison.Ordinal));
     }
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "Cadangan dibuat: {Path}")]
+    [LoggerMessage(Level = LogLevel.Information, Message = "Backup created: {Path}")]
     private partial void LogBackup(string path);
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "Basis data dipulihkan dari {Path}")]
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Database restored from {Path}")]
     private partial void LogRestored(string path);
 }

@@ -39,7 +39,7 @@ public sealed partial class ReportRedactor(RedactionOptions options, IReadOnlyCo
         }
         var applied = new HashSet<string>(StringComparer.Ordinal);
         var s = text;
-        s = Replace(Pem(), s, "[KUNCI PRIVAT DISAMARKAN]", "secrets", applied);
+        s = Replace(Pem(), s, "[PRIVATE KEY REDACTED]", "secrets", applied);
         s = SecretAssign().Replace(s, m =>
         {
             applied.Add("secrets");
@@ -56,7 +56,7 @@ public sealed partial class ReportRedactor(RedactionOptions options, IReadOnlyCo
             return m.Groups["key"].Value + "=***";
         });
         s = Replace(KeyLike(), s, "***", "secrets", applied);
-        s = Replace(Jwt(), s, "[JWT DISAMARKAN]", "secrets", applied);
+        s = Replace(Jwt(), s, "[JWT REDACTED]", "secrets", applied);
         s = BearerToken().Replace(s, m =>
         {
             applied.Add("secrets");
@@ -66,11 +66,11 @@ public sealed partial class ReportRedactor(RedactionOptions options, IReadOnlyCo
         {
             if (s.Contains(root, StringComparison.Ordinal))
             {
-                s = s.Replace(root, "[lokal]", StringComparison.Ordinal);
+                s = s.Replace(root, "[local]", StringComparison.Ordinal);
                 applied.Add("local_paths");
             }
         }
-        s = Replace(HomePath(), s, "[lokal]", "local_paths", applied);
+        s = Replace(HomePath(), s, "[local]", "local_paths", applied);
         if (Options.RedactEmails)
         {
             s = Replace(Email(), s, "[email]", "emails", applied);
@@ -87,7 +87,7 @@ public sealed partial class ReportRedactor(RedactionOptions options, IReadOnlyCo
     {
         if (isCode && !Options.IncludeCodeSnippets)
         {
-            return new RedactedText("[potongan kode tidak disertakan sesuai pengaturan redaksi]", new HashSet<string> { "code_removed" });
+            return new RedactedText("[code snippet not included per the redaction settings]", new HashSet<string> { "code_removed" });
         }
         var r = Redact(text);
         var lines = r.Text.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n');
@@ -104,7 +104,7 @@ public sealed partial class ReportRedactor(RedactionOptions options, IReadOnlyCo
         }
         if (applied.Contains("truncated"))
         {
-            cut += "\n[… dipotong]";
+            cut += "\n[… truncated]";
         }
         return new RedactedText(cut, applied);
     }

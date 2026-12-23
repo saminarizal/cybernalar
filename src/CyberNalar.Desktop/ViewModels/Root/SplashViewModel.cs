@@ -18,9 +18,9 @@ public sealed partial class SplashViewModel(
     ILogger<SplashViewModel> logger) : ViewModelBase
 {
     [ObservableProperty]
-    private string _status = "Menyiapkan aplikasi";
+    private string _status = "Preparing the application";
 
-    public string Version { get; } = $"Versi {typeof(SplashViewModel).Assembly.GetName().Version?.ToString(3)} · Semua data diproses di perangkat ini";
+    public string Version { get; } = $"Version {typeof(SplashViewModel).Assembly.GetName().Version?.ToString(3)} · All data is processed on this device";
 
     public async Task RunAsync()
     {
@@ -29,7 +29,7 @@ public sealed partial class SplashViewModel(
         {
             _ = StartEngineAsync();
         }
-        Status = "Membuka workspace";
+        Status = "Opening workspace";
         try
         {
             if (await workspaces.TryOpenLastAsync().ConfigureAwait(true) is not null)
@@ -43,7 +43,7 @@ public sealed partial class SplashViewModel(
 #pragma warning restore CA1031
         {
             LogOpenFailed(ex);
-            Status = "Workspace terakhir tidak dapat dibuka";
+            Status = "The last workspace cannot be opened";
         }
         root.ShowWelcome();
     }
@@ -60,9 +60,9 @@ public sealed partial class SplashViewModel(
         }
     }
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "Workspace terakhir gagal dibuka")]
+    [LoggerMessage(Level = LogLevel.Warning, Message = "The last workspace failed to open")]
     private partial void LogOpenFailed(Exception ex);
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "Engine lokal gagal dijalankan")]
+    [LoggerMessage(Level = LogLevel.Warning, Message = "The local engine failed to start")]
     private partial void LogEngineFailed(Exception ex);
 }

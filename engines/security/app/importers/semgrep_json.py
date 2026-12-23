@@ -98,9 +98,7 @@ class SemgrepJsonImporter:
             )
         errors = as_list(doc.get("errors"))
         if errors:
-            ctx.warnings.append(
-                f"Semgrep melaporkan {len(errors)} galat pemindaian; cakupan mungkin tidak lengkap."
-            )
+            ctx.warnings.append(f"Semgrep reported {len(errors)} scan errors; coverage may be incomplete.")
         return ParsedReport(
             detected_format=self.format_id,
             support_level="L3",

@@ -31,10 +31,10 @@ public static class MigrationRunner
         foreach (var m in applied)
         {
             var known = Embedded.FirstOrDefault(e => e.Version == m.Version)
-                ?? throw new InvalidDataException($"Basis data memakai migrasi {m.Version} yang tidak dikenal versi aplikasi ini. Perbarui aplikasi.");
+                ?? throw new InvalidDataException($"The database uses migration {m.Version}, which this version of the app does not recognize. Update the app.");
             if (known.Checksum != m.Checksum)
             {
-                throw new InvalidDataException($"Checksum migrasi {m.Version} ({m.Name}) tidak cocok. Basis data atau berkas migrasi telah diubah.");
+                throw new InvalidDataException($"The checksum of migration {m.Version} ({m.Name}) does not match. The database or migration file has been modified.");
             }
         }
         var versions = applied.Select(a => a.Version).ToHashSet();
@@ -76,7 +76,7 @@ public static class MigrationRunner
                 var violations = await check.ScalarLongAsync(cancellationToken).ConfigureAwait(false);
                 if (violations > 0)
                 {
-                    throw new InvalidDataException($"Migrasi {migration.Version} ({migration.Name}) meninggalkan {violations} pelanggaran foreign key; dibatalkan.");
+                    throw new InvalidDataException($"Migration {migration.Version} ({migration.Name}) left {violations} foreign key violations; rolled back.");
                 }
             }
             await using (var record = connection.Command("INSERT INTO schema_migrations (version, name, checksum, applied_at) VALUES ($v, $n, $c, $t)", tx)
@@ -122,7 +122,7 @@ public static class MigrationRunner
             var file = name["Migrations.".Length..];
             if (!int.TryParse(file.AsSpan(0, 4), out var version))
             {
-                throw new InvalidDataException($"Nama migrasi tidak valid: {file}");
+                throw new InvalidDataException($"Invalid migration name: {file}");
             }
             using var stream = asm.GetManifestResourceStream(name) ?? throw new InvalidDataException(name);
             using var reader = new StreamReader(stream, Encoding.UTF8);

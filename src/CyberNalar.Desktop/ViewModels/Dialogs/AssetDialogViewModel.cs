@@ -7,8 +7,8 @@ namespace CyberNalar.Desktop.ViewModels.Dialogs;
 /// <summary>Dialog pendaftaran aset dengan pratinjau kemampuan asesmen untuk jenis yang dipilih.</summary>
 public sealed partial class AssetDialogViewModel(AssetService assets, string projectId) : DialogViewModel
 {
-    public override string Title => "Daftarkan aset";
-    public override string ConfirmText => "Daftarkan";
+    public override string Title => "Register asset";
+    public override string ConfirmText => "Register";
 
     public IReadOnlyList<AssetTypeOption> Types => AssetTypeOption.All;
 

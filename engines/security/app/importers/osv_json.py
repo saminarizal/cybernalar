@@ -124,8 +124,8 @@ class OsvJsonImporter:
                     )
         if absolute:
             ctx.warnings.append(
-                f"{absolute} sumber memakai path absolut; "
-                "tetapkan akar proyek pada aset agar path dinormalkan."
+                f"{absolute} sources use absolute paths; "
+                "set the project root on the asset so paths are normalized."
             )
         return ParsedReport(
             detected_format=self.format_id,

@@ -14,11 +14,11 @@ public sealed class EvidenceService(IEvidenceRepository evidence, IFindingQuerie
         var finding = await RequireFindingAsync(findingId, cancellationToken).ConfigureAwait(false);
         if (string.IsNullOrWhiteSpace(note))
         {
-            throw new DomainRuleException("Isi catatan bukti wajib diisi.");
+            throw new DomainRuleException("The evidence note content is required.");
         }
         if (note.Length > 20000)
         {
-            throw new DomainRuleException("Catatan paling banyak 20.000 karakter; lampirkan sebagai berkas bila lebih panjang.");
+            throw new DomainRuleException("Notes are limited to 20,000 characters; attach a file for longer content.");
         }
         await evidence.AddAsync(new NewEvidence(finding.Summary.Id, EvidenceType.Note, note.Trim(), null, null, null, "text/plain", isSensitive), cancellationToken).ConfigureAwait(false);
         changes.Publish(new DataChange("evidence", finding.Summary.ProjectId));
@@ -36,7 +36,7 @@ public sealed class EvidenceService(IEvidenceRepository evidence, IFindingQuerie
     /// <summary>Menghitung ulang hash berkas bukti dan mencatat hasilnya. Bukti tanpa berkas tetap "belum diverifikasi".</summary>
     public async Task<IntegrityStatus> VerifyAsync(string evidenceId, CancellationToken cancellationToken = default)
     {
-        var item = await evidence.GetAsync(evidenceId, cancellationToken).ConfigureAwait(false) ?? throw new NotFoundException("Bukti tidak ditemukan.");
+        var item = await evidence.GetAsync(evidenceId, cancellationToken).ConfigureAwait(false) ?? throw new NotFoundException("Evidence not found.");
         if (item.StoredPath is null || item.Sha256 is null)
         {
             return item.Integrity;
@@ -48,5 +48,5 @@ public sealed class EvidenceService(IEvidenceRepository evidence, IFindingQuerie
     }
 
     private async Task<FindingDetail> RequireFindingAsync(string findingId, CancellationToken cancellationToken) =>
-        await findings.GetAsync(findingId, cancellationToken).ConfigureAwait(false) ?? throw new NotFoundException("Temuan tidak ditemukan.");
+        await findings.GetAsync(findingId, cancellationToken).ConfigureAwait(false) ?? throw new NotFoundException("Finding not found.");
 }

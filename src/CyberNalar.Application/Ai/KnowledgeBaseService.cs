@@ -79,7 +79,7 @@ public sealed class KnowledgeBaseService(IAiRepository ai, IWorkspaceManager wor
         var ws = Workspace();
         if (sourceId == "user-document" && (string.IsNullOrWhiteSpace(userTitle) || string.IsNullOrWhiteSpace(userLicense)))
         {
-            throw new DomainRuleException("Dokumen pengguna wajib memiliki judul dan lisensi.");
+            throw new DomainRuleException("User documents must have a title and a license.");
         }
         var stored = await content.ImportAsync(filePath, "kb", cancellationToken).ConfigureAwait(false);
         await jobs.EnsureEngineAsync(ws.RootPath, cancellationToken).ConfigureAwait(false);
@@ -100,11 +100,11 @@ public sealed class KnowledgeBaseService(IAiRepository ai, IWorkspaceManager wor
         var ws = Workspace();
         if (ws.OfflineMode)
         {
-            throw new DomainRuleException("Mode luring workspace aktif: pembaruan dari internet dinonaktifkan. Impor dari berkas lokal sebagai gantinya.");
+            throw new DomainRuleException("Workspace offline mode is on: internet updates are disabled. Import from local files instead.");
         }
         if (!OfficialSources.Contains(sourceId))
         {
-            throw new DomainRuleException("Sumber ini tidak memiliki unduhan resmi lengkap; impor dari berkas.");
+            throw new DomainRuleException("This source has no complete official download; import from a file.");
         }
         await jobs.EnsureEngineAsync(ws.RootPath, cancellationToken).ConfigureAwait(false);
         var result = await jobs.RunAsync("kb.ingest", new JsonObject { ["source_id"] = sourceId, ["allow_network"] = true }, null, progress, cancellationToken).ConfigureAwait(false);
@@ -132,7 +132,7 @@ public sealed class KnowledgeBaseService(IAiRepository ai, IWorkspaceManager wor
         }
     }
 
-    private Domain.Workspaces.WorkspaceProfile Workspace() => workspaces.Current ?? throw new InvalidOperationException("Workspace belum dibuka.");
+    private Domain.Workspaces.WorkspaceProfile Workspace() => workspaces.Current ?? throw new InvalidOperationException("No workspace is open.");
 
     private Task AuditAsync(string action, string sourceId, JsonObject result, CancellationToken cancellationToken)
     {

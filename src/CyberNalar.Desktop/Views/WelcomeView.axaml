@@ -8,9 +8,9 @@
         <Border Width="230" Height="80" ClipToBounds="True" HorizontalAlignment="Left">
           <c:BrandLogo />
         </Border>
-        <TextBlock Classes="h1" Text="Asesmen keamanan aplikasi yang bisa dijelaskan" TextWrapping="Wrap" MaxWidth="560" HorizontalAlignment="Left" />
+        <TextBlock Classes="h1" Text="Explainable application security assessment" TextWrapping="Wrap" MaxWidth="560" HorizontalAlignment="Left" />
         <TextBlock Classes="body-large secondary" TextWrapping="Wrap" MaxWidth="600" HorizontalAlignment="Left"
-                   Text="Impor hasil SAST, DAST, dan SCA dari alat yang Anda pakai. CyberNalar menormalisasi, mengusulkan hipotesis AI dengan penjelasan, lalu Anda yang memutuskan." />
+                   Text="Import SAST, DAST, and SCA results from the tools you use. CyberNalar normalizes them, proposes AI hypotheses with explanations, and you decide." />
         <ItemsControl ItemsSource="{Binding Points}">
           <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate><StackPanel Spacing="16" /></ItemsPanelTemplate>
@@ -28,20 +28,20 @@
           <Button Classes="primary" Command="{Binding CreateWorkspaceCommand}">
             <StackPanel Orientation="Horizontal" Spacing="6">
               <c:Icon Kind="plus" Width="16" Height="16" />
-              <TextBlock Text="Buat workspace lokal" />
+              <TextBlock Text="Create a local workspace" />
             </StackPanel>
           </Button>
           <Button Command="{Binding OpenWorkspaceCommand}">
             <StackPanel Orientation="Horizontal" Spacing="6">
               <c:Icon Kind="folder" Width="16" Height="16" />
-              <TextBlock Text="Buka workspace yang ada" />
+              <TextBlock Text="Open an existing workspace" />
             </StackPanel>
           </Button>
         </StackPanel>
       </StackPanel>
       <Border Grid.Column="2" Classes="card" VerticalAlignment="Top" Margin="0,4,0,0">
         <StackPanel Spacing="12">
-          <TextBlock Classes="h3" Text="Yang tidak dilakukan CyberNalar" />
+          <TextBlock Classes="h3" Text="What CyberNalar does not do" />
           <ItemsControl ItemsSource="{Binding Boundaries}">
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate><StackPanel Spacing="10" /></ItemsPanelTemplate>

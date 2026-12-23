@@ -138,7 +138,7 @@ public sealed class AiRepository(WorkspaceDatabase db, IClock clock) : IAiReposi
             }
             if (project is null)
             {
-                throw new NotFoundException("Persetujuan tidak ditemukan atau sudah dicabut.");
+                throw new NotFoundException("Consent not found or already revoked.");
             }
             await using (var cmd = c.Command("UPDATE cloud_consents SET revoked_at = $t WHERE id = $id", tx).With("$t", DbValues.Time(now)).With("$id", consentId))
             {

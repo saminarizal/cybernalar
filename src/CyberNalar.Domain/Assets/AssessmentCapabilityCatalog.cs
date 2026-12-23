@@ -37,31 +37,31 @@ public static class AssessmentCapabilityCatalog
     {
         AssetType.SourceRepository =>
         [
-            new(AssessmentType.Sast, SastFormats, ImporterStatus.Available, "Temuan statis dari kode sumber (Semgrep, Bandit, atau alat SARIF lain).") { FindingCategory = "Temuan keamanan statis" },
-            new(AssessmentType.Sca, ScaFormats, ImporterStatus.Available, "Kerentanan dependensi yang dideklarasikan di repositori.") { FindingCategory = "Kerentanan dependensi" },
-            new(AssessmentType.Configuration, ConfigFormats, ImporterStatus.Available, "Dockerfile, manifest Kubernetes, IaC, dan rahasia tertanam.") { FindingCategory = "Konfigurasi keamanan" },
+            new(AssessmentType.Sast, SastFormats, ImporterStatus.Available, "Static findings from source code (Semgrep, Bandit, or other SARIF tools).") { FindingCategory = "Static security findings" },
+            new(AssessmentType.Sca, ScaFormats, ImporterStatus.Available, "Dependency vulnerabilities declared in the repository.") { FindingCategory = "Dependency vulnerabilities" },
+            new(AssessmentType.Configuration, ConfigFormats, ImporterStatus.Available, "Dockerfiles, Kubernetes manifests, IaC, and embedded secrets.") { FindingCategory = "Security configuration" },
         ],
         AssetType.WebApplication =>
         [
-            new(AssessmentType.Dast, ZapFormats, ImporterStatus.Available, "Laporan ZAP yang Anda jalankan sendiri pada aplikasi berizin di lingkungan uji.") { FindingCategory = "Temuan keamanan dinamis" },
+            new(AssessmentType.Dast, ZapFormats, ImporterStatus.Available, "ZAP report you ran yourself on an authorized application in a test environment.") { FindingCategory = "Dynamic security findings" },
         ],
         AssetType.Api =>
         [
-            new(AssessmentType.Dast, ZapFormats, ImporterStatus.Available, "Laporan ZAP terhadap URL API berizin (mis. setelah impor definisi OpenAPI di ZAP).") { FindingCategory = "Keamanan API" },
-            new(AssessmentType.Sast, SastFormats, ImporterStatus.Available, "Bila kode sumber API ikut diases.") { FindingCategory = "Keamanan API (kode)" },
+            new(AssessmentType.Dast, ZapFormats, ImporterStatus.Available, "ZAP report against an authorized API URL (e.g. after importing the OpenAPI definition into ZAP).") { FindingCategory = "API security" },
+            new(AssessmentType.Sast, SastFormats, ImporterStatus.Available, "When the API source code is also assessed.") { FindingCategory = "API security (code)" },
         ],
         AssetType.DependencyManifest =>
         [
-            new(AssessmentType.Sca, ScaFormats, ImporterStatus.Available, "requirements.txt, package-lock.json, packages.lock.json, dan lockfile lain yang didukung alat.") { FindingCategory = "Kerentanan dependensi" },
+            new(AssessmentType.Sca, ScaFormats, ImporterStatus.Available, "requirements.txt, package-lock.json, packages.lock.json, and other lockfiles supported by the tools.") { FindingCategory = "Dependency vulnerabilities" },
         ],
         AssetType.DesktopArtifact =>
         [
-            new(AssessmentType.DesktopArtifact, ScaFormats, ImporterStatus.Available, "Komponen pihak ketiga di dalam artefak yang sudah diekstrak (trivy fs / osv-scanner pada folder hasil ekstraksi).") { FindingCategory = "Temuan artefak desktop" },
-            new(AssessmentType.Configuration, ConfigFormats, ImporterStatus.Available, "Rahasia dan konfigurasi yang ikut terkemas di artefak.") { FindingCategory = "Temuan artefak desktop" },
+            new(AssessmentType.DesktopArtifact, ScaFormats, ImporterStatus.Available, "Third-party components inside an extracted artifact (trivy fs / osv-scanner on the extracted folder).") { FindingCategory = "Desktop artifact findings" },
+            new(AssessmentType.Configuration, ConfigFormats, ImporterStatus.Available, "Secrets and configuration packaged inside the artifact.") { FindingCategory = "Desktop artifact findings" },
         ],
         AssetType.Configuration =>
         [
-            new(AssessmentType.Configuration, ConfigFormats, ImporterStatus.Available, "Berkas konfigurasi server, kontainer, atau cloud.") { FindingCategory = "Konfigurasi keamanan" },
+            new(AssessmentType.Configuration, ConfigFormats, ImporterStatus.Available, "Server, container, or cloud configuration files.") { FindingCategory = "Security configuration" },
         ],
         _ => [],
     };
@@ -78,12 +78,12 @@ public static class AssessmentCapabilityCatalog
 
     public static string Label(AssetType type) => type switch
     {
-        AssetType.SourceRepository => "Repositori kode sumber",
-        AssetType.WebApplication => "Aplikasi web",
+        AssetType.SourceRepository => "Source code repository",
+        AssetType.WebApplication => "Web application",
         AssetType.Api => "API",
-        AssetType.DependencyManifest => "Manifest dependensi",
-        AssetType.DesktopArtifact => "Artefak aplikasi desktop",
-        AssetType.Configuration => "Konfigurasi",
+        AssetType.DependencyManifest => "Dependency manifest",
+        AssetType.DesktopArtifact => "Desktop application artifact",
+        AssetType.Configuration => "Configuration",
         _ => type.ToString(),
     };
 }

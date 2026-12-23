@@ -112,7 +112,7 @@ class BanditJsonImporter:
             )
         errors = as_list(doc.get("errors"))
         if errors:
-            ctx.warnings.append(f"Bandit melaporkan {len(errors)} berkas yang gagal dianalisis.")
+            ctx.warnings.append(f"Bandit reported {len(errors)} files that failed to analyze.")
         return ParsedReport(
             detected_format=self.format_id,
             support_level="L3",

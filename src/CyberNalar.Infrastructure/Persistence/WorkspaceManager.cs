@@ -50,7 +50,7 @@ public sealed partial class WorkspaceManager(WorkspaceDatabase database, IClock 
         var layout = new WorkspaceLayout(Path.GetFullPath(rootPath));
         if (!File.Exists(layout.DatabasePath))
         {
-            throw new FileNotFoundException("Basis data workspace tidak ditemukan.", layout.DatabasePath);
+            throw new FileNotFoundException("Workspace database not found.", layout.DatabasePath);
         }
         Close();
         await using var connection = await WorkspaceDatabase.OpenAsync(layout.DatabasePath, SqliteOpenMode.ReadWrite, cancellationToken).ConfigureAwait(false);
@@ -68,7 +68,7 @@ public sealed partial class WorkspaceManager(WorkspaceDatabase database, IClock 
         }
         await using var cmd = connection.Command("SELECT id, name, offline_mode, retention_days FROM workspaces LIMIT 1");
         var rows = await cmd.ReadAllAsync(r => (Id: r.GetString(0), Name: r.GetString(1), Offline: r.GetInt64(2) == 1, Retention: r.GetNullableInt64(3)), cancellationToken).ConfigureAwait(false);
-        var row = rows.Count == 1 ? rows[0] : throw new InvalidDataException("Basis data tidak berisi data workspace.");
+        var row = rows.Count == 1 ? rows[0] : throw new InvalidDataException("The database does not contain workspace data.");
         // root_path dari folder yang dibuka, bukan dari basis data, agar workspace dapat dipindah.
         var profile = WorkspaceProfile.Restore(row.Id, row.Name, layout.RootPath, row.Offline, row.Retention is null ? null : (int)row.Retention);
         database.Attach(layout);
@@ -117,7 +117,7 @@ public sealed partial class WorkspaceManager(WorkspaceDatabase database, IClock 
             return existing;
         }
         var id = Guid.CreateVersion7().ToString();
-        var display = string.IsNullOrWhiteSpace(Environment.UserName) ? "Operator lokal" : Environment.UserName;
+        var display = string.IsNullOrWhiteSpace(Environment.UserName) ? "Local operator" : Environment.UserName;
         await using var insert = connection.Command("INSERT INTO users (id, display_name, os_account_hash, role, created_at) VALUES ($id, $n, $h, 'analyst', $t)", tx)
             .With("$id", id).With("$n", display.Length > 120 ? display[..120] : display).With("$h", hash).With("$t", DbValues.Time(clock.UtcNow));
         await insert.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
@@ -133,12 +133,12 @@ public sealed partial class WorkspaceManager(WorkspaceDatabase database, IClock 
         LogPreMigrationBackup(target);
     }
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "Workspace dibuat di {Root}")]
+    [LoggerMessage(Level = LogLevel.Information, Message = "Workspace created at {Root}")]
     private partial void LogCreated(string root);
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "Workspace dibuka: {Root}")]
+    [LoggerMessage(Level = LogLevel.Information, Message = "Workspace opened: {Root}")]
     private partial void LogOpened(string root);
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "Cadangan sebelum migrasi: {Path}")]
+    [LoggerMessage(Level = LogLevel.Information, Message = "Backup before migration: {Path}")]
     private partial void LogPreMigrationBackup(string path);
 }

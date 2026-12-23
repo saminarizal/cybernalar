@@ -9,17 +9,17 @@ public sealed partial class WelcomeViewModel(MainWindowViewModel root, Workspace
 {
     public IReadOnlyList<IconText> Points { get; } =
     [
-        new("shield", "Hanya hasil dari asesmen yang Anda punya izin"),
-        new("sparkle", "Hipotesis AI selalu disertai faktor penjelas (SHAP/LIME)"),
-        new("lock", "Luring secara default; data tidak keluar tanpa persetujuan"),
+        new("shield", "Only results from assessments you are authorized for"),
+        new("sparkle", "AI hypotheses always come with explanatory factors (SHAP/LIME)"),
+        new("lock", "Offline by default; data does not leave without consent"),
     ];
 
     public IReadOnlyList<string> Boundaries { get; } =
     [
-        "Tidak memindai atau menyerang target apa pun",
-        "Tidak mengirim kode atau temuan ke cloud tanpa persetujuan per proyek",
-        "Tidak menjadikan hipotesis AI sebagai keputusan validasi",
-        "Tidak menyimpan kunci API sebagai teks biasa",
+        "Does not scan or attack any target",
+        "Does not send code or findings to the cloud without per-project consent",
+        "Does not turn AI hypotheses into validation decisions",
+        "Does not store API keys as plain text",
     ];
 
     [RelayCommand]
@@ -38,7 +38,7 @@ public sealed partial class WelcomeViewModel(MainWindowViewModel root, Workspace
     [RelayCommand]
     private async Task OpenWorkspaceAsync()
     {
-        var folder = await picker.PickFolderAsync("Pilih folder workspace CyberNalar").ConfigureAwait(true);
+        var folder = await picker.PickFolderAsync("Choose a CyberNalar workspace folder").ConfigureAwait(true);
         if (folder is null)
         {
             return;

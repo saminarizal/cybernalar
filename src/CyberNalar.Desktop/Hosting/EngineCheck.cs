@@ -26,7 +26,7 @@ internal static class EngineCheck
         catch (Exception ex) when (ex is InvalidOperationException or TimeoutException or IOException or HttpRequestException or OperationCanceledException or System.ComponentModel.Win32Exception)
         {
             var code = host.State == EngineState.NotConfigured ? 2 : 1;
-            Console.WriteLine($"engine-check: gagal state={host.State} error={ex.GetType().Name} {host.LastError}");
+            Console.WriteLine($"engine-check: failed state={host.State} error={ex.GetType().Name} {host.LastError}");
             return code;
         }
     }

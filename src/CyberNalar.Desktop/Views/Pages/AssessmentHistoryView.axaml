@@ -5,23 +5,23 @@
   <!-- 21 · Assessment History: linimasa asesmen dari basis data -->
   <ScrollViewer>
     <StackPanel Margin="{DynamicResource Pad.Page}">
-      <c:PageHeader Title="Riwayat asesmen" Subtitle="Setiap asesmen tercatat dengan proyek, domain, otorisasi, dan cakupannya">
+      <c:PageHeader Title="Assessment history" Subtitle="Every assessment is recorded with its project, domain, authorization, and scope">
         <Button Classes="primary" Command="{Binding NewAssessmentCommand}" IsEnabled="{Binding HasActiveProjects}"
-                ToolTip.Tip="Butuh proyek aktif dengan otorisasi yang berlaku" ToolTip.ShowOnDisabled="True">
+                ToolTip.Tip="Requires an active project with a valid authorization" ToolTip.ShowOnDisabled="True">
           <StackPanel Orientation="Horizontal" Spacing="6">
             <c:Icon Kind="plus" Width="16" Height="16" />
-            <TextBlock Text="Asesmen baru" />
+            <TextBlock Text="New assessment" />
           </StackPanel>
         </Button>
       </c:PageHeader>
       <Grid ColumnDefinitions="280,12,*,Auto" Margin="0,0,0,16">
-        <ComboBox ItemsSource="{Binding ProjectOptions}" SelectedItem="{Binding SelectedProject}" AutomationProperties.Name="Filter proyek" />
-        <TextBox Grid.Column="2" Text="{Binding Search}" PlaceholderText="Cari nama asesmen atau proyek" MaxWidth="360" HorizontalAlignment="Left"
-                 AutomationProperties.Name="Cari asesmen" />
+        <ComboBox ItemsSource="{Binding ProjectOptions}" SelectedItem="{Binding SelectedProject}" AutomationProperties.Name="Project filter" />
+        <TextBox Grid.Column="2" Text="{Binding Search}" PlaceholderText="Search assessment or project name" MaxWidth="360" HorizontalAlignment="Left"
+                 AutomationProperties.Name="Search assessments" />
         <TextBlock Grid.Column="3" Classes="body-small muted" Text="{Binding Summary}" VerticalAlignment="Center" />
       </Grid>
-      <c:EmptyState IconKind="history" IsVisible="{Binding IsEmpty}" Title="Tidak ada asesmen di sini"
-                    Message="Buat asesmen dari proyek yang otorisasinya berlaku. Asesmen baru disimpan sebagai draf sampai hasil alat diimpor." />
+      <c:EmptyState IconKind="history" IsVisible="{Binding IsEmpty}" Title="No assessments here"
+                    Message="Create an assessment from a project with a valid authorization. A new assessment is saved as a draft until tool results are imported." />
       <ItemsControl ItemsSource="{Binding Items}">
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:AssessmentItemViewModel">
@@ -38,8 +38,8 @@
                     <TextBlock Classes="body-small muted" Text="{Binding Created}" />
                     <TextBlock Classes="h3" Text="{Binding Name}" />
                     <TextBlock Classes="body-small secondary"><Run Text="{Binding ProjectName}" /><Run Text=" · " /><Run Text="{Binding Kind}" /><Run Text=" · " /><Run Text="{Binding Domain}" /></TextBlock>
-                    <TextBlock Classes="body-small muted"><Run Text="{Binding Counts}" /><Run Text=" · impor terakhir: " /><Run Text="{Binding LastImport}" /></TextBlock>
-                    <Expander Header="Riwayat impor" IsVisible="{Binding HasImports}" Margin="0,8,0,0">
+                    <TextBlock Classes="body-small muted"><Run Text="{Binding Counts}" /><Run Text=" · last import: " /><Run Text="{Binding LastImport}" /></TextBlock>
+                    <Expander Header="Import history" IsVisible="{Binding HasImports}" Margin="0,8,0,0">
                       <ItemsControl ItemsSource="{Binding Imports}">
                         <ItemsControl.ItemTemplate>
                           <DataTemplate x:DataType="vm:ImportSourceItemViewModel">
@@ -64,15 +64,15 @@
                   <StackPanel Grid.Column="1" Spacing="8" HorizontalAlignment="Right">
                     <c:StatusBadge Tone="{Binding StatusTone}" Text="{Binding StatusText}" HorizontalAlignment="Right" />
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                      <Button Classes="ghost" Content="Proyek" CommandParameter="{Binding}"
+                      <Button Classes="ghost" Content="Projects" CommandParameter="{Binding}"
                               Command="{Binding $parent[UserControl].((p:AssessmentHistoryViewModel)DataContext).OpenProjectCommand}" />
-                      <Button Content="Temuan" CommandParameter="{Binding}"
+                      <Button Content="Findings" CommandParameter="{Binding}"
                               Command="{Binding $parent[UserControl].((p:AssessmentHistoryViewModel)DataContext).OpenFindingsCommand}" />
                       <Button Classes="primary" CommandParameter="{Binding}" IsEnabled="{Binding CanImport}"
                               Command="{Binding $parent[UserControl].((p:AssessmentHistoryViewModel)DataContext).ImportCommand}">
                         <StackPanel Orientation="Horizontal" Spacing="6">
                           <c:Icon Kind="upload" Width="16" Height="16" />
-                          <TextBlock Text="Impor hasil alat" />
+                          <TextBlock Text="Import tool results" />
                         </StackPanel>
                       </Button>
                     </StackPanel>

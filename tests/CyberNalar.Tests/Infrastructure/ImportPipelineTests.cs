@@ -118,14 +118,14 @@ public sealed class ImportPipelineTests : IAsyncLifetime
     {
         var noRules = await AssessmentAsync("Tanpa cakupan", AssessmentDomain.Sast);
         var ex = await Assert.ThrowsAsync<DomainRuleException>(() => ImportAsync(noRules, _repo, "bandit.result.json"));
-        Assert.Contains("cakupan", ex.Message, StringComparison.Ordinal);
+        Assert.Contains("scope rule", ex.Message, StringComparison.Ordinal);
 
         var authorization = (await _ws.Get<IAuthorizationRepository>().ListByProjectAsync(_project.Id)).Single();
         var withRules = await AssessmentAsync("Dengan cakupan", AssessmentDomain.Sast, (ScopeRuleType.Include, ScopePatternKind.PathGlob, "**", null));
         authorization.Revoke(DateTimeOffset.UtcNow);
         await _ws.Get<IAuthorizationRepository>().RevokeAsync(authorization);
         var revoked = await Assert.ThrowsAsync<DomainRuleException>(() => ImportAsync(withRules, _repo, "bandit.result.json"));
-        Assert.Contains("otorisasi", revoked.Message, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("authorization", revoked.Message, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]
@@ -135,7 +135,7 @@ public sealed class ImportPipelineTests : IAsyncLifetime
         var path = _engine.Register("bandit.result.json", "bandit.json", Reports);
         await _ws.Get<ImportService>().ImportAsync(new ImportCommand(sast.Id, _repo.Id, path));
         var ex = await Assert.ThrowsAsync<DomainRuleException>(() => _ws.Get<ImportService>().ImportAsync(new ImportCommand(sast.Id, _repo.Id, path)));
-        Assert.Contains("sudah diimpor", ex.Message, StringComparison.Ordinal);
+        Assert.Contains("already imported", ex.Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -256,7 +256,7 @@ public sealed class ImportPipelineTests : IAsyncLifetime
         var byTool = await queries.GroupAsync(new FindingQuery { ProjectId = _project.Id, Grouping = FindingGrouping.Tool });
         Assert.Equal(15, byTool.Sum(g => g.Count));
         var severity = await queries.GroupAsync(new FindingQuery { ProjectId = _project.Id, Grouping = FindingGrouping.Severity });
-        Assert.Contains(severity, g => g.Label == "Tinggi");
+        Assert.Contains(severity, g => g.Label == "High");
 
         var semgrepOnly = await queries.ListAsync(new FindingQuery { ProjectId = _project.Id, Tool = "Semgrep", Limit = 50 });
         Assert.Equal(5, semgrepOnly.Total);

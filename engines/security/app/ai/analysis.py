@@ -78,13 +78,11 @@ def _profile(provider: Provider, opts: Options) -> RedactionProfile:
         raise ProblemError(
             ProblemCode.CONSENT_REQUIRED,
             403,
-            "Penyedia jarak jauh membutuhkan persetujuan proyek yang masih berlaku (ADR-0013).",
+            "Remote providers require a still-valid project consent (ADR-0013).",
         )
     expires = str(consent.get("expires_at", ""))
     if not expires or expires <= _now():
-        raise ProblemError(
-            ProblemCode.CONSENT_REQUIRED, 403, "Persetujuan pengiriman data sudah kedaluwarsa."
-        )
+        raise ProblemError(ProblemCode.CONSENT_REQUIRED, 403, "The data transfer consent has expired.")
     return opts.redaction_profile if opts.redaction_profile in ("standard", "strict") else "standard"
 
 

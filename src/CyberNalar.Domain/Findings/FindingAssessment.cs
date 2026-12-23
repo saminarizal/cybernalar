@@ -69,22 +69,22 @@ public sealed record AiHypothesis
     {
         if (string.IsNullOrWhiteSpace(modelId) || string.IsNullOrWhiteSpace(modelVersion))
         {
-            throw new DomainRuleException("Hipotesis wajib menyebut model dan versinya.");
+            throw new DomainRuleException("A hypothesis must name the model and its version.");
         }
         if (score is < 0.0 or > 1.0)
         {
-            throw new DomainRuleException("Skor hipotesis harus di antara 0 dan 1.");
+            throw new DomainRuleException("The hypothesis score must be between 0 and 1.");
         }
         var list = attributions?.ToList() ?? new List<FeatureAttribution>();
         if (label is HypothesisLabel.LikelyTruePositive or HypothesisLabel.LikelyFalsePositive)
         {
             if (score is null)
             {
-                throw new DomainRuleException("Hipotesis tegas wajib punya skor.");
+                throw new DomainRuleException("A decisive hypothesis must have a score.");
             }
             if (list.Count == 0)
             {
-                throw new DomainRuleException("Hipotesis tegas wajib disertai atribusi SHAP/LIME (ADR-0006).");
+                throw new DomainRuleException("A decisive hypothesis must include SHAP/LIME attribution (ADR-0006).");
             }
         }
         return new AiHypothesis(label, score, modelId, modelVersion, list, createdAt);
@@ -138,55 +138,55 @@ public sealed record HumanValidation
     {
         if (status == ValidationStatus.NotValidated)
         {
-            throw new DomainRuleException("'Belum divalidasi' adalah keadaan awal, bukan keputusan validasi.");
+            throw new DomainRuleException("'Not yet validated' is the initial state, not a validation decision.");
         }
         if (string.IsNullOrWhiteSpace(validator))
         {
-            throw new DomainRuleException("Nama validator wajib diisi.");
+            throw new DomainRuleException("Validator name is required.");
         }
         if (string.IsNullOrWhiteSpace(reason))
         {
-            throw new DomainRuleException("Alasan validasi wajib diisi.");
+            throw new DomainRuleException("A validation reason is required.");
         }
         var minimum = ValidationPolicy.MinimumJustificationLength(status);
         if (reason.Trim().Length < minimum)
         {
-            throw new DomainRuleException($"Status \"{ValidationPolicy.Label(status)}\" memerlukan justifikasi analis minimal {minimum} karakter.");
+            throw new DomainRuleException($"The \"{ValidationPolicy.Label(status)}\" status requires an analyst justification of at least {minimum} characters.");
         }
         if (status == ValidationStatus.Duplicate)
         {
             if (string.IsNullOrWhiteSpace(duplicateOfFindingId))
             {
-                throw new DomainRuleException("Status Duplikat wajib menyebut temuan utama.");
+                throw new DomainRuleException("The Duplicate status must name the primary finding.");
             }
             if (findingId is not null && string.Equals(findingId, duplicateOfFindingId, StringComparison.Ordinal))
             {
-                throw new DomainRuleException("Temuan tidak dapat menjadi duplikat dari dirinya sendiri.");
+                throw new DomainRuleException("A finding cannot be a duplicate of itself.");
             }
         }
         else if (duplicateOfFindingId is not null)
         {
-            throw new DomainRuleException("Temuan utama hanya diisi untuk status Duplikat.");
+            throw new DomainRuleException("The primary finding is only set for the Duplicate status.");
         }
         var evidence = evidenceIds?.Where(e => !string.IsNullOrWhiteSpace(e)).Distinct(StringComparer.Ordinal).ToList() ?? new List<string>();
         if ((status is ValidationStatus.Confirmed or ValidationStatus.FixedVerified) && evidence.Count == 0)
         {
-            throw new DomainRuleException("Status ini wajib merujuk minimal satu bukti.");
+            throw new DomainRuleException("This status must reference at least one piece of evidence.");
         }
         if (status == ValidationStatus.RiskAccepted)
         {
             if (string.IsNullOrWhiteSpace(decisionOwner))
             {
-                throw new DomainRuleException("Risiko diterima wajib menyebut pemberi keputusan.");
+                throw new DomainRuleException("Accepted risk must name the decision maker.");
             }
             if (reviewOn is null || reviewOn.Value <= DateOnly.FromDateTime(validatedAt.UtcDateTime))
             {
-                throw new DomainRuleException("Risiko diterima wajib punya tanggal tinjau ulang di masa depan.");
+                throw new DomainRuleException("Accepted risk must have a future review date.");
             }
         }
         else if (decisionOwner is not null || reviewOn is not null)
         {
-            throw new DomainRuleException("Pemberi keputusan dan tanggal tinjau hanya untuk status Risiko diterima.");
+            throw new DomainRuleException("The decision maker and review date are only for the Accepted risk status.");
         }
         return new HumanValidation(status, reason.Trim(), validator.Trim(), validatedAt, evidence, decisionOwner?.Trim(), reviewOn, duplicateOfFindingId);
     }
@@ -222,7 +222,7 @@ public sealed class FindingAssessment(Guid findingId)
         ArgumentNullException.ThrowIfNull(validation);
         if (_history.Count > 0 && validation.ValidatedAt < _history[^1].ValidatedAt)
         {
-            throw new DomainRuleException("Validasi baru tidak boleh bertanggal sebelum validasi terakhir.");
+            throw new DomainRuleException("A new validation cannot be dated before the latest validation.");
         }
         ValidationPolicy.EnsureTransition(CurrentStatus, validation.Status);
         _history.Add(validation);

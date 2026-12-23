@@ -31,7 +31,7 @@ public sealed partial class UiErrorHandler(NotificationService notifications, IL
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             LogUnexpected(ex);
-            notifications.Error("Terjadi kesalahan tak terduga. Detailnya tercatat di log aplikasi.");
+            notifications.Error("An unexpected error occurred. Details are recorded in the application log.");
             return false;
         }
     }
@@ -42,9 +42,9 @@ public sealed partial class UiErrorHandler(NotificationService notifications, IL
 
     public void ReportUnhandled(Exception ex) => LogUnhandled(ex);
 
-    [LoggerMessage(Level = LogLevel.Error, Message = "Kesalahan tak terduga pada aksi UI")]
+    [LoggerMessage(Level = LogLevel.Error, Message = "Unexpected error in a UI action")]
     private partial void LogUnexpected(Exception ex);
 
-    [LoggerMessage(Level = LogLevel.Critical, Message = "Exception tidak tertangani")]
+    [LoggerMessage(Level = LogLevel.Critical, Message = "Unhandled exception")]
     private partial void LogUnhandled(Exception ex);
 }

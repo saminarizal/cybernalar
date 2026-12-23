@@ -9,7 +9,7 @@ internal static class Program
     public static int Main(string[] args)
     {
         App.Launch = LaunchOptions.Parse(args);
-        App.UseIndonesianCulture();
+        App.UseEnglishCulture();
         if (App.Launch.CheckEngine)
         {
             return EngineCheck.RunAsync(App.Launch).GetAwaiter().GetResult();

@@ -14,7 +14,7 @@ public sealed class EngineJobRunner(IEngineClient engine, IEngineHost host)
     {
         if (host.State == EngineState.NotConfigured)
         {
-            throw new AiOperationException("model_unavailable", "AI Engine lokal belum dikonfigurasi.");
+            throw new AiOperationException("model_unavailable", "The local AI Engine is not configured.");
         }
         var handshake = host.State == EngineState.Running && host.Connection is { } running
             ? running
@@ -68,11 +68,11 @@ public sealed class EngineJobRunner(IEngineClient engine, IEngineHost host)
     {
         if (error is null)
         {
-            return new EngineProblemException(cancelled ? "Job dibatalkan." : "Job engine gagal tanpa keterangan.");
+            return new EngineProblemException(cancelled ? "Job cancelled." : "The engine job failed without details.");
         }
         return new EngineProblemException(new EngineProblem(
             error["type"]?.GetValue<string>() ?? "urn:cybernalar:ipc:internal",
-            error["title"]?.GetValue<string>() ?? "Galat engine",
+            error["title"]?.GetValue<string>() ?? "Engine error",
             error["status"]?.GetValue<int>() ?? 500,
             error["code"]?.GetValue<string>() ?? "internal",
             error["detail"]?.GetValue<string>(),

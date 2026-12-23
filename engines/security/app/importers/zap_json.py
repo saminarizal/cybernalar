@@ -129,8 +129,8 @@ class ZapJsonImporter:
                     )
         if marked_fp:
             ctx.warnings.append(
-                f"{marked_fp} alert ditandai False Positive di ZAP; tetap diimpor sebagai hasil alat "
-                "dan perlu validasi analis di CyberNalar."
+                f"{marked_fp} alerts were marked False Positive in ZAP; still imported as tool results "
+                "and needs analyst validation in CyberNalar."
             )
         return ParsedReport(
             detected_format=self.format_id,

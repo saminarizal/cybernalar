@@ -38,7 +38,7 @@ public sealed class AssetRepository(WorkspaceDatabase db, IClock clock) : IAsset
         await using var cmd = c.Command("INSERT INTO assets (id, project_id, asset_type, name, locator, artifact_sha256, description, created_at) VALUES ($id, $p, $t, $n, $l, $s, $d, $at)", tx)
             .With("$id", asset.Id).With("$p", asset.ProjectId).With("$t", DbValues.Enum(asset.Type)).With("$n", asset.Name).With("$l", asset.Locator)
             .With("$s", asset.ArtifactSha256).With("$d", asset.Description).With("$at", DbValues.Time(asset.CreatedAt));
-        await ProjectRepository.ExecuteUniqueAsync(cmd, "Aset dengan jenis dan lokasi yang sama sudah terdaftar.", cancellationToken).ConfigureAwait(false);
+        await ProjectRepository.ExecuteUniqueAsync(cmd, "An asset with the same type and location is already registered.", cancellationToken).ConfigureAwait(false);
     }
 
     public Task RemoveAsync(Asset asset, CancellationToken cancellationToken = default)

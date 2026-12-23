@@ -59,7 +59,7 @@ public sealed class AiAnalysisService(
         var ws = Workspace();
         if (settings.Locality == AiLocality.Remote && ws.OfflineMode)
         {
-            return new AiConnectionResult(false, settings.Locality, false, null, 0, [], "Mode luring workspace aktif: penyedia jarak jauh tidak dihubungi.");
+            return new AiConnectionResult(false, settings.Locality, false, null, 0, [], "Workspace offline mode is on: remote providers are not contacted.");
         }
         await jobs.EnsureEngineAsync(ws.RootPath, cancellationToken).ConfigureAwait(false);
         var credential = settings.Locality == AiLocality.Remote ? await secrets.GetAsync(settings.CredentialKey).ConfigureAwait(false) : null;
@@ -87,15 +87,15 @@ public sealed class AiAnalysisService(
         ArgumentNullException.ThrowIfNull(dataCategories);
         if (settings.Locality != AiLocality.Remote)
         {
-            throw new DomainRuleException("Persetujuan hanya diperlukan untuk model jarak jauh.");
+            throw new DomainRuleException("Consent is only needed for remote models.");
         }
         if (days is < 1 or > 90)
         {
-            throw new DomainRuleException("Masa berlaku persetujuan 1 sampai 90 hari.");
+            throw new DomainRuleException("Consent must be valid for 1 to 90 days.");
         }
         if (redactionProfile is not ("standard" or "strict") || dataCategories.Count == 0)
         {
-            throw new DomainRuleException("Pilih profil redaksi dan minimal satu kategori data.");
+            throw new DomainRuleException("Choose a redaction profile and at least one data category.");
         }
         var now = clock.UtcNow;
         var modelId = await EnsureModelAsync(settings, cancellationToken).ConfigureAwait(false);
@@ -118,24 +118,24 @@ public sealed class AiAnalysisService(
 
     public async Task<AiAnalysisView> AnalyzeFindingAsync(string findingId, bool useRetrieval = true, IProgress<AiJobProgress>? progress = null, CancellationToken cancellationToken = default)
     {
-        var detail = await findings.GetAsync(findingId, cancellationToken).ConfigureAwait(false) ?? throw new NotFoundException("Temuan tidak ditemukan.");
+        var detail = await findings.GetAsync(findingId, cancellationToken).ConfigureAwait(false) ?? throw new NotFoundException("Finding not found.");
         var run = await PrepareAsync(detail.Summary.ProjectId, cancellationToken).ConfigureAwait(false);
         var payload = BasePayload(run, useRetrieval);
         payload["findings"] = new JsonArray(await BuildInputAsync(detail, cancellationToken).ConfigureAwait(false));
         var result = await jobs.RunAsync("ai.finding_analysis", payload, run.Credential, progress, cancellationToken).ConfigureAwait(false);
         var id = await PersistAsync(First(result), run, "finding_analysis", findingId, null, null, detail.Summary.ProjectId, cancellationToken).ConfigureAwait(false);
         changes.Publish(new DataChange("finding", detail.Summary.ProjectId));
-        return await ai.GetAnalysisAsync(id, cancellationToken).ConfigureAwait(false) ?? throw new NotFoundException("Analisis tidak tersimpan.");
+        return await ai.GetAnalysisAsync(id, cancellationToken).ConfigureAwait(false) ?? throw new NotFoundException("The analysis was not saved.");
     }
 
     /// <summary>Korelasi: apakah dua temuan berakar sama. Hasilnya hipotesis; penggabungan tetap keputusan analis.</summary>
     public async Task<AiAnalysisView> ReviewCorrelationAsync(string findingId, string otherFindingId, IProgress<AiJobProgress>? progress = null, CancellationToken cancellationToken = default)
     {
-        var first = await findings.GetAsync(findingId, cancellationToken).ConfigureAwait(false) ?? throw new NotFoundException("Temuan tidak ditemukan.");
-        var second = await findings.GetAsync(otherFindingId, cancellationToken).ConfigureAwait(false) ?? throw new NotFoundException("Temuan pembanding tidak ditemukan.");
+        var first = await findings.GetAsync(findingId, cancellationToken).ConfigureAwait(false) ?? throw new NotFoundException("Finding not found.");
+        var second = await findings.GetAsync(otherFindingId, cancellationToken).ConfigureAwait(false) ?? throw new NotFoundException("Comparison finding not found.");
         if (first.Summary.ProjectId != second.Summary.ProjectId)
         {
-            throw new DomainRuleException("Kedua temuan harus berada di proyek yang sama.");
+            throw new DomainRuleException("Both findings must be in the same project.");
         }
         var run = await PrepareAsync(first.Summary.ProjectId, cancellationToken).ConfigureAwait(false);
         var payload = BasePayload(run, useRetrieval: false);
@@ -143,7 +143,7 @@ public sealed class AiAnalysisService(
         var result = await jobs.RunAsync("ai.correlation_review", payload, run.Credential, progress, cancellationToken).ConfigureAwait(false);
         var id = await PersistAsync(First(result), run, "correlation_review", findingId, otherFindingId, null, first.Summary.ProjectId, cancellationToken).ConfigureAwait(false);
         changes.Publish(new DataChange("finding", first.Summary.ProjectId));
-        return await ai.GetAnalysisAsync(id, cancellationToken).ConfigureAwait(false) ?? throw new NotFoundException("Analisis tidak tersimpan.");
+        return await ai.GetAnalysisAsync(id, cancellationToken).ConfigureAwait(false) ?? throw new NotFoundException("The analysis was not saved.");
     }
 
     /// <summary>Ringkasan asesmen yang dapat dijelaskan: butir terverifikasi hanya dari temuan yang dikonfirmasi manusia.</summary>
@@ -152,7 +152,7 @@ public sealed class AiAnalysisService(
         var page = await findings.ListAsync(new FindingQuery { ProjectId = projectId, AssessmentId = assessmentId, Limit = 200 }, cancellationToken).ConfigureAwait(false);
         if (page.Items.Count == 0)
         {
-            throw new DomainRuleException("Asesmen belum memiliki temuan untuk diringkas.");
+            throw new DomainRuleException("The assessment has no findings to summarize yet.");
         }
         var run = await PrepareAsync(projectId, cancellationToken).ConfigureAwait(false);
         var payload = BasePayload(run, useRetrieval: false);
@@ -169,13 +169,13 @@ public sealed class AiAnalysisService(
         var result = await jobs.RunAsync("ai.assessment_summary", payload, run.Credential, progress, cancellationToken).ConfigureAwait(false);
         var id = await PersistAsync(First(result), run, "assessment_summary", null, null, assessmentId, projectId, cancellationToken).ConfigureAwait(false);
         changes.Publish(new DataChange("assessment", projectId));
-        return await ai.GetAnalysisAsync(id, cancellationToken).ConfigureAwait(false) ?? throw new NotFoundException("Analisis tidak tersimpan.");
+        return await ai.GetAnalysisAsync(id, cancellationToken).ConfigureAwait(false) ?? throw new NotFoundException("The analysis was not saved.");
     }
 
     /// <summary>Tinjauan manusia atas analisis AI. Tidak mengubah status validasi temuan.</summary>
     public async Task ReviewAsync(string analysisId, AiReviewVerdict verdict, string? note, IReadOnlyList<AiReviewItem> items, CancellationToken cancellationToken = default)
     {
-        var projectId = await ai.AnalysisProjectAsync(analysisId, cancellationToken).ConfigureAwait(false) ?? throw new NotFoundException("Analisis AI tidak ditemukan.");
+        var projectId = await ai.AnalysisProjectAsync(analysisId, cancellationToken).ConfigureAwait(false) ?? throw new NotFoundException("AI analysis not found.");
         var review = AiAnalysisReview.Create(verdict, note, items);
         await ai.AddReviewAsync(new NewAiReview(Guid.CreateVersion7().ToString(), analysisId, projectId, review, clock.UtcNow), cancellationToken).ConfigureAwait(false);
         changes.Publish(new DataChange("finding", projectId));
@@ -185,7 +185,7 @@ public sealed class AiAnalysisService(
 
     private sealed record RunContext(AiProviderSettings Settings, string ModelId, string? Credential, ConsentView? Consent, EngineHandshake Engine);
 
-    private Domain.Workspaces.WorkspaceProfile Workspace() => workspaces.Current ?? throw new InvalidOperationException("Workspace belum dibuka.");
+    private Domain.Workspaces.WorkspaceProfile Workspace() => workspaces.Current ?? throw new InvalidOperationException("No workspace is open.");
 
     private async Task<RunContext> PrepareAsync(string projectId, CancellationToken cancellationToken)
     {
@@ -199,12 +199,12 @@ public sealed class AiAnalysisService(
         {
             if (ws.OfflineMode)
             {
-                throw new DomainRuleException("Mode luring workspace aktif: model jarak jauh dinonaktifkan. Pakai model Ollama lokal atau matikan mode luring.");
+                throw new DomainRuleException("Workspace offline mode is on: remote models are disabled. Use a local Ollama model or turn off offline mode.");
             }
             var now = clock.UtcNow;
             consent = (await ai.ConsentsAsync(projectId, cancellationToken).ConfigureAwait(false))
                 .FirstOrDefault(c => c.ModelId == modelId && c.Purpose == "analysis" && c.IsActive(now))
-                ?? throw new DomainRuleException("Model jarak jauh membutuhkan persetujuan proyek yang masih berlaku (Pengaturan > Model AI).");
+                ?? throw new DomainRuleException("Remote models need a valid project consent (Settings > AI models).");
             credential = await secrets.GetAsync(settings.CredentialKey).ConfigureAwait(false);
         }
         var handshake = await jobs.EnsureEngineAsync(ws.RootPath, cancellationToken).ConfigureAwait(false);
@@ -241,7 +241,7 @@ public sealed class AiAnalysisService(
     }
 
     private static JsonObject First(JsonObject result) =>
-        result["analyses"] is JsonArray { Count: > 0 } list && list[0] is JsonObject rec ? rec : throw new AiOperationException("model_output_invalid", "Engine tidak mengembalikan analisis.");
+        result["analyses"] is JsonArray { Count: > 0 } list && list[0] is JsonObject rec ? rec : throw new AiOperationException("model_output_invalid", "The engine did not return an analysis.");
 
     private async Task<JsonObject> BuildInputAsync(FindingDetail detail, CancellationToken cancellationToken)
     {
@@ -284,7 +284,7 @@ public sealed class AiAnalysisService(
         }
         if (items.Count == 0)
         {
-            throw new DomainRuleException("Temuan tidak memiliki bukti yang dapat dianalisis.");
+            throw new DomainRuleException("The finding has no evidence that can be analyzed.");
         }
         return new JsonObject
         {
@@ -340,15 +340,15 @@ public sealed class AiAnalysisService(
     {
         if (!AiLocalityRule.ProviderKinds.Contains(s.Kind))
         {
-            throw new DomainRuleException("Jenis penyedia tidak dikenal.");
+            throw new DomainRuleException("Unknown provider type.");
         }
         if (!Uri.TryCreate(s.BaseUrl, UriKind.Absolute, out var uri) || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
         {
-            throw new DomainRuleException("Alamat penyedia harus URL http(s) lengkap.");
+            throw new DomainRuleException("The provider address must be a full http(s) URL.");
         }
         if (string.IsNullOrWhiteSpace(s.Model) || s.Model.Length > 200)
         {
-            throw new DomainRuleException("Nama model wajib diisi.");
+            throw new DomainRuleException("Model name is required.");
         }
     }
 

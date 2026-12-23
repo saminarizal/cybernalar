@@ -16,9 +16,9 @@ public abstract partial class DialogViewModel : ViewModelBase
 
     public abstract string Title { get; }
 
-    public virtual string ConfirmText => "Simpan";
+    public virtual string ConfirmText => "Save";
 
-    public virtual string CancelText => "Batal";
+    public virtual string CancelText => "Cancel";
 
     public virtual bool IsDestructive => false;
 
@@ -84,7 +84,7 @@ public sealed partial class PassphraseDialogViewModel(string title, string messa
     public string Message { get; } = message;
     public bool RequireConfirmation { get; } = requireConfirmation;
     public bool IsOptional { get; } = optional;
-    public override string ConfirmText => "Lanjutkan";
+    public override string ConfirmText => "Continue";
 
     protected override Task<bool> OnConfirmAsync()
     {
@@ -94,12 +94,12 @@ public sealed partial class PassphraseDialogViewModel(string title, string messa
         }
         if (Passphrase.Length < 12)
         {
-            Error = "Frasa sandi minimal 12 karakter.";
+            Error = "The passphrase must be at least 12 characters.";
             return Task.FromResult(false);
         }
         if (RequireConfirmation && Passphrase != Confirmation)
         {
-            Error = "Konfirmasi frasa sandi tidak sama.";
+            Error = "The passphrase confirmation does not match.";
             return Task.FromResult(false);
         }
         return Task.FromResult(true);

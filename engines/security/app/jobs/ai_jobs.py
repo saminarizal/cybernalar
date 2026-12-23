@@ -104,7 +104,7 @@ Result = tuple[dict[str, Any] | None, dict[str, Any] | None]
 
 def _kb(ws: Workspace) -> KnowledgeBase:
     if ws.root is None:
-        raise ProblemError(ProblemCode.WORKSPACE_NOT_SET, 409, "Buka workspace sebelum menjalankan job ini.")
+        raise ProblemError(ProblemCode.WORKSPACE_NOT_SET, 409, "Open a workspace before running this job.")
     return KnowledgeBase(ws.root / "kb")
 
 
@@ -138,7 +138,7 @@ def run(kind: str, ctx: JobContext, ws: Workspace, payload: BaseModel, credentia
                 embed_provider = make_provider(payload.embedding_provider.config(None))
                 if embed_provider.config.locality != "local":
                     raise ProblemError(
-                        ProblemCode.CONSENT_REQUIRED, 403, "Embedding kueri hanya dengan model lokal."
+                        ProblemCode.CONSENT_REQUIRED, 403, "Query embeddings use local models only."
                     )
                 embedder = embed_provider.embed
             ctx.stage("analyzing", len(payload.findings))
@@ -181,7 +181,7 @@ def _ingest(ctx: JobContext, ws: Workspace, p: IngestPayload) -> Result:
             raise ProblemError(
                 ProblemCode.VALIDATION_FAILED,
                 400,
-                "Berikan path berkas atau izinkan jaringan untuk sumber resmi.",
+                "Provide a file path or allow the network for official sources.",
             )
     except (IngestError, KeyError, ValueError) as exc:
         raise ProblemError(ProblemCode.SCHEMA_INVALID, 422, str(exc)[:400]) from exc
@@ -200,7 +200,7 @@ def _index(ctx: JobContext, ws: Workspace, p: IndexPayload, credential: str | No
                 raise ProblemError(
                     ProblemCode.CONSENT_REQUIRED,
                     403,
-                    "Indeks vektor hanya dibangun dengan model embedding lokal.",
+                    "The vector index is built with local embedding models only.",
                 )
             embedder, model = provider.embed, provider.config.embed_model or provider.config.model
         ctx.stage("indexing")

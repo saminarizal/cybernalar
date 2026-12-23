@@ -150,11 +150,11 @@ public sealed class AiServiceTests : IAsyncLifetime
         var manager = _ws.Get<IWorkspaceManager>();
         await manager.UpdateAsync(manager.Current!.WithOfflineMode(true));
         var offline = await Assert.ThrowsAsync<DomainRuleException>(() => service.AnalyzeFindingAsync(_sqli.Id));
-        Assert.Contains("luring", offline.Message, StringComparison.Ordinal);
+        Assert.Contains("offline mode", offline.Message, StringComparison.Ordinal);
         await manager.UpdateAsync(manager.Current!.WithOfflineMode(false));
 
         var noConsent = await Assert.ThrowsAsync<DomainRuleException>(() => service.AnalyzeFindingAsync(_sqli.Id));
-        Assert.Contains("persetujuan", noConsent.Message, StringComparison.Ordinal);
+        Assert.Contains("consent", noConsent.Message, StringComparison.Ordinal);
         Assert.Empty(_engine.JsonCalls);
 
         var consent = await service.GrantConsentAsync(_project.Id, remote, 7, "strict", ["finding_metadata", "code_snippet"]);

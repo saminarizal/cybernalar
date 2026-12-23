@@ -47,7 +47,7 @@ public sealed class ProjectRepository(WorkspaceDatabase db, IClock clock) : IPro
                 "INSERT INTO projects (id, workspace_id, name, asset_owner, purpose, status, created_by, created_at, updated_at) SELECT $id, w.id, $n, $o, $p, 'active', $u, $t, $t FROM workspaces w", tx)
                 .With("$id", project.Id).With("$n", project.Name).With("$o", project.AssetOwner).With("$p", project.Purpose).With("$u", db.OperatorUserId).With("$t", DbValues.Time(project.CreatedAt)))
             {
-                await ExecuteUniqueAsync(cmd, "Nama proyek sudah dipakai di workspace ini.", cancellationToken).ConfigureAwait(false);
+                await ExecuteUniqueAsync(cmd, "The project name is already used in this workspace.", cancellationToken).ConfigureAwait(false);
             }
             await AuthorizationRepository.InsertAsync(c, tx, authorization, db.OperatorUserId, cancellationToken).ConfigureAwait(false);
             await db.AuditAsync(c, tx, clock, "project.created", "project", project.Id, project.Id, cancellationToken: cancellationToken).ConfigureAwait(false);
@@ -69,7 +69,7 @@ public sealed class ProjectRepository(WorkspaceDatabase db, IClock clock) : IPro
                 .With("$n", project.Name).With("$o", project.AssetOwner).With("$p", project.Purpose).With("$s", DbValues.Enum(project.Status))
                 .With("$u", DbValues.Time(project.UpdatedAt)).With("$a", project.ArchivedAt is { } a ? DbValues.Time(a) : null).With("$id", project.Id))
             {
-                await ExecuteUniqueAsync(cmd, "Nama proyek sudah dipakai di workspace ini.", cancellationToken).ConfigureAwait(false);
+                await ExecuteUniqueAsync(cmd, "The project name is already used in this workspace.", cancellationToken).ConfigureAwait(false);
             }
             await db.AuditAsync(c, tx, clock, project.IsArchived ? "project.archived" : "project.updated", "project", project.Id, project.Id, cancellationToken: cancellationToken).ConfigureAwait(false);
         }, cancellationToken);

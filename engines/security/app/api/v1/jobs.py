@@ -76,19 +76,19 @@ async def submit_job(request: Request) -> Response:
     try:
         body = await request.json()
     except (json.JSONDecodeError, UnicodeDecodeError):
-        return problem_response(ProblemCode.VALIDATION_FAILED, 400, "Body bukan JSON yang valid.")
+        return problem_response(ProblemCode.VALIDATION_FAILED, 400, "The body is not valid JSON.")
     try:
         req = JobRequest.model_validate(body)
     except ValidationError as exc:
         return problem_response(ProblemCode.VALIDATION_FAILED, 400, _first_error(exc))
     if req.contract not in SUPPORTED_CONTRACTS:
         return problem_response(
-            ProblemCode.CONTRACT_UNSUPPORTED, 400, f"Didukung: {', '.join(SUPPORTED_CONTRACTS)}."
+            ProblemCode.CONTRACT_UNSUPPORTED, 400, f"Supported: {', '.join(SUPPORTED_CONTRACTS)}."
         )
     if req.kind in ai_jobs.PAYLOADS:
         if req.contract in ("1.0", "1.1"):
             return problem_response(
-                ProblemCode.CONTRACT_UNSUPPORTED, 400, f"Job {req.kind} membutuhkan kontrak 1.2."
+                ProblemCode.CONTRACT_UNSUPPORTED, 400, f"Job {req.kind} requires contract 1.2."
             )
         try:
             ai_payload = ai_jobs.PAYLOADS[req.kind].model_validate(req.payload)
@@ -112,7 +112,7 @@ async def submit_job(request: Request) -> Response:
     if req.kind != "import.parse":
         # ai.analyze (plug-in XAI-VD) dan ai.narrate (digantikan ai.finding_analysis) belum tersedia.
         return problem_response(
-            ProblemCode.NOT_IMPLEMENTED, 501, f"Job {req.kind} belum tersedia di engine versi ini."
+            ProblemCode.NOT_IMPLEMENTED, 501, f"Job {req.kind} is not available in this engine version."
         )
     try:
         payload = ImportParsePayload.model_validate(req.payload)
@@ -177,4 +177,4 @@ async def job_events(job_id: str, request: Request) -> Response:
 def _first_error(exc: ValidationError, prefix: str = "") -> str:
     err = exc.errors()[0]
     loc = "/".join(str(p) for p in err.get("loc", ()))
-    return f"{prefix}/{loc}: {err.get('msg', 'tidak valid')}"[:500]
+    return f"{prefix}/{loc}: {err.get('msg', 'invalid')}"[:500]

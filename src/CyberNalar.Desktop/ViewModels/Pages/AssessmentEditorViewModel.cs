@@ -27,7 +27,7 @@ public sealed partial class ScopeChoiceViewModel(ScopeRule rule, bool isSelected
 }
 
 /// <summary>
-/// Layar "Asesmen baru": nama, domain, tujuan, dan aturan cakupan. Impor hasil alat dan analisis AI
+/// Layar "New assessment": nama, domain, tujuan, dan aturan cakupan. Impor hasil alat dan analisis AI
 /// belum tersedia pada fase ini, jadi asesmen dibuat sebagai draf dan formulir mengatakannya.
 /// </summary>
 public sealed partial class AssessmentEditorViewModel(
@@ -39,7 +39,7 @@ public sealed partial class AssessmentEditorViewModel(
     INavigationService navigation,
     UiErrorHandler errors) : PageViewModel
 {
-    public override string Title => "Asesmen baru";
+    public override string Title => "New assessment";
     public override string NavKey => "assessments";
 
     public ObservableCollection<ProjectFilterOption> ProjectOptions { get; } = [];
@@ -91,7 +91,7 @@ public sealed partial class AssessmentEditorViewModel(
         var auths = await authorizations.ListByProjectAsync(projectId).ConfigureAwait(true);
         if (SelectedDomain is { } domain && !auths.Any(a => a.Allows(domain.Value, today)))
         {
-            AuthorizationNote = $"Tidak ada otorisasi aktif yang mengizinkan {domain.Label} hari ini. Catat otorisasi di halaman proyek terlebih dahulu.";
+            AuthorizationNote = $"No active authorization permits {domain.Label} today. Record an authorization on the project page first.";
         }
     }
 
@@ -101,8 +101,8 @@ public sealed partial class AssessmentEditorViewModel(
     [RelayCommand]
     private async Task SaveAsync()
     {
-        NameError = string.IsNullOrWhiteSpace(Name) ? "Nama asesmen wajib diisi." : null;
-        ProjectError = SelectedProject?.Id is null ? "Pilih proyek aktif." : null;
+        NameError = string.IsNullOrWhiteSpace(Name) ? "Assessment name is required." : null;
+        ProjectError = SelectedProject?.Id is null ? "Choose an active project." : null;
         if (NameError is not null || ProjectError is not null || SelectedDomain is null)
         {
             return;
@@ -112,7 +112,7 @@ public sealed partial class AssessmentEditorViewModel(
         {
             var projectId = SelectedProject!.Id!;
             var ok = await errors.RunAsync(() => assessments.CreateAsync(new CreateAssessmentCommand(projectId, Name, SelectedDomain.Value, Purpose, IsVerification,
-                ScopeChoices.Where(c => c.IsSelected).Select(c => c.Rule.Id).ToList())), "Asesmen tersimpan sebagai draf.").ConfigureAwait(true);
+                ScopeChoices.Where(c => c.IsSelected).Select(c => c.Rule.Id).ToList())), "Assessment saved as a draft.").ConfigureAwait(true);
             if (ok)
             {
                 await navigation.NavigateAsync<AssessmentHistoryViewModel>(projectId).ConfigureAwait(true);

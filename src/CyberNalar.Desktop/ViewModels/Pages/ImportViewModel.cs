@@ -23,7 +23,7 @@ public sealed record FormatChoice(string Id, string Label)
 
     public static IReadOnlyList<FormatChoice> All { get; } =
     [
-        new("auto", "Deteksi otomatis"),
+        new("auto", "Auto-detect"),
         new("sarif-2.1.0", "SARIF 2.1.0"),
         new("semgrep-json", "Semgrep JSON"),
         new("bandit-json", "Bandit JSON"),
@@ -39,7 +39,7 @@ public sealed record ToolRowViewModel(ToolInfo Tool)
     public string Formats => string.Join(" · ", Tool.ImportFormats.Select(ImportFileViewModel.FormatLabel));
     public string License => Tool.License;
     public string Hint => Tool.ExportHint ?? string.Empty;
-    public string StatusText => !Tool.Installed ? "Tidak terpasang" : Tool.Version is { } v ? $"Terpasang · {v}" : "Terpasang";
+    public string StatusText => !Tool.Installed ? "Not installed" : Tool.Version is { } v ? $"Installed · {v}" : "Installed";
     public string StatusTone => Tool.Installed ? "success" : "neutral";
     public string? Note => Tool.Note;
     public bool HasNote => !string.IsNullOrWhiteSpace(Tool.Note);
@@ -60,7 +60,7 @@ public sealed partial class ImportViewModel(
     UiErrorHandler errors,
     INavigationService navigation) : PageViewModel
 {
-    public override string Title => "Impor";
+    public override string Title => "Import";
     public override string NavKey => "assessments";
 
     public ImportCoordinator Run => coordinator;
@@ -76,13 +76,13 @@ public sealed partial class ImportViewModel(
     [ObservableProperty] private string _pathBase = string.Empty;
     [ObservableProperty] private string? _readinessError;
     [ObservableProperty] private string _readinessText = string.Empty;
-    [ObservableProperty] private string _toolsText = "Ketersediaan alat belum diperiksa.";
+    [ObservableProperty] private string _toolsText = "Tool availability has not been checked yet.";
     [ObservableProperty] private bool _showProgress;
 
     public bool IsReady => ReadinessError is null && SelectedAsset is not null;
     public bool CanImport => IsReady && Files.Count > 0 && !coordinator.IsRunning;
-    public string ImportButtonText => Files.Count == 1 ? "Impor 1 berkas" : $"Impor {Files.Count} berkas";
-    public string FilesSummary => Files.Count == 0 ? "Belum ada berkas" : $"{Files.Count} berkas dipilih";
+    public string ImportButtonText => Files.Count == 1 ? "Import 1 file" : $"Import {Files.Count} files";
+    public string FilesSummary => Files.Count == 0 ? "No files yet" : $"{Files.Count} files selected";
     public bool HasFiles => Files.Count > 0;
     public bool HasReadinessError => ReadinessError is not null;
 
@@ -95,7 +95,7 @@ public sealed partial class ImportViewModel(
         Assessment = id is null ? null : await assessments.GetAsync(id).ConfigureAwait(true);
         if (Assessment is null)
         {
-            ReadinessError = "Pilih asesmen dari Riwayat asesmen untuk mengimpor hasil alat.";
+            ReadinessError = "Choose an assessment from Assessment history to import tool results.";
             Notify();
             return;
         }
@@ -110,7 +110,7 @@ public sealed partial class ImportViewModel(
         SelectedAsset = AssetChoices.FirstOrDefault();
         if (SelectedAsset is null)
         {
-            ReadinessError = $"Proyek ini belum punya aset yang cocok untuk {Labels.ForDomain(Assessment.Domain)}.";
+            ReadinessError = $"This project has no assets that fit {Labels.ForDomain(Assessment.Domain)} yet.";
         }
         await RefreshToolsAsync(probe: false).ConfigureAwait(true);
         Notify();
@@ -128,7 +128,7 @@ public sealed partial class ImportViewModel(
         {
             var readiness = await imports.CheckReadinessAsync(Assessment.Id, SelectedAsset.Asset.Id).ConfigureAwait(true);
             ReadinessError = null;
-            ReadinessText = $"Otorisasi aktif · {readiness.IncludeRuleCount} aturan termasuk, {readiness.ExcludeRuleCount} pengecualian berlaku untuk aset ini. Hasil di luar cakupan dikarantina.";
+            ReadinessText = $"Active authorization · {readiness.IncludeRuleCount} include rules, {readiness.ExcludeRuleCount} exclusions apply to this asset. Out-of-scope results are quarantined.";
             PathBase = SelectedAsset.Asset.Locator is { } loc && Path.IsPathFullyQualified(loc) ? loc : string.Empty;
         }
         catch (DomainRuleException ex)
@@ -145,8 +145,8 @@ public sealed partial class ImportViewModel(
         if (engineHost.State != EngineState.Running)
         {
             ToolsText = engineHost.State == EngineState.NotConfigured
-                ? "Engine lokal belum dikonfigurasi; daftar alat dan impor memerlukan engine."
-                : "Engine lokal belum berjalan; engine dinyalakan saat impor dimulai.";
+                ? "The local engine is not configured; the tool list and imports require the engine."
+                : "The local engine is not running yet; it starts when an import begins.";
             return;
         }
         try
@@ -156,11 +156,11 @@ public sealed partial class ImportViewModel(
             {
                 Tools.Add(new ToolRowViewModel(tool));
             }
-            ToolsText = $"Diperiksa di {inventory.Platform}. Hanya keberadaan berkas dan --version; tidak ada pemindaian.";
+            ToolsText = $"Checked on {inventory.Platform}. File presence and --version only; no scanning.";
         }
         catch (Exception ex) when (ex is HttpRequestException or EngineProblemException or InvalidOperationException)
         {
-            ToolsText = "Engine tidak dapat dihubungi untuk memeriksa alat.";
+            ToolsText = "The engine cannot be reached to check tools.";
         }
     }
 
@@ -170,7 +170,7 @@ public sealed partial class ImportViewModel(
     [RelayCommand]
     private async Task PickFilesAsync()
     {
-        var paths = await picker.PickFilesAsync("Pilih laporan alat", [FilePickerService.Reports, FilePickerService.Any]).ConfigureAwait(true);
+        var paths = await picker.PickFilesAsync("Choose tool reports", [FilePickerService.Reports, FilePickerService.Any]).ConfigureAwait(true);
         await errors.RunAsync(async () =>
         {
             foreach (var path in paths.Where(p => Files.All(f => f.Path != Path.GetFullPath(p))))
@@ -178,7 +178,7 @@ public sealed partial class ImportViewModel(
                 var file = await ImportFileViewModel.FromFileAsync(path).ConfigureAwait(true);
                 if (Files.Any(f => f.Sha256 == file.Sha256))
                 {
-                    throw new DomainRuleException($"{file.Name} isinya sama dengan berkas yang sudah dipilih.");
+                    throw new DomainRuleException($"{file.Name} has the same content as a file already selected.");
                 }
                 Files.Add(file);
             }
@@ -199,7 +199,7 @@ public sealed partial class ImportViewModel(
     [RelayCommand]
     private async Task PickPathBaseAsync()
     {
-        if (await picker.PickFolderAsync("Akar proyek saat alat dijalankan").ConfigureAwait(true) is { } folder)
+        if (await picker.PickFolderAsync("Project root when the tool ran").ConfigureAwait(true) is { } folder)
         {
             PathBase = folder;
         }

@@ -188,9 +188,9 @@ public class AppFlowTests
             search.Open();
             search.Query = "portal";
             await session.WaitForAsync(() => search.Results.Count >= 2, "hasil pencarian");
-            Assert.Contains(search.Results, r => r.Kind == "Proyek");
-            Assert.Contains(search.Results, r => r.Kind == "Aset");
-            search.Selected = search.Results.First(r => r.Kind == "Proyek");
+            Assert.Contains(search.Results, r => r.Kind == "Projects");
+            Assert.Contains(search.Results, r => r.Kind == "Asset");
+            search.Selected = search.Results.First(r => r.Kind == "Projects");
             await search.OpenResultCommand.ExecuteAsync(null);
             Assert.False(search.IsOpen);
             Assert.IsType<ProjectDetailViewModel>(session.Shell.CurrentPage);
@@ -269,7 +269,7 @@ public class AppFlowTests
 
 internal static class ProjectFixture
 {
-    /// <summary>Membuat proyek lewat use case yang dipakai layar "Proyek baru".</summary>
+    /// <summary>Membuat proyek lewat use case yang dipakai layar "New project".</summary>
     public static Task CreateAsync(UiSession session, string name)
     {
         var today = session.Get<IClock>().Today;

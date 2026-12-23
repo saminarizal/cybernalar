@@ -15,7 +15,7 @@ internal static class DbValues
     public static T ParseEnum<T>(string value) where T : struct, System.Enum
     {
         var map = Parsers.GetOrAdd(typeof(T), _ => System.Enum.GetValues<T>().ToDictionary(v => Snake(v.ToString()), v => (object)v, StringComparer.Ordinal));
-        return map.TryGetValue(value, out var v) ? (T)v : throw new InvalidDataException($"Nilai '{value}' tidak dikenal untuk {typeof(T).Name}.");
+        return map.TryGetValue(value, out var v) ? (T)v : throw new InvalidDataException($"Unknown value '{value}' for {typeof(T).Name}.");
     }
 
     public static string Time(DateTimeOffset value) => value.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", CultureInfo.InvariantCulture);

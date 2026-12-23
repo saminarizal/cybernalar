@@ -15,11 +15,11 @@ public sealed class WorkspaceSetupService(IWorkspaceManager workspaces, IAppPref
         ArgumentNullException.ThrowIfNull(command);
         if (!command.AuthorizedUseConfirmed)
         {
-            throw new DomainRuleException("Konfirmasi bahwa Anda hanya mengimpor hasil asesmen yang sudah diizinkan.");
+            throw new DomainRuleException("Confirm that you only import results of authorized assessments.");
         }
         if (workspaces.Exists(command.RootPath))
         {
-            throw new DomainRuleException("Folder ini sudah berisi workspace CyberNalar. Pilih 'Buka workspace yang ada'.");
+            throw new DomainRuleException("This folder already contains a CyberNalar workspace. Choose 'Open an existing workspace'.");
         }
         var profile = await workspaces.CreateAsync(command.Name, command.RootPath, command.OfflineMode, command.RetentionDays, cancellationToken).ConfigureAwait(false);
         await RememberAsync(profile, cancellationToken).ConfigureAwait(false);
@@ -30,7 +30,7 @@ public sealed class WorkspaceSetupService(IWorkspaceManager workspaces, IAppPref
     {
         if (!workspaces.Exists(rootPath))
         {
-            throw new DomainRuleException("Folder ini tidak berisi workspace CyberNalar.");
+            throw new DomainRuleException("This folder does not contain a CyberNalar workspace.");
         }
         var profile = await workspaces.OpenAsync(rootPath, cancellationToken).ConfigureAwait(false);
         await RememberAsync(profile, cancellationToken).ConfigureAwait(false);

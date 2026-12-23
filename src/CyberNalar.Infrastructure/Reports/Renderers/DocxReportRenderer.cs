@@ -30,7 +30,7 @@ public sealed class DocxReportRenderer : IReportRenderer
         {
             doc.PackageProperties.Title = document.Meta.Title;
             doc.PackageProperties.Creator = document.Meta.PreparedBy ?? "CyberNalar";
-            doc.PackageProperties.Subject = $"Laporan asesmen keamanan · {document.Meta.ProjectName}";
+            doc.PackageProperties.Subject = $"Security assessment report · {document.Meta.ProjectName}";
             doc.PackageProperties.Created = document.Meta.GeneratedAt.UtcDateTime;
             doc.PackageProperties.Modified = document.Meta.GeneratedAt.UtcDateTime;
             var main = doc.AddMainDocumentPart();
@@ -53,11 +53,11 @@ public sealed class DocxReportRenderer : IReportRenderer
             var footer = main.AddNewPart<FooterPart>();
             footer.Footer = new Footer(new Paragraph(
                 new ParagraphProperties(new ParagraphStyleId { Val = "Small" }),
-                MakeRun($"Versi {document.Meta.Version} · SHA-256 isi {contentSha256[..12]}… · Halaman "),
+                MakeRun($"Version {document.Meta.Version} · content SHA-256 {contentSha256[..12]}… · Page "),
                 new Run(new FieldChar { FieldCharType = FieldCharValues.Begin }),
                 new Run(new FieldCode(" PAGE ") { Space = SpaceProcessingModeValues.Preserve }),
                 new Run(new FieldChar { FieldCharType = FieldCharValues.End }),
-                MakeRun(" dari "),
+                MakeRun(" of "),
                 new Run(new FieldChar { FieldCharType = FieldCharValues.Begin }),
                 new Run(new FieldCode(" NUMPAGES ") { Space = SpaceProcessingModeValues.Preserve }),
                 new Run(new FieldChar { FieldCharType = FieldCharValues.End })));
@@ -85,7 +85,7 @@ public sealed class DocxReportRenderer : IReportRenderer
         var heightEmu = widthEmu * pxH / pxW;
         body.Append(new Paragraph(new Run(Picture(main.GetIdOfPart(image), widthEmu, heightEmu))));
         body.Append(Para(string.Empty));
-        body.Append(Para("LAPORAN ASESMEN KEAMANAN", "Eyebrow"));
+        body.Append(Para("SECURITY ASSESSMENT REPORT", "Eyebrow"));
         body.Append(Para(document.Meta.Title, "Title"));
         body.Append(Para(ReportCatalog.Label(document.Meta.Template), "Subtitle"));
         var cover = document.Sections.FirstOrDefault(s => s.Section == ReportSection.Cover);
@@ -94,11 +94,11 @@ public sealed class DocxReportRenderer : IReportRenderer
             Block(body, block);
         }
         var c = document.Counts;
-        body.Append(MakeTable(new ReportTable(["Tervalidasi manusia", "Belum diverifikasi", "Ditolak analis"],
+        body.Append(MakeTable(new ReportTable(["Validated by a human", "Not verified", "Rejected by analyst"],
             [[c.Validated.ToString(CultureInfo.InvariantCulture), c.Unverified.ToString(CultureInfo.InvariantCulture), c.Rejected.ToString(CultureInfo.InvariantCulture)]])));
         body.Append(Para(string.Empty));
-        body.Append(Para($"{document.Meta.Classification}. SHA-256 isi beku: {sha}", "Small"));
-        body.Append(Para($"Dibuat dengan CyberNalar {document.Meta.GeneratorVersion}. Status temuan diputuskan analis; keluaran AI adalah hipotesis.", "Small"));
+        body.Append(Para($"{document.Meta.Classification}. Frozen content SHA-256: {sha}", "Small"));
+        body.Append(Para($"Generated with CyberNalar {document.Meta.GeneratorVersion}. Finding statuses are decided by analysts; AI output is a hypothesis.", "Small"));
         body.Append(new Paragraph(new Run(new Break { Type = BreakValues.Page })));
     }
 
@@ -119,7 +119,7 @@ public sealed class DocxReportRenderer : IReportRenderer
                 }
                 break;
             case BlockKind.KeyValues:
-                body.Append(MakeTable(new ReportTable(["Butir", "Nilai"], (b.Pairs ?? []).Select(p => (IReadOnlyList<string>)[p.Key, p.Value]).ToList(), [0.3, 0.7]), header: false));
+                body.Append(MakeTable(new ReportTable(["Item", "Value"], (b.Pairs ?? []).Select(p => (IReadOnlyList<string>)[p.Key, p.Value]).ToList(), [0.3, 0.7]), header: false));
                 body.Append(Para(string.Empty, "Spacer"));
                 break;
             case BlockKind.Table when b.Table is not null:
@@ -129,11 +129,11 @@ public sealed class DocxReportRenderer : IReportRenderer
             case BlockKind.Callout:
                 var label = b.Tone switch
                 {
-                    "ai" => "AI · hipotesis, bukan bukti",
-                    "unverified" => "Belum diverifikasi manusia",
-                    "warning" => "Perhatian",
-                    "validated" => "Tervalidasi manusia",
-                    _ => "Catatan",
+                    "ai" => "AI · hypothesis, not evidence",
+                    "unverified" => "Not verified by a human",
+                    "warning" => "Attention",
+                    "validated" => "Validated by a human",
+                    _ => "Notes",
                 };
                 var style = b.Tone switch { "ai" => "CalloutAi", "unverified" or "warning" => "CalloutWarn", _ => "CalloutInfo" };
                 body.Append(new Paragraph(new ParagraphProperties(new ParagraphStyleId { Val = style }),
@@ -230,7 +230,7 @@ public sealed class DocxReportRenderer : IReportRenderer
         styles.Styles = new Styles(
             new DocDefaults(
                 new RunPropertiesDefault(new RunPropertiesBaseStyle(new RunFonts { Ascii = FontName, HighAnsi = FontName, ComplexScript = FontName },
-                    new FontSize { Val = "20" }, new Languages { Val = "id-ID" })),
+                    new FontSize { Val = "20" }, new Languages { Val = "en-US" })),
                 new ParagraphPropertiesDefault(new ParagraphPropertiesBaseStyle(new SpacingBetweenLines { After = "100", Line = "276", LineRule = LineSpacingRuleValues.Auto }))),
             MakeStyle("Normal", "Normal", null, null, isDefault: true),
             MakeStyle("Title", "Title", "36", "111827", bold: true, after: "120"),
@@ -314,7 +314,7 @@ public sealed class DocxReportRenderer : IReportRenderer
         new DW.Inline(
             new DW.Extent { Cx = cx, Cy = cy },
             new DW.EffectExtent { LeftEdge = 0L, TopEdge = 0L, RightEdge = 0L, BottomEdge = 0L },
-            new DW.DocProperties { Id = 1U, Name = "Logo CyberNalar", Description = "Logo resmi CyberNalar" },
+            new DW.DocProperties { Id = 1U, Name = "Logo CyberNalar", Description = "Official CyberNalar logo" },
             new DW.NonVisualGraphicFrameDrawingProperties(new A.GraphicFrameLocks { NoChangeAspect = true }),
             new A.Graphic(new A.GraphicData(
                 new PIC.Picture(

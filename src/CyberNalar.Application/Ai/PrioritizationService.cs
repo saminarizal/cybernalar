@@ -22,13 +22,13 @@ public sealed class PrioritizationService(IAiRepository ai, IWorkspaceManager wo
     {
         if (weighting is PriorityWeighting.Ahp or PriorityWeighting.Custom)
         {
-            throw new DomainRuleException("Bobot AHP dan kustom belum dapat diisi dari aplikasi; pakai bobot sama atau entropi.");
+            throw new DomainRuleException("AHP and custom weights cannot be entered in the app yet; use equal or entropy weights.");
         }
-        var ws = workspaces.Current ?? throw new InvalidOperationException("Workspace belum dibuka.");
+        var ws = workspaces.Current ?? throw new InvalidOperationException("No workspace is open.");
         var facts = await ai.PriorityFactsAsync(projectId, cancellationToken).ConfigureAwait(false);
         if (facts.Count == 0)
         {
-            throw new DomainRuleException("Proyek belum memiliki temuan untuk diperingkat.");
+            throw new DomainRuleException("The project has no findings to rank yet.");
         }
         var handshake = await jobs.EnsureEngineAsync(ws.RootPath, cancellationToken).ConfigureAwait(false);
         var body = new JsonObject
@@ -67,7 +67,7 @@ public sealed class PrioritizationService(IAiRepository ai, IWorkspaceManager wo
             res["weights"]?.ToJsonString() ?? "{}", criteria.ToJsonString(), "mean", useAiHypothesis, sensitivity?.ToJsonString(),
             res["excluded"]?.ToJsonString() ?? "[]", handshake.Version, clock.UtcNow, items), cancellationToken).ConfigureAwait(false);
         changes.Publish(new DataChange("finding", projectId));
-        return await ai.LatestPriorityRankingAsync(projectId, cancellationToken).ConfigureAwait(false) ?? throw new NotFoundException("Peringkat tidak tersimpan.");
+        return await ai.LatestPriorityRankingAsync(projectId, cancellationToken).ConfigureAwait(false) ?? throw new NotFoundException("The ranking was not saved.");
     }
 
     public static string Method(PriorityMethod method) => method switch

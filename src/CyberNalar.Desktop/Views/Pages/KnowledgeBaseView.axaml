@@ -7,11 +7,11 @@
        pada mockup belum diimplementasikan. -->
   <ScrollViewer>
     <StackPanel Margin="{DynamicResource Pad.Page}" Spacing="16">
-      <c:PageHeader Title="Basis Pengetahuan" Subtitle="Sumber berlisensi sebagai snapshot berversi; rujukan analisis AI selalu menyebut sumber@versi">
+      <c:PageHeader Title="Knowledge Base" Subtitle="Licensed sources as versioned snapshots; AI analysis references always name source@version">
         <Button Classes="primary" Command="{Binding RebuildCommand}">
           <StackPanel Orientation="Horizontal" Spacing="6">
             <c:Icon Kind="layers" Width="16" Height="16" />
-            <TextBlock Text="Bangun ulang indeks" />
+            <TextBlock Text="Rebuild index" />
           </StackPanel>
         </Button>
       </c:PageHeader>
@@ -20,7 +20,7 @@
         <Grid ColumnDefinitions="Auto,*,Auto">
           <c:Icon Kind="loader" Width="16" Height="16" VerticalAlignment="Center" />
           <TextBlock Grid.Column="1" Margin="8,0" Classes="body-small" VerticalAlignment="Center" Text="{Binding ProgressText}" />
-          <Button Grid.Column="2" Classes="ghost" Content="Batalkan" Command="{Binding CancelCommand}" />
+          <Button Grid.Column="2" Classes="ghost" Content="Cancel" Command="{Binding CancelCommand}" />
         </Grid>
       </Border>
 
@@ -34,20 +34,20 @@
               <StackPanel Spacing="8">
                 <TextBlock Classes="h3" Text="{Binding Title}" TextWrapping="Wrap" />
                 <Grid ColumnDefinitions="72,*" RowDefinitions="Auto,Auto,Auto">
-                  <TextBlock Classes="body-small muted" Text="Versi" />
+                  <TextBlock Classes="body-small muted" Text="Version" />
                   <TextBlock Grid.Column="1" Classes="body-small" Text="{Binding Version}" TextWrapping="Wrap" />
-                  <TextBlock Grid.Row="1" Classes="body-small muted" Text="Lisensi" Margin="0,4,0,0" />
+                  <TextBlock Grid.Row="1" Classes="body-small muted" Text="License" Margin="0,4,0,0" />
                   <TextBlock Grid.Row="1" Grid.Column="1" Classes="body-small" Text="{Binding License}" TextWrapping="Wrap" Margin="0,4,0,0" />
-                  <TextBlock Grid.Row="2" Classes="body-small muted" Text="Isi" Margin="0,4,0,0" />
+                  <TextBlock Grid.Row="2" Classes="body-small muted" Text="Content" Margin="0,4,0,0" />
                   <TextBlock Grid.Row="2" Grid.Column="1" Classes="body-small" Text="{Binding Counts}" TextWrapping="Wrap" Margin="0,4,0,0" />
                 </Grid>
                 <c:StatusBadge Tone="{Binding AgeTone}" IconKind="clock" Text="{Binding Age}" HorizontalAlignment="Left" />
                 <TextBlock Classes="body-small muted" TextWrapping="Wrap" IsVisible="{Binding IsRecordSource}"
-                           Text="Rekaman per-ID: impor berkas JSON CVE 5 atau OSV yang Anda unduh." />
+                           Text="Per-ID records: import CVE 5 or OSV JSON files you downloaded." />
                 <StackPanel Orientation="Horizontal" Spacing="8">
-                  <Button Classes="ghost" Content="Perbarui" IsVisible="{Binding CanUpdateOnline}" CommandParameter="{Binding}"
+                  <Button Classes="ghost" Content="Update" IsVisible="{Binding CanUpdateOnline}" CommandParameter="{Binding}"
                           Command="{Binding $parent[UserControl].((p:KnowledgeBaseViewModel)DataContext).UpdateSourceCommand}" />
-                  <Button Classes="ghost" Content="Impor berkas" CommandParameter="{Binding}"
+                  <Button Classes="ghost" Content="Import files" CommandParameter="{Binding}"
                           Command="{Binding $parent[UserControl].((p:KnowledgeBaseViewModel)DataContext).ImportSourceCommand}" />
                 </StackPanel>
               </StackPanel>
@@ -58,16 +58,16 @@
 
       <Border Classes="card">
         <StackPanel Spacing="8">
-          <TextBlock Classes="h3" Text="Tambah dokumen sendiri" />
+          <TextBlock Classes="h3" Text="Add your own document" />
           <TextBlock Classes="body-small muted" TextWrapping="Wrap"
-                     Text="Panduan internal, catatan kuliah, atau publikasi akademik yang boleh Anda pakai. Judul dan lisensi wajib agar rujukan dapat dipertanggungjawabkan." />
+                     Text="Internal guides, lecture notes, or academic publications you are allowed to use. A title and license are required so references remain accountable." />
           <Grid ColumnDefinitions="*,12,220,12,Auto">
-            <TextBox Text="{Binding DocumentTitle}" Watermark="Judul dokumen" AutomationProperties.Name="Judul dokumen" />
-            <TextBox Grid.Column="2" Text="{Binding DocumentLicense}" Watermark="Lisensi, mis. CC BY 4.0" AutomationProperties.Name="Lisensi dokumen" />
+            <TextBox Text="{Binding DocumentTitle}" Watermark="Document title" AutomationProperties.Name="Document title" />
+            <TextBox Grid.Column="2" Text="{Binding DocumentLicense}" Watermark="License, e.g. CC BY 4.0" AutomationProperties.Name="Document license" />
             <Button Grid.Column="4" Command="{Binding AddDocumentCommand}">
               <StackPanel Orientation="Horizontal" Spacing="6">
                 <c:Icon Kind="upload" Width="16" Height="16" />
-                <TextBlock Text="Pilih berkas" />
+                <TextBlock Text="Choose files" />
               </StackPanel>
             </Button>
           </Grid>
@@ -76,10 +76,10 @@
 
       <Border Classes="card">
         <StackPanel Spacing="8">
-          <TextBlock Classes="h3" Text="Cari di basis pengetahuan" />
+          <TextBlock Classes="h3" Text="Search the knowledge base" />
           <TextBlock Classes="body-small muted" Text="{Binding IndexInfo}" TextWrapping="Wrap" />
-          <c:FormField Label="Kata kunci" Hint="Pencarian hibrida BM25 + embedding lokal (BM25 saja bila model embedding tidak tersedia).">
-            <TextBox Text="{Binding Query}" Watermark="mis. SQL injection parameterized query" AutomationProperties.Name="Kata kunci">
+          <c:FormField Label="Keyword" Hint="Hybrid BM25 + local embedding search (BM25 only when no embedding model is available).">
+            <TextBox Text="{Binding Query}" Watermark="mis. SQL injection parameterized query" AutomationProperties.Name="Keyword">
               <TextBox.KeyBindings>
                 <KeyBinding Gesture="Enter" Command="{Binding SearchCommand}" />
               </TextBox.KeyBindings>

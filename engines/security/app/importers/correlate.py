@@ -122,11 +122,11 @@ class Candidate:
 
 def _title(raw: RawResult, vulns: list[str]) -> str:
     if raw.finding_type == "dependency" and raw.package is not None:
-        ident = canonical_vuln_id(vulns) or raw.rule_id or "kerentanan"
+        ident = canonical_vuln_id(vulns) or raw.rule_id or "vulnerability"
         version = f" {raw.package.version}" if raw.package.version else ""
-        return clip(f"{ident} pada {raw.package.name}{version}", 500) or ident
-    text = raw.title or raw.rule_id or (raw.message or "").split("\n", 1)[0] or "Temuan tanpa judul"
-    return clip(text, 500) or "Temuan tanpa judul"
+        return clip(f"{ident} in {raw.package.name}{version}", 500) or ident
+    text = raw.title or raw.rule_id or (raw.message or "").split("\n", 1)[0] or "Untitled finding"
+    return clip(text, 500) or "Untitled finding"
 
 
 def correlate(results: list[RawResult]) -> list[Candidate]:

@@ -23,7 +23,7 @@ public sealed partial class NavItemViewModel(string key, string label, string ic
     public string Icon { get; } = icon;
     public Type? PageType { get; } = pageType;
     public bool IsPlanned => PageType is null;
-    public string? ToolTip => IsPlanned ? "Modul ini dibangun pada fase berikutnya." : null;
+    public string? ToolTip => IsPlanned ? "This module is built in a later phase." : null;
 }
 
 public sealed partial class ShellViewModel : ViewModelBase
@@ -54,16 +54,16 @@ public sealed partial class ShellViewModel : ViewModelBase
         Search = search;
         NavItems =
         [
-            new("dashboard", "Ikhtisar", "grid", typeof(DashboardViewModel)),
-            new("projects", "Proyek", "folder", typeof(ProjectListViewModel)),
-            new("assessments", "Asesmen", "layers", typeof(AssessmentHistoryViewModel)),
-            new("findings", "Temuan", "list", typeof(FindingsViewModel)),
-            new("evidence", "Bukti", "file-text", typeof(EvidenceViewModel)),
-            new("ai", "Analis AI", "sparkle", typeof(AiAnalystViewModel)),
-            new("knowledge", "Basis Pengetahuan", "book", typeof(KnowledgeBaseViewModel)),
-            new("remediation", "Remediasi", "wrench", typeof(RemediationBoardViewModel)),
-            new("reports", "Laporan", "file", typeof(ReportBuilderViewModel)),
-            new("settings", "Pengaturan", "sliders", typeof(PreferencesViewModel)),
+            new("dashboard", "Overview", "grid", typeof(DashboardViewModel)),
+            new("projects", "Projects", "folder", typeof(ProjectListViewModel)),
+            new("assessments", "Assessment", "layers", typeof(AssessmentHistoryViewModel)),
+            new("findings", "Findings", "list", typeof(FindingsViewModel)),
+            new("evidence", "Evidence", "file-text", typeof(EvidenceViewModel)),
+            new("ai", "AI Analyst", "sparkle", typeof(AiAnalystViewModel)),
+            new("knowledge", "Knowledge Base", "book", typeof(KnowledgeBaseViewModel)),
+            new("remediation", "Remediation", "wrench", typeof(RemediationBoardViewModel)),
+            new("reports", "Reports", "file", typeof(ReportBuilderViewModel)),
+            new("settings", "Settings", "sliders", typeof(PreferencesViewModel)),
         ];
         _navigation.Navigated += (_, page) => OnNavigated(page);
         _navigation.Loaded += (_, page) => OnLoaded(page);
@@ -89,7 +89,7 @@ public sealed partial class ShellViewModel : ViewModelBase
     private string _workspaceName = string.Empty;
 
     [ObservableProperty]
-    private string _offlineLabel = "Luring";
+    private string _offlineLabel = "Offline";
 
     [ObservableProperty]
     private string _engineStatus = string.Empty;
@@ -112,21 +112,21 @@ public sealed partial class ShellViewModel : ViewModelBase
 
     public ObservableCollection<ProjectFilterOption> ProjectChoices { get; } = [];
 
-    public string ActiveProjectLabel => ActiveProject?.Name ?? "Belum dipilih";
+    public string ActiveProjectLabel => ActiveProject?.Name ?? "Not selected";
 
-    public string Crumb => CurrentPage is ProjectDetailViewModel ? "Proyek" : ActiveProject?.Name ?? $"Workspace {WorkspaceName}";
+    public string Crumb => CurrentPage is ProjectDetailViewModel ? "Projects" : ActiveProject?.Name ?? $"Workspace {WorkspaceName}";
 
     public string Breadcrumb => CurrentPage?.Title ?? string.Empty;
 
     public bool CanGoBack => _navigation.CanGoBack;
 
-    public string ThemeToggleLabel => _theme.IsDarkActive ? "Beralih ke tema terang" : "Beralih ke tema gelap";
+    public string ThemeToggleLabel => _theme.IsDarkActive ? "Switch to light theme" : "Switch to dark theme";
 
     public async Task ActivateAsync()
     {
         ActiveProject = null;
         WorkspaceName = _workspaces.Current?.Name ?? string.Empty;
-        OfflineLabel = _workspaces.Current?.OfflineMode == false ? "Daring" : "Luring";
+        OfflineLabel = _workspaces.Current?.OfflineMode == false ? "Online" : "Offline";
         RefreshEngineStatus();
         await RefreshCountsAsync().ConfigureAwait(true);
         _navigation.Reset();
@@ -201,7 +201,7 @@ public sealed partial class ShellViewModel : ViewModelBase
         OnPropertyChanged(nameof(Breadcrumb));
         OnPropertyChanged(nameof(CanGoBack));
         WorkspaceName = _workspaces.Current?.Name ?? string.Empty;
-        OfflineLabel = _workspaces.Current?.OfflineMode == false ? "Daring" : "Luring";
+        OfflineLabel = _workspaces.Current?.OfflineMode == false ? "Online" : "Offline";
     }
 
     private void OnLoaded(PageViewModel page)
@@ -228,11 +228,11 @@ public sealed partial class ShellViewModel : ViewModelBase
     {
         (EngineStatus, EngineDetail, EngineTone) = _engine.State switch
         {
-            EngineState.Running => ("Engine lokal berjalan", $"127.0.0.1 · v{_engine.Connection?.Version}", "success"),
-            EngineState.Starting => ("Engine lokal dimulai", "Menunggu handshake", "info"),
-            EngineState.Failed => ("Engine lokal gagal", "Lihat log aplikasi", "error"),
-            EngineState.NotConfigured => ("Engine belum dikonfigurasi", "Tidak dibutuhkan modul fase ini", "neutral"),
-            _ => ("Engine lokal berhenti", "Tidak dibutuhkan modul fase ini", "neutral"),
+            EngineState.Running => ("Local engine running", $"127.0.0.1 · v{_engine.Connection?.Version}", "success"),
+            EngineState.Starting => ("Local engine started", "Waiting for handshake", "info"),
+            EngineState.Failed => ("Local engine failed", "View application log", "error"),
+            EngineState.NotConfigured => ("Engine not configured", "Not needed by this phase's modules", "neutral"),
+            _ => ("Local engine stopped", "Not needed by this phase's modules", "neutral"),
         };
     }
 }

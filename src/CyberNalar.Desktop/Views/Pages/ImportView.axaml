@@ -8,20 +8,20 @@
 
       <!-- ========== 10 · Impor hasil alat ========== -->
       <StackPanel Spacing="20" IsVisible="{Binding !ShowProgress}">
-        <c:PageHeader Title="Impor hasil alat" Margin="0"
-                      Subtitle="Berkas disalin ke workspace dan diverifikasi hash sebelum diproses. Aplikasi tidak menjalankan pemindai." />
-        <c:NotificationBar Tone="error" Title="Impor tidak dapat dilakukan" Message="{Binding ReadinessError}" IsVisible="{Binding HasReadinessError}" Margin="0" />
+        <c:PageHeader Title="Import tool results" Margin="0"
+                      Subtitle="Files are copied into the workspace and hash-verified before processing. The app does not run scanners." />
+        <c:NotificationBar Tone="error" Title="Import cannot be performed" Message="{Binding ReadinessError}" IsVisible="{Binding HasReadinessError}" Margin="0" />
 
         <Border Classes="card">
           <Grid ColumnDefinitions="*,16,*,16,*" RowDefinitions="Auto,Auto">
-            <c:FormField Label="Asesmen" Margin="0">
+            <c:FormField Label="Assessment" Margin="0">
               <TextBlock Classes="body" Text="{Binding AssessmentLabel}" VerticalAlignment="Center" TextWrapping="Wrap" />
             </c:FormField>
-            <c:FormField Grid.Column="2" Label="Aset yang dinilai" Margin="0">
-              <ComboBox ItemsSource="{Binding AssetChoices}" SelectedItem="{Binding SelectedAsset}" HorizontalAlignment="Stretch" AutomationProperties.Name="Aset yang dinilai" />
+            <c:FormField Grid.Column="2" Label="Assessed asset" Margin="0">
+              <ComboBox ItemsSource="{Binding AssetChoices}" SelectedItem="{Binding SelectedAsset}" HorizontalAlignment="Stretch" AutomationProperties.Name="Assessed asset" />
             </c:FormField>
-            <c:FormField Grid.Column="4" Label="Format laporan" Margin="0">
-              <ComboBox ItemsSource="{Binding Formats}" SelectedItem="{Binding SelectedFormat}" HorizontalAlignment="Stretch" AutomationProperties.Name="Format laporan" />
+            <c:FormField Grid.Column="4" Label="Report format" Margin="0">
+              <ComboBox ItemsSource="{Binding Formats}" SelectedItem="{Binding SelectedFormat}" HorizontalAlignment="Stretch" AutomationProperties.Name="Report format" />
             </c:FormField>
             <TextBlock Grid.Row="1" Grid.ColumnSpan="5" Classes="body-small secondary" Margin="0,12,0,0" TextWrapping="Wrap" Text="{Binding ReadinessText}" />
           </Grid>
@@ -31,13 +31,13 @@
         <Border BorderBrush="{DynamicResource Brush.Border.Strong}" BorderThickness="1" CornerRadius="{DynamicResource Radius.12}" Padding="24">
           <StackPanel Spacing="8" HorizontalAlignment="Center">
             <c:Icon Kind="upload" Width="24" Height="24" Foreground="{DynamicResource Brush.Accent.Default}" HorizontalAlignment="Center" />
-            <TextBlock Classes="h3" Text="Pilih berkas laporan alat" HorizontalAlignment="Center" />
+            <TextBlock Classes="h3" Text="Choose tool report files" HorizontalAlignment="Center" />
             <TextBlock Classes="body-small muted" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
-                       Text="SARIF 2.1.0 · Semgrep JSON · Bandit JSON · Trivy JSON · OSV-Scanner JSON · ZAP JSON · maks. 200 MB per berkas" />
+                       Text="SARIF 2.1.0 · Semgrep JSON · Bandit JSON · Trivy JSON · OSV-Scanner JSON · ZAP JSON · max. 200 MB per file" />
             <Button Command="{Binding PickFilesCommand}" HorizontalAlignment="Center" Margin="0,4,0,0">
               <StackPanel Orientation="Horizontal" Spacing="6">
                 <c:Icon Kind="folder" Width="16" Height="16" />
-                <TextBlock Text="Pilih berkas" />
+                <TextBlock Text="Choose files" />
               </StackPanel>
             </Button>
           </StackPanel>
@@ -46,7 +46,7 @@
         <Border Classes="card" IsVisible="{Binding HasFiles}">
           <StackPanel Spacing="12">
             <StackPanel Spacing="2">
-              <TextBlock Classes="h3" Text="Berkas dipilih" />
+              <TextBlock Classes="h3" Text="Selected file" />
               <TextBlock Classes="body-small muted" Text="{Binding FilesSummary}" />
             </StackPanel>
             <ItemsControl ItemsSource="{Binding Files}">
@@ -58,9 +58,9 @@
                         <TextBlock Classes="body medium" Text="{Binding Name}" />
                         <TextBlock FontFamily="{DynamicResource Font.Mono}" FontSize="12" Foreground="{DynamicResource Brush.Text.Muted}" Text="{Binding Fingerprint}" />
                       </StackPanel>
-                      <c:StatusBadge Grid.Column="1" Tone="neutral" Text="Format dideteksi engine" VerticalAlignment="Center" Margin="0,0,8,0" />
-                      <Button Grid.Column="2" Classes="icon ghost" VerticalAlignment="Center" CommandParameter="{Binding}" ToolTip.Tip="Hapus dari daftar"
-                              AutomationProperties.Name="{Binding Name, StringFormat='Hapus {0} dari daftar'}"
+                      <c:StatusBadge Grid.Column="1" Tone="neutral" Text="Format detected by the engine" VerticalAlignment="Center" Margin="0,0,8,0" />
+                      <Button Grid.Column="2" Classes="icon ghost" VerticalAlignment="Center" CommandParameter="{Binding}" ToolTip.Tip="Remove from list"
+                              AutomationProperties.Name="{Binding Name, StringFormat='Remove {0} from list'}"
                               Command="{Binding $parent[UserControl].((p:ImportViewModel)DataContext).RemoveFileCommand}">
                         <c:Icon Kind="x" Width="16" Height="16" />
                       </Button>
@@ -72,13 +72,13 @@
           </StackPanel>
         </Border>
 
-        <Expander Header="Opsi lanjutan: akar proyek saat alat dijalankan">
+        <Expander Header="Advanced options: project root when the tool ran">
           <StackPanel Spacing="8">
             <TextBlock Classes="body-small secondary" TextWrapping="Wrap"
-                       Text="Bila laporan memakai path absolut (mis. OSV-Scanner), prefiks ini dibuang agar lokasi relatif terhadap akar aset dan cocok dengan aturan cakupan path." />
+                       Text="When a report uses absolute paths (e.g. OSV-Scanner), this prefix is removed so locations are relative to the asset root and match path scope rules." />
             <Grid ColumnDefinitions="*,8,Auto">
-              <TextBox Classes="mono" Text="{Binding PathBase}" PlaceholderText="/home/analis/proyek/inventaris" AutomationProperties.Name="Akar proyek" />
-              <Button Grid.Column="2" Content="Pilih folder" Command="{Binding PickPathBaseCommand}" />
+              <TextBox Classes="mono" Text="{Binding PathBase}" PlaceholderText="/home/analyst/projects/inventory" AutomationProperties.Name="Project root" />
+              <Button Grid.Column="2" Content="Choose folder" Command="{Binding PickPathBaseCommand}" />
             </Grid>
           </StackPanel>
         </Expander>
@@ -88,18 +88,18 @@
           <StackPanel>
             <Grid ColumnDefinitions="*,Auto" Margin="20,16">
               <StackPanel Spacing="2">
-                <TextBlock Classes="h3" Text="Alat keamanan yang laporannya didukung" />
+                <TextBlock Classes="h3" Text="Security tools with supported reports" />
                 <TextBlock Classes="body-small muted" Text="{Binding ToolsText}" TextWrapping="Wrap" />
               </StackPanel>
-              <Button Grid.Column="1" Classes="ghost" Content="Periksa versi" Command="{Binding ProbeToolsCommand}" VerticalAlignment="Center"
-                      ToolTip.Tip="Menjalankan '--version' pada alat yang terpasang. Tidak ada pemindaian." />
+              <Button Grid.Column="1" Classes="ghost" Content="Check versions" Command="{Binding ProbeToolsCommand}" VerticalAlignment="Center"
+                      ToolTip.Tip="Runs '--version' on installed tools. No scanning." />
             </Grid>
             <Border Classes="table-header">
               <Grid ColumnDefinitions="200,220,*,160">
-                <TextBlock Text="Alat" />
-                <TextBlock Grid.Column="1" Text="Format impor" />
-                <TextBlock Grid.Column="2" Text="Cara mengekspor" />
-                <TextBlock Grid.Column="3" Text="Di mesin ini" />
+                <TextBlock Text="Tool" />
+                <TextBlock Grid.Column="1" Text="Import format" />
+                <TextBlock Grid.Column="2" Text="How to export" />
+                <TextBlock Grid.Column="3" Text="On this machine" />
               </Grid>
             </Border>
             <ItemsControl ItemsSource="{Binding Tools}">
@@ -126,7 +126,7 @@
         </Border>
 
         <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right">
-          <Button Classes="ghost" Content="Batal" Command="{Binding BackCommand}" />
+          <Button Classes="ghost" Content="Cancel" Command="{Binding BackCommand}" />
           <Button Classes="primary" Command="{Binding ImportCommand}" IsEnabled="{Binding CanImport}">
             <StackPanel Orientation="Horizontal" Spacing="6">
               <c:Icon Kind="upload" Width="16" Height="16" />
@@ -138,16 +138,16 @@
 
       <!-- ========== 11 · Memproses impor ========== -->
       <StackPanel Spacing="20" IsVisible="{Binding ShowProgress}">
-        <c:PageHeader Title="Memproses impor" Margin="0" Subtitle="{Binding Run.AssessmentName, StringFormat='{}{0} · Anda bisa meninggalkan layar ini; proses tetap berjalan'}">
+        <c:PageHeader Title="Processing import" Margin="0" Subtitle="{Binding Run.AssessmentName, StringFormat='{}{0} · You can leave this screen; processing continues'}">
           <StackPanel Orientation="Horizontal" Spacing="8">
             <Button Command="{Binding CancelCommand}" IsVisible="{Binding Run.IsRunning}">
               <StackPanel Orientation="Horizontal" Spacing="6">
                 <c:Icon Kind="x" Width="16" Height="16" />
-                <TextBlock Text="Batalkan" />
+                <TextBlock Text="Cancel" />
               </StackPanel>
             </Button>
-            <Button Content="Impor lagi" Command="{Binding NewImportCommand}" IsVisible="{Binding !Run.IsRunning}" />
-            <Button Classes="primary" Content="Lihat temuan" Command="{Binding OpenFindingsCommand}" IsVisible="{Binding !Run.IsRunning}" />
+            <Button Content="Import again" Command="{Binding NewImportCommand}" IsVisible="{Binding !Run.IsRunning}" />
+            <Button Classes="primary" Content="View findings" Command="{Binding OpenFindingsCommand}" IsVisible="{Binding !Run.IsRunning}" />
           </StackPanel>
         </c:PageHeader>
 
@@ -201,7 +201,7 @@
               <Border Background="{DynamicResource Brush.Bg.Raised}" Padding="12,10">
                 <StackPanel Orientation="Horizontal" Spacing="8">
                   <c:Icon Kind="terminal" Width="16" Height="16" Foreground="{DynamicResource Brush.Text.Secondary}" />
-                  <TextBlock Classes="body-small secondary" Text="Log impor · hanya-baca" />
+                  <TextBlock Classes="body-small secondary" Text="Import log · read-only" />
                 </StackPanel>
               </Border>
               <ItemsControl ItemsSource="{Binding Run.Log}" Margin="12">
@@ -223,7 +223,7 @@
           <!-- Status per berkas -->
           <Border Grid.Column="2" Classes="card" VerticalAlignment="Top">
             <StackPanel Spacing="12">
-              <TextBlock Classes="h3" Text="Status per berkas" />
+              <TextBlock Classes="h3" Text="Status per file" />
               <ItemsControl ItemsSource="{Binding Run.Files}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="i:ImportFileViewModel">
@@ -242,7 +242,7 @@
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
               <TextBlock Classes="body-small muted" TextWrapping="Wrap"
-                         Text="Hasil di luar cakupan disimpan sebagai hasil mentah berstatus karantina dan tidak menjadi temuan." />
+                         Text="Out-of-scope results are stored as quarantined raw results and do not become findings." />
             </StackPanel>
           </Border>
         </Grid>

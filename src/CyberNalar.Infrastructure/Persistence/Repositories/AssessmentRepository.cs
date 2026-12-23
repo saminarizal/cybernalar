@@ -42,7 +42,7 @@ public sealed class AssessmentRepository(WorkspaceDatabase db, IClock clock) : I
                 .With("$id", assessment.Id).With("$p", assessment.ProjectId).With("$n", assessment.Name).With("$d", DbValues.Enum(assessment.Domain))
                 .With("$pu", assessment.Purpose).With("$v", assessment.IsVerification ? 1 : 0).With("$u", db.OperatorUserId).With("$at", DbValues.Time(assessment.CreatedAt)))
             {
-                await ProjectRepository.ExecuteUniqueAsync(cmd, "Nama asesmen sudah dipakai di proyek ini.", cancellationToken).ConfigureAwait(false);
+                await ProjectRepository.ExecuteUniqueAsync(cmd, "The assessment name is already used in this project.", cancellationToken).ConfigureAwait(false);
             }
             foreach (var scopeId in scopeRuleIds.Distinct(StringComparer.Ordinal))
             {

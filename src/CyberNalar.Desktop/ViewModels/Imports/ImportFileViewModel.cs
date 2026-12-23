@@ -18,7 +18,7 @@ public enum ImportFileState
 /// <summary>Satu berkas laporan di layar impor (Figma 10) dan status pemrosesannya (Figma 11).</summary>
 public sealed partial class ImportFileViewModel : ViewModelBase
 {
-    private static readonly CultureInfo Indonesian = CultureInfo.GetCultureInfo("id-ID");
+    private static readonly CultureInfo English = CultureInfo.GetCultureInfo("en-US");
 
     private ImportFileViewModel(string path, string sha256, long size)
     {
@@ -52,12 +52,12 @@ public sealed partial class ImportFileViewModel : ViewModelBase
 
     public string StatusText => State switch
     {
-        ImportFileState.Ready => "Siap",
-        ImportFileState.Queued => "Antre",
+        ImportFileState.Ready => "Ready",
+        ImportFileState.Queued => "Queued",
         ImportFileState.Running => StageLabel(Stage),
-        ImportFileState.Completed => "Selesai",
-        ImportFileState.Failed => "Gagal",
-        _ => "Dibatalkan",
+        ImportFileState.Completed => "Done",
+        ImportFileState.Failed => "Failed",
+        _ => "Cancelled",
     };
 
     public string StatusTone => State switch
@@ -79,14 +79,14 @@ public sealed partial class ImportFileViewModel : ViewModelBase
 
     public static string StageLabel(string? stage) => stage switch
     {
-        "copying" => "Menyalin",
-        "queued" => "Antre di engine",
-        "reading" => "Membaca",
-        "validating" => "Validasi skema",
-        "normalizing" => "Normalisasi",
-        "correlating" => "Korelasi",
-        "saving" => "Menyimpan",
-        _ => "Memproses",
+        "copying" => "Copying",
+        "queued" => "Queued in engine",
+        "reading" => "Reading",
+        "validating" => "Schema validation",
+        "normalizing" => "Normalization",
+        "correlating" => "Correlation",
+        "saving" => "Saving",
+        _ => "Processing",
     };
 
     public static string FormatLabel(string format) => format switch
@@ -97,14 +97,14 @@ public sealed partial class ImportFileViewModel : ViewModelBase
         "trivy-json" => "Trivy JSON",
         "osv-json" => "OSV JSON",
         "zap-json" => "ZAP JSON",
-        _ => "Tidak dikenal",
+        _ => "Unknown",
     };
 
     public static string FormatSize(long bytes) => bytes switch
     {
-        >= 1024 * 1024 => (bytes / 1024d / 1024d).ToString("0.#", Indonesian) + " MB",
-        >= 1024 => (bytes / 1024d).ToString("0", Indonesian) + " KB",
-        _ => bytes.ToString(Indonesian) + " B",
+        >= 1024 * 1024 => (bytes / 1024d / 1024d).ToString("0.#", English) + " MB",
+        >= 1024 => (bytes / 1024d).ToString("0", English) + " KB",
+        _ => bytes.ToString(English) + " B",
     };
 
     /// <summary>Menghitung SHA-256 di mesin ini sebelum impor, agar analis dapat mencocokkannya dengan berkas asal.</summary>

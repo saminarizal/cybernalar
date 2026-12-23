@@ -11,9 +11,9 @@
 
       <!-- Langkah 1: alur kerja -->
       <StackPanel Spacing="16" IsVisible="{Binding IsStep1}">
-        <TextBlock Classes="h1" Text="Satu alur, dari izin sampai laporan" TextWrapping="Wrap" />
+        <TextBlock Classes="h1" Text="One flow, from permission to report" TextWrapping="Wrap" />
         <TextBlock Classes="body-large secondary" TextWrapping="Wrap"
-                   Text="CyberNalar tidak memindai target. Aplikasi ini mengolah hasil alat keamanan yang sudah Anda jalankan dengan izin pemilik aset." />
+                   Text="CyberNalar does not scan targets. It processes results from security tools you have already run with the asset owner's permission." />
         <ItemsControl ItemsSource="{Binding Flow}">
           <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate>
@@ -38,30 +38,30 @@
 
       <!-- Langkah 2: dua status yang tidak pernah dicampur -->
       <StackPanel Spacing="16" IsVisible="{Binding IsStep2}">
-        <TextBlock Classes="h1" Text="Dua status yang tidak pernah dicampur" TextWrapping="Wrap" />
+        <TextBlock Classes="h1" Text="Two statuses that are never mixed" TextWrapping="Wrap" />
         <TextBlock Classes="body-large secondary" TextWrapping="Wrap"
-                   Text="Setiap temuan punya hipotesis AI dan keputusan manusia. Hipotesis membantu mengurutkan tinjauan; hanya keputusan Anda yang masuk laporan sebagai hasil terverifikasi." />
+                   Text="Every finding has an AI hypothesis and a human decision. The hypothesis helps order the review; only your decision enters the report as a verified result." />
         <Grid ColumnDefinitions="*,16,*">
           <Border Classes="ai-panel" Padding="{DynamicResource Pad.Card}">
             <StackPanel Spacing="12">
               <StackPanel Spacing="2">
-                <TextBlock Classes="h3 ai" Text="Hipotesis AI" />
-                <TextBlock Classes="body-small secondary" Text="Usulan model, selalu dengan penjelasan" />
+                <TextBlock Classes="h3 ai" Text="AI hypothesis" />
+                <TextBlock Classes="body-small secondary" Text="Model suggestion, always with an explanation" />
               </StackPanel>
-              <c:StatusBadge Tone="ai" IconKind="sparkle" Text="Hipotesis: kemungkinan positif benar" />
-              <c:StatusBadge Tone="ai" IconKind="sparkle" Text="Hipotesis: bukti tidak cukup" />
-              <c:StatusBadge Tone="ai" IconKind="sparkle" Text="Di luar cakupan model" />
+              <c:StatusBadge Tone="ai" IconKind="sparkle" Text="Hypothesis: likely true positive" />
+              <c:StatusBadge Tone="ai" IconKind="sparkle" Text="Hypothesis: insufficient evidence" />
+              <c:StatusBadge Tone="ai" IconKind="sparkle" Text="Outside model coverage" />
             </StackPanel>
           </Border>
           <Border Grid.Column="2" Classes="card">
             <StackPanel Spacing="12">
               <StackPanel Spacing="2">
-                <TextBlock Classes="h3" Text="Keputusan manusia" />
-                <TextBlock Classes="body-small secondary" Text="Ditetapkan analis, wajib dengan alasan" />
+                <TextBlock Classes="h3" Text="Human decision" />
+                <TextBlock Classes="body-small secondary" Text="Set by the analyst, reason required" />
               </StackPanel>
-              <c:StatusBadge Tone="neutral" IconKind="clock" Text="Belum divalidasi" />
-              <c:StatusBadge Tone="error" IconKind="check" Text="Terkonfirmasi" />
-              <c:StatusBadge Tone="neutral" IconKind="x" Text="Positif palsu" />
+              <c:StatusBadge Tone="neutral" IconKind="clock" Text="Not validated" />
+              <c:StatusBadge Tone="error" IconKind="check" Text="Confirmed" />
+              <c:StatusBadge Tone="neutral" IconKind="x" Text="False positive" />
             </StackPanel>
           </Border>
         </Grid>
@@ -69,34 +69,34 @@
 
       <!-- Langkah 3: data lokal -->
       <StackPanel Spacing="16" IsVisible="{Binding IsStep3}">
-        <TextBlock Classes="h1" Text="Data tetap di perangkat ini" TextWrapping="Wrap" />
+        <TextBlock Classes="h1" Text="Data stays on this device" TextWrapping="Wrap" />
         <TextBlock Classes="body-large secondary" TextWrapping="Wrap"
-                   Text="Workspace adalah satu folder lokal berisi basis data SQLite, salinan berkas beralamat hash, dan cadangan. Setiap perubahan dicatat di log audit berantai hash." />
+                   Text="A workspace is a local folder holding a SQLite database, hash-addressed file copies, and backups. Every change is recorded in a hash-chained audit log." />
         <Border Classes="card">
           <StackPanel Spacing="12">
             <StackPanel Orientation="Horizontal" Spacing="12">
               <c:Icon Kind="lock" Width="16" Height="16" Foreground="{DynamicResource Brush.Accent.Text}" />
-              <TextBlock Text="Folder workspace dibuat dengan izin hanya untuk akun Anda" TextWrapping="Wrap" />
+              <TextBlock Text="The workspace folder is created with permissions for your account only" TextWrapping="Wrap" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="12">
               <c:Icon Kind="shield" Width="16" Height="16" Foreground="{DynamicResource Brush.Accent.Text}" />
-              <TextBlock Text="Cadangan dapat dienkripsi dengan frasa sandi (AES-256-GCM)" TextWrapping="Wrap" />
+              <TextBlock Text="Backups can be encrypted with a passphrase (AES-256-GCM)" TextWrapping="Wrap" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="12">
               <c:Icon Kind="history" Width="16" Height="16" Foreground="{DynamicResource Brush.Accent.Text}" />
-              <TextBlock Text="Log audit bisa diverifikasi kapan saja dari Pengaturan" TextWrapping="Wrap" />
+              <TextBlock Text="The audit log can be verified at any time from Settings" TextWrapping="Wrap" />
             </StackPanel>
           </StackPanel>
         </Border>
       </StackPanel>
 
       <Grid ColumnDefinitions="*,Auto">
-        <Button Classes="ghost" Content="Lewati pengenalan" Command="{Binding SkipCommand}" HorizontalAlignment="Left" />
+        <Button Classes="ghost" Content="Skip introduction" Command="{Binding SkipCommand}" HorizontalAlignment="Left" />
         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
-          <Button Content="Kembali" Command="{Binding BackCommand}" />
+          <Button Content="Back" Command="{Binding BackCommand}" />
           <Button Classes="primary" Command="{Binding NextCommand}">
             <StackPanel Orientation="Horizontal" Spacing="6">
-              <TextBlock Text="Lanjut" />
+              <TextBlock Text="Next" />
               <c:Icon Kind="chevron-right" Width="16" Height="16" />
             </StackPanel>
           </Button>

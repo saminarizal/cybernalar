@@ -18,7 +18,7 @@ public sealed partial class KnowledgeBaseViewModel(KnowledgeBaseService kb, IWor
 {
     private CancellationTokenSource? _running;
 
-    public override string Title => "Basis Pengetahuan";
+    public override string Title => "Knowledge Base";
     public override string NavKey => "knowledge";
 
     public ObservableCollection<KbSourceCardViewModel> Sources { get; } = [];
@@ -36,8 +36,8 @@ public sealed partial class KnowledgeBaseViewModel(KnowledgeBaseService kb, IWor
     public bool Offline => workspaces.Current?.OfflineMode ?? true;
     public string NetworkTone => Offline ? "warning" : "info";
     public string NetworkNote => Offline
-        ? "Mode luring workspace aktif: sumber resmi hanya dapat dimuat dari berkas yang Anda unduh sendiri."
-        : "Pembaruan mengunduh dari situs resmi penerbit; checksum dan versi dicatat pada setiap snapshot.";
+        ? "Workspace offline mode is on: official sources can only be loaded from files you downloaded yourself."
+        : "Updates download from the publisher's official site; the checksum and version are recorded for every snapshot.";
 
     protected override async Task OnLoadAsync(object? parameter) => await RefreshAsync().ConfigureAwait(true);
 
@@ -51,7 +51,7 @@ public sealed partial class KnowledgeBaseViewModel(KnowledgeBaseService kb, IWor
         catch (AiOperationException ex)
         {
             Sources.Clear();
-            IndexInfo = $"Basis pengetahuan tidak dapat dibaca: {ex.Message}";
+            IndexInfo = $"The knowledge base cannot be read: {ex.Message}";
             return;
         }
         Sources.Clear();
@@ -60,10 +60,10 @@ public sealed partial class KnowledgeBaseViewModel(KnowledgeBaseService kb, IWor
             Sources.Add(new KbSourceCardViewModel(s, Offline));
         }
         IndexInfo = catalog.IndexedChunks == 0
-            ? "Indeks kosong. Muat minimal satu sumber agar analisis AI dapat menyertakan rujukan."
-            : $"Snapshot {catalog.SnapshotId} · {catalog.IndexedChunks} potongan terindeks · mode {string.Join(" + ", catalog.IndexModes)}"
-              + (catalog.EmbedModel is { } m ? $" · embedding {m} (lokal)" : " · tanpa embedding (hanya BM25)")
-              + (catalog.IndexedAt is { } at ? $" · {at.ToLocalTime().ToString("d MMM yyyy HH:mm", CultureInfo.GetCultureInfo("id-ID"))}" : string.Empty);
+            ? "The index is empty. Load at least one source so AI analysis can include references."
+            : $"Snapshot {catalog.SnapshotId} · {catalog.IndexedChunks} chunks indexed · mode {string.Join(" + ", catalog.IndexModes)}"
+              + (catalog.EmbedModel is { } m ? $" · embedding {m} (local)" : " · no embedding (BM25 only)")
+              + (catalog.IndexedAt is { } at ? $" · {at.ToLocalTime().ToString("d MMM yyyy HH:mm", CultureInfo.GetCultureInfo("en-US"))}" : string.Empty);
         OnPropertyChanged(nameof(Offline));
         OnPropertyChanged(nameof(NetworkNote));
         OnPropertyChanged(nameof(NetworkTone));
@@ -81,23 +81,23 @@ public sealed partial class KnowledgeBaseViewModel(KnowledgeBaseService kb, IWor
         {
             Hits.Add(new KbHitViewModel(h));
         }
-        SearchInfo = hits.Count == 0 ? "Tidak ada potongan yang cocok di snapshot aktif." : $"{hits.Count} hasil dari snapshot aktif";
+        SearchInfo = hits.Count == 0 ? "No matching chunks in the active snapshot." : $"{hits.Count} results from the active snapshot";
     }
 
     private bool CanRun() => !IsBusy;
 
     [RelayCommand(CanExecute = nameof(CanRun))]
     private Task UpdateSourceAsync(KbSourceCardViewModel? source) => source is null ? Task.CompletedTask
-        : RunAsync(ct => kb.UpdateOfficialAsync(source.SourceId, Progress(), ct), $"{source.Title} diperbarui dari situs resmi; versi lama disimpan sebagai superseded.");
+        : RunAsync(ct => kb.UpdateOfficialAsync(source.SourceId, Progress(), ct), $"{source.Title} updated from the official site; the old version is kept as superseded.");
 
     [RelayCommand(CanExecute = nameof(CanRun))]
     private async Task ImportSourceAsync(KbSourceCardViewModel? source)
     {
-        if (source is null || await picker.PickFileAsync($"Pilih berkas {source.Title}").ConfigureAwait(true) is not { } path)
+        if (source is null || await picker.PickFileAsync($"Choose the {source.Title} file").ConfigureAwait(true) is not { } path)
         {
             return;
         }
-        await RunAsync(ct => kb.ImportFileAsync(source.SourceId, path, null, null, Progress(), ct), $"{source.Title} dimuat dari berkas lokal.").ConfigureAwait(true);
+        await RunAsync(ct => kb.ImportFileAsync(source.SourceId, path, null, null, Progress(), ct), $"{source.Title} loaded from a local file.").ConfigureAwait(true);
     }
 
     private bool CanAddDocument() => !IsBusy && DocumentTitle.Trim().Length >= 3 && DocumentLicense.Trim().Length >= 2;
@@ -105,17 +105,17 @@ public sealed partial class KnowledgeBaseViewModel(KnowledgeBaseService kb, IWor
     [RelayCommand(CanExecute = nameof(CanAddDocument))]
     private async Task AddDocumentAsync()
     {
-        if (await picker.PickFileAsync("Pilih dokumen (Markdown, teks, atau PDF)").ConfigureAwait(true) is not { } path)
+        if (await picker.PickFileAsync("Choose a document (Markdown, text, or PDF)").ConfigureAwait(true) is not { } path)
         {
             return;
         }
-        await RunAsync(ct => kb.ImportFileAsync("user-document", path, DocumentTitle, DocumentLicense, Progress(), ct), $"Dokumen \"{DocumentTitle.Trim()}\" ditambahkan.").ConfigureAwait(true);
+        await RunAsync(ct => kb.ImportFileAsync("user-document", path, DocumentTitle, DocumentLicense, Progress(), ct), $"Document \"{DocumentTitle.Trim()}\" added.").ConfigureAwait(true);
         DocumentTitle = string.Empty;
         DocumentLicense = string.Empty;
     }
 
     [RelayCommand(CanExecute = nameof(CanRun))]
-    private Task RebuildAsync() => RunAsync(ct => kb.RebuildIndexAsync(Progress(), ct), "Indeks dibangun ulang dari snapshot aktif.");
+    private Task RebuildAsync() => RunAsync(ct => kb.RebuildIndexAsync(Progress(), ct), "The index was rebuilt from the active snapshot.");
 
     [RelayCommand]
     private void Cancel() => _running?.Cancel();
@@ -123,7 +123,7 @@ public sealed partial class KnowledgeBaseViewModel(KnowledgeBaseService kb, IWor
     private async Task RunAsync(Func<CancellationToken, Task> action, string success)
     {
         IsBusy = true;
-        ProgressText = "Menyiapkan engine…";
+        ProgressText = "Preparing the engine…";
         _running = new CancellationTokenSource();
         try
         {

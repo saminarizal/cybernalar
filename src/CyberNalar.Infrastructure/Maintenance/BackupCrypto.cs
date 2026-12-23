@@ -49,7 +49,7 @@ internal static class BackupCrypto
         var data = await ReadLimitedAsync(encryptedPath, cancellationToken).ConfigureAwait(false);
         if (data.Length < 49 || !data.AsSpan(0, 4).SequenceEqual(Magic) || data[4] != 1)
         {
-            throw new InvalidDataException("Berkas bukan cadangan terenkripsi CyberNalar.");
+            throw new InvalidDataException("The file is not an encrypted CyberNalar backup.");
         }
         var salt = data[5..21];
         var nonce = data[21..33];
@@ -64,7 +64,7 @@ internal static class BackupCrypto
         }
         catch (AuthenticationTagMismatchException)
         {
-            throw new InvalidDataException("Frasa sandi salah atau berkas cadangan rusak.");
+            throw new InvalidDataException("Wrong passphrase or damaged backup file.");
         }
         finally
         {
@@ -81,7 +81,7 @@ internal static class BackupCrypto
     {
         if (new FileInfo(path).Length > MaxBytes)
         {
-            throw new InvalidDataException("Basis data lebih dari 512 MB; enkripsi cadangan belum mendukung ukuran ini. Gunakan enkripsi disk OS.");
+            throw new InvalidDataException("The database is larger than 512 MB; backup encryption does not support this size yet. Use OS disk encryption.");
         }
         return await File.ReadAllBytesAsync(path, cancellationToken).ConfigureAwait(false);
     }

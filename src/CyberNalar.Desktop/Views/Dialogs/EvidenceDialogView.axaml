@@ -6,11 +6,11 @@
         <TextBlock FontFamily="{DynamicResource Font.Mono}" FontSize="12" Text="{Binding FileName}" TextTrimming="CharacterEllipsis" />
       </StackPanel>
     </Border>
-    <c:FormField Label="Ringkasan" IsRequired="{Binding !IsAttachment}" Hint="{Binding CharacterCount}">
-      <TextBox Classes="multiline" Text="{Binding Text}" MaxLength="20000" AutomationProperties.Name="Ringkasan bukti" />
+    <c:FormField Label="Summary" IsRequired="{Binding !IsAttachment}" Hint="{Binding CharacterCount}">
+      <TextBox Classes="multiline" Text="{Binding Text}" MaxLength="20000" AutomationProperties.Name="Evidence summary" />
     </c:FormField>
     <CheckBox IsChecked="{Binding IsSensitive}">
-      <TextBlock TextWrapping="Wrap" Text="Tandai sensitif (berisi data pribadi atau rahasia)" />
+      <TextBlock TextWrapping="Wrap" Text="Mark as sensitive (contains personal or confidential data)" />
     </CheckBox>
   </StackPanel>
 </UserControl>

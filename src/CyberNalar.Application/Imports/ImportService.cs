@@ -54,25 +54,25 @@ public sealed class ImportService(
         ArgumentNullException.ThrowIfNull(command);
         if (!ExpectedFormats.Contains(command.ExpectedFormat))
         {
-            throw new DomainRuleException("Format laporan tidak dikenal.");
+            throw new DomainRuleException("Unknown report format.");
         }
         var (assessment, asset, rules) = await ResolveAsync(command.AssessmentId, command.AssetId, cancellationToken).ConfigureAwait(false);
         var file = new FileInfo(command.FilePath);
         if (!file.Exists)
         {
-            throw new DomainRuleException("Berkas laporan tidak ditemukan.");
+            throw new DomainRuleException("Report file not found.");
         }
         if (file.Length == 0 || file.Length > ImportLimits.Default.MaxBytes)
         {
-            throw new DomainRuleException($"Ukuran berkas harus antara 1 byte dan {ImportLimits.Default.MaxBytes / (1024 * 1024)} MB.");
+            throw new DomainRuleException($"The file size must be between 1 byte and {ImportLimits.Default.MaxBytes / (1024 * 1024)} MB.");
         }
-        var workspace = workspaces.Current ?? throw new DomainRuleException("Buka workspace sebelum mengimpor.");
+        var workspace = workspaces.Current ?? throw new DomainRuleException("Open a workspace before importing.");
 
         progress?.Report(new ImportProgress("copying", 0, null));
         var stored = await contentStore.ImportAsync(file.FullName, "imports", cancellationToken).ConfigureAwait(false);
         if (await imports.FindActiveDuplicateAsync(assessment.Id, stored.Sha256, cancellationToken).ConfigureAwait(false) is { } duplicate)
         {
-            throw new DomainRuleException($"Berkas yang sama (SHA-256 {stored.Sha256[..12]}…) sudah diimpor ke asesmen ini sebagai \"{duplicate.OriginalFilename}\".");
+            throw new DomainRuleException($"The same file (SHA-256 {stored.Sha256[..12]}…) was already imported into this assessment as \"{duplicate.OriginalFilename}\".");
         }
 
         var handshake = await EnsureEngineAsync(cancellationToken).ConfigureAwait(false);
@@ -95,7 +95,7 @@ public sealed class ImportService(
         catch (OperationCanceledException)
         {
             await CancelQuietlyAsync(jobId).ConfigureAwait(false);
-            await imports.FailAsync(sourceId, jobId, assessment.ProjectId, cancelled: true, "cancelled", "Impor dibatalkan pengguna.", clock.UtcNow, CancellationToken.None).ConfigureAwait(false);
+            await imports.FailAsync(sourceId, jobId, assessment.ProjectId, cancelled: true, "cancelled", "Import cancelled by the user.", clock.UtcNow, CancellationToken.None).ConfigureAwait(false);
             changes.Publish(new DataChange("assessment", assessment.ProjectId));
             throw;
         }
@@ -107,9 +107,9 @@ public sealed class ImportService(
         }
         catch (Exception ex) when (ex is HttpRequestException or IOException or JsonException or InvalidDataException)
         {
-            await imports.FailAsync(sourceId, jobId, assessment.ProjectId, cancelled: false, "internal", "Engine tidak dapat dihubungi atau hasilnya tidak terbaca.", clock.UtcNow, CancellationToken.None).ConfigureAwait(false);
+            await imports.FailAsync(sourceId, jobId, assessment.ProjectId, cancelled: false, "internal", "The engine cannot be reached or its result cannot be read.", clock.UtcNow, CancellationToken.None).ConfigureAwait(false);
             changes.Publish(new DataChange("assessment", assessment.ProjectId));
-            throw new ImportFailedException("internal", "Engine tidak dapat dihubungi atau hasilnya tidak terbaca.");
+            throw new ImportFailedException("internal", "The engine cannot be reached or its result cannot be read.");
         }
 
         progress?.Report(new ImportProgress("saving", 0, result.RawResults.Count));
@@ -124,34 +124,34 @@ public sealed class ImportService(
     private async Task<(Assessment Assessment, Asset Asset, IReadOnlyList<ScopeRule> Rules)> ResolveAsync(string assessmentId, string assetId, CancellationToken cancellationToken)
     {
         var assessment = await assessments.GetAsync(assessmentId, cancellationToken).ConfigureAwait(false)
-            ?? throw new NotFoundException("Asesmen tidak ditemukan.");
+            ?? throw new NotFoundException("Assessment not found.");
         if (assessment.Status == AssessmentStatus.Archived)
         {
-            throw new DomainRuleException("Asesmen yang diarsipkan tidak menerima impor baru.");
+            throw new DomainRuleException("Archived assessments do not accept new imports.");
         }
         var project = await projects.RequireAsync(assessment.ProjectId, cancellationToken).ConfigureAwait(false);
         project.EnsureActive();
         var asset = await assets.GetAsync(assetId, cancellationToken).ConfigureAwait(false);
         if (asset is null || asset.ProjectId != project.Id)
         {
-            throw new DomainRuleException("Aset tidak ditemukan di proyek ini.");
+            throw new DomainRuleException("Asset not found in this project.");
         }
         if (assessment.Domain != AssessmentDomain.Mixed && !AssessmentCapabilityCatalog.For(asset.Type).Any(c => (int)c.Type == (int)assessment.Domain))
         {
-            throw new DomainRuleException($"{AssessmentTypeNames.Label(assessment.Domain)} tidak berlaku untuk aset {AssessmentCapabilityCatalog.Label(asset.Type)}.");
+            throw new DomainRuleException($"{AssessmentTypeNames.Label(assessment.Domain)} does not apply to {AssessmentCapabilityCatalog.Label(asset.Type)} assets.");
         }
         var today = clock.Today;
         var auths = (await authorizations.ListByProjectAsync(project.Id, cancellationToken).ConfigureAwait(false))
             .Where(a => a.Allows(assessment.Domain, today)).ToDictionary(a => a.Id, StringComparer.Ordinal);
         if (auths.Count == 0)
         {
-            throw new DomainRuleException($"Tidak ada otorisasi aktif yang mengizinkan {AssessmentTypeNames.Label(assessment.Domain)} hari ini. Impor ditolak.");
+            throw new DomainRuleException($"No active authorization permits {AssessmentTypeNames.Label(assessment.Domain)} today. Import rejected.");
         }
         var rules = (await scopes.ListForAssessmentAsync(assessment.Id, cancellationToken).ConfigureAwait(false))
             .Where(r => auths.ContainsKey(r.AuthorizationId) && (r.AssetId is null || r.AssetId == asset.Id)).ToList();
         if (!rules.Any(r => r.RuleType == ScopeRuleType.Include))
         {
-            throw new DomainRuleException("Asesmen ini belum punya aturan cakupan \"termasuk\" yang berlaku untuk aset tersebut di bawah otorisasi aktif. Tambahkan aturan cakupan sebelum mengimpor.");
+            throw new DomainRuleException("This assessment has no \"include\" scope rule that applies to that asset under the active authorization. Add a scope rule before importing.");
         }
         return (assessment, asset, rules);
     }
@@ -160,7 +160,7 @@ public sealed class ImportService(
     {
         if (engineHost.State == EngineState.NotConfigured)
         {
-            throw new ImportFailedException("model_unavailable", "AI Engine lokal belum dikonfigurasi; impor memerlukan engine untuk mem-parsing laporan.");
+            throw new ImportFailedException("model_unavailable", "The local AI Engine is not configured; importing requires the engine to parse reports.");
         }
         if (engineHost.State == EngineState.Running && engineHost.Connection is { } running)
         {
@@ -190,12 +190,12 @@ public sealed class ImportService(
         }
         if (status.Status != "succeeded")
         {
-            throw new EngineProblemException(status.Error ?? new EngineProblem("urn:cybernalar:ipc:internal", "Job gagal tanpa keterangan", 500, "internal", null, null, false));
+            throw new EngineProblemException(status.Error ?? new EngineProblem("urn:cybernalar:ipc:internal", "Job failed without details", 500, "internal", null, null, false));
         }
         var result = status.Result ?? await ReadResultRefAsync(status.ResultRef, cancellationToken).ConfigureAwait(false);
         if (!result.Source.Sha256Verified)
         {
-            throw new EngineProblemException(new EngineProblem("urn:cybernalar:ipc:hash_mismatch", "Engine tidak memverifikasi hash berkas", 409, "hash_mismatch", null, null, false));
+            throw new EngineProblemException(new EngineProblem("urn:cybernalar:ipc:hash_mismatch", "The engine did not verify the file hash", 409, "hash_mismatch", null, null, false));
         }
         return result;
     }
@@ -203,25 +203,25 @@ public sealed class ImportService(
     /// <summary>Hasil &gt; 8 MiB ditulis engine ke workspace/tmp/jobs; hash diverifikasi sebelum dibaca.</summary>
     private async Task<ImportParseResult> ReadResultRefAsync(EngineResultRef? reference, CancellationToken cancellationToken)
     {
-        var workspace = workspaces.Current ?? throw new InvalidOperationException("Workspace ditutup saat impor berjalan.");
+        var workspace = workspaces.Current ?? throw new InvalidOperationException("The workspace was closed while an import was running.");
         if (reference is null)
         {
-            throw new InvalidDataException("Engine tidak mengirim hasil.");
+            throw new InvalidDataException("The engine did not send a result.");
         }
         var root = Path.GetFullPath(workspace.RootPath) + Path.DirectorySeparatorChar;
         var full = Path.GetFullPath(Path.Combine(workspace.RootPath, reference.Path));
         if (!full.StartsWith(root, StringComparison.Ordinal))
         {
-            throw new InvalidDataException("Hasil engine berada di luar workspace.");
+            throw new InvalidDataException("The engine result is outside the workspace.");
         }
         var bytes = await File.ReadAllBytesAsync(full, cancellationToken).ConfigureAwait(false);
         File.Delete(full);
         if (Convert.ToHexStringLower(SHA256.HashData(bytes)) != reference.Sha256)
         {
-            throw new InvalidDataException("Hash hasil engine tidak cocok.");
+            throw new InvalidDataException("The engine result hash does not match.");
         }
         return JsonSerializer.Deserialize(bytes, EngineImportJsonContext.Default.ImportParseResult)
-            ?? throw new InvalidDataException("Hasil engine kosong.");
+            ?? throw new InvalidDataException("The engine result is empty.");
     }
 
     private async Task CancelQuietlyAsync(string jobId)

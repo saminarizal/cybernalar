@@ -8,12 +8,12 @@ public static class Labels
 {
     public static (string Text, string Tone) ForSeverity(Severity s) => s switch
     {
-        Severity.Critical => ("Kritis", "critical"),
-        Severity.High => ("Tinggi", "high"),
-        Severity.Medium => ("Sedang", "medium"),
-        Severity.Low => ("Rendah", "low"),
+        Severity.Critical => ("Critical", "critical"),
+        Severity.High => ("High", "high"),
+        Severity.Medium => ("Medium", "medium"),
+        Severity.Low => ("Low", "low"),
         Severity.Info => ("Info", "severity-info"),
-        _ => ("Tidak ada", "neutral"),
+        _ => ("None", "neutral"),
     };
 
     /// <summary>Label dari <see cref="ValidationPolicy.Label"/>; nada dan ikon mengikuti komponen status Figma.</summary>
@@ -32,29 +32,29 @@ public static class Labels
 
     public static string ForHypothesis(HypothesisLabel? label) => label switch
     {
-        HypothesisLabel.LikelyTruePositive => "Hipotesis: kemungkinan positif benar",
-        HypothesisLabel.LikelyFalsePositive => "Hipotesis: kemungkinan positif palsu",
-        HypothesisLabel.InsufficientEvidence => "Hipotesis: bukti tidak cukup",
-        HypothesisLabel.OutOfModelScope => "Di luar cakupan model",
-        _ => "Belum ada hipotesis",
+        HypothesisLabel.LikelyTruePositive => "Hypothesis: likely true positive",
+        HypothesisLabel.LikelyFalsePositive => "Hypothesis: likely false positive",
+        HypothesisLabel.InsufficientEvidence => "Hypothesis: insufficient evidence",
+        HypothesisLabel.OutOfModelScope => "Outside model coverage",
+        _ => "No hypothesis yet",
     };
 
     public static string ForEvidence(EvidenceType t) => t switch
     {
-        EvidenceType.RawResult => "Hasil alat (mentah)",
-        EvidenceType.CodeSnippet => "Cuplikan kode",
-        EvidenceType.HttpExchange => "Pertukaran HTTP",
-        EvidenceType.Attachment => "Lampiran",
-        EvidenceType.Note => "Catatan analis",
-        EvidenceType.ToolLog => "Log alat",
+        EvidenceType.RawResult => "Tool result (raw)",
+        EvidenceType.CodeSnippet => "Code snippet",
+        EvidenceType.HttpExchange => "HTTP exchange",
+        EvidenceType.Attachment => "Attachment",
+        EvidenceType.Note => "Analyst notes",
+        EvidenceType.ToolLog => "Tool log",
         _ => t.ToString(),
     };
 
     public static (string Text, string Tone) ForIntegrity(IntegrityStatus s) => s switch
     {
-        IntegrityStatus.Verified => ("Hash cocok", "success"),
-        IntegrityStatus.Failed => ("Integritas gagal", "error"),
-        _ => ("Belum diverifikasi", "neutral"),
+        IntegrityStatus.Verified => ("Hash matches", "success"),
+        IntegrityStatus.Failed => ("Integrity failed", "error"),
+        _ => ("Not verified", "neutral"),
     };
 
     public static string ForDomain(AssessmentDomain d) => d switch
@@ -64,7 +64,7 @@ public static class Labels
         AssessmentDomain.Sca => AssessmentTypeNames.Label(AssessmentType.Sca),
         AssessmentDomain.DesktopArtifact => AssessmentTypeNames.Label(AssessmentType.DesktopArtifact),
         AssessmentDomain.Configuration => AssessmentTypeNames.Label(AssessmentType.Configuration),
-        _ => "Campuran",
+        _ => "Mixed",
     };
 
     public static string Bytes(long? bytes) => bytes switch

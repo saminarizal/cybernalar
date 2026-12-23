@@ -27,7 +27,7 @@ public sealed partial class AiAnalystViewModel(
 {
     private CancellationTokenSource? _running;
 
-    public override string Title => "Analis AI";
+    public override string Title => "AI Analyst";
     public override string NavKey => "ai";
 
     public ObservableCollection<ProjectFilterOption> ProjectOptions { get; } = [];
@@ -37,15 +37,15 @@ public sealed partial class AiAnalystViewModel(
 
     public static IReadOnlyList<ChoiceOption<AiReviewVerdict>> Verdicts { get; } =
     [
-        new(AiReviewVerdict.Accepted, "Terima analisis"),
-        new(AiReviewVerdict.NeedsRevision, "Perlu revisi"),
-        new(AiReviewVerdict.Rejected, "Tolak analisis"),
+        new(AiReviewVerdict.Accepted, "Accept analysis"),
+        new(AiReviewVerdict.NeedsRevision, "Needs revision"),
+        new(AiReviewVerdict.Rejected, "Reject analysis"),
     ];
 
     public static IReadOnlyList<ChoiceOption<PriorityWeighting>> Weightings { get; } =
     [
-        new(PriorityWeighting.Equal, "Bobot sama"),
-        new(PriorityWeighting.Entropy, "Bobot entropi (dari data)"),
+        new(PriorityWeighting.Equal, "Equal weights"),
+        new(PriorityWeighting.Entropy, "Entropy weights (from data)"),
     ];
 
     [ObservableProperty] private ProjectFilterOption? _selectedProject;
@@ -69,8 +69,8 @@ public sealed partial class AiAnalystViewModel(
     public bool HasRanking => Ranking.Count > 0;
 
     public string ReviewHint => SelectedVerdict?.Value is AiReviewVerdict.Accepted or null
-        ? "Menerima analisis tidak mengubah status validasi temuan; keputusan validasi dibuat di Tinjauan validasi."
-        : $"Alasan wajib minimal {AiAnalysisReview.MinimumNoteLength} karakter ({ReviewNote.Trim().Length} saat ini).";
+        ? "Accepting an analysis does not change the finding's validation status; validation decisions are made in Validation review."
+        : $"A reason of at least {AiAnalysisReview.MinimumNoteLength} characters is required ({ReviewNote.Trim().Length} now).";
 
     protected override async Task OnLoadAsync(object? parameter)
     {
@@ -143,7 +143,7 @@ public sealed partial class AiAnalystViewModel(
         Ranking.Clear();
         if (ranking is null)
         {
-            RankingInfo = "Belum ada peringkat prioritas untuk proyek ini.";
+            RankingInfo = "No priority ranking for this project yet.";
             OnPropertyChanged(nameof(HasRanking));
             return;
         }
@@ -155,9 +155,9 @@ public sealed partial class AiAnalystViewModel(
         var excluded = ranking.Excluded.Count;
         RankingInfo = $"{PrioritizationService.Method(ranking.Method)} {ranking.MethodVersion} · {(ranking.Weighting == PriorityWeighting.Entropy ? "bobot entropi" : "bobot sama")}"
             + $" · {(ranking.UseAiHypothesis ? "memakai hipotesis AI sebagai salah satu masukan keyakinan bukti" : "tanpa hipotesis AI")}"
-            + (tau is { } t ? $" · stabilitas (Kendall τ minimum, bobot ±20%) {t.ToString("0.00", CultureInfo.InvariantCulture)}" : string.Empty)
-            + (excluded > 0 ? $" · {excluded} temuan dikecualikan karena keputusan analis" : string.Empty)
-            + $" · {ranking.CreatedAt.ToLocalTime().ToString("d MMM yyyy HH:mm", CultureInfo.GetCultureInfo("id-ID"))}";
+            + (tau is { } t ? $" · stability (minimum Kendall τ, weights ±20%) {t.ToString("0.00", CultureInfo.InvariantCulture)}" : string.Empty)
+            + (excluded > 0 ? $" · {excluded} findings excluded by analyst decision" : string.Empty)
+            + $" · {ranking.CreatedAt.ToLocalTime().ToString("d MMM yyyy HH:mm", CultureInfo.GetCultureInfo("en-US"))}";
         OnPropertyChanged(nameof(HasRanking));
     }
 
@@ -172,7 +172,7 @@ public sealed partial class AiAnalystViewModel(
             var view = await ai.AnalyzeFindingAsync(row.FindingId, UseRetrieval, Progress(), ct).ConfigureAwait(true);
             await RefreshQueueAsync(SelectedProject!.Id!, row.FindingId).ConfigureAwait(true);
             await LoadHistoryAsync(view.Id).ConfigureAwait(true);
-        }, view => $"Analisis versi baru disimpan untuk {row.Key}. Hasilnya hipotesis, bukan bukti.").ConfigureAwait(true);
+        }, view => $"A new analysis version was saved for {row.Key}. The result is a hypothesis, not evidence.").ConfigureAwait(true);
     }
 
     private bool CanRank() => !IsBusy && SelectedProject?.Id is not null;
@@ -186,7 +186,7 @@ public sealed partial class AiAnalystViewModel(
             var ranking = await prioritization.RankAsync(projectId, PriorityMethod.Topsis, SelectedWeighting.Value, UseAiInRanking, true, ct).ConfigureAwait(true);
             ShowRanking(ranking);
             await RefreshQueueAsync(projectId, null).ConfigureAwait(true);
-        }, _ => "Peringkat prioritas kontekstual dihitung dan disimpan.").ConfigureAwait(true);
+        }, _ => "Contextual priority ranking calculated and saved.").ConfigureAwait(true);
     }
 
     [RelayCommand]
@@ -195,7 +195,7 @@ public sealed partial class AiAnalystViewModel(
     private async Task RunAsync(Func<CancellationToken, Task> action, Func<object?, string> success)
     {
         IsBusy = true;
-        ProgressText = "Menyiapkan engine…";
+        ProgressText = "Preparing the engine…";
         _running = new CancellationTokenSource();
         try
         {
@@ -220,7 +220,7 @@ public sealed partial class AiAnalystViewModel(
     {
         var version = SelectedVersion!;
         var items = version.ReviewChoices.Select(c => c.ToReview()).OfType<AiReviewItem>().ToList();
-        if (await errors.RunAsync(() => ai.ReviewAsync(version.Id, SelectedVerdict!.Value, ReviewNote, items), "Tinjauan analis atas analisis AI disimpan dan diaudit.").ConfigureAwait(true))
+        if (await errors.RunAsync(() => ai.ReviewAsync(version.Id, SelectedVerdict!.Value, ReviewNote, items), "Analyst reviews of AI analyses are stored and audited.").ConfigureAwait(true))
         {
             await LoadHistoryAsync(version.Id).ConfigureAwait(true);
         }

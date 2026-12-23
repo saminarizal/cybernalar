@@ -22,7 +22,7 @@ public sealed record ReportCustomization
     public required string Title { get; init; }
     public string? Organization { get; init; }
     public string? PreparedBy { get; init; }
-    public string Classification { get; init; } = "Rahasia — untuk pemilik aset";
+    public string Classification { get; init; } = "Confidential — for the asset owner";
     public required IReadOnlyList<ReportSection> Sections { get; init; }
     public string? AssessmentId { get; init; }
 

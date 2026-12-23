@@ -19,13 +19,13 @@ public sealed record AiQueueRowViewModel(AiQueueItem Item)
     public string ValidationTone => Labels.ForValidation(Item.Validation).Tone;
     public string ValidationIcon => Labels.ForValidation(Item.Validation).Icon;
     public bool HasHypothesis => Item.Label is not null;
-    public string HypothesisText => Item.Label is null ? (Item.AnalyzedAt is null ? "Belum dianalisis AI" : "Hipotesis tanpa dasar bukti") : Labels.ForHypothesis(Item.Label);
-    public string PriorityText => Item.PriorityRank is { } r ? $"Prioritas #{r}" : "Belum diperingkat";
+    public string HypothesisText => Item.Label is null ? (Item.AnalyzedAt is null ? "Not analyzed by AI" : "Hypothesis without an evidence basis") : Labels.ForHypothesis(Item.Label);
+    public string PriorityText => Item.PriorityRank is { } r ? $"Priority #{r}" : "Not ranked";
 }
 
 public sealed record AiLineViewModel(string ItemPath, string Text, string Basis, bool Grounded, string? Extra = null)
 {
-    public string GroundText => Grounded ? Basis : "Tanpa dasar bukti/rujukan yang valid";
+    public string GroundText => Grounded ? Basis : "No valid evidence basis/reference";
     public string Tone => Grounded ? "neutral" : "warning";
 }
 
@@ -36,7 +36,7 @@ public sealed record AiReferenceViewModel(AiReferenceView Reference)
     public string Source => $"{Reference.SourceId} @ {Reference.SourceVersion}";
     public string License => Reference.License;
     public string Uri => Reference.Uri;
-    public string CitedText => Reference.Cited ? "Dikutip" : "Diberikan, tidak dikutip";
+    public string CitedText => Reference.Cited ? "Cited" : "Provided, not cited";
     public string CitedTone => Reference.Cited ? "ai" : "neutral";
 }
 
@@ -44,21 +44,21 @@ public sealed record AiReviewEntryViewModel(AiReviewView Review)
 {
     public string Verdict => Review.Verdict switch
     {
-        AiReviewVerdict.Accepted => "Diterima analis",
-        AiReviewVerdict.Rejected => "Ditolak analis",
-        _ => "Perlu revisi",
+        AiReviewVerdict.Accepted => "Accepted by analyst",
+        AiReviewVerdict.Rejected => "Rejected by analyst",
+        _ => "Needs revision",
     };
 
     public string Note => string.IsNullOrEmpty(Review.Note) ? "—" : Review.Note;
-    public string When => Review.ReviewedAt.ToLocalTime().ToString("d MMM yyyy HH:mm", CultureInfo.GetCultureInfo("id-ID"));
-    public string Items => Review.Items.Count == 0 ? "Tanpa konfirmasi per butir"
-        : $"{Review.Items.Count(i => i.Verdict == AiItemVerdict.Agree)} setuju · {Review.Items.Count(i => i.Verdict == AiItemVerdict.Disagree)} tidak setuju · {Review.Items.Count(i => i.Verdict == AiItemVerdict.Unsure)} ragu";
+    public string When => Review.ReviewedAt.ToLocalTime().ToString("d MMM yyyy HH:mm", CultureInfo.GetCultureInfo("en-US"));
+    public string Items => Review.Items.Count == 0 ? "No per-item confirmation"
+        : $"{Review.Items.Count(i => i.Verdict == AiItemVerdict.Agree)} agree · {Review.Items.Count(i => i.Verdict == AiItemVerdict.Disagree)} disagree · {Review.Items.Count(i => i.Verdict == AiItemVerdict.Unsure)} unsure";
 }
 
 /// <summary>Konfirmasi satu butir analisis oleh analis (bukti teramati, inferensi, atau hipotesis).</summary>
 public sealed partial class ReviewItemChoiceViewModel(AiLineViewModel line) : ObservableObject
 {
-    public static IReadOnlyList<string> Options { get; } = ["—", "Setuju", "Tidak setuju", "Ragu"];
+    public static IReadOnlyList<string> Options { get; } = ["—", "Agree", "Disagree", "Unsure"];
 
     public AiLineViewModel Line { get; } = line;
 
@@ -67,9 +67,9 @@ public sealed partial class ReviewItemChoiceViewModel(AiLineViewModel line) : Ob
 
     public AiReviewItem? ToReview() => Choice switch
     {
-        "Setuju" => new AiReviewItem(Line.ItemPath, AiItemVerdict.Agree, Note),
-        "Tidak setuju" => new AiReviewItem(Line.ItemPath, AiItemVerdict.Disagree, Note),
-        "Ragu" => new AiReviewItem(Line.ItemPath, AiItemVerdict.Unsure, Note),
+        "Agree" => new AiReviewItem(Line.ItemPath, AiItemVerdict.Agree, Note),
+        "Disagree" => new AiReviewItem(Line.ItemPath, AiItemVerdict.Disagree, Note),
+        "Unsure" => new AiReviewItem(Line.ItemPath, AiItemVerdict.Unsure, Note),
         _ => null,
     };
 }
@@ -88,39 +88,39 @@ public sealed class AiAnalysisDetailViewModel
         foreach (var (item, i) in Items(o, "observed_evidence"))
         {
             var ratio = item["support_ratio"]?.GetValue<double>();
-            Observed.Add(new AiLineViewModel($"observed_evidence[{i}]", Str(item, "statement"), $"Bukti {Str(item, "evidence_id")}", true,
-                ratio is { } r ? $"kecocokan teks {r.ToString("P0", CultureInfo.GetCultureInfo("id-ID"))}" : null));
+            Observed.Add(new AiLineViewModel($"observed_evidence[{i}]", Str(item, "statement"), $"Evidence {Str(item, "evidence_id")}", true,
+                ratio is { } r ? $"text match {r.ToString("P0", CultureInfo.GetCultureInfo("en-US"))}" : null));
         }
         foreach (var (item, i) in Items(o, "inferences"))
         {
-            Inferences.Add(new AiLineViewModel($"inferences[{i}]", Str(item, "statement"), $"Dasar: {Basis(item)}", item["grounded"]?.GetValue<bool>() ?? false,
-                Str(item, "confidence") switch { "high" => "keyakinan model tinggi", "medium" => "keyakinan model sedang", "low" => "keyakinan model rendah", _ => null }));
+            Inferences.Add(new AiLineViewModel($"inferences[{i}]", Str(item, "statement"), $"Basis: {Basis(item)}", item["grounded"]?.GetValue<bool>() ?? false,
+                Str(item, "confidence") switch { "high" => "high model confidence", "medium" => "medium model confidence", "low" => "low model confidence", _ => null }));
         }
         if (o?["assessment"] is JsonObject a)
         {
-            Assessment = new AiLineViewModel("assessment", Str(a, "rationale"), $"Dasar: {Basis(a)}", a["grounded"]?.GetValue<bool>() ?? false, HypothesisRaw(Str(a, "hypothesis")));
+            Assessment = new AiLineViewModel("assessment", Str(a, "rationale"), $"Basis: {Basis(a)}", a["grounded"]?.GetValue<bool>() ?? false, HypothesisRaw(Str(a, "hypothesis")));
         }
         foreach (var (item, i) in Items(o, "remediation"))
         {
-            Remediation.Add(new AiLineViewModel($"remediation[{i}]", Str(item, "step"), $"Rujukan: {Basis(item)}", item["referenced"]?.GetValue<bool>() ?? false));
+            Remediation.Add(new AiLineViewModel($"remediation[{i}]", Str(item, "step"), $"References: {Basis(item)}", item["referenced"]?.GetValue<bool>() ?? false));
         }
         foreach (var (item, i) in Items(o, "cwe_suggestions"))
         {
             var known = item["known_cwe"]?.GetValue<bool?>();
-            CweSuggestions.Add(new AiLineViewModel($"cwe_suggestions[{i}]", $"CWE-{item["cwe_id"]?.GetValue<int>()}: {Str(item, "rationale")}", $"Dasar: {Basis(item)}",
-                known != false, known == false ? "tidak ada di katalog CWE yang dimuat" : null));
+            CweSuggestions.Add(new AiLineViewModel($"cwe_suggestions[{i}]", $"CWE-{item["cwe_id"]?.GetValue<int>()}: {Str(item, "rationale")}", $"Basis: {Basis(item)}",
+                known != false, known == false ? "not in the loaded CWE catalog" : null));
         }
         foreach (var (item, _) in Items(o, "verified_points"))
         {
-            Observed.Add(new AiLineViewModel("summary", Str(item, "statement"), $"Temuan terkonfirmasi: {Basis(item)}", true));
+            Observed.Add(new AiLineViewModel("summary", Str(item, "statement"), $"Confirmed findings: {Basis(item)}", true));
         }
         foreach (var (item, _) in Items(o, "hypothesis_points"))
         {
-            Inferences.Add(new AiLineViewModel("summary", Str(item, "statement"), $"Belum divalidasi: {Basis(item)}", (item["based_on"] as JsonArray)?.Count > 0));
+            Inferences.Add(new AiLineViewModel("summary", Str(item, "statement"), $"Not validated: {Basis(item)}", (item["based_on"] as JsonArray)?.Count > 0));
         }
         foreach (var (item, _) in Items(o, "recommended_next_steps"))
         {
-            Remediation.Add(new AiLineViewModel("summary", Str(item, "statement"), $"Dasar: {Basis(item)}", (item["based_on"] as JsonArray)?.Count > 0));
+            Remediation.Add(new AiLineViewModel("summary", Str(item, "statement"), $"Basis: {Basis(item)}", (item["based_on"] as JsonArray)?.Count > 0));
         }
         Missing = Strings(o, "missing_information");
         Limitations = Strings(o, "limitations");
@@ -151,18 +151,18 @@ public sealed class AiAnalysisDetailViewModel
     public bool HasReviews => Reviews.Count > 0;
     public bool HasAssessment => Assessment is not null;
     public string HypothesisText => View.Label is { } l ? Labels.ForHypothesis(l)
-        : View.Kind == "finding_analysis" ? "Hipotesis tidak ditampilkan: tidak didukung bukti yang valid" : KindText;
+        : View.Kind == "finding_analysis" ? "Hypothesis not shown: not supported by valid evidence" : KindText;
     public string KindText => View.Kind switch
     {
-        "correlation_review" => "Tinjauan korelasi",
-        "assessment_summary" => "Ringkasan asesmen",
-        _ => "Analisis temuan",
+        "correlation_review" => "Correlation review",
+        "assessment_summary" => "Assessment summary",
+        _ => "Finding analysis",
     };
 
-    public string ModelLine => $"Model {View.ModelName} · {(View.Locality == AiLocality.Local ? "lokal" : "jarak jauh")} · versi analisis {View.VersionNo} · prompt {View.PromptVersion ?? "—"}"
-        + (View.DataLeftDevice ? " · data dikirim ke luar perangkat (dengan persetujuan)" : string.Empty);
+    public string ModelLine => $"Model {View.ModelName} · {(View.Locality == AiLocality.Local ? "lokal" : "jarak jauh")} · analysis version {View.VersionNo} · prompt {View.PromptVersion ?? "—"}"
+        + (View.DataLeftDevice ? " · data sent off the device (with consent)" : string.Empty);
 
-    public string When => View.CreatedAt.ToLocalTime().ToString("d MMM yyyy HH:mm", CultureInfo.GetCultureInfo("id-ID"));
+    public string When => View.CreatedAt.ToLocalTime().ToString("d MMM yyyy HH:mm", CultureInfo.GetCultureInfo("en-US"));
 
     public string GroundingText
     {
@@ -171,12 +171,12 @@ public sealed class AiAnalysisDetailViewModel
             var g = View.Grounding;
             if (g is null)
             {
-                return Failed ? $"Analisis gagal ({View.ErrorCode})." : "Tanpa laporan grounding.";
+                return Failed ? $"Analysis failed ({View.ErrorCode})." : "No grounding report.";
             }
             var validity = g["citation_validity"]?.GetValue<double?>();
             var flags = (g["flags"] as JsonArray)?.Count ?? 0;
             var rejected = (g["rejected_items"] as JsonArray)?.Count ?? 0;
-            return $"Kutipan valid {(validity is { } v ? v.ToString("P0", CultureInfo.GetCultureInfo("id-ID")) : "—")} · {flags} tanda · {rejected} butir ditolak";
+            return $"Valid citations {(validity is { } v ? v.ToString("P0", CultureInfo.GetCultureInfo("en-US")) : "—")} · {flags} flags · {rejected} items rejected";
         }
     }
 
@@ -191,17 +191,17 @@ public sealed class AiAnalysisDetailViewModel
             }
             var ms = u["total_ms"]?.GetValue<double?>();
             var tps = u["output_tokens_per_s"]?.GetValue<double?>();
-            return $"{(ms is { } m ? (m / 1000).ToString("0.0", CultureInfo.GetCultureInfo("id-ID")) + " detik" : "—")}"
-                + (tps is { } t ? $" · {t.ToString("0.0", CultureInfo.GetCultureInfo("id-ID"))} token/detik" : string.Empty)
-                + (View.KbSnapshotId is { } kb ? $" · basis pengetahuan {kb}" : " · tanpa rujukan basis pengetahuan");
+            return $"{(ms is { } m ? (m / 1000).ToString("0.0", CultureInfo.GetCultureInfo("en-US")) + " detik" : "—")}"
+                + (tps is { } t ? $" · {t.ToString("0.0", CultureInfo.GetCultureInfo("en-US"))} tokens/s" : string.Empty)
+                + (View.KbSnapshotId is { } kb ? $" · knowledge base {kb}" : " · no knowledge base references");
         }
     }
 
     private static string HypothesisRaw(string h) => h switch
     {
-        "likely_true_positive" => "Hipotesis model: kemungkinan positif benar",
-        "likely_false_positive" => "Hipotesis model: kemungkinan positif palsu",
-        _ => "Hipotesis model: bukti tidak cukup",
+        "likely_true_positive" => "Model hypothesis: likely true positive",
+        "likely_false_positive" => "Model hypothesis: likely false positive",
+        _ => "Model hypothesis: insufficient evidence",
     };
 
     private static IEnumerable<(JsonObject Item, int Index)> Items(JsonObject? o, string key) =>
@@ -222,7 +222,7 @@ public sealed record PriorityRowViewModel(PriorityItemView Item)
     public string Key => Item.DisplayKey;
     public string Title => Item.Title;
     public string Score => Item.Score.ToString("0.000", CultureInfo.InvariantCulture);
-    public string SeverityText => $"{Labels.ForSeverity(Item.Severity).Text} · teknis {(Item.TechnicalSeverity is { } t ? t.ToString("0.0", CultureInfo.InvariantCulture) : "—")}";
+    public string SeverityText => $"{Labels.ForSeverity(Item.Severity).Text} · technical {(Item.TechnicalSeverity is { } t ? t.ToString("0.0", CultureInfo.InvariantCulture) : "—")}";
     public string SeverityTone => Labels.ForSeverity(Item.Severity).Tone;
 
     public string Why
@@ -232,17 +232,17 @@ public sealed record PriorityRowViewModel(PriorityItemView Item)
             var up = (Item.Why["raised_by"] as JsonArray ?? []).Select(x => Criterion(x?.GetValue<string>())).ToList();
             var down = (Item.Why["held_back_by"] as JsonArray ?? []).Select(x => Criterion(x?.GetValue<string>())).ToList();
             var imputed = Item.Components.OfType<JsonObject>().Where(c => c["imputed"]?.GetValue<bool>() == true).Select(c => Criterion(c["criterion"]?.GetValue<string>())).ToList();
-            return $"Dinaikkan: {(up.Count == 0 ? "—" : string.Join(", ", up))} · Ditahan: {(down.Count == 0 ? "—" : string.Join(", ", down))}"
-                + (imputed.Count == 0 ? string.Empty : $" · data hilang diisi nilai tengah: {string.Join(", ", imputed)}");
+            return $"Raised: {(up.Count == 0 ? "—" : string.Join(", ", up))} · Lowered: {(down.Count == 0 ? "—" : string.Join(", ", down))}"
+                + (imputed.Count == 0 ? string.Empty : $" · missing data filled with the median: {string.Join(", ", imputed)}");
         }
     }
 
     public static string Criterion(string? id) => id switch
     {
-        "technical_severity" => "severity teknis",
-        "exploitation_evidence" => "bukti eksploitasi",
-        "asset_criticality" => "kekritisan aset",
-        "evidence_confidence" => "keyakinan bukti",
+        "technical_severity" => "technical severity",
+        "exploitation_evidence" => "exploit evidence",
+        "asset_criticality" => "asset criticality",
+        "evidence_confidence" => "evidence confidence",
         _ => id ?? "—",
     };
 }
@@ -251,14 +251,14 @@ public sealed record KbSourceCardViewModel(KbSourceView Source, bool Offline)
 {
     public string SourceId => Source.SourceId;
     public string Title => Source.Title;
-    public string Version => Source.ActiveVersion ?? "Belum dimuat";
+    public string Version => Source.ActiveVersion ?? "Not loaded";
     public string License => Source.License;
-    public string Counts => Source.DocCount is { } d ? $"{d} dokumen · {Source.ChunkCount} potongan" + (Source.SupersededVersions > 0 ? $" · {Source.SupersededVersions} versi lama" : string.Empty) : "—";
+    public string Counts => Source.DocCount is { } d ? $"{d} documents · {Source.ChunkCount} chunks" + (Source.SupersededVersions > 0 ? $" · {Source.SupersededVersions} older versions" : string.Empty) : "—";
     public bool Loaded => Source.ActiveVersion is not null;
 
     public string Age => Source.IngestedAt is { } at
-        ? $"Dimuat {(int)Math.Max(0, (DateTimeOffset.UtcNow - at).TotalDays)} hari lalu"
-        : "Umur: tidak ada";
+        ? $"Loaded {(int)Math.Max(0, (DateTimeOffset.UtcNow - at).TotalDays)} days ago"
+        : "Age: none";
 
     public string AgeTone => Source.IngestedAt is { } at ? ((DateTimeOffset.UtcNow - at).TotalDays > 30 ? "warning" : "success") : "neutral";
     public bool CanUpdateOnline => !Offline && KnowledgeBaseService.OfficialSources.Contains(Source.SourceId);
@@ -286,11 +286,11 @@ public static class AiText
     {
         var label = p.Stage switch
         {
-            "queued" => "Dalam antrean engine",
-            "analyzing" => "Model menganalisis (pengambilan rujukan, keluaran terstruktur, pemeriksaan dasar bukti)",
-            "narrating" => "Model menyusun ringkasan",
-            "reading" => "Membaca dan memotong dokumen",
-            "indexing" => "Membangun indeks pencarian",
+            "queued" => "In engine queue",
+            "analyzing" => "The model is analyzing (retrieving references, structured output, evidence basis checks)",
+            "narrating" => "The model is drafting a summary",
+            "reading" => "Reading and chunking the document",
+            "indexing" => "Building search index",
             _ => p.Stage,
         };
         return p.Total is { } total and > 1 ? $"{label} · {p.Done}/{total}" : label + "…";

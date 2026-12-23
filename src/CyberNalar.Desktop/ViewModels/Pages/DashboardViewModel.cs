@@ -29,7 +29,7 @@ public sealed record PriorityItemViewModel(DashboardPriority Item)
 
 public sealed record ActivityViewModel(DashboardActivity Item)
 {
-    public string When => Item.At.ToLocalTime().ToString("d MMM HH.mm", CultureInfo.GetCultureInfo("id-ID"));
+    public string When => Item.At.ToLocalTime().ToString("d MMM HH.mm", CultureInfo.GetCultureInfo("en-US"));
     public string Text => DashboardViewModel.ActionLabel(Item.Action) + (Item.ProjectName is { } p ? $" · {p}" : string.Empty);
 }
 
@@ -42,11 +42,11 @@ public sealed partial class DashboardViewModel(IDashboardQueries dashboard, IPro
 {
     private bool _loading;
 
-    public override string Title => "Ikhtisar";
+    public override string Title => "Overview";
     public override string NavKey => "dashboard";
 
     public string Subtitle => workspaces.Current is { } w
-        ? $"{SelectedProject?.Name ?? "Semua proyek"} · workspace {w.Name} · semua angka dari basis data lokal"
+        ? $"{SelectedProject?.Name ?? "Semua proyek"} · workspace {w.Name} · all numbers from the local database"
         : string.Empty;
 
     public ObservableCollection<ProjectFilterOption> ProjectOptions { get; } = [];
@@ -66,7 +66,7 @@ public sealed partial class DashboardViewModel(IDashboardQueries dashboard, IPro
     [ObservableProperty] private bool _hasPriorities;
     [ObservableProperty] private string? _authorizationWarning;
     [ObservableProperty] private string _remediationHeadline = string.Empty;
-    [ObservableProperty] private string _severityHeadline = "Temuan belum selesai per severity";
+    [ObservableProperty] private string _severityHeadline = "Open findings by severity";
     [ObservableProperty] private string _validationHeadline = string.Empty;
     [ObservableProperty] private string _activityNote = string.Empty;
 
@@ -74,7 +74,7 @@ public sealed partial class DashboardViewModel(IDashboardQueries dashboard, IPro
     {
         _loading = true;
         ProjectOptions.Clear();
-        ProjectOptions.Add(new ProjectFilterOption(null, "Semua proyek"));
+        ProjectOptions.Add(new ProjectFilterOption(null, "All projects"));
         foreach (var p in await projects.ListAsync(ProjectFilter.Active).ConfigureAwait(true))
         {
             ProjectOptions.Add(new ProjectFilterOption(p.Project.Id, p.Project.Name));
@@ -103,10 +103,10 @@ public sealed partial class DashboardViewModel(IDashboardQueries dashboard, IPro
         var resolved = s.RemediationByStatus.GetValueOrDefault(RemediationStatus.Resolved);
 
         Metrics.Clear();
-        Metrics.Add(new("Temuan belum selesai", Format(s.Unresolved), $"dari {Format(s.FindingCount)} temuan · {Format(s.AssessmentCount)} asesmen"));
-        Metrics.Add(new("Terkonfirmasi", Format(confirmed), "keputusan manusia, belum diperbaiki"));
-        Metrics.Add(new("Belum divalidasi", Format(notValidated), "menunggu tinjauan analis"));
-        Metrics.Add(new("Remediasi terselesaikan", Format(resolved), tasks == 0 ? "belum ada item remediasi" : $"dari {Format(tasks)} item · {Format(s.RemediationOverdue)} lewat tenggat"));
+        Metrics.Add(new("Open findings", Format(s.Unresolved), $"of {Format(s.FindingCount)} findings · {Format(s.AssessmentCount)} assessments"));
+        Metrics.Add(new("Confirmed", Format(confirmed), "human decision, not yet fixed"));
+        Metrics.Add(new("Not validated", Format(notValidated), "awaiting analyst review"));
+        Metrics.Add(new("Remediation resolved", Format(resolved), tasks == 0 ? "no remediation items yet" : $"of {Format(tasks)} items · {Format(s.RemediationOverdue)} overdue"));
 
         SeverityBars.Clear();
         var sevMax = Math.Max(1, s.UnresolvedBySeverity.Values.DefaultIfEmpty(0).Max());
@@ -117,7 +117,7 @@ public sealed partial class DashboardViewModel(IDashboardQueries dashboard, IPro
             SeverityBars.Add(new BarViewModel(text, count, tone, (double)count / sevMax));
         }
         var top = s.UnresolvedBySeverity.Where(kv => kv.Key is Severity.Critical or Severity.High).Sum(kv => kv.Value);
-        SeverityHeadline = s.Unresolved == 0 ? "Tidak ada temuan yang belum selesai" : $"{Format(top)} dari {Format(s.Unresolved)} temuan belum selesai berseverity kritis atau tinggi";
+        SeverityHeadline = s.Unresolved == 0 ? "No open findings" : $"{Format(top)} of {Format(s.Unresolved)} open findings are critical or high severity";
 
         ValidationBars.Clear();
         var valMax = Math.Max(1, s.ByValidation.Values.DefaultIfEmpty(0).Max());
@@ -126,7 +126,7 @@ public sealed partial class DashboardViewModel(IDashboardQueries dashboard, IPro
             var (text, tone, _) = Labels.ForValidation(status);
             ValidationBars.Add(new BarViewModel(text, count, tone, (double)count / valMax));
         }
-        ValidationHeadline = s.FindingCount == 0 ? "Belum ada temuan" : $"{Percent(s.Coverage.FindingsDecided, s.FindingCount)} temuan sudah diputuskan analis";
+        ValidationHeadline = s.FindingCount == 0 ? "No findings yet" : $"{Percent(s.Coverage.FindingsDecided, s.FindingCount)} of findings decided by analysts";
 
         RemediationBars.Clear();
         HasRemediation = tasks > 0;
@@ -135,18 +135,18 @@ public sealed partial class DashboardViewModel(IDashboardQueries dashboard, IPro
             var count = s.RemediationByStatus.GetValueOrDefault(status);
             RemediationBars.Add(new BarViewModel(RemediationWorkflow.Label(status), count, RemediationTone(status), tasks == 0 ? 0 : (double)count / tasks));
         }
-        RemediationHeadline = tasks == 0 ? "Belum ada item remediasi" : $"{Percent(resolved, tasks)} item remediasi terselesaikan dengan verifikasi";
+        RemediationHeadline = tasks == 0 ? "No remediation items yet" : $"{Percent(resolved, tasks)} of remediation items resolved with verification";
 
         Coverage.Clear();
-        Coverage.Add(new("Aset dengan hasil alat", $"{Format(s.Coverage.AssetsWithImports)}/{Format(s.Coverage.Assets)}", Percent(s.Coverage.AssetsWithImports, s.Coverage.Assets)));
-        Coverage.Add(new("Asesmen dengan impor", $"{Format(s.Coverage.AssessmentsWithImports)}/{Format(s.Coverage.Assessments)}", Percent(s.Coverage.AssessmentsWithImports, s.Coverage.Assessments)));
-        Coverage.Add(new("Temuan diputuskan", $"{Format(s.Coverage.FindingsDecided)}/{Format(s.Coverage.Findings)}", Percent(s.Coverage.FindingsDecided, s.Coverage.Findings)));
+        Coverage.Add(new("Assets with tool results", $"{Format(s.Coverage.AssetsWithImports)}/{Format(s.Coverage.Assets)}", Percent(s.Coverage.AssetsWithImports, s.Coverage.Assets)));
+        Coverage.Add(new("Assessments with imports", $"{Format(s.Coverage.AssessmentsWithImports)}/{Format(s.Coverage.Assessments)}", Percent(s.Coverage.AssessmentsWithImports, s.Coverage.Assessments)));
+        Coverage.Add(new("Findings decided", $"{Format(s.Coverage.FindingsDecided)}/{Format(s.Coverage.Findings)}", Percent(s.Coverage.FindingsDecided, s.Coverage.Findings)));
 
         AiStatus.Clear();
-        AiStatus.Add(new("Temuan dianalisis AI", $"{Format(s.Ai.FindingsAnalyzed)}/{Format(s.FindingCount)}", $"{Format(s.Ai.Analyses)} analisis tersimpan"));
-        AiStatus.Add(new("Ditinjau analis", Format(s.Ai.Reviewed), "analisis dengan tinjauan manusia"));
-        AiStatus.Add(new("Hipotesis terakhir", Hypotheses(s.Ai.LatestLabels), "hipotesis, bukan bukti"));
-        AiStatus.Add(new("Data keluar perangkat", Format(s.Ai.DataLeftDevice), s.Ai.DataLeftDevice == 0 ? "semua analisis lokal" : "dengan persetujuan proyek"));
+        AiStatus.Add(new("Findings analyzed by AI", $"{Format(s.Ai.FindingsAnalyzed)}/{Format(s.FindingCount)}", $"{Format(s.Ai.Analyses)} analyses saved"));
+        AiStatus.Add(new("Reviewed by analyst", Format(s.Ai.Reviewed), "analysis with human review"));
+        AiStatus.Add(new("Latest hypothesis", Hypotheses(s.Ai.LatestLabels), "hypothesis, not evidence"));
+        AiStatus.Add(new("Data leaving the device", Format(s.Ai.DataLeftDevice), s.Ai.DataLeftDevice == 0 ? "all analysis local" : "with project consent"));
 
         Priorities.Clear();
         foreach (var p in s.TopPriorities)
@@ -160,13 +160,13 @@ public sealed partial class DashboardViewModel(IDashboardQueries dashboard, IPro
         {
             Activity.Add(new ActivityViewModel(a));
         }
-        ActivityNote = $"{Format(s.ActivityLast7Days)} aktivitas tercatat di jejak audit dalam 7 hari terakhir";
+        ActivityNote = $"{Format(s.ActivityLast7Days)} activities recorded in the audit trail in the last 7 days";
 
         AuthorizationWarning = s.ExpiringAuthorizations.Count switch
         {
             0 => null,
-            1 => $"Otorisasi {s.ExpiringAuthorizations[0].ProjectName} berakhir dalam {s.ExpiringAuthorizations[0].DaysRemaining} hari. Impor ditolak setelah {s.ExpiringAuthorizations[0].ValidUntil:d MMM yyyy}.",
-            var n => $"{n} otorisasi proyek berakhir dalam 14 hari. Perbarui di halaman proyek masing-masing.",
+            1 => $"The {s.ExpiringAuthorizations[0].ProjectName} authorization expires in {s.ExpiringAuthorizations[0].DaysRemaining} days. Imports are rejected after {s.ExpiringAuthorizations[0].ValidUntil:d MMM yyyy}.",
+            var n => $"{n} project authorizations expire within 14 days. Renew them on each project's page.",
         };
         OnPropertyChanged(nameof(Subtitle));
     }
@@ -197,22 +197,22 @@ public sealed partial class DashboardViewModel(IDashboardQueries dashboard, IPro
 
     public static string ActionLabel(string action) => action switch
     {
-        "import.completed" => "Hasil alat diimpor",
-        "validation.decided" => "Keputusan validasi",
-        "remediation.created" => "Item remediasi dibuat",
-        "remediation.status_changed" => "Status remediasi berubah",
-        "remediation.verified" => "Remediasi diverifikasi",
-        "remediation.verification_rejected" => "Verifikasi remediasi ditolak",
-        "remediation.reopened" => "Remediasi dibuka kembali",
-        "remediation.note_added" => "Catatan remediasi",
-        "report.version_generated" => "Versi laporan dibuat",
-        "report.exported" => "Laporan diekspor",
-        "report.created" => "Laporan dibuat",
-        "ai.analysis.created" => "Analisis AI",
-        "ai.analysis.reviewed" => "Tinjauan analisis AI",
-        "priority.ranked" => "Peringkat prioritas dihitung",
-        "evidence.added" => "Bukti ditambahkan",
-        "project.created" => "Proyek dibuat",
+        "import.completed" => "Tool results imported",
+        "validation.decided" => "Validation decision",
+        "remediation.created" => "Remediation item created",
+        "remediation.status_changed" => "Remediation status changed",
+        "remediation.verified" => "Remediation verified",
+        "remediation.verification_rejected" => "Remediation verification rejected",
+        "remediation.reopened" => "Remediation reopened",
+        "remediation.note_added" => "Remediation notes",
+        "report.version_generated" => "Report version created",
+        "report.exported" => "Report exported",
+        "report.created" => "Report created",
+        "ai.analysis.created" => "AI analysis",
+        "ai.analysis.reviewed" => "AI analysis review",
+        "priority.ranked" => "Priority ranking calculated",
+        "evidence.added" => "Evidence added",
+        "project.created" => "Project created",
         _ => action,
     };
 
@@ -225,10 +225,10 @@ public sealed partial class DashboardViewModel(IDashboardQueries dashboard, IPro
         var tp = labels.GetValueOrDefault("likely_true_positive");
         var fp = labels.GetValueOrDefault("likely_false_positive");
         var other = labels.Values.Sum() - tp - fp;
-        return $"{Format(tp)} PB · {Format(fp)} PP · {Format(other)} lain";
+        return $"{Format(tp)} TP · {Format(fp)} FP · {Format(other)} other";
     }
 
-    private static string Percent(int part, int total) => total == 0 ? "—" : ((double)part / total).ToString("P0", CultureInfo.GetCultureInfo("id-ID"));
+    private static string Percent(int part, int total) => total == 0 ? "—" : ((double)part / total).ToString("P0", CultureInfo.GetCultureInfo("en-US"));
 
-    private static string Format(int n) => n.ToString("N0", CultureInfo.GetCultureInfo("id-ID"));
+    private static string Format(int n) => n.ToString("N0", CultureInfo.GetCultureInfo("en-US"));
 }

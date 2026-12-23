@@ -21,11 +21,11 @@ public sealed partial class ImportCoordinator(ImportService imports, Notificatio
     public ObservableCollection<ImportLogLine> Log { get; } = [];
     public ObservableCollection<ImportStepViewModel> Steps { get; } =
     [
-        new(1, "reading", "Membaca"),
-        new(2, "validating", "Validasi skema"),
-        new(3, "normalizing", "Normalisasi"),
-        new(4, "correlating", "Korelasi"),
-        new(5, "saving", "Simpan & deduplikasi"),
+        new(1, "reading", "Reading"),
+        new(2, "validating", "Schema validation"),
+        new(3, "normalizing", "Normalization"),
+        new(4, "correlating", "Correlation"),
+        new(5, "saving", "Save & deduplicate"),
     ];
 
     [ObservableProperty] private bool _isRunning;
@@ -42,7 +42,7 @@ public sealed partial class ImportCoordinator(ImportService imports, Notificatio
     {
         if (IsRunning)
         {
-            throw new DomainRuleException("Impor lain masih berjalan. Tunggu atau batalkan terlebih dahulu.");
+            throw new DomainRuleException("Another import is still running. Wait for it or cancel it first.");
         }
         _cts?.Dispose();
         _cts = new CancellationTokenSource();
@@ -71,7 +71,7 @@ public sealed partial class ImportCoordinator(ImportService imports, Notificatio
                 }
                 ResetSteps();
                 file.State = ImportFileState.Running;
-                Write("INFO", $"Membaca {file.Name} ({ImportFileViewModel.FormatSize(file.SizeBytes)}) · sha256 {Labels.ShortHash(file.Sha256)}");
+                Write("INFO", $"Reading {file.Name} ({ImportFileViewModel.FormatSize(file.SizeBytes)}) · sha256 {Labels.ShortHash(file.Sha256)}");
                 var progress = new Progress<ImportProgress>(p => OnProgress(file, p));
                 try
                 {
@@ -85,8 +85,8 @@ public sealed partial class ImportCoordinator(ImportService imports, Notificatio
                 catch (OperationCanceledException)
                 {
                     file.State = ImportFileState.Cancelled;
-                    file.Detail = "Dibatalkan; tercatat di riwayat asesmen.";
-                    Write("WARN", $"{file.Name} dibatalkan.");
+                    file.Detail = "Cancelled; recorded in the assessment history.";
+                    Write("WARN", $"{file.Name} cancelled.");
                 }
                 catch (Exception ex) when (ex is DomainRuleException or ImportFailedException or IOException or InvalidDataException or UnauthorizedAccessException)
                 {
@@ -99,9 +99,9 @@ public sealed partial class ImportCoordinator(ImportService imports, Notificatio
                 {
                     LogUnexpected(ex);
                     file.State = ImportFileState.Failed;
-                    file.Detail = "Kesalahan tak terduga; detail tercatat di log aplikasi.";
+                    file.Detail = "Unexpected error; details are recorded in the application log.";
                     failed++;
-                    Write("ERROR", $"{file.Name}: kesalahan tak terduga.");
+                    Write("ERROR", $"{file.Name}: unexpected error.");
                 }
             }
         }
@@ -110,15 +110,15 @@ public sealed partial class ImportCoordinator(ImportService imports, Notificatio
             IsRunning = false;
         }
         Summary = string.Create(CultureInfo.InvariantCulture,
-            $"{completed} berkas diimpor, {failed} gagal · {newFindings} temuan baru, {merged} digabung, {quarantined} hasil di luar cakupan");
+            $"{completed} files imported, {failed} failed · {newFindings} new findings, {merged} merged, {quarantined} out-of-scope results");
         Write("INFO", Summary);
         if (failed == 0 && completed > 0)
         {
-            notifications.Success($"Impor selesai: {newFindings} temuan baru, {merged} digabung dengan temuan yang ada.");
+            notifications.Success($"Import complete: {newFindings} new findings, {merged} merged with existing findings.");
         }
         else if (failed > 0)
         {
-            notifications.Error($"{failed} berkas gagal diimpor. Lihat log impor.");
+            notifications.Error($"{failed} files failed to import. See the import log.");
         }
     }
 
@@ -127,7 +127,7 @@ public sealed partial class ImportCoordinator(ImportService imports, Notificatio
         if (IsRunning)
         {
             _cts?.Cancel();
-            Write("WARN", "Pembatalan diminta.");
+            Write("WARN", "Cancellation requested.");
         }
     }
 
@@ -160,12 +160,12 @@ public sealed partial class ImportCoordinator(ImportService imports, Notificatio
             {
                 Steps[i].State = i < index ? 2 : i == index ? 1 : Steps[i].State == 2 ? 2 : 0;
             }
-            Steps[index].Caption = p.Total is { } total and > 0 ? $"{p.Done} / {total}" : p.Done > 0 ? p.Done.ToString(CultureInfo.InvariantCulture) : "berjalan";
+            Steps[index].Caption = p.Total is { } total and > 0 ? $"{p.Done} / {total}" : p.Done > 0 ? p.Done.ToString(CultureInfo.InvariantCulture) : "running";
         }
         StageText = ImportFileViewModel.StageLabel(p.Stage);
         // Persentase hanya bila engine melaporkan total; tahap tanpa total tidak diberi angka palsu.
         Percent = p.Total is { } t and > 0 ? Math.Clamp(100.0 * p.Done / t, 0, 100) : Percent;
-        ProgressText = p.Total is { } tt and > 0 ? $"{p.Done} dari {tt} hasil" : string.Empty;
+        ProgressText = p.Total is { } tt and > 0 ? $"{p.Done} of {tt} results" : string.Empty;
         if (p.Stage is "validating" or "normalizing" or "correlating" or "saving" && Log.LastOrDefault()?.Message != $"{file.Name}: {StageText}")
         {
             Write("INFO", $"{file.Name}: {StageText}");
@@ -183,21 +183,21 @@ public sealed partial class ImportCoordinator(ImportService imports, Notificatio
         file.FormatText = ImportFileViewModel.FormatLabel(outcome.DetectedFormat);
         file.LevelText = $"Level {outcome.SupportLevel}";
         file.State = ImportFileState.Completed;
-        file.Detail = $"{outcome.RawCount} hasil · {outcome.NewFindingCount} temuan baru · {outcome.MergedFindingCount} digabung · {outcome.QuarantinedCount} di luar cakupan";
-        Write("INFO", $"Alat: {outcome.ToolName ?? "?"} {outcome.ToolVersion ?? ""} · format {file.FormatText} · {file.LevelText}".Trim());
+        file.Detail = $"{outcome.RawCount} results · {outcome.NewFindingCount} new findings · {outcome.MergedFindingCount} merged · {outcome.QuarantinedCount} out of scope";
+        Write("INFO", $"Tool: {outcome.ToolName ?? "?"} {outcome.ToolVersion ?? ""} · format {file.FormatText} · {file.LevelText}".Trim());
         if (outcome.QuarantinedCount > 0)
         {
-            Write("WARN", $"{outcome.QuarantinedCount} hasil di luar cakupan → dikarantina/dikecualikan");
+            Write("WARN", $"{outcome.QuarantinedCount} out-of-scope results → quarantined/excluded");
         }
         foreach (var warning in outcome.Warnings)
         {
             Write("WARN", warning);
         }
-        Write("INFO", $"Selesai: {file.Detail}");
+        Write("INFO", $"Done: {file.Detail}");
     }
 
     private void Write(string level, string message) => Log.Add(new ImportLogLine(DateTimeOffset.Now, level, message));
 
-    [LoggerMessage(Level = LogLevel.Error, Message = "Impor gagal secara tak terduga")]
+    [LoggerMessage(Level = LogLevel.Error, Message = "The import failed unexpectedly")]
     private partial void LogUnexpected(Exception ex);
 }

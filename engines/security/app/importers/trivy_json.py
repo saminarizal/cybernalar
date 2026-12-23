@@ -87,7 +87,9 @@ class TrivyJsonImporter:
     def parse(self, document: Any, ctx: ParseContext) -> ParsedReport:
         doc = as_dict(document)
         if doc.get("SchemaVersion") != 2:
-            ctx.warnings.append(f"SchemaVersion Trivy {doc.get('SchemaVersion')} belum diuji; diharapkan 2.")
+            ctx.warnings.append(
+                f"Trivy SchemaVersion {doc.get('SchemaVersion')} has not been tested; 2 is expected."
+            )
         targets = as_list(doc.get("Results"))
         total = sum(
             len(as_list(as_dict(t).get(k)))

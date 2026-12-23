@@ -92,7 +92,7 @@ class PrioritizeRequest(_Strict):
 
 def _first_error(exc: ValidationError) -> str:
     err = exc.errors()[0]
-    return f"/{'/'.join(str(p) for p in err.get('loc', ()))}: {err.get('msg', 'tidak valid')}"[:500]
+    return f"/{'/'.join(str(p) for p in err.get('loc', ()))}: {err.get('msg', 'invalid')}"[:500]
 
 
 async def _body(request: Request, model: type[BaseModel]) -> Any:
@@ -101,14 +101,14 @@ async def _body(request: Request, model: type[BaseModel]) -> Any:
     except ValidationError as exc:
         raise ProblemError(ProblemCode.VALIDATION_FAILED, 400, _first_error(exc)) from exc
     except ValueError as exc:
-        raise ProblemError(ProblemCode.VALIDATION_FAILED, 400, "Body bukan JSON yang valid.") from exc
+        raise ProblemError(ProblemCode.VALIDATION_FAILED, 400, "The body is not valid JSON.") from exc
 
 
 def kb_for(request: Request) -> KnowledgeBase:
     root = request.app.state.workspace.root
     if root is None:
         raise ProblemError(
-            ProblemCode.WORKSPACE_NOT_SET, 409, "Buka workspace sebelum memakai basis pengetahuan."
+            ProblemCode.WORKSPACE_NOT_SET, 409, "Open a workspace before using the knowledge base."
         )
     return KnowledgeBase(root / "kb")
 
@@ -166,9 +166,7 @@ async def kb_search(request: Request) -> dict[str, Any]:
     if req.embedding_provider is not None:
         provider = make_provider(req.embedding_provider.config(request.headers.get(CREDENTIAL_HEADER)))
         if provider.config.locality != "local":
-            raise ProblemError(
-                ProblemCode.CONSENT_REQUIRED, 403, "Pencarian hanya memakai model embedding lokal."
-            )
+            raise ProblemError(ProblemCode.CONSENT_REQUIRED, 403, "Search uses local embedding models only.")
         embedder = provider.embed
     try:
         hits = await run_in_threadpool(kb.search, req.query, req.k, req.mode, req.sources, embedder)

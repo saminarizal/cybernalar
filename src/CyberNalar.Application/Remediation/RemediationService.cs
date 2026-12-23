@@ -9,7 +9,7 @@ namespace CyberNalar.Application.Remediation;
 /// <summary>
 /// Manajemen remediasi (ADR-0024). Item hanya dikaitkan ke temuan yang sudah diputuskan manusia sebagai masalah
 /// nyata. Status Terselesaikan hanya lewat verifikasi berbukti yang disetujui analis; persetujuan itu juga mencatat
-/// keputusan validasi "Perbaikan terverifikasi" untuk setiap temuan terkait, dengan bukti yang sama. Risiko diterima
+/// keputusan validasi "Fix verified" untuk setiap temuan terkait, dengan bukti yang sama. Risiko diterima
 /// dan pembukaan kembali juga dicatat sebagai keputusan validasi agar status temuan dan item tetap selaras.
 /// </summary>
 public sealed class RemediationService(IRemediationRepository repository, ValidationService validation, IClock clock, IDataChangeNotifier changes)
@@ -18,7 +18,7 @@ public sealed class RemediationService(IRemediationRepository repository, Valida
         repository.ListAsync(projectId, cancellationToken);
 
     public async Task<RemediationDetail> GetAsync(string taskId, CancellationToken cancellationToken = default) =>
-        await repository.GetAsync(taskId, cancellationToken).ConfigureAwait(false) ?? throw new NotFoundException("Item remediasi tidak ditemukan.");
+        await repository.GetAsync(taskId, cancellationToken).ConfigureAwait(false) ?? throw new NotFoundException("Remediation item not found.");
 
     public Task<IReadOnlyList<LinkableFinding>> LinkableFindingsAsync(string projectId, string? taskId = null, CancellationToken cancellationToken = default) =>
         repository.LinkableFindingsAsync(projectId, taskId, cancellationToken);
@@ -29,7 +29,7 @@ public sealed class RemediationService(IRemediationRepository repository, Valida
         RemediationWorkflow.EnsureTitle(command.Title);
         if (command.FindingIds.Count == 0)
         {
-            throw new DomainRuleException("Pilih minimal satu temuan yang sudah divalidasi.");
+            throw new DomainRuleException("Choose at least one validated finding.");
         }
         await EnsureLinkableAsync(command.ProjectId, command.FindingIds, cancellationToken).ConfigureAwait(false);
         var id = Guid.CreateVersion7().ToString();
@@ -55,7 +55,7 @@ public sealed class RemediationService(IRemediationRepository repository, Valida
         var state = await StateAsync(taskId, cancellationToken).ConfigureAwait(false);
         if (RemediationWorkflow.IsClosed(state.Status))
         {
-            throw new DomainRuleException("Item yang sudah ditutup tidak dapat diubah temuannya; buka kembali terlebih dulu.");
+            throw new DomainRuleException("The findings of a closed item cannot be changed; reopen it first.");
         }
         var add = findingIds.Except(state.Findings.Select(f => f.FindingId)).ToList();
         if (add.Count == 0)
@@ -73,11 +73,11 @@ public sealed class RemediationService(IRemediationRepository repository, Valida
         var state = await StateAsync(taskId, cancellationToken).ConfigureAwait(false);
         if (RemediationWorkflow.IsClosed(state.Status) || state.Status == RemediationStatus.PendingVerification)
         {
-            throw new DomainRuleException("Temuan tidak dapat dilepas saat item menunggu verifikasi atau sudah ditutup.");
+            throw new DomainRuleException("Findings cannot be removed while the item is pending verification or closed.");
         }
         if (state.Findings.Count <= 1)
         {
-            throw new DomainRuleException("Item remediasi harus tetap terkait dengan minimal satu temuan.");
+            throw new DomainRuleException("A remediation item must stay linked to at least one finding.");
         }
         await repository.UnlinkAsync(taskId, state.ProjectId, findingId, clock.UtcNow, cancellationToken).ConfigureAwait(false);
         Publish(state.ProjectId);
@@ -89,18 +89,18 @@ public sealed class RemediationService(IRemediationRepository repository, Valida
         var state = await StateAsync(taskId, cancellationToken).ConfigureAwait(false);
         if ((body?.Trim().Length ?? 0) < RemediationWorkflow.MinimalReasonLength)
         {
-            throw new DomainRuleException($"Catatan minimal {RemediationWorkflow.MinimalReasonLength} karakter.");
+            throw new DomainRuleException($"A note must be at least {RemediationWorkflow.MinimalReasonLength} characters.");
         }
         if (progressPercent is { } p)
         {
             RemediationWorkflow.EnsureProgress(p);
             if (RemediationWorkflow.IsClosed(state.Status))
             {
-                throw new DomainRuleException("Progres item yang sudah ditutup tidak dapat diubah.");
+                throw new DomainRuleException("The progress of a closed item cannot be changed.");
             }
             if (p > RemediationWorkflow.MaxProgressBeforeResolution)
             {
-                throw new DomainRuleException("Progres 100% hanya setelah verifikasi disetujui.");
+                throw new DomainRuleException("Progress reaches 100% only after verification is approved.");
             }
         }
         await repository.AddNoteAsync(Guid.CreateVersion7().ToString(), state, progressPercent is null ? "note" : "progress", body!.Trim(), progressPercent,
@@ -121,7 +121,7 @@ public sealed class RemediationService(IRemediationRepository repository, Valida
             foreach (var f in state.Findings.Where(f => f.Validation == ValidationStatus.Confirmed))
             {
                 await validation.DecideAsync(new ValidationCommand(f.FindingId, ValidationStatus.RiskAccepted,
-                    $"Risiko diterima lewat item remediasi \"{state.Title}\": {reason}", [], DecisionOwner: change.RiskOwner ?? state.Assignee,
+                    $"Risk accepted through remediation item \"{state.Title}\": {reason}", [], DecisionOwner: change.RiskOwner ?? state.Assignee,
                     ReviewOn: change.RiskReviewOn), cancellationToken).ConfigureAwait(false);
             }
         }
@@ -132,8 +132,8 @@ public sealed class RemediationService(IRemediationRepository repository, Valida
             {
                 var evidence = await repository.LastConfirmationEvidenceAsync(f.FindingId, cancellationToken).ConfigureAwait(false);
                 var command = evidence.Count > 0
-                    ? new ValidationCommand(f.FindingId, ValidationStatus.Confirmed, $"Item remediasi \"{state.Title}\" dibuka kembali: {reason}", evidence)
-                    : new ValidationCommand(f.FindingId, ValidationStatus.UnderReview, $"Item remediasi \"{state.Title}\" dibuka kembali: {reason}", []);
+                    ? new ValidationCommand(f.FindingId, ValidationStatus.Confirmed, $"Remediation item \"{state.Title}\" reopened: {reason}", evidence)
+                    : new ValidationCommand(f.FindingId, ValidationStatus.UnderReview, $"Remediation item \"{state.Title}\" reopened: {reason}", []);
                 await validation.DecideAsync(command, cancellationToken).ConfigureAwait(false);
             }
         }
@@ -145,7 +145,7 @@ public sealed class RemediationService(IRemediationRepository repository, Valida
 
     /// <summary>
     /// Persetujuan manusia atas bukti verifikasi. Bila disetujui: setiap temuan terkait yang belum
-    /// "Perbaikan terverifikasi" mendapat keputusan validasi itu dengan buktinya, lalu item menjadi Terselesaikan.
+    /// "Fix verified" mendapat keputusan validasi itu dengan buktinya, lalu item menjadi Terselesaikan.
     /// Bila ditolak: item kembali Dikerjakan. Langkah validasi idempoten sehingga aman diulang bila terputus.
     /// </summary>
     public async Task<RemediationDetail> VerifyAsync(RemediationVerificationCommand command, CancellationToken cancellationToken = default)
@@ -163,7 +163,7 @@ public sealed class RemediationService(IRemediationRepository repository, Valida
             foreach (var f in state.Findings.Where(f => f.Validation != ValidationStatus.FixedVerified))
             {
                 await validation.DecideAsync(new ValidationCommand(f.FindingId, ValidationStatus.FixedVerified,
-                    $"Perbaikan diverifikasi lewat item remediasi \"{state.Title}\": {statement}", evidence[f.FindingId]), cancellationToken).ConfigureAwait(false);
+                    $"Fix verified through remediation item \"{state.Title}\": {statement}", evidence[f.FindingId]), cancellationToken).ConfigureAwait(false);
             }
         }
         await repository.AddVerificationAsync(Guid.CreateVersion7().ToString(), Guid.CreateVersion7().ToString(), state,
@@ -175,10 +175,10 @@ public sealed class RemediationService(IRemediationRepository repository, Valida
 
     private async Task<RemediationState> StateAsync(string taskId, CancellationToken cancellationToken)
     {
-        var state = await repository.GetStateAsync(taskId, cancellationToken).ConfigureAwait(false) ?? throw new NotFoundException("Item remediasi tidak ditemukan.");
+        var state = await repository.GetStateAsync(taskId, cancellationToken).ConfigureAwait(false) ?? throw new NotFoundException("Remediation item not found.");
         if (!state.ProjectActive)
         {
-            throw new DomainRuleException("Proyek diarsipkan bersifat baca-saja.");
+            throw new DomainRuleException("Archived projects are read-only.");
         }
         return state;
     }
@@ -190,11 +190,11 @@ public sealed class RemediationService(IRemediationRepository repository, Valida
         {
             if (!states.TryGetValue(id, out var s) || s.ProjectId != projectId)
             {
-                throw new DomainRuleException("Temuan harus berasal dari proyek yang sama.");
+                throw new DomainRuleException("Findings must come from the same project.");
             }
             if (!RemediationWorkflow.CanLink(s.Status))
             {
-                throw new DomainRuleException($"Hanya temuan yang sudah divalidasi manusia (terkonfirmasi atau risiko diterima) yang dapat diremediasi; status saat ini: {ValidationPolicy.Label(s.Status)}.");
+                throw new DomainRuleException($"Only findings validated by a human (confirmed or accepted risk) can be remediated; current status: {ValidationPolicy.Label(s.Status)}.");
             }
         }
     }

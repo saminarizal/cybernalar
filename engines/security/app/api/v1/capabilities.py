@@ -26,89 +26,92 @@ class Capability(BaseModel):
 
 CAPABILITIES: tuple[Capability, ...] = (
     Capability(
-        id="engine.core", title="Engine lokal (loopback + token + watchdog)", status="available", phase=1
+        id="engine.core", title="Local engine (loopback + token + watchdog)", status="available", phase=1
     ),
-    Capability(id="engagement", title="Penugasan dan catatan otorisasi", status="planned", phase=2),
+    Capability(id="engagement", title="Assignments and authorization records", status="planned", phase=2),
     Capability(
         id="import.sarif",
-        title="Impor SARIF 2.1.0 (generik L1, berprofil L2)",
+        title="SARIF 2.1.0 import (generic L1, profiled L2)",
         status="available",
         phase=2,
     ),
     Capability(
         id="import.tools",
-        title="Adaptor JSON asli Semgrep/Opengrep, Bandit, Trivy, OSV-Scanner, ZAP (L3)",
+        title="Native JSON adapters for Semgrep/Opengrep, Bandit, Trivy, OSV-Scanner, ZAP (L3)",
         status="available",
         phase=3,
     ),
     Capability(id="import.gitleaks", title="Adaptor Gitleaks JSON", status="planned", phase=3),
     Capability(
         id="correlate",
-        title="Normalisasi, fingerprint, dan korelasi lintas format/alat",
+        title="Normalization, fingerprinting, and cross-format/tool correlation",
         status="available",
         phase=3,
-        note="Deduplikasi lintas impor dilakukan aplikasi desktop berdasarkan fingerprint.",
+        note="Cross-import deduplication is done by the desktop app based on fingerprints.",
     ),
     Capability(
         id="tools.detect",
-        title="Deteksi alat terpasang (hanya baca, tanpa pemindaian)",
+        title="Detect installed tools (read-only, no scanning)",
         status="available",
         phase=3,
     ),
-    Capability(id="enrich", title="Pengayaan luring CWE, KEV, EPSS", status="planned", phase=4),
+    Capability(id="enrich", title="Offline enrichment for CWE, KEV, EPSS", status="planned", phase=4),
     Capability(
         id="prioritize",
-        title="Prioritas kontekstual: TOPSIS (kandidat) dan prio-v1/severity (baseline), sensitivitas",
+        title="Contextual priority: TOPSIS (candidate) and prio-v1/severity (baseline), sensitivity",
         status="available",
         phase=4,
         note=(
-            "KEV/EPSS memerlukan snapshot intel yang belum dimuat (enrich); kriteria tanpa data "
-            "ditandai hilang."
+            "KEV/EPSS need an intel snapshot that has not been loaded (enrich); criteria without data "
+            "are marked missing."
         ),
     ),
     Capability(
         id="ai.providers",
-        title="Penyedia model: Ollama lokal, OpenAI-compatible dan 9Router (opt-in, jarak jauh)",
+        title="Model providers: local Ollama, OpenAI-compatible and 9Router (opt-in, remote)",
         status="available",
         phase=5,
     ),
     Capability(
         id="ai.analysis",
         title=(
-            "Analisis temuan berbasis bukti (penjelasan, hipotesis FP, CWE, remediasi, korelasi, ringkasan)"
+            "Evidence-based finding analysis "
+            "(explanation, FP hypothesis, CWE, remediation, correlation, summary)"
         ),
         status="available",
         phase=5,
-        note="Hipotesis AI tidak pernah mengubah status validasi.",
+        note="AI hypotheses never change the validation status.",
     ),
     Capability(
         id="kb.rag",
-        title="Basis pengetahuan RAG berversi (CWE, OWASP, NIST SSDF, CVE, GHSA) dengan BM25/vektor/hibrida",
+        title=(
+            "Versioned RAG knowledge base (CWE, OWASP, NIST SSDF, CVE, GHSA) with BM25/vector/hybrid search"
+        ),
         status="available",
         phase=5,
     ),
     Capability(
         id="hypothesis.xaivd",
-        title="Hipotesis XAI-VD + penjelasan SHAP/LIME",
+        title="XAI-VD hypotheses + SHAP/LIME explanations",
         status="planned",
         phase=5,
-        note="Menunggu spesifikasi model XAI-VD (D3).",
+        note="Waiting for the XAI-VD model specification (D3).",
     ),
     Capability(
         id="validation",
-        title="Validasi manusia + audit log",
+        title="Human validation + audit log",
         status="available",
         phase=5,
-        note="Diimplementasikan di aplikasi desktop (penulis tunggal database).",
+        note="Implemented in the desktop app (single database writer).",
     ),
     Capability(
         id="lab",
-        title="Kerangka eksperimen A-D (engines/security/lab, dijalankan via CLI/CI)",
+        title="Experiment framework A-D (engines/security/lab, run via CLI/CI)",
         status="available",
         phase=6,
-        note="Belum ada antarmuka Lab di aplikasi desktop.",
+        note="There is no Lab interface in the desktop app yet.",
     ),
-    Capability(id="report", title="Laporan PDF/HTML/JSON + ekspor SARIF", status="planned", phase=7),
+    Capability(id="report", title="PDF/HTML/JSON reports + SARIF export", status="planned", phase=7),
 )
 
 

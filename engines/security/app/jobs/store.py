@@ -95,7 +95,7 @@ class JobStore:
             if existing is not None:
                 if existing.request_sha256 != request_sha256:
                     raise ProblemError(
-                        ProblemCode.CONFLICT, 409, "job_id sudah dipakai untuk permintaan lain."
+                        ProblemCode.CONFLICT, 409, "job_id is already used for another request."
                     )
                 return existing, False
             job = Job(job_id=job_id, kind=kind, request_sha256=request_sha256, timeout_s=timeout_s)
@@ -109,7 +109,7 @@ class JobStore:
             job = self._jobs.get(job_id)
         if job is None:
             raise ProblemError(
-                ProblemCode.NOT_FOUND, 404, "Job tidak dikenal atau sudah dibuang dari memori."
+                ProblemCode.NOT_FOUND, 404, "Unknown job, or it has already been dropped from memory."
             )
         return job
 
@@ -186,7 +186,7 @@ class JobStore:
             self._finish(
                 job,
                 "failed",
-                error=problem(ProblemCode.INTERNAL, 500, "Galat tak terduga saat memproses job."),
+                error=problem(ProblemCode.INTERNAL, 500, "Unexpected error while processing the job."),
             )
         else:
             self._finish(job, "succeeded", result=result, result_ref=result_ref)

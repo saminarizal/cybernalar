@@ -41,7 +41,7 @@ public sealed partial class FindingDetailViewModel(
 {
     private string _findingId = string.Empty;
 
-    public override string Title => Detail?.Summary.DisplayKey ?? "Temuan";
+    public override string Title => Detail?.Summary.DisplayKey ?? "Findings";
     public override string NavKey => "findings";
 
     [ObservableProperty]
@@ -56,10 +56,10 @@ public sealed partial class FindingDetailViewModel(
     public bool HasAiAnalysis => AiAnalysis is not null;
 
     public FindingItemViewModel? Item => Detail is null ? null : new FindingItemViewModel(Detail.Summary);
-    public string Description => Detail?.Description ?? "Alat tidak menyertakan deskripsi.";
+    public string Description => Detail?.Description ?? "The tool did not include a description.";
     public string ProjectName => Detail?.ProjectName ?? string.Empty;
     public string Seen => Detail is null ? string.Empty
-        : $"Pertama terlihat {Detail.FirstSeenAt.ToLocalTime().ToString("d MMM yyyy", CultureInfo.GetCultureInfo("id-ID"))} · terakhir {Detail.LastSeenAt.ToLocalTime().ToString("d MMM yyyy", CultureInfo.GetCultureInfo("id-ID"))}";
+        : $"First seen {Detail.FirstSeenAt.ToLocalTime().ToString("d MMM yyyy", CultureInfo.GetCultureInfo("en-US"))} · last {Detail.LastSeenAt.ToLocalTime().ToString("d MMM yyyy", CultureInfo.GetCultureInfo("en-US"))}";
 
     public ObservableCollection<ProvenanceItemViewModel> Provenance { get; } = [];
     public ObservableCollection<EvidenceItemViewModel> Evidence { get; } = [];
@@ -86,11 +86,11 @@ public sealed partial class FindingDetailViewModel(
     public bool NeedsRiskFields => SelectedStatus?.Status == ValidationStatus.RiskAccepted;
     public bool NeedsEvidence => SelectedStatus is { } s && ValidationPolicy.RequiresEvidence(s.Status);
     public bool HasDuplicateChoices => DuplicateChoices.Count > 0;
-    public string ReasonHint => SelectedStatus is null ? "Pilih status terlebih dahulu."
-        : $"Justifikasi minimal {ValidationPolicy.MinimumJustificationLength(SelectedStatus.Status)} karakter ({Reason.Trim().Length} saat ini). Keputusan disimpan append-only dan diaudit.";
+    public string ReasonHint => SelectedStatus is null ? "Choose a status first."
+        : $"The justification must be at least {ValidationPolicy.MinimumJustificationLength(SelectedStatus.Status)} characters ({Reason.Trim().Length} now). Decisions are stored append-only and audited.";
     public bool CanSave => SelectedStatus is not null && Reason.Trim().Length >= ValidationPolicy.MinimumJustificationLength(SelectedStatus.Status);
     public string CurrentOrigin => Detail is null ? string.Empty : ValidationPolicy.IsDecided(Detail.Summary.Validation)
-        ? "Status saat ini adalah keputusan analis." : "Status saat ini: hasil alat yang belum diputuskan analis.";
+        ? "The current status is an analyst decision." : "Current status: a tool result not yet decided by an analyst.";
     public string VulnIds => Detail is null || Detail.VulnIds.Count == 0 ? "—" : string.Join(", ", Detail.VulnIds);
 
     protected override async Task OnLoadAsync(object? parameter)
@@ -171,7 +171,7 @@ public sealed partial class FindingDetailViewModel(
             NeedsRiskFields ? DecisionOwner : null,
             NeedsRiskFields && ReviewOn is { } date ? DateOnly.FromDateTime(date) : null,
             AiAnalysis?.Id)),
-            $"Validasi disimpan: {SelectedStatus}.").ConfigureAwait(true);
+            $"Validation saved: {SelectedStatus}.").ConfigureAwait(true);
         if (saved)
         {
             SelectedStatus = null;
@@ -195,7 +195,7 @@ public sealed partial class FindingDetailViewModel(
     [RelayCommand]
     private async Task AttachFileAsync()
     {
-        var path = await picker.PickFileAsync("Pilih berkas bukti", [FilePickerService.Any]).ConfigureAwait(true);
+        var path = await picker.PickFileAsync("Choose evidence file", [FilePickerService.Any]).ConfigureAwait(true);
         if (path is not null && await dialogs.ShowAsync(new EvidenceDialogViewModel(evidence, _findingId, path)).ConfigureAwait(true))
         {
             await ReloadAsync().ConfigureAwait(true);
@@ -214,9 +214,9 @@ public sealed partial class FindingDetailViewModel(
             var status = await evidence.VerifyAsync(item.Id).ConfigureAwait(true);
             if (status != Domain.Findings.IntegrityStatus.Verified)
             {
-                throw new Domain.DomainRuleException("Hash berkas bukti tidak cocok dengan catatan. Berkas mungkin telah diubah atau hilang.");
+                throw new Domain.DomainRuleException("The evidence file hash does not match the record. The file may have been changed or removed.");
             }
-        }, "Hash bukti cocok.").ConfigureAwait(true);
+        }, "Evidence hash matches.").ConfigureAwait(true);
         await ReloadAsync().ConfigureAwait(true);
     }
 

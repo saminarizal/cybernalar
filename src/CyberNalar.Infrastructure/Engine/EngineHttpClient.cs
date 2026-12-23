@@ -70,14 +70,14 @@ public sealed class EngineHttpClient(IEngineHost host) : IEngineClient, IDisposa
         using var response = await LongClient().SendAsync(request, cancellationToken).ConfigureAwait(false);
         await EnsureJobSuccessAsync(response, cancellationToken).ConfigureAwait(false);
         var text = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
-        return JsonNode.Parse(text) ?? throw new EngineProblemException("Engine mengembalikan body kosong.");
+        return JsonNode.Parse(text) ?? throw new EngineProblemException("The engine returned an empty body.");
     }
 
     private static async Task<EngineJobStatus> ReadJobAsync(HttpResponseMessage response, CancellationToken cancellationToken)
     {
         await EnsureJobSuccessAsync(response, cancellationToken).ConfigureAwait(false);
         return await response.Content.ReadFromJsonAsync(EngineImportJsonContext.Default.EngineJobStatus, cancellationToken).ConfigureAwait(false)
-            ?? throw new EngineProblemException("Engine mengembalikan status job kosong.");
+            ?? throw new EngineProblemException("The engine returned an empty job status.");
     }
 
     private static async Task EnsureJobSuccessAsync(HttpResponseMessage response, CancellationToken cancellationToken)
@@ -101,7 +101,7 @@ public sealed class EngineHttpClient(IEngineHost host) : IEngineClient, IDisposa
         }
         var status = (int)response.StatusCode;
         var code = status switch { 401 => "unauthorized", 421 => "bad_host", 404 => "not_found", _ => "internal" };
-        throw new EngineProblemException(new EngineProblem("urn:cybernalar:ipc:http", $"Engine menjawab HTTP {status}", status, code, response.ReasonPhrase, null, status >= 500));
+        throw new EngineProblemException(new EngineProblem("urn:cybernalar:ipc:http", $"The engine responded with HTTP {status}", status, code, response.ReasonPhrase, null, status >= 500));
     }
 
     private async Task<T> GetAsync<T>(string path, JsonTypeInfo<T> typeInfo, CancellationToken cancellationToken)

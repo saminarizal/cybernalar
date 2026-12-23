@@ -9,55 +9,55 @@
         <Button Command="{Binding OpenFindingsCommand}">
           <StackPanel Orientation="Horizontal" Spacing="6">
             <c:Icon Kind="list" Width="16" Height="16" />
-            <TextBlock Text="Temuan" />
+            <TextBlock Text="Findings" />
           </StackPanel>
         </Button>
         <Button Classes="primary" Command="{Binding NewAssessmentCommand}" IsEnabled="{Binding CanEdit}">
           <StackPanel Orientation="Horizontal" Spacing="6">
             <c:Icon Kind="plus" Width="16" Height="16" />
-            <TextBlock Text="Asesmen baru" />
+            <TextBlock Text="New assessment" />
           </StackPanel>
         </Button>
       </StackPanel>
     </c:PageHeader>
-    <c:NotificationBar DockPanel.Dock="Top" Tone="info" Title="Proyek diarsipkan" IsVisible="{Binding IsArchived}"
-                       Message="Data dan riwayatnya tetap tersimpan dan dapat dibaca, tetapi proyek tidak menerima perubahan." />
+    <c:NotificationBar DockPanel.Dock="Top" Tone="info" Title="Project archived" IsVisible="{Binding IsArchived}"
+                       Message="The data and its history are kept and remain readable, but the project no longer accepts changes." />
 
     <TabControl SelectedIndex="{Binding SelectedTabIndex}">
-      <TabItem Header="Ringkasan">
+      <TabItem Header="Summary">
         <ScrollViewer>
           <Grid ColumnDefinitions="*,16,*" Margin="0,16,0,0">
             <Border Classes="card" VerticalAlignment="Top">
               <StackPanel>
-                <TextBlock Classes="h3" Text="Detail proyek" Margin="0,0,0,16" />
-                <c:FormField Label="Nama proyek" IsRequired="True">
-                  <TextBox Text="{Binding EditName}" IsReadOnly="{Binding IsArchived}" MaxLength="160" AutomationProperties.Name="Nama proyek" />
+                <TextBlock Classes="h3" Text="Project details" Margin="0,0,0,16" />
+                <c:FormField Label="Project name" IsRequired="True">
+                  <TextBox Text="{Binding EditName}" IsReadOnly="{Binding IsArchived}" MaxLength="160" AutomationProperties.Name="Project name" />
                 </c:FormField>
-                <c:FormField Label="Pemilik aset" IsRequired="True">
-                  <TextBox Text="{Binding EditOwner}" IsReadOnly="{Binding IsArchived}" MaxLength="160" AutomationProperties.Name="Pemilik aset" />
+                <c:FormField Label="Asset owner" IsRequired="True">
+                  <TextBox Text="{Binding EditOwner}" IsReadOnly="{Binding IsArchived}" MaxLength="160" AutomationProperties.Name="Asset owner" />
                 </c:FormField>
-                <c:FormField Label="Tujuan">
-                  <TextBox Text="{Binding EditPurpose}" IsReadOnly="{Binding IsArchived}" MaxLength="2000" AutomationProperties.Name="Tujuan" />
+                <c:FormField Label="Purpose">
+                  <TextBox Text="{Binding EditPurpose}" IsReadOnly="{Binding IsArchived}" MaxLength="2000" AutomationProperties.Name="Purpose" />
                 </c:FormField>
                 <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding CanEdit}">
-                  <Button Classes="primary" Content="Simpan perubahan" Command="{Binding SaveDetailsCommand}" />
-                  <Button Classes="danger" Content="Arsipkan proyek" Command="{Binding ArchiveCommand}" />
+                  <Button Classes="primary" Content="Save changes" Command="{Binding SaveDetailsCommand}" />
+                  <Button Classes="danger" Content="Archive project" Command="{Binding ArchiveCommand}" />
                 </StackPanel>
               </StackPanel>
             </Border>
             <Border Grid.Column="2" Classes="card" VerticalAlignment="Top">
               <StackPanel Spacing="12">
-                <TextBlock Classes="h3" Text="Otorisasi aktif" />
-                <TextBlock Classes="body secondary" TextWrapping="Wrap" Text="Tidak ada otorisasi yang berlaku hari ini. Impor dan asesmen baru akan ditolak."
+                <TextBlock Classes="h3" Text="Active authorization" />
+                <TextBlock Classes="body secondary" TextWrapping="Wrap" Text="No authorization is valid today. New imports and assessments will be rejected."
                            IsVisible="{Binding ActiveAuthorization, Converter={x:Static ObjectConverters.IsNull}}" />
                 <Grid ColumnDefinitions="120,*" RowDefinitions="Auto,Auto,Auto,Auto" IsVisible="{Binding ActiveAuthorization, Converter={x:Static ObjectConverters.IsNotNull}}">
-                  <TextBlock Classes="body-small muted" Text="Pemberi izin" Margin="0,0,0,8" />
+                  <TextBlock Classes="body-small muted" Text="Permission grantor" Margin="0,0,0,8" />
                   <TextBlock Grid.Column="1" Text="{Binding ActiveAuthorization.Grantor, FallbackValue=''}" TextWrapping="Wrap" />
-                  <TextBlock Grid.Row="1" Classes="body-small muted" Text="Berlaku" Margin="0,0,0,8" />
+                  <TextBlock Grid.Row="1" Classes="body-small muted" Text="Valid" Margin="0,0,0,8" />
                   <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding ActiveAuthorization.Period, FallbackValue=''}" />
-                  <TextBlock Grid.Row="2" Classes="body-small muted" Text="Jenis" Margin="0,0,0,8" />
+                  <TextBlock Grid.Row="2" Classes="body-small muted" Text="Type" Margin="0,0,0,8" />
                   <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding ActiveAuthorization.Types, FallbackValue=''}" TextWrapping="Wrap" />
-                  <TextBlock Grid.Row="3" Classes="body-small muted" Text="Dokumen" />
+                  <TextBlock Grid.Row="3" Classes="body-small muted" Text="Document" />
                   <TextBlock Grid.Row="3" Grid.Column="1" FontFamily="{DynamicResource Font.Mono}" FontSize="12" Text="{Binding ActiveAuthorization.Document, FallbackValue=''}" />
                 </Grid>
               </StackPanel>
@@ -66,20 +66,20 @@
         </ScrollViewer>
       </TabItem>
 
-      <TabItem Header="Aset">
+      <TabItem Header="Asset">
         <ScrollViewer>
           <StackPanel Spacing="16" Margin="0,16,0,0">
             <Grid ColumnDefinitions="*,Auto">
               <TextBlock Classes="body secondary" VerticalAlignment="Center" TextWrapping="Wrap"
-                         Text="Aset hanya dicatat. CyberNalar tidak menghubungi, memindai, atau menyerang lokasi aset." />
+                         Text="Assets are only recorded. CyberNalar does not contact, scan, or attack asset locations." />
               <Button Grid.Column="1" Classes="primary" Command="{Binding AddAssetCommand}" IsEnabled="{Binding CanEdit}">
                 <StackPanel Orientation="Horizontal" Spacing="6">
                   <c:Icon Kind="plus" Width="16" Height="16" />
-                  <TextBlock Text="Daftarkan aset" />
+                  <TextBlock Text="Register asset" />
                 </StackPanel>
               </Button>
             </Grid>
-            <c:EmptyState IconKind="cpu" Title="Belum ada aset" Message="Daftarkan repositori kode, aplikasi web, API, manifest dependensi, artefak desktop, atau berkas konfigurasi."
+            <c:EmptyState IconKind="cpu" Title="No assets yet" Message="Register code repositories, web applications, APIs, dependency manifests, desktop artifacts, or configuration files."
                           IsVisible="{Binding !Assets.Count}" />
             <ItemsControl ItemsSource="{Binding Assets}">
               <ItemsControl.ItemsPanel>
@@ -102,11 +102,11 @@
                           <TextBlock FontFamily="{DynamicResource Font.Mono}" FontSize="12" Foreground="{DynamicResource Brush.Text.Muted}" Text="{Binding Hash}"
                                      IsVisible="{Binding Hash, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                         </StackPanel>
-                        <Button Grid.Column="2" Classes="ghost" Content="Hapus" CommandParameter="{Binding}" VerticalAlignment="Top"
+                        <Button Grid.Column="2" Classes="ghost" Content="Delete" CommandParameter="{Binding}" VerticalAlignment="Top"
                                 IsEnabled="{Binding $parent[UserControl].((p:ProjectDetailViewModel)DataContext).CanEdit}"
                                 Command="{Binding $parent[UserControl].((p:ProjectDetailViewModel)DataContext).RemoveAssetCommand}" />
                       </Grid>
-                      <TextBlock Classes="overline muted" Text="KEMAMPUAN ASESMEN UNTUK JENIS ASET INI" />
+                      <TextBlock Classes="overline muted" Text="ASSESSMENT CAPABILITIES FOR THIS ASSET TYPE" />
                       <ItemsControl ItemsSource="{Binding Capabilities}">
                         <ItemsControl.ItemsPanel>
                           <ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate>
@@ -133,25 +133,25 @@
         </ScrollViewer>
       </TabItem>
 
-      <TabItem Header="Cakupan">
+      <TabItem Header="Scope">
         <ScrollViewer>
           <Grid ColumnDefinitions="*,16,360" Margin="0,16,0,0">
             <Border Classes="card flush" VerticalAlignment="Top">
               <StackPanel>
                 <Grid ColumnDefinitions="*,Auto" Margin="20,16">
                   <StackPanel Spacing="2">
-                    <TextBlock Classes="h3" Text="Aturan cakupan" />
-                    <TextBlock Classes="body-small muted" TextWrapping="Wrap" Text="Urutan tidak berpengaruh; pengecualian selalu menang. Hasil di luar cakupan ditolak saat impor." />
+                    <TextBlock Classes="h3" Text="Scope rules" />
+                    <TextBlock Classes="body-small muted" TextWrapping="Wrap" Text="Order has no effect; exclusions always win. Out-of-scope results are rejected on import." />
                   </StackPanel>
                   <Button Grid.Column="1" Classes="primary" Command="{Binding AddScopeRuleCommand}" IsEnabled="{Binding CanEdit}" VerticalAlignment="Top">
                     <StackPanel Orientation="Horizontal" Spacing="6">
                       <c:Icon Kind="plus" Width="16" Height="16" />
-                      <TextBlock Text="Tambah aturan" />
+                      <TextBlock Text="Add rule" />
                     </StackPanel>
                   </Button>
                 </Grid>
                 <Border Classes="divider" />
-                <TextBlock Classes="body secondary" Margin="20,16" Text="Belum ada aturan. Tanpa aturan, tidak ada hasil yang masuk cakupan." TextWrapping="Wrap"
+                <TextBlock Classes="body secondary" Margin="20,16" Text="No rules yet. Without rules, no results fall within scope." TextWrapping="Wrap"
                            IsVisible="{Binding !ScopeRules.Count}" />
                 <ItemsControl ItemsSource="{Binding ScopeRules}">
                   <ItemsControl.ItemTemplate>
@@ -165,7 +165,7 @@
                             <TextBlock Classes="body-small muted" Text="{Binding Note}" IsVisible="{Binding Note, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                           </StackPanel>
                           <TextBlock Grid.Column="3" Classes="body-small muted" Text="{Binding AssetName}" Margin="12,0" VerticalAlignment="Center" />
-                          <Button Grid.Column="4" Classes="icon ghost" CommandParameter="{Binding}" ToolTip.Tip="Hapus aturan" AutomationProperties.Name="Hapus aturan"
+                          <Button Grid.Column="4" Classes="icon ghost" CommandParameter="{Binding}" ToolTip.Tip="Delete rule" AutomationProperties.Name="Delete rule"
                                   IsEnabled="{Binding $parent[UserControl].((p:ProjectDetailViewModel)DataContext).CanEdit}"
                                   Command="{Binding $parent[UserControl].((p:ProjectDetailViewModel)DataContext).RemoveScopeRuleCommand}">
                             <c:Icon Kind="x" Width="16" Height="16" />
@@ -179,28 +179,28 @@
             </Border>
             <Border Grid.Column="2" Classes="card" VerticalAlignment="Top">
               <StackPanel Spacing="8">
-                <TextBlock Classes="h3" Text="Otorisasi aktif" />
-                <TextBlock Classes="body-small secondary" TextWrapping="Wrap" Text="Aturan cakupan harus berada di bawah otorisasi yang berlaku." />
-                <TextBlock Text="{Binding ActiveAuthorization.Grantor, FallbackValue='Tidak ada otorisasi aktif'}" />
+                <TextBlock Classes="h3" Text="Active authorization" />
+                <TextBlock Classes="body-small secondary" TextWrapping="Wrap" Text="Scope rules must fall under a valid authorization." />
+                <TextBlock Text="{Binding ActiveAuthorization.Grantor, FallbackValue='No active authorization'}" />
                 <TextBlock Classes="body-small muted" Text="{Binding ActiveAuthorization.Period, FallbackValue=''}" />
                 <TextBlock Classes="body-small muted" Text="{Binding ActiveAuthorization.Types, FallbackValue=''}" TextWrapping="Wrap" />
-                <Button Content="Perbarui otorisasi" Command="{Binding AddAuthorizationCommand}" IsEnabled="{Binding CanEdit}" Margin="0,8,0,0" />
+                <Button Content="Renew authorization" Command="{Binding AddAuthorizationCommand}" IsEnabled="{Binding CanEdit}" Margin="0,8,0,0" />
               </StackPanel>
             </Border>
           </Grid>
         </ScrollViewer>
       </TabItem>
 
-      <TabItem Header="Otorisasi">
+      <TabItem Header="Authorizations">
         <ScrollViewer>
           <StackPanel Spacing="16" Margin="0,16,0,0">
             <Grid ColumnDefinitions="*,Auto">
               <TextBlock Classes="body secondary" VerticalAlignment="Center" TextWrapping="Wrap"
-                         Text="Setiap otorisasi tercatat di log audit. Otorisasi tidak dapat diubah; catat yang baru untuk memperpanjang atau memperluas izin." />
+                         Text="Every authorization is recorded in the audit log. Authorizations cannot be changed; record a new one to extend or widen the permission." />
               <Button Grid.Column="1" Classes="primary" Command="{Binding AddAuthorizationCommand}" IsEnabled="{Binding CanEdit}">
                 <StackPanel Orientation="Horizontal" Spacing="6">
                   <c:Icon Kind="shield" Width="16" Height="16" />
-                  <TextBlock Text="Catat otorisasi" />
+                  <TextBlock Text="Record authorization" />
                 </StackPanel>
               </Button>
             </Grid>
@@ -219,7 +219,7 @@
                         <TextBlock FontFamily="{DynamicResource Font.Mono}" FontSize="12" Foreground="{DynamicResource Brush.Text.Muted}" Text="{Binding Document}" />
                       </StackPanel>
                       <c:StatusBadge Grid.Column="1" Tone="{Binding StatusTone}" Text="{Binding StatusText}" IconKind="shield" VerticalAlignment="Top" />
-                      <Button Grid.Column="2" Classes="ghost" Content="Cabut" Margin="8,0,0,0" VerticalAlignment="Top" CommandParameter="{Binding}"
+                      <Button Grid.Column="2" Classes="ghost" Content="Revoke" Margin="8,0,0,0" VerticalAlignment="Top" CommandParameter="{Binding}"
                               IsVisible="{Binding CanRevoke}"
                               Command="{Binding $parent[UserControl].((p:ProjectDetailViewModel)DataContext).RevokeAuthorizationCommand}" />
                     </Grid>
@@ -231,11 +231,11 @@
         </ScrollViewer>
       </TabItem>
 
-      <TabItem Header="Asesmen">
+      <TabItem Header="Assessment">
         <ScrollViewer>
           <StackPanel Spacing="16" Margin="0,16,0,0">
-            <c:EmptyState IconKind="layers" Title="Belum ada asesmen" IsVisible="{Binding !Assessments.Count}"
-                          Message="Asesmen adalah satu putaran pengujian di bawah otorisasi aktif. Hasil alat dapat diimpor ke asesmen setelah importer tersedia." />
+            <c:EmptyState IconKind="layers" Title="No assessments yet" IsVisible="{Binding !Assessments.Count}"
+                          Message="An assessment is one round of testing under an active authorization. Tool results can be imported into an assessment once an importer is available." />
             <ItemsControl ItemsSource="{Binding Assessments}">
               <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate><StackPanel Spacing="12" /></ItemsPanelTemplate>
@@ -246,7 +246,7 @@
                     <Grid ColumnDefinitions="*,Auto,Auto">
                       <StackPanel Spacing="2">
                         <TextBlock Classes="h3" Text="{Binding Name}" />
-                        <TextBlock Classes="body-small secondary"><Run Text="{Binding Kind}" /><Run Text=" · " /><Run Text="{Binding Domain}" /><Run Text=" · dibuat " /><Run Text="{Binding Created}" /></TextBlock>
+                        <TextBlock Classes="body-small secondary"><Run Text="{Binding Kind}" /><Run Text=" · " /><Run Text="{Binding Domain}" /><Run Text=" · created " /><Run Text="{Binding Created}" /></TextBlock>
                       </StackPanel>
                       <TextBlock Grid.Column="1" Classes="body-small secondary" Text="{Binding Counts}" VerticalAlignment="Center" Margin="12,0" />
                       <c:StatusBadge Grid.Column="2" Tone="{Binding StatusTone}" Text="{Binding StatusText}" />

@@ -22,7 +22,7 @@ public sealed class BrandLogo : Image
     public BrandLogo()
     {
         Stretch = Stretch.UniformToFill;
-        AutomationProperties.SetName(this, "CyberNalar — Keamanan Siber yang Bernalar");
+        AutomationProperties.SetName(this, "CyberNalar — Reasoned Cybersecurity");
     }
 
     protected override Type StyleKeyOverride => typeof(Image);

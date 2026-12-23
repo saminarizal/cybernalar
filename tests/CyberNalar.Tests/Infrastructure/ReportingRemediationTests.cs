@@ -81,7 +81,7 @@ public sealed class ReportingRemediationTests : IAsyncLifetime
 
         await Assert.ThrowsAsync<DomainRuleException>(() => service.ChangeStatusAsync(new RemediationStatusChange(task.Task.Id, RemediationStatus.Resolved, "Sudah diperbaiki")));
         await service.ChangeStatusAsync(new RemediationStatusChange(task.Task.Id, RemediationStatus.InProgress, "Mulai dikerjakan"));
-        await Assert.ThrowsAsync<DomainRuleException>(() => service.AddNoteAsync(task.Task.Id, "Selesai", 100));
+        await Assert.ThrowsAsync<DomainRuleException>(() => service.AddNoteAsync(task.Task.Id, "Done", 100));
         var noted = await service.AddNoteAsync(task.Task.Id, "Query di modul user sudah diganti.", 80);
         Assert.Equal(80, noted.Task.ProgressPercent);
         await service.ChangeStatusAsync(new RemediationStatusChange(task.Task.Id, RemediationStatus.PendingVerification, "Siap diuji ulang"));
@@ -167,7 +167,7 @@ public sealed class ReportingRemediationTests : IAsyncLifetime
         Assert.Contains("secrets", frozen.Document.RedactionsApplied);
         var detail = frozen.Document.Sections.Single(s => s.Section == ReportSection.DetailedFindings);
         Assert.Contains(detail.Blocks, b => b.Kind == BlockKind.Callout && b.Tone == "unverified");
-        Assert.Contains(detail.Blocks, b => b.Kind == BlockKind.Heading && b.Text!.StartsWith("Tervalidasi manusia (1)", StringComparison.Ordinal));
+        Assert.Contains(detail.Blocks, b => b.Kind == BlockKind.Heading && b.Text!.StartsWith("Validated by a human (1)", StringComparison.Ordinal));
         Assert.Equal(ReportFindingGroup.Validated, frozen.Document.Findings[0].Group);
         Assert.Equal(1, await TestSeed.ScalarAsync(_ws, $"SELECT count(*) FROM report_version_items WHERE version_id = '{v1.Id}' AND section = 'validated' AND decision_id IS NOT NULL"));
 
@@ -178,9 +178,9 @@ public sealed class ReportingRemediationTests : IAsyncLifetime
             var text = string.Join('\n', doc.GetPages().Select(p => p.Text));
             Assert.True(doc.NumberOfPages >= 8, $"halaman {doc.NumberOfPages}");
             Assert.Contains("Asesmen keamanan Portal Akademik", text, StringComparison.Ordinal);
-            Assert.Contains("Pengungkapan analisis AI", text, StringComparison.Ordinal);
-            Assert.Contains("Belum diverifikasi", text, StringComparison.Ordinal);
-            Assert.Contains($"Halaman 2 dari {doc.NumberOfPages}", text, StringComparison.Ordinal);
+            Assert.Contains("AI analysis disclosure", text, StringComparison.Ordinal);
+            Assert.Contains("Not verified", text, StringComparison.Ordinal);
+            Assert.Contains($"Page 2 of {doc.NumberOfPages}", text, StringComparison.Ordinal);
             Assert.DoesNotContain("Rahasia123!", text, StringComparison.Ordinal);
             Assert.Equal(report.Title, doc.Information.Title);
             Assert.NotEmpty(doc.GetPage(1).GetImages());
@@ -190,8 +190,8 @@ public sealed class ReportingRemediationTests : IAsyncLifetime
         using (var word = WordprocessingDocument.Open(docx.AbsolutePath, false))
         {
             var body = word.MainDocumentPart!.Document.Body!.InnerText;
-            Assert.Contains("Rincian temuan keamanan", body, StringComparison.Ordinal);
-            Assert.Contains("AI · hipotesis, bukan bukti", body, StringComparison.Ordinal);
+            Assert.Contains("Security finding details", body, StringComparison.Ordinal);
+            Assert.Contains("AI · hypothesis, not evidence", body, StringComparison.Ordinal);
             Assert.DoesNotContain("Rahasia123!", body, StringComparison.Ordinal);
             Assert.Single(word.MainDocumentPart.ImageParts);
             Assert.Equal(16, word.MainDocumentPart.Document.Body.Descendants<DocumentFormat.OpenXml.Wordprocessing.ParagraphStyleId>().Count(s => s.Val == "Heading1"));
@@ -210,9 +210,9 @@ public sealed class ReportingRemediationTests : IAsyncLifetime
         var bytes = await File.ReadAllBytesAsync(csv.AbsolutePath);
         Assert.Equal(Encoding.UTF8.GetPreamble(), bytes[..3]);
         var lines = Encoding.UTF8.GetString(bytes[3..]).Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
-        Assert.StartsWith("kunci,judul,kelompok,status_validasi", lines[0], StringComparison.Ordinal);
+        Assert.StartsWith("key,title,group,validation_status", lines[0], StringComparison.Ordinal);
         Assert.Equal(_findings.Count - 1, lines.Length - 1);
-        Assert.Contains("Tervalidasi manusia", lines[1], StringComparison.Ordinal);
+        Assert.Contains("Validated by a human", lines[1], StringComparison.Ordinal);
         Assert.Equal("\"'=HYPERLINK(\"\"http://x\"\")\"", CyberNalar.Infrastructure.Reports.Renderers.CsvReportRenderer.Escape("=HYPERLINK(\"http://x\")"));
         Assert.Equal("'-1+1", CyberNalar.Infrastructure.Reports.Renderers.CsvReportRenderer.Escape("-1+1"));
 

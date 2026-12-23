@@ -16,7 +16,7 @@ internal static class ReportAssets
 
     public static byte[] Read(string name)
     {
-        using var s = Self.GetManifestResourceStream(name) ?? throw new InvalidOperationException($"Resource {name} tidak ada di rakitan.");
+        using var s = Self.GetManifestResourceStream(name) ?? throw new InvalidOperationException($"Resource {name} is not in the assembly.");
         using var ms = new MemoryStream();
         s.CopyTo(ms);
         return ms.ToArray();
@@ -37,7 +37,7 @@ public sealed class JsonReportRenderer : IReportRenderer
             format = "cybernalar-report",
             schemaVersion = document.SchemaVersion,
             contentSha256,
-            notice = "Kelompok temuan: validated = divalidasi manusia; unverified = belum divalidasi (hasil alat); rejected = ditolak analis. Keluaran AI bertanda [AI, bukan bukti].",
+            notice = "Finding groups: validated = validated by a human; unverified = not yet validated (tool result); rejected = rejected by an analyst. AI output is marked [AI, not evidence].",
             document,
         };
         return JsonSerializer.SerializeToUtf8Bytes(envelope, Indented);
@@ -54,9 +54,9 @@ public sealed class CsvReportRenderer : IReportRenderer
 
     private static readonly string[] Header =
     [
-        "kunci", "judul", "kelompok", "status_validasi", "severity_alat", "cwe", "lokasi", "aset", "alat", "pertama_terlihat",
-        "alasan_keputusan", "waktu_keputusan", "jumlah_bukti", "hipotesis_ai", "model_ai", "peringkat_prioritas", "skor_prioritas",
-        "status_remediasi", "tenggat_remediasi",
+        "key", "title", "group", "validation_status", "tool_severity", "cwe", "location", "asset", "tool", "first_seen",
+        "decision_reason", "decision_time", "evidence_count", "ai_hypothesis", "ai_model", "priority_rank", "priority_score",
+        "remediation_status", "remediation_due",
     ];
 
     public byte[] Render(ReportDocument document, string contentSha256)

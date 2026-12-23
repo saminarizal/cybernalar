@@ -12,7 +12,7 @@ public sealed partial class OnboardingViewModel(MainWindowViewModel root) : View
     [NotifyPropertyChangedFor(nameof(StepLabel), nameof(IsStep1), nameof(IsStep2), nameof(IsStep3), nameof(CanGoBack))]
     private int _step = 1;
 
-    public string StepLabel => $"LANGKAH {Step} DARI {TotalSteps}";
+    public string StepLabel => $"STEP {Step} OF {TotalSteps}";
     public bool IsStep1 => Step == 1;
     public bool IsStep2 => Step == 2;
     public bool IsStep3 => Step == 3;
@@ -20,10 +20,10 @@ public sealed partial class OnboardingViewModel(MainWindowViewModel root) : View
 
     public IReadOnlyList<FlowStep> Flow { get; } =
     [
-        new("1", "Proyek dan izin", "Catat pemilik aset, dokumen izin, dan jenis asesmen yang diizinkan."),
-        new("2", "Cakupan", "Tentukan path, URL, host, paket, atau artefak yang boleh diases."),
-        new("3", "Impor hasil alat", "Hasil SAST, DAST, dan SCA dari alat Anda dinormalisasi tanpa memindai ulang."),
-        new("4", "Validasi dan laporan", "Anda memutuskan status setiap temuan; laporan dibuat dari keputusan itu."),
+        new("1", "Project and permission", "Record the asset owner, the permission document, and the permitted assessment types."),
+        new("2", "Scope", "Define the paths, URLs, hosts, packages, or artifacts that may be assessed."),
+        new("3", "Import tool results", "SAST, DAST, and SCA results from your tools are normalized without rescanning."),
+        new("4", "Validation and reports", "You decide the status of every finding; the report is built from those decisions."),
     ];
 
     [RelayCommand]

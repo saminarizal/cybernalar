@@ -38,18 +38,18 @@ def run_import(
         ctx.stage("reading")
         path = workspace.resolve(str(payload["source_path"]))
         if not path.is_file():
-            raise ProblemError(
-                ProblemCode.VALIDATION_FAILED, 400, "Berkas sumber tidak ditemukan di workspace."
-            )
+            raise ProblemError(ProblemCode.VALIDATION_FAILED, 400, "Source file not found in the workspace.")
         size = os.path.getsize(path)
         if size > limits.max_bytes:
             raise ProblemError(
-                ProblemCode.TOO_LARGE, 413, f"Ukuran berkas melebihi batas {limits.max_bytes} byte."
+                ProblemCode.TOO_LARGE, 413, f"File size exceeds the limit of {limits.max_bytes} bytes."
             )
         data = path.read_bytes()
         if hashlib.sha256(data).hexdigest() != payload["sha256"]:
             raise ProblemError(
-                ProblemCode.HASH_MISMATCH, 409, "Isi berkas berubah setelah disalin ke workspace."
+                ProblemCode.HASH_MISMATCH,
+                409,
+                "The file content changed after it was copied to the workspace.",
             )
 
         ctx.stage("validating")

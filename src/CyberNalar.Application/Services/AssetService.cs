@@ -22,7 +22,7 @@ public sealed class AssetService(IAssetRepository assets, ProjectService project
 
     public async Task RemoveAsync(string assetId, CancellationToken cancellationToken = default)
     {
-        var asset = await assets.GetAsync(assetId, cancellationToken).ConfigureAwait(false) ?? throw new NotFoundException("Aset tidak ditemukan.");
+        var asset = await assets.GetAsync(assetId, cancellationToken).ConfigureAwait(false) ?? throw new NotFoundException("Asset not found.");
         var project = await projects.RequireAsync(asset.ProjectId, cancellationToken).ConfigureAwait(false);
         project.EnsureActive();
         await assets.RemoveAsync(asset, cancellationToken).ConfigureAwait(false);

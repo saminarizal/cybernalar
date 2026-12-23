@@ -25,13 +25,13 @@ public static class AssessmentTypeNames
 {
     public static string Label(AssessmentType type) => type switch
     {
-        AssessmentType.Sast => "SAST · kode sumber",
-        AssessmentType.Dast => "DAST · aplikasi berjalan",
-        AssessmentType.Sca => "SCA · dependensi",
-        AssessmentType.DesktopArtifact => "Artefak desktop",
-        AssessmentType.Configuration => "Konfigurasi",
+        AssessmentType.Sast => "SAST · source code",
+        AssessmentType.Dast => "DAST · running application",
+        AssessmentType.Sca => "SCA · dependencies",
+        AssessmentType.DesktopArtifact => "Desktop artifact",
+        AssessmentType.Configuration => "Configuration",
         _ => type.ToString(),
     };
 
-    public static string Label(AssessmentDomain domain) => domain == AssessmentDomain.Mixed ? "Campuran" : Label((AssessmentType)(int)domain);
+    public static string Label(AssessmentDomain domain) => domain == AssessmentDomain.Mixed ? "Mixed" : Label((AssessmentType)(int)domain);
 }

@@ -100,7 +100,7 @@ class SarifImporter:
         if as_str(doc.get("version")) != "2.1.0":
             raise ImportFailure(
                 ImportErrorCode.UNSUPPORTED_FORMAT,
-                "Hanya SARIF versi 2.1.0 yang didukung.",
+                "Only SARIF version 2.1.0 is supported.",
                 "/version",
             )
         runs = as_list(doc.get("runs"))
@@ -121,7 +121,7 @@ class SarifImporter:
                 versions.append(version)
             results.extend(_parse_run(run, run_index, name or "SARIF", profile, ctx, total))
         if not runs:
-            ctx.warnings.append("Berkas SARIF tidak memuat run.")
+            ctx.warnings.append("The SARIF file contains no runs.")
         return ParsedReport(
             detected_format=self.format_id,
             support_level="L2" if profiled and runs else "L1",
@@ -166,7 +166,8 @@ def _parse_run(
         out.append(raw)
     if absolute_paths:
         ctx.warnings.append(
-            f"{absolute_paths} hasil memakai path absolut; jalankan alat dari akar proyek agar path relatif."
+            f"{absolute_paths} results use absolute paths; "
+            "run the tool from the project root so paths are relative."
         )
     return out
 

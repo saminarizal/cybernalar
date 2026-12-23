@@ -23,7 +23,9 @@ async def set_workspace(request: Request) -> Response:
     try:
         req = WorkspaceRequest.model_validate(await request.json())
     except (ValidationError, ValueError):
-        return problem_response(ProblemCode.VALIDATION_FAILED, 400, 'Body harus {"root": "<path absolut>"}.')
+        return problem_response(
+            ProblemCode.VALIDATION_FAILED, 400, 'The body must be {"root": "<absolute path>"}.'
+        )
     try:
         request.app.state.workspace.set_root(Path(req.root))
     except ProblemError as exc:

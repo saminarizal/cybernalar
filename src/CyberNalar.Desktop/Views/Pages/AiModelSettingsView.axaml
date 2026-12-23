@@ -5,51 +5,51 @@
        (formulir koneksi dan uji) ditambahkan karena mockup tidak memuat tempat mengisi alamat, model, dan kunci. -->
   <ScrollViewer>
     <StackPanel Margin="{DynamicResource Pad.Page}" Spacing="16">
-      <c:PageHeader Title="Model AI" Subtitle="Model lokal dipakai secara default; model jarak jauh butuh persetujuan per proyek" />
+      <c:PageHeader Title="AI model" Subtitle="Local models are used by default; remote models need per-project consent" />
 
       <Border Classes="card">
         <Grid ColumnDefinitions="*,Auto">
           <StackPanel Spacing="2">
-            <TextBlock Classes="label" Text="Mode luring workspace" />
-            <TextBlock Classes="body-small muted" Text="Saat aktif, semua model jarak jauh dan pembaruan basis pengetahuan dari internet dinonaktifkan tanpa kecuali." TextWrapping="Wrap" />
+            <TextBlock Classes="label" Text="Workspace offline mode" />
+            <TextBlock Classes="body-small muted" Text="When on, all remote models and internet knowledge base updates are disabled without exception." TextWrapping="Wrap" />
           </StackPanel>
-          <ToggleSwitch Grid.Column="1" IsChecked="{Binding OfflineMode}" OnContent="Aktif" OffContent="Nonaktif" AutomationProperties.Name="Mode luring workspace" />
+          <ToggleSwitch Grid.Column="1" IsChecked="{Binding OfflineMode}" OnContent="Active" OffContent="Inactive" AutomationProperties.Name="Workspace offline mode" />
         </Grid>
       </Border>
 
       <Border Classes="card">
         <StackPanel Spacing="12">
           <Grid ColumnDefinitions="*,Auto">
-            <TextBlock Classes="h3" Text="Penyedia aktif" />
+            <TextBlock Classes="h3" Text="Active provider" />
             <c:StatusBadge Grid.Column="1" Tone="{Binding LocalityTone}" Text="{Binding LocalityText}" />
           </Grid>
           <Grid ColumnDefinitions="*,16,*" RowDefinitions="Auto,Auto,Auto,Auto">
-            <c:FormField Label="Penyedia">
-              <ComboBox ItemsSource="{x:Static p:AiModelSettingsViewModel.ProviderKinds}" SelectedItem="{Binding SelectedKind}" HorizontalAlignment="Stretch" AutomationProperties.Name="Penyedia" />
+            <c:FormField Label="Provider">
+              <ComboBox ItemsSource="{x:Static p:AiModelSettingsViewModel.ProviderKinds}" SelectedItem="{Binding SelectedKind}" HorizontalAlignment="Stretch" AutomationProperties.Name="Provider" />
             </c:FormField>
-            <c:FormField Grid.Column="2" Label="Alamat dasar" Hint="Ollama lokal: http://127.0.0.1:11434. Alamat selain loopback diperlakukan sebagai jarak jauh.">
-              <TextBox Text="{Binding BaseUrl}" AutomationProperties.Name="Alamat dasar" />
+            <c:FormField Grid.Column="2" Label="Base URL" Hint="Local Ollama: http://127.0.0.1:11434. Addresses other than loopback are treated as remote.">
+              <TextBox Text="{Binding BaseUrl}" AutomationProperties.Name="Base URL" />
             </c:FormField>
-            <c:FormField Grid.Row="1" Label="Model analisis" Hint="Model berakhiran -cloud/:cloud di Ollama dihitung jarak jauh.">
-              <TextBox Text="{Binding Model}" AutomationProperties.Name="Model analisis" />
+            <c:FormField Grid.Row="1" Label="Analysis model" Hint="Ollama models ending in -cloud/:cloud are treated as remote.">
+              <TextBox Text="{Binding Model}" AutomationProperties.Name="Analysis model" />
             </c:FormField>
-            <c:FormField Grid.Row="1" Grid.Column="2" Label="Model embedding" Hint="Hanya dipakai bila penyedia Ollama lokal; kosongkan untuk BM25 saja.">
-              <TextBox Text="{Binding EmbedModel}" AutomationProperties.Name="Model embedding" />
+            <c:FormField Grid.Row="1" Grid.Column="2" Label="Embedding model" Hint="Used only with a local Ollama provider; leave empty for BM25 only.">
+              <TextBox Text="{Binding EmbedModel}" AutomationProperties.Name="Embedding model" />
             </c:FormField>
-            <c:FormField Grid.Row="2" Label="Panjang konteks (token)">
-              <NumericUpDown Value="{Binding ContextLength}" Minimum="2048" Maximum="131072" Increment="1024" FormatString="0" AutomationProperties.Name="Panjang konteks" />
+            <c:FormField Grid.Row="2" Label="Context length (tokens)">
+              <NumericUpDown Value="{Binding ContextLength}" Minimum="2048" Maximum="131072" Increment="1024" FormatString="0" AutomationProperties.Name="Context length" />
             </c:FormField>
-            <c:FormField Grid.Row="2" Grid.Column="2" Label="Batas waktu (detik)">
-              <NumericUpDown Value="{Binding TimeoutSeconds}" Minimum="10" Maximum="3600" Increment="30" FormatString="0" AutomationProperties.Name="Batas waktu" />
+            <c:FormField Grid.Row="2" Grid.Column="2" Label="Timeout (seconds)">
+              <NumericUpDown Value="{Binding TimeoutSeconds}" Minimum="10" Maximum="3600" Increment="30" FormatString="0" AutomationProperties.Name="Timeout" />
             </c:FormField>
-            <CheckBox Grid.Row="3" IsChecked="{Binding DisableThinking}" Content="Matikan mode penalaran panjang (Ollama, untuk keluaran JSON)" IsVisible="{Binding !NeedsCredential}" />
-            <c:FormField Grid.Row="3" Grid.Column="2" Label="Kunci API" Hint="{Binding CredentialNote}" IsVisible="{Binding NeedsCredential}">
-              <TextBox Text="{Binding Credential}" PasswordChar="•" AutomationProperties.Name="Kunci API" />
+            <CheckBox Grid.Row="3" IsChecked="{Binding DisableThinking}" Content="Turn off long reasoning mode (Ollama, for JSON output)" IsVisible="{Binding !NeedsCredential}" />
+            <c:FormField Grid.Row="3" Grid.Column="2" Label="API key" Hint="{Binding CredentialNote}" IsVisible="{Binding NeedsCredential}">
+              <TextBox Text="{Binding Credential}" PasswordChar="•" AutomationProperties.Name="API key" />
             </c:FormField>
           </Grid>
           <StackPanel Orientation="Horizontal" Spacing="8">
-            <Button Classes="primary" Content="Simpan" Command="{Binding SaveCommand}" />
-            <Button Content="Uji koneksi" Command="{Binding TestCommand}" IsEnabled="{Binding IsIdle}" />
+            <Button Classes="primary" Content="Save" Command="{Binding SaveCommand}" />
+            <Button Content="Test connection" Command="{Binding TestCommand}" IsEnabled="{Binding IsIdle}" />
           </StackPanel>
           <c:StatusBadge Tone="{Binding TestTone}" Text="{Binding TestResult}" HorizontalAlignment="Left"
                          IsVisible="{Binding TestResult, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
@@ -69,8 +69,8 @@
 
       <Border Classes="card">
         <StackPanel Spacing="8">
-          <TextBlock Classes="h3" Text="Model terdaftar" />
-          <TextBlock Classes="body-small muted" Text="Model dicatat saat pertama dipakai atau diberi persetujuan; setiap analisis menyimpan model yang menghasilkannya." IsVisible="{Binding NoModels}" TextWrapping="Wrap" />
+          <TextBlock Classes="h3" Text="Registered models" />
+          <TextBlock Classes="body-small muted" Text="A model is recorded when it is first used or given consent; every analysis stores the model that produced it." IsVisible="{Binding NoModels}" TextWrapping="Wrap" />
           <ItemsControl ItemsSource="{Binding Models}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="p:AiModelRowViewModel">
@@ -91,15 +91,15 @@
 
       <Border Classes="card">
         <StackPanel Spacing="8">
-          <TextBlock Classes="h3" Text="Persetujuan cloud" />
-          <TextBlock Classes="body-small muted" Text="Per proyek, untuk model yang sedang diatur, dengan profil redaksi dan masa berlaku. Rahasia selalu diredaksi, juga untuk model lokal." TextWrapping="Wrap" />
+          <TextBlock Classes="h3" Text="Cloud consent" />
+          <TextBlock Classes="body-small muted" Text="Per project, for the model being configured, with a redaction profile and validity period. Secrets are always redacted, including for local models." TextWrapping="Wrap" />
           <Grid ColumnDefinitions="220,12,*,12,120,12,Auto">
-            <ComboBox ItemsSource="{Binding ProjectOptions}" SelectedItem="{Binding SelectedProject}" HorizontalAlignment="Stretch" AutomationProperties.Name="Proyek" />
-            <ComboBox Grid.Column="2" ItemsSource="{x:Static p:AiModelSettingsViewModel.RedactionProfiles}" SelectedItem="{Binding SelectedRedaction}" HorizontalAlignment="Stretch" AutomationProperties.Name="Profil redaksi" />
-            <NumericUpDown Grid.Column="4" Value="{Binding ConsentDays}" Minimum="1" Maximum="90" FormatString="0 hari" AutomationProperties.Name="Masa berlaku" />
-            <Button Grid.Column="6" Content="Beri persetujuan" Command="{Binding GrantCommand}" IsEnabled="{Binding IsRemote}" />
+            <ComboBox ItemsSource="{Binding ProjectOptions}" SelectedItem="{Binding SelectedProject}" HorizontalAlignment="Stretch" AutomationProperties.Name="Projects" />
+            <ComboBox Grid.Column="2" ItemsSource="{x:Static p:AiModelSettingsViewModel.RedactionProfiles}" SelectedItem="{Binding SelectedRedaction}" HorizontalAlignment="Stretch" AutomationProperties.Name="Redaction profile" />
+            <NumericUpDown Grid.Column="4" Value="{Binding ConsentDays}" Minimum="1" Maximum="90" FormatString="0 days" AutomationProperties.Name="Validity period" />
+            <Button Grid.Column="6" Content="Grant consent" Command="{Binding GrantCommand}" IsEnabled="{Binding IsRemote}" />
           </Grid>
-          <TextBlock Classes="body-small muted" Text="Belum ada persetujuan untuk proyek ini. Analisis berjalan lokal." IsVisible="{Binding NoConsents}" />
+          <TextBlock Classes="body-small muted" Text="No consent for this project yet. Analysis runs locally." IsVisible="{Binding NoConsents}" />
           <ItemsControl ItemsSource="{Binding Consents}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="p:ConsentRowViewModel">
@@ -110,7 +110,7 @@
                       <TextBlock Classes="body-small muted" Text="{Binding Detail}" TextWrapping="Wrap" />
                     </StackPanel>
                     <c:StatusBadge Grid.Column="1" Tone="{Binding Tone}" Text="{Binding Validity}" VerticalAlignment="Center" Margin="8,0" />
-                    <Button Grid.Column="2" Classes="ghost" Content="Cabut" IsVisible="{Binding IsActive}" CommandParameter="{Binding}"
+                    <Button Grid.Column="2" Classes="ghost" Content="Revoke" IsVisible="{Binding IsActive}" CommandParameter="{Binding}"
                             Command="{Binding $parent[UserControl].((p:AiModelSettingsViewModel)DataContext).RevokeCommand}" />
                   </Grid>
                 </Border>

@@ -23,34 +23,34 @@ public sealed record FindingItemViewModel(FindingListItem Item)
 
     /// <summary>Pembeda hasil alat dan keputusan analis (ADR-0019 §6).</summary>
     public string OriginText => Item.IsHumanValidated
-        ? (Item.DuplicateOfKey is { } primary ? $"Keputusan analis · duplikat {primary}" : "Keputusan analis")
-        : "Hasil alat · belum diputuskan";
+        ? (Item.DuplicateOfKey is { } primary ? $"Analyst decision · duplicate of {primary}" : "Analyst decision")
+        : "Tool result · undecided";
 
     public string Confidence => Item.ReportedConfidence switch
     {
-        "high" => "Keyakinan alat: tinggi",
-        "medium" => "Keyakinan alat: sedang",
-        "low" => "Keyakinan alat: rendah",
-        _ => "Keyakinan alat: —",
+        "high" => "Tool confidence: high",
+        "medium" => "Tool confidence: medium",
+        "low" => "Tool confidence: low",
+        _ => "Tool confidence: —",
     };
 
     public string Priority => Item.RiskScore is { } score
-        ? $"skor prioritas {score}"
-        : "skor prioritas belum dihitung (prio-v1 direncanakan)";
+        ? $"priority score {score}"
+        : "priority score not calculated";
 
     public string Remediation => Item.RemediationStatus switch
     {
-        null => "Belum ada tugas remediasi",
-        "open" => "Remediasi: terbuka",
-        "in_progress" => "Remediasi: dikerjakan",
-        "ready_for_verification" => "Remediasi: siap diverifikasi",
-        "verified" => "Remediasi: terverifikasi",
-        "risk_accepted" => "Remediasi: risiko diterima",
-        "reopened" => "Remediasi: dibuka ulang",
+        null => "No remediation tasks yet",
+        "open" => "Remediation: open",
+        "in_progress" => "Remediation: in progress",
+        "ready_for_verification" => "Remediation: ready for verification",
+        "verified" => "Remediation: verified",
+        "risk_accepted" => "Remediation: accepted risk",
+        "reopened" => "Remediation: reopened",
         _ => Item.RemediationStatus,
     };
 
-    public string Context => string.Join(" · ", new[] { Item.DisplayKey, Item.AssetName, Item.SourceCount > 1 ? $"{Item.SourceCount} laporan" : null }.Where(x => !string.IsNullOrEmpty(x)));
+    public string Context => string.Join(" · ", new[] { Item.DisplayKey, Item.AssetName, Item.SourceCount > 1 ? $"{Item.SourceCount} reports" : null }.Where(x => !string.IsNullOrEmpty(x)));
 }
 
 public sealed record SeverityFilterOption(Severity? Value, string Label)
@@ -59,7 +59,7 @@ public sealed record SeverityFilterOption(Severity? Value, string Label)
 
     public static IReadOnlyList<SeverityFilterOption> All { get; } =
     [
-        new(null, "Semua severity"),
+        new(null, "All severities"),
         .. new[] { Severity.Critical, Severity.High, Severity.Medium, Severity.Low, Severity.Info }.Select(s => new SeverityFilterOption(s, Labels.ForSeverity(s).Text)),
     ];
 }
@@ -70,7 +70,7 @@ public sealed record ValidationFilterOption(ValidationStatus? Value, string Labe
 
     public static IReadOnlyList<ValidationFilterOption> All { get; } =
     [
-        new(null, "Semua status validasi"),
+        new(null, "All validation statuses"),
         .. Enum.GetValues<ValidationStatus>().Select(s => new ValidationFilterOption(s, Labels.ForValidation(s).Text)),
     ];
 }

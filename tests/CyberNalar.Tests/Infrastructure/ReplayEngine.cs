@@ -85,11 +85,11 @@ public sealed class ReplayEngine : IEngineHost, IEngineClient
         var stored = Path.Combine(WorkspaceRoot ?? throw new InvalidOperationException("workspace belum ditetapkan"), request.Payload.SourcePath);
         if (Hash(stored) != request.Payload.Sha256)
         {
-            return Task.FromResult(Failed(jobId, "hash_mismatch", "Hash berkas tidak cocok"));
+            return Task.FromResult(Failed(jobId, "hash_mismatch", "File hash does not match"));
         }
         if (!_byHash.TryGetValue(request.Payload.Sha256, out var recorded))
         {
-            return Task.FromResult(Failed(jobId, "unsupported_format", "Format laporan tidak dikenali"));
+            return Task.FromResult(Failed(jobId, "unsupported_format", "Report format not recognized"));
         }
         var result = JsonSerializer.Deserialize(File.ReadAllBytes(recorded), EngineImportJsonContext.Default.ImportParseResult);
         return Task.FromResult(new EngineJobStatus(EngineContract.Version, jobId, "succeeded", "correlating", new EngineJobProgress(result!.RawResults.Count, result.RawResults.Count), result, null, null));

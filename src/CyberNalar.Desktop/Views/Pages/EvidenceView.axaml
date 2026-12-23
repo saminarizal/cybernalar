@@ -5,22 +5,22 @@
   <!-- 14 · Evidence Explorer -->
   <ScrollViewer>
     <StackPanel Margin="{DynamicResource Pad.Page}">
-      <c:PageHeader Title="Bukti" Subtitle="Bukti hanya-baca; hash SHA-256 setiap berkas dapat diverifikasi kapan saja">
+      <c:PageHeader Title="Evidence" Subtitle="Evidence is read-only; the SHA-256 hash of every file can be verified at any time">
         <Button Command="{Binding VerifyAllCommand}">
           <StackPanel Orientation="Horizontal" Spacing="6">
             <c:Icon Kind="shield" Width="16" Height="16" />
-            <TextBlock Text="Verifikasi semua hash" />
+            <TextBlock Text="Verify all hashes" />
           </StackPanel>
         </Button>
       </c:PageHeader>
       <Grid ColumnDefinitions="240,12,200,12,Auto,*" Margin="0,0,0,16">
-        <ComboBox ItemsSource="{Binding ProjectOptions}" SelectedItem="{Binding SelectedProject}" AutomationProperties.Name="Filter proyek" />
-        <ComboBox Grid.Column="2" ItemsSource="{Binding TypeOptions}" SelectedItem="{Binding SelectedType}" AutomationProperties.Name="Filter jenis bukti" />
-        <CheckBox Grid.Column="4" IsChecked="{Binding OnlyFailed}" Content="Hanya integritas gagal" />
+        <ComboBox ItemsSource="{Binding ProjectOptions}" SelectedItem="{Binding SelectedProject}" AutomationProperties.Name="Project filter" />
+        <ComboBox Grid.Column="2" ItemsSource="{Binding TypeOptions}" SelectedItem="{Binding SelectedType}" AutomationProperties.Name="Evidence type filter" />
+        <CheckBox Grid.Column="4" IsChecked="{Binding OnlyFailed}" Content="Integrity failures only" />
       </Grid>
       <c:NotificationBar Tone="info" Message="{Binding VerifySummary}" IsVisible="{Binding VerifySummary, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-      <c:EmptyState IconKind="file-text" IsVisible="{Binding IsEmpty}" Title="Belum ada bukti"
-                    Message="Bukti berasal dari hasil alat yang diimpor, atau ditambahkan analis dari halaman detail temuan (catatan dan lampiran)." />
+      <c:EmptyState IconKind="file-text" IsVisible="{Binding IsEmpty}" Title="No evidence yet"
+                    Message="Evidence comes from imported tool results, or is added by an analyst from the finding detail page (notes and attachments)." />
       <ItemsControl ItemsSource="{Binding Items}">
         <ItemsControl.ItemsPanel>
           <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
@@ -32,7 +32,7 @@
               <StackPanel Spacing="8">
                 <Grid ColumnDefinitions="*,Auto">
                   <TextBlock Classes="label-small" Text="{Binding TypeText}" />
-                  <c:StatusBadge Grid.Column="1" Tone="warning" Text="Sensitif" IsVisible="{Binding IsSensitive}" />
+                  <c:StatusBadge Grid.Column="1" Tone="warning" Text="Sensitive" IsVisible="{Binding IsSensitive}" />
                 </Grid>
                 <TextBlock Classes="body-small ellipsis" Text="{Binding FindingTitle}" />
                 <TextBlock Classes="body-small muted"><Run Text="{Binding Origin}" /><Run Text=" · " /><Run Text="{Binding Created}" /></TextBlock>
@@ -45,7 +45,7 @@
                   </TextBlock>
                   <c:StatusBadge Grid.Column="1" Tone="{Binding IntegrityTone}" Text="{Binding IntegrityText}" />
                 </Grid>
-                <Button Classes="ghost" Content="Buka temuan" HorizontalAlignment="Left" CommandParameter="{Binding}"
+                <Button Classes="ghost" Content="Open finding" HorizontalAlignment="Left" CommandParameter="{Binding}"
                         Command="{Binding $parent[UserControl].((p:EvidenceViewModel)DataContext).OpenFindingCommand}" />
               </StackPanel>
             </Border>

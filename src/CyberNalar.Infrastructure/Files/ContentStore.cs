@@ -18,16 +18,16 @@ public sealed class ContentStore(WorkspaceDatabase database) : IContentStore
     {
         if (!Categories.Contains(category))
         {
-            throw new ArgumentOutOfRangeException(nameof(category), category, "Kategori berkas tidak dikenal.");
+            throw new ArgumentOutOfRangeException(nameof(category), category, "Unknown file category.");
         }
         var source = new FileInfo(sourcePath);
         if (!source.Exists)
         {
-            throw new FileNotFoundException("Berkas tidak ditemukan.", sourcePath);
+            throw new FileNotFoundException("File not found.", sourcePath);
         }
         if (source.Length > MaxFileBytes)
         {
-            throw new InvalidDataException($"Berkas lebih dari {MaxFileBytes / (1024 * 1024)} MB.");
+            throw new InvalidDataException($"The file is larger than {MaxFileBytes / (1024 * 1024)} MB.");
         }
         var layout = database.Layout;
         var dir = Path.Combine(layout.FilesDirectory, category);

@@ -28,7 +28,7 @@
     "/results/0/packages/0/vulnerabilities/41"
    ],
    "severity": "critical",
-   "title": "CVE-2019-14234 pada django 2.2.0",
+   "title": "CVE-2019-14234 in django 2.2.0",
    "tools": [
     "OSV-Scanner"
    ],
@@ -67,7 +67,7 @@
     "/results/0/packages/0/vulnerabilities/75"
    ],
    "severity": "critical",
-   "title": "CVE-2019-19844 pada django 2.2.0",
+   "title": "CVE-2019-19844 in django 2.2.0",
    "tools": [
     "OSV-Scanner"
    ],
@@ -106,7 +106,7 @@
     "/results/0/packages/0/vulnerabilities/61"
    ],
    "severity": "critical",
-   "title": "CVE-2020-7471 pada django 2.2.0",
+   "title": "CVE-2020-7471 in django 2.2.0",
    "tools": [
     "OSV-Scanner"
    ],
@@ -146,7 +146,7 @@
     "/results/0/packages/0/vulnerabilities/32"
    ],
    "severity": "critical",
-   "title": "CVE-2022-28346 pada django 2.2.0",
+   "title": "CVE-2022-28346 in django 2.2.0",
    "tools": [
     "OSV-Scanner"
    ],
@@ -186,7 +186,7 @@
     "/results/0/packages/0/vulnerabilities/76"
    ],
    "severity": "critical",
-   "title": "CVE-2022-28347 pada django 2.2.0",
+   "title": "CVE-2022-28347 in django 2.2.0",
    "tools": [
     "OSV-Scanner"
    ],
@@ -225,7 +225,7 @@
     "/results/0/packages/0/vulnerabilities/57"
    ],
    "severity": "critical",
-   "title": "CVE-2025-64459 pada django 2.2.0",
+   "title": "CVE-2025-64459 in django 2.2.0",
    "tools": [
     "OSV-Scanner"
    ],
@@ -265,7 +265,7 @@
     "/results/0/packages/2/vulnerabilities/2"
    ],
    "severity": "critical",
-   "title": "CVE-2020-1747 pada pyyaml 5.3",
+   "title": "CVE-2020-1747 in pyyaml 5.3",
    "tools": [
     "OSV-Scanner"
    ],
@@ -304,7 +304,7 @@
     "/results/0/packages/2/vulnerabilities/3"
    ],
    "severity": "critical",
-   "title": "CVE-2020-14343 pada pyyaml 5.3",
+   "title": "CVE-2020-14343 in pyyaml 5.3",
    "tools": [
     "OSV-Scanner"
    ],
@@ -343,7 +343,7 @@
     "/results/0/packages/0/vulnerabilities/54"
    ],
    "severity": "high",
-   "title": "CVE-2019-14232 pada django 2.2.0",
+   "title": "CVE-2019-14232 in django 2.2.0",
    "tools": [
     "OSV-Scanner"
    ],
@@ -382,7 +382,7 @@
     "/results/0/packages/0/vulnerabilities/59"
    ],
    "severity": "high",
-   "title": "CVE-2019-14233 pada django 2.2.0",
+   "title": "CVE-2019-14233 in django 2.2.0",
    "tools": [
     "OSV-Scanner"
    ],
@@ -421,7 +421,7 @@
     "/results/0/packages/0/vulnerabilities/74"
    ],
    "severity": "high",
-   "title": "CVE-2019-14235 pada django 2.2.0",
+   "title": "CVE-2019-14235 in django 2.2.0",
    "tools": [
     "OSV-Scanner"
    ],
@@ -460,7 +460,7 @@
     "/results/0/packages/0/vulnerabilities/62"
    ],
    "severity": "high",
-   "title": "CVE-2019-19118 pada django 2.2.0",
+   "title": "CVE-2019-19118 in django 2.2.0",
    "tools": [
     "OSV-Scanner"
    ],
@@ -499,7 +499,7 @@
     "/results/0/packages/0/vulnerabilities/77"
    ],
    "severity": "high",
-   "title": "CVE-2020-13254 pada django 2.2.0",
+   "title": "CVE-2020-13254 in django 2.2.0",
    "tools": [
     "OSV-Scanner"
    ],
@@ -539,7 +539,7 @@
     "/results/0/packages/0/vulnerabilities/64"
    ],
    "severity": "high",
-   "title": "CVE-2020-24583 pada django 2.2.0",
+   "title": "CVE-2020-24583 in django 2.2.0",
    "tools": [
     "OSV-Scanner"
    ],
@@ -579,7 +579,7 @@
     "/results/0/packages/0/vulnerabilities/56"
    ],
    "severity": "high",
-   "title": "CVE-2020-24584 pada django 2.2.0",
+   "title": "CVE-2020-24584 in django 2.2.0",
    "tools": [
     "OSV-Scanner"
    ],
@@ -619,7 +619,7 @@
     "/results/0/packages/0/vulnerabilities/34"
    ],
    "severity": "high",
-   "title": "CVE-2020-9402 pada django 2.2.0",
+   "title": "CVE-2020-9402 in django 2.2.0",
    "tools": [
     "OSV-Scanner"
    ],
@@ -659,7 +659,7 @@
     "/results/0/packages/0/vulnerabilities/73"
    ],
    "severity": "high",
-   "title": "CVE-2021-44420 pada django 2.2.0",
+   "title": "CVE-2021-44420 in django 2.2.0",
    "tools": [
     "OSV-Scanner"
    ],
@@ -700,7 +700,7 @@
     "/results/0/packages/0/vulnerabilities/72"
    ],
    "severity": "high",
-   "title": "CVE-2021-31542 pada django 2.2.0",
+   "title": "CVE-2021-31542 in django 2.2.0",
    "tools": [
     "OSV-Scanner"
    ],
@@ -740,7 +740,7 @@
     "/results/0/packages/0/vulnerabilities/66"
    ],
    "severity": "high",
-   "title": "CVE-2021-33571 pada django 2.2.0",
+   "title": "CVE-2021-33571 in django 2.2.0",
    "tools": [
     "OSV-Scanner"
    ],
@@ -780,7 +780,7 @@
     "/results/0/packages/0/vulnerabilities/36"
    ],
    "severity": "high",
-   "title": "CVE-2021-45115 pada django 2.2.0",
+   "title": "CVE-2021-45115 in django 2.2.0",
    "tools": [
     "OSV-Scanner"
    ],
@@ -820,7 +820,7 @@
     "/results/0/packages/0/vulnerabilities/47"
    ],
    "severity": "high",
-   "title": "CVE-2021-45116 pada django 2.2.0",
+   "title": "CVE-2021-45116 in django 2.2.0",
    "tools": [
     "OSV-Scanner"
    ],
@@ -860,7 +860,7 @@
     "/results/0/packages/0/vulnerabilities/40"
    ],
    "severity": "high",
-   "title": "CVE-2022-23833 pada django 2.2.0",
+   "title": "CVE-2022-23833 in django 2.2.0",
    "tools": [
     "OSV-Scanner"
    ],
@@ -900,7 +900,7 @@
     "/results/0/packages/0/vulnerabilities/78"
    ],
    "severity": "high",
-   "title": "CVE-2026-15307 pada django 2.2.0",
+   "title": "CVE-2026-15307 in django 2.2.0",
    "tools": [
     "OSV-Scanner"
    ],
@@ -939,7 +939,7 @@
     "/results/0/packages/0/vulnerabilities/42"
    ],
    "severity": "high",
-   "title": "CVE-2025-57833 pada django 2.2.0",
+   "title": "CVE-2025-57833 in django 2.2.0",
    "tools": [
     "OSV-Scanner"
    ],
@@ -978,7 +978,7 @@
     "/results/0/packages/0/vulnerabilities/50"
    ],
    "severity": "high",
-   "title": "CVE-2022-36359 pada django 2.2.0",
+   "title": "CVE-2022-36359 in django 2.2.0",
    "tools": [
     "OSV-Scanner"
    ],
@@ -1017,7 +1017,7 @@
     "/results/0/packages/0/vulnerabilities/69"
    ],
    "severity": "high",
-   "title": "CVE-2025-64458 pada django 2.2.0",
+   "title": "CVE-2025-64458 in django 2.2.0",
    "tools": [
     "OSV-Scanner"
    ],
@@ -1057,7 +1057,7 @@
     "/results/0/packages/1/vulnerabilities/6"
    ],
    "severity": "high",
-   "title": "CVE-2019-10906 pada jinja2 2.10",
+   "title": "CVE-2019-10906 in jinja2 2.10",
    "tools": [
     "OSV-Scanner"
    ],
@@ -1096,7 +1096,7 @@
     "/results/0/packages/1/vulnerabilities/11"
    ],
    "severity": "high",
-   "title": "CVE-2024-56326 pada jinja2 2.10",
+   "title": "CVE-2024-56326 in jinja2 2.10",
    "tools": [
     "OSV-Scanner"
    ],
@@ -1135,7 +1135,7 @@
     "/results/0/packages/3/vulnerabilities/9"
    ],
    "severity": "high",
-   "title": "CVE-2018-18074 pada requests 2.19.1",
+   "title": "CVE-2018-18074 in requests 2.19.1",
    "tools": [
     "OSV-Scanner"
    ],
@@ -1174,7 +1174,7 @@
     "/results/0/packages/4/vulnerabilities/19"
    ],
    "severity": "high",
-   "title": "CVE-2019-11324 pada urllib3 1.24.1",
+   "title": "CVE-2019-11324 in urllib3 1.24.1",
    "tools": [
     "OSV-Scanner"
    ],
@@ -1213,7 +1213,7 @@
     "/results/0/packages/4/vulnerabilities/23"
    ],
    "severity": "high",
-   "title": "CVE-2023-43804 pada urllib3 1.24.1",
+   "title": "CVE-2023-43804 in urllib3 1.24.1",
    "tools": [
     "OSV-Scanner"
    ],
@@ -1252,7 +1252,7 @@
     "/results/0/packages/4/vulnerabilities/21"
    ],
    "severity": "high",
-   "title": "CVE-2026-44431 pada urllib3 1.24.1",
+   "title": "CVE-2026-44431 in urllib3 1.24.1",
    "tools": [
     "OSV-Scanner"
    ],
@@ -1291,7 +1291,7 @@
     "/results/0/packages/4/vulnerabilities/13"
    ],
    "severity": "high",
-   "title": "CVE-2025-66471 pada urllib3 1.24.1",
+   "title": "CVE-2025-66471 in urllib3 1.24.1",
    "tools": [
     "OSV-Scanner"
    ],
@@ -1330,7 +1330,7 @@
     "/results/0/packages/4/vulnerabilities/15"
    ],
    "severity": "high",
-   "title": "CVE-2026-21441 pada urllib3 1.24.1",
+   "title": "CVE-2026-21441 in urllib3 1.24.1",
    "tools": [
     "OSV-Scanner"
    ],
@@ -1369,7 +1369,7 @@
     "/results/0/packages/4/vulnerabilities/17"
    ],
    "severity": "high",
-   "title": "CVE-2025-66418 pada urllib3 1.24.1",
+   "title": "CVE-2025-66418 in urllib3 1.24.1",
    "tools": [
     "OSV-Scanner"
    ],
@@ -1408,7 +1408,7 @@
     "/results/0/packages/4/vulnerabilities/24"
    ],
    "severity": "high",
-   "title": "CVE-2026-97689 pada urllib3 1.24.1",
+   "title": "CVE-2026-97689 in urllib3 1.24.1",
    "tools": [
     "OSV-Scanner"
    ],
@@ -1447,7 +1447,7 @@
     "/results/0/packages/0/vulnerabilities/39"
    ],
    "severity": "medium",
-   "title": "CVE-2019-12781 pada django 2.2.0",
+   "title": "CVE-2019-12781 in django 2.2.0",
    "tools": [
     "OSV-Scanner"
    ],
@@ -1486,7 +1486,7 @@
     "/results/0/packages/0/vulnerabilities/45"
    ],
    "severity": "medium",
-   "title": "CVE-2019-12308 pada django 2.2.0",
+   "title": "CVE-2019-12308 in django 2.2.0",
    "tools": [
     "OSV-Scanner"
    ],
@@ -1525,7 +1525,7 @@
     "/results/0/packages/0/vulnerabilities/33"
    ],
    "severity": "medium",
-   "title": "CVE-2020-13596 pada django 2.2.0",
+   "title": "CVE-2020-13596 in django 2.2.0",
    "tools": [
     "OSV-Scanner"
    ],
@@ -1565,7 +1565,7 @@
     "/results/0/packages/0/vulnerabilities/80"
    ],
    "severity": "medium",
-   "title": "CVE-2021-28658 pada django 2.2.0",
+   "title": "CVE-2021-28658 in django 2.2.0",
    "tools": [
     "OSV-Scanner"
    ],
@@ -1606,7 +1606,7 @@
     "/results/0/packages/0/vulnerabilities/68"
    ],
    "severity": "medium",
-   "title": "CVE-2021-32052 pada django 2.2.0",
+   "title": "CVE-2021-32052 in django 2.2.0",
    "tools": [
     "OSV-Scanner"
    ],
@@ -1646,7 +1646,7 @@
     "/results/0/packages/0/vulnerabilities/58"
    ],
    "severity": "medium",
-   "title": "CVE-2021-3281 pada django 2.2.0",
+   "title": "CVE-2021-3281 in django 2.2.0",
    "tools": [
     "OSV-Scanner"
    ],
@@ -1686,7 +1686,7 @@
     "/results/0/packages/0/vulnerabilities/37"
    ],
    "severity": "medium",
-   "title": "CVE-2021-33203 pada django 2.2.0",
+   "title": "CVE-2021-33203 in django 2.2.0",
    "tools": [
     "OSV-Scanner"
    ],
@@ -1726,7 +1726,7 @@
     "/results/0/packages/0/vulnerabilities/52"
    ],
    "severity": "medium",
-   "title": "CVE-2022-22818 pada django 2.2.0",
+   "title": "CVE-2022-22818 in django 2.2.0",
    "tools": [
     "OSV-Scanner"
    ],
@@ -1766,7 +1766,7 @@
     "/results/0/packages/0/vulnerabilities/63"
    ],
    "severity": "medium",
-   "title": "CVE-2021-45452 pada django 2.2.0",
+   "title": "CVE-2021-45452 in django 2.2.0",
    "tools": [
     "OSV-Scanner"
    ],
@@ -1807,7 +1807,7 @@
     "/results/0/packages/0/vulnerabilities/71"
    ],
    "severity": "medium",
-   "title": "CVE-2024-45231 pada django 2.2.0",
+   "title": "CVE-2024-45231 in django 2.2.0",
    "tools": [
     "OSV-Scanner"
    ],
@@ -1847,7 +1847,7 @@
     "/results/0/packages/0/vulnerabilities/67"
    ],
    "severity": "medium",
-   "title": "CVE-2026-15830 pada django 2.2.0",
+   "title": "CVE-2026-15830 in django 2.2.0",
    "tools": [
     "OSV-Scanner"
    ],
@@ -1888,7 +1888,7 @@
     "/results/0/packages/0/vulnerabilities/38"
    ],
    "severity": "medium",
-   "title": "CVE-2019-11358 pada django 2.2.0",
+   "title": "CVE-2019-11358 in django 2.2.0",
    "tools": [
     "OSV-Scanner"
    ],
@@ -1928,7 +1928,7 @@
     "/results/0/packages/0/vulnerabilities/43"
    ],
    "severity": "medium",
-   "title": "CVE-2026-84429 pada django 2.2.0",
+   "title": "CVE-2026-84429 in django 2.2.0",
    "tools": [
     "OSV-Scanner"
    ],
@@ -1965,7 +1965,7 @@
     "/results/0/packages/0/vulnerabilities/44"
    ],
    "severity": "medium",
-   "title": "CVE-2026-87890 pada django 2.2.0",
+   "title": "CVE-2026-87890 in django 2.2.0",
    "tools": [
     "OSV-Scanner"
    ],
@@ -2002,7 +2002,7 @@
     "/results/0/packages/0/vulnerabilities/46"
    ],
    "severity": "medium",
-   "title": "CVE-2025-48432 pada django 2.2.0",
+   "title": "CVE-2025-48432 in django 2.2.0",
    "tools": [
     "OSV-Scanner"
    ],
@@ -2041,7 +2041,7 @@
     "/results/0/packages/0/vulnerabilities/49"
    ],
    "severity": "medium",
-   "title": "CVE-2026-53878 pada django 2.2.0",
+   "title": "CVE-2026-53878 in django 2.2.0",
    "tools": [
     "OSV-Scanner"
    ],
@@ -2080,7 +2080,7 @@
     "/results/0/packages/0/vulnerabilities/53"
    ],
    "severity": "medium",
-   "title": "CVE-2026-114582 pada django 2.2.0",
+   "title": "CVE-2026-114582 in django 2.2.0",
    "tools": [
     "OSV-Scanner"
    ],
@@ -2117,7 +2117,7 @@
     "/results/0/packages/0/vulnerabilities/55"
    ],
    "severity": "medium",
-   "title": "CVE-2026-53877 pada django 2.2.0",
+   "title": "CVE-2026-53877 in django 2.2.0",
    "tools": [
     "OSV-Scanner"
    ],
@@ -2156,7 +2156,7 @@
     "/results/0/packages/0/vulnerabilities/65"
    ],
    "severity": "medium",
-   "title": "CVE-2026-77050 pada django 2.2.0",
+   "title": "CVE-2026-77050 in django 2.2.0",
    "tools": [
     "OSV-Scanner"
    ],
@@ -2193,7 +2193,7 @@
     "/results/0/packages/0/vulnerabilities/79"
    ],
    "severity": "medium",
-   "title": "CVE-2026-87975 pada django 2.2.0",
+   "title": "CVE-2026-87975 in django 2.2.0",
    "tools": [
     "OSV-Scanner"
    ],
@@ -2231,7 +2231,7 @@
     "/results/0/packages/1/vulnerabilities/8"
    ],
    "severity": "medium",
-   "title": "CVE-2020-28493 pada jinja2 2.10",
+   "title": "CVE-2020-28493 in jinja2 2.10",
    "tools": [
     "OSV-Scanner"
    ],
@@ -2271,7 +2271,7 @@
     "/results/0/packages/1/vulnerabilities/7"
    ],
    "severity": "medium",
-   "title": "CVE-2025-27516 pada jinja2 2.10",
+   "title": "CVE-2025-27516 in jinja2 2.10",
    "tools": [
     "OSV-Scanner"
    ],
@@ -2310,7 +2310,7 @@
     "/results/0/packages/1/vulnerabilities/9"
    ],
    "severity": "medium",
-   "title": "CVE-2024-22195 pada jinja2 2.10",
+   "title": "CVE-2024-22195 in jinja2 2.10",
    "tools": [
     "OSV-Scanner"
    ],
@@ -2349,7 +2349,7 @@
     "/results/0/packages/1/vulnerabilities/10"
    ],
    "severity": "medium",
-   "title": "CVE-2024-34064 pada jinja2 2.10",
+   "title": "CVE-2024-34064 in jinja2 2.10",
    "tools": [
     "OSV-Scanner"
    ],
@@ -2388,7 +2388,7 @@
     "/results/0/packages/3/vulnerabilities/8"
    ],
    "severity": "medium",
-   "title": "CVE-2023-32681 pada requests 2.19.1",
+   "title": "CVE-2023-32681 in requests 2.19.1",
    "tools": [
     "OSV-Scanner"
    ],
@@ -2427,7 +2427,7 @@
     "/results/0/packages/3/vulnerabilities/5"
    ],
    "severity": "medium",
-   "title": "CVE-2024-47081 pada requests 2.19.1",
+   "title": "CVE-2024-47081 in requests 2.19.1",
    "tools": [
     "OSV-Scanner"
    ],
@@ -2466,7 +2466,7 @@
     "/results/0/packages/3/vulnerabilities/6"
    ],
    "severity": "medium",
-   "title": "CVE-2024-35195 pada requests 2.19.1",
+   "title": "CVE-2024-35195 in requests 2.19.1",
    "tools": [
     "OSV-Scanner"
    ],
@@ -2505,7 +2505,7 @@
     "/results/0/packages/3/vulnerabilities/7"
    ],
    "severity": "medium",
-   "title": "CVE-2026-25645 pada requests 2.19.1",
+   "title": "CVE-2026-25645 in requests 2.19.1",
    "tools": [
     "OSV-Scanner"
    ],
@@ -2544,7 +2544,7 @@
     "/results/0/packages/4/vulnerabilities/22"
    ],
    "severity": "medium",
-   "title": "CVE-2019-11236 pada urllib3 1.24.1",
+   "title": "CVE-2019-11236 in urllib3 1.24.1",
    "tools": [
     "OSV-Scanner"
    ],
@@ -2583,7 +2583,7 @@
     "/results/0/packages/4/vulnerabilities/25"
    ],
    "severity": "medium",
-   "title": "CVE-2020-26137 pada urllib3 1.24.1",
+   "title": "CVE-2020-26137 in urllib3 1.24.1",
    "tools": [
     "OSV-Scanner"
    ],
@@ -2623,7 +2623,7 @@
     "/results/0/packages/4/vulnerabilities/18"
    ],
    "severity": "medium",
-   "title": "CVE-2018-25091 pada urllib3 1.24.1",
+   "title": "CVE-2018-25091 in urllib3 1.24.1",
    "tools": [
     "OSV-Scanner"
    ],
@@ -2662,7 +2662,7 @@
     "/results/0/packages/4/vulnerabilities/16"
    ],
    "severity": "medium",
-   "title": "CVE-2023-45803 pada urllib3 1.24.1",
+   "title": "CVE-2023-45803 in urllib3 1.24.1",
    "tools": [
     "OSV-Scanner"
    ],
@@ -2701,7 +2701,7 @@
     "/results/0/packages/4/vulnerabilities/14"
    ],
    "severity": "medium",
-   "title": "CVE-2024-37891 pada urllib3 1.24.1",
+   "title": "CVE-2024-37891 in urllib3 1.24.1",
    "tools": [
     "OSV-Scanner"
    ],
@@ -2740,7 +2740,7 @@
     "/results/0/packages/4/vulnerabilities/20"
    ],
    "severity": "medium",
-   "title": "CVE-2025-50181 pada urllib3 1.24.1",
+   "title": "CVE-2025-50181 in urllib3 1.24.1",
    "tools": [
     "OSV-Scanner"
    ],
@@ -2778,7 +2778,7 @@
     "/results/0/packages/0/vulnerabilities/35"
    ],
    "severity": "low",
-   "title": "CVE-2026-48588 pada django 2.2.0",
+   "title": "CVE-2026-48588 in django 2.2.0",
    "tools": [
     "OSV-Scanner"
    ],
@@ -2817,7 +2817,7 @@
     "/results/0/packages/0/vulnerabilities/48"
    ],
    "severity": "low",
-   "title": "CVE-2026-8404 pada django 2.2.0",
+   "title": "CVE-2026-8404 in django 2.2.0",
    "tools": [
     "OSV-Scanner"
    ],
@@ -2856,7 +2856,7 @@
     "/results/0/packages/0/vulnerabilities/51"
    ],
    "severity": "low",
-   "title": "CVE-2026-48587 pada django 2.2.0",
+   "title": "CVE-2026-48587 in django 2.2.0",
    "tools": [
     "OSV-Scanner"
    ],
@@ -2895,7 +2895,7 @@
     "/results/0/packages/0/vulnerabilities/60"
    ],
    "severity": "low",
-   "title": "CVE-2026-6873 pada django 2.2.0",
+   "title": "CVE-2026-6873 in django 2.2.0",
    "tools": [
     "OSV-Scanner"
    ],
@@ -2934,7 +2934,7 @@
     "/results/0/packages/0/vulnerabilities/70"
    ],
    "severity": "low",
-   "title": "CVE-2026-113593 pada django 2.2.0",
+   "title": "CVE-2026-113593 in django 2.2.0",
    "tools": [
     "OSV-Scanner"
    ],

@@ -41,21 +41,21 @@ public sealed class AssessmentAuthorization
         var set = types.ToHashSet();
         if (set.Count == 0)
         {
-            throw new DomainRuleException("Pilih minimal satu jenis asesmen yang diizinkan.");
+            throw new DomainRuleException("Choose at least one permitted assessment type.");
         }
         if (validUntil < validFrom)
         {
-            throw new DomainRuleException("Tanggal berakhir izin tidak boleh sebelum tanggal mulai.");
+            throw new DomainRuleException("The permission end date cannot be before the start date.");
         }
         if ((documentPath is null) != (documentSha256 is null))
         {
-            throw new DomainRuleException("Dokumen izin harus disimpan bersama hash SHA-256-nya.");
+            throw new DomainRuleException("The permission document must be stored with its SHA-256 hash.");
         }
         if (documentSha256 is not null && !Text.IsSha256Hex(documentSha256))
         {
-            throw new DomainRuleException("Hash dokumen izin harus SHA-256 heksadesimal huruf kecil.");
+            throw new DomainRuleException("The permission document hash must be lowercase hexadecimal SHA-256.");
         }
-        return new AssessmentAuthorization(Text.NewId(), Text.Required(projectId, "Proyek", 36), Text.Required(grantor, "Pemberi izin", 200), documentPath, documentSha256, validFrom, validUntil, set, now, null);
+        return new AssessmentAuthorization(Text.NewId(), Text.Required(projectId, "Projects", 36), Text.Required(grantor, "Permission grantor", 200), documentPath, documentSha256, validFrom, validUntil, set, now, null);
     }
 
     public static AssessmentAuthorization Restore(string id, string projectId, string grantor, string? documentPath, string? documentSha256, DateOnly validFrom, DateOnly validUntil, IEnumerable<AssessmentType> types, DateTimeOffset recordedAt, DateTimeOffset? revokedAt) =>
@@ -75,7 +75,7 @@ public sealed class AssessmentAuthorization
     {
         if (IsRevoked)
         {
-            throw new DomainRuleException("Otorisasi sudah dicabut.");
+            throw new DomainRuleException("The authorization has already been revoked.");
         }
         RevokedAt = now;
     }

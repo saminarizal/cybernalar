@@ -7,12 +7,12 @@ internal static class Text
     {
         if (string.IsNullOrWhiteSpace(value))
         {
-            throw new DomainRuleException($"{field} wajib diisi.");
+            throw new DomainRuleException($"{field} is required.");
         }
         var trimmed = value.Trim();
         if (trimmed.Length > maxLength)
         {
-            throw new DomainRuleException($"{field} paling banyak {maxLength} karakter.");
+            throw new DomainRuleException($"{field} must be at most {maxLength} characters.");
         }
         return trimmed;
     }
@@ -26,7 +26,7 @@ internal static class Text
         var trimmed = value.Trim();
         if (trimmed.Length > maxLength)
         {
-            throw new DomainRuleException($"{field} paling banyak {maxLength} karakter.");
+            throw new DomainRuleException($"{field} must be at most {maxLength} characters.");
         }
         return trimmed;
     }

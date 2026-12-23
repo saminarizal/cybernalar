@@ -23,29 +23,29 @@
   </UserControl.DataTemplates>
   <ScrollViewer>
     <StackPanel Margin="{DynamicResource Pad.Page}">
-      <c:PageHeader Title="Ikhtisar" Subtitle="{Binding Subtitle}">
+      <c:PageHeader Title="Overview" Subtitle="{Binding Subtitle}">
         <StackPanel Orientation="Horizontal" Spacing="8">
-          <ComboBox ItemsSource="{Binding ProjectOptions}" SelectedItem="{Binding SelectedProject}" MinWidth="200" AutomationProperties.Name="Proyek" />
+          <ComboBox ItemsSource="{Binding ProjectOptions}" SelectedItem="{Binding SelectedProject}" MinWidth="200" AutomationProperties.Name="Projects" />
           <Button Classes="primary" Command="{Binding OpenImportCommand}">
             <StackPanel Orientation="Horizontal" Spacing="6">
               <c:Icon Kind="upload" Width="16" Height="16" />
-              <TextBlock Text="Impor hasil" />
+              <TextBlock Text="Import results" />
             </StackPanel>
           </Button>
         </StackPanel>
       </c:PageHeader>
 
-      <c:NotificationBar Tone="warning" Title="Otorisasi segera berakhir" Message="{Binding AuthorizationWarning}"
+      <c:NotificationBar Tone="warning" Title="Authorization expiring soon" Message="{Binding AuthorizationWarning}"
                          IsVisible="{Binding AuthorizationWarning, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-        <Button Classes="link" Foreground="{DynamicResource Brush.Status.Warning}" Content="Buka proyek" Command="{Binding OpenProjectsCommand}" />
+        <Button Classes="link" Foreground="{DynamicResource Brush.Status.Warning}" Content="Open project" Command="{Binding OpenProjectsCommand}" />
       </c:NotificationBar>
 
-      <c:EmptyState IconKind="folder" Title="Belum ada proyek aktif" Margin="0,0,0,16" IsVisible="{Binding !HasProjects}"
-                    Message="Mulai dengan mencatat proyek, pemilik aset, dan otorisasi asesmennya. Angka di layar ini muncul setelah hasil alat diimpor.">
+      <c:EmptyState IconKind="folder" Title="No active project yet" Margin="0,0,0,16" IsVisible="{Binding !HasProjects}"
+                    Message="Start by recording a project, its asset owner, and its assessment authorization. The numbers on this screen appear after tool results are imported.">
         <Button Classes="primary" Command="{Binding NewProjectCommand}">
           <StackPanel Orientation="Horizontal" Spacing="6">
             <c:Icon Kind="plus" Width="16" Height="16" />
-            <TextBlock Text="Proyek baru" />
+            <TextBlock Text="New project" />
           </StackPanel>
         </Button>
       </c:EmptyState>
@@ -66,9 +66,9 @@
           <StackPanel Spacing="12">
             <StackPanel Spacing="2">
               <TextBlock Classes="h3" Text="{Binding SeverityHeadline}" TextWrapping="Wrap" />
-              <TextBlock Classes="body-small muted" Text="Severity dilaporkan alat, bukan skor prioritas" />
+              <TextBlock Classes="body-small muted" Text="Severity reported by the tool, not a priority score" />
             </StackPanel>
-            <TextBlock Classes="body secondary" Text="Belum ada temuan yang diimpor." IsVisible="{Binding !HasFindings}" TextWrapping="Wrap" />
+            <TextBlock Classes="body secondary" Text="No findings imported yet." IsVisible="{Binding !HasFindings}" TextWrapping="Wrap" />
             <ItemsControl ItemsSource="{Binding SeverityBars}" IsVisible="{Binding HasFindings}" />
           </StackPanel>
         </Border>
@@ -76,20 +76,20 @@
           <StackPanel Spacing="12">
             <StackPanel Spacing="2">
               <TextBlock Classes="h3" Text="{Binding RemediationHeadline}" TextWrapping="Wrap" />
-              <TextBlock Classes="body-small muted" Text="Status item remediasi; terselesaikan hanya dengan bukti dan persetujuan" TextWrapping="Wrap" />
+              <TextBlock Classes="body-small muted" Text="Remediation item status; resolved only with evidence and approval" TextWrapping="Wrap" />
             </StackPanel>
             <ItemsControl ItemsSource="{Binding RemediationBars}" IsVisible="{Binding HasRemediation}" />
-            <Button Classes="link" HorizontalAlignment="Left" Content="Buka remediasi" Command="{Binding OpenRemediationCommand}" />
+            <Button Classes="link" HorizontalAlignment="Left" Content="Open remediation" Command="{Binding OpenRemediationCommand}" />
           </StackPanel>
         </Border>
         <Border Grid.Column="4" Classes="card" VerticalAlignment="Top">
           <StackPanel Spacing="12">
             <StackPanel Spacing="2">
-              <TextBlock Classes="h3" Text="Prioritas teratas" />
-              <TextBlock Classes="body-small muted" Text="Hanya temuan terkonfirmasi di peringkat terbaru" />
+              <TextBlock Classes="h3" Text="Top priorities" />
+              <TextBlock Classes="body-small muted" Text="Only confirmed findings in the latest ranking" />
             </StackPanel>
             <TextBlock Classes="body secondary" TextWrapping="Wrap" IsVisible="{Binding !HasPriorities}"
-                       Text="Belum ada peringkat prioritas. Hitung peringkat di Analis AI setelah temuan dikonfirmasi." />
+                       Text="No priority ranking yet. Calculate a ranking in AI Analyst after findings are confirmed." />
             <ItemsControl ItemsSource="{Binding Priorities}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="p:PriorityItemViewModel">
@@ -113,23 +113,23 @@
           <StackPanel Spacing="12">
             <StackPanel Spacing="2">
               <TextBlock Classes="h3" Text="{Binding ValidationHeadline}" TextWrapping="Wrap" />
-              <TextBlock Classes="body-small muted" Text="Keputusan manusia; terpisah dari hipotesis AI" />
+              <TextBlock Classes="body-small muted" Text="Human decision; separate from the AI hypothesis" />
             </StackPanel>
             <ItemsControl ItemsSource="{Binding ValidationBars}" IsVisible="{Binding HasFindings}" />
           </StackPanel>
         </Border>
         <Border Grid.Column="2" Classes="card" VerticalAlignment="Top">
           <StackPanel Spacing="8">
-            <TextBlock Classes="h3" Text="Cakupan asesmen" />
+            <TextBlock Classes="h3" Text="Assessment scope" />
             <ItemsControl ItemsSource="{Binding Coverage}" />
-            <TextBlock Classes="h3" Text="Status analisis AI" Margin="0,8,0,0" />
+            <TextBlock Classes="h3" Text="AI analysis status" Margin="0,8,0,0" />
             <ItemsControl ItemsSource="{Binding AiStatus}" />
           </StackPanel>
         </Border>
         <Border Grid.Column="4" Classes="card" VerticalAlignment="Top">
           <StackPanel Spacing="8">
             <StackPanel Spacing="2">
-              <TextBlock Classes="h3" Text="Aktivitas proyek" />
+              <TextBlock Classes="h3" Text="Project activity" />
               <TextBlock Classes="body-small muted" Text="{Binding ActivityNote}" TextWrapping="Wrap" />
             </StackPanel>
             <ItemsControl ItemsSource="{Binding Activity}">

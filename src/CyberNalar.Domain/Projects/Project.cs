@@ -33,7 +33,7 @@ public sealed class Project
     public bool IsArchived => Status == ProjectStatus.Archived;
 
     public static Project Create(string name, string assetOwner, string? purpose, DateTimeOffset now) =>
-        new(Text.NewId(), Text.Required(name, "Nama proyek", 160), Text.Required(assetOwner, "Pemilik aset", 200), Text.Optional(purpose, "Tujuan", 2000), ProjectStatus.Active, now, now, null);
+        new(Text.NewId(), Text.Required(name, "Project name", 160), Text.Required(assetOwner, "Asset owner", 200), Text.Optional(purpose, "Purpose", 2000), ProjectStatus.Active, now, now, null);
 
     public static Project Restore(string id, string name, string assetOwner, string? purpose, ProjectStatus status, DateTimeOffset createdAt, DateTimeOffset updatedAt, DateTimeOffset? archivedAt) =>
         new(id, name, assetOwner, purpose, status, createdAt, updatedAt, archivedAt);
@@ -41,9 +41,9 @@ public sealed class Project
     public void UpdateDetails(string name, string assetOwner, string? purpose, DateTimeOffset now)
     {
         EnsureActive();
-        Name = Text.Required(name, "Nama proyek", 160);
-        AssetOwner = Text.Required(assetOwner, "Pemilik aset", 200);
-        Purpose = Text.Optional(purpose, "Tujuan", 2000);
+        Name = Text.Required(name, "Project name", 160);
+        AssetOwner = Text.Required(assetOwner, "Asset owner", 200);
+        Purpose = Text.Optional(purpose, "Purpose", 2000);
         UpdatedAt = now;
     }
 
@@ -59,7 +59,7 @@ public sealed class Project
     {
         if (IsArchived)
         {
-            throw new DomainRuleException("Proyek sudah diarsipkan dan tidak dapat diubah.");
+            throw new DomainRuleException("The project is already archived and cannot be changed.");
         }
     }
 }

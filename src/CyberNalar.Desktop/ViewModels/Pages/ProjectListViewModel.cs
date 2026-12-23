@@ -13,16 +13,16 @@ public sealed record ProjectCardViewModel(ProjectSummary Summary, DateOnly Today
     public string Id => Summary.Project.Id;
     public string Name => Summary.Project.Name;
     public string Owner => Summary.Project.Purpose is { Length: > 0 } p ? $"{Summary.Project.AssetOwner} · {p}" : Summary.Project.AssetOwner;
-    public string StatusText => Summary.Project.IsArchived ? "Diarsipkan" : "Aktif";
-    public string Counts => $"{Summary.AssetCount} aset · {Summary.AssessmentCount} asesmen · {Summary.FindingCount} temuan";
+    public string StatusText => Summary.Project.IsArchived ? "Archived" : "Active";
+    public string Counts => $"{Summary.AssetCount} assets · {Summary.AssessmentCount} assessments · {Summary.FindingCount} findings";
 
     public string AuthorizationText => Summary.AuthorizationValidUntil switch
     {
-        null => "Tidak ada otorisasi aktif",
-        var until when !Summary.HasActiveAuthorization && until < Today => $"Izin berakhir {until:d MMM yyyy}",
-        var until when !Summary.HasActiveAuthorization => $"Izin mulai berlaku kemudian (s.d. {until:d MMM yyyy})",
-        var until when until.Value.DayNumber - Today.DayNumber <= 7 => $"Izin berakhir {until.Value.DayNumber - Today.DayNumber} hari lagi",
-        var until => $"Izin berlaku s.d. {until:d MMM yyyy}",
+        null => "No active authorization",
+        var until when !Summary.HasActiveAuthorization && until < Today => $"Permission expired {until:d MMM yyyy}",
+        var until when !Summary.HasActiveAuthorization => $"Permission takes effect later (until {until:d MMM yyyy})",
+        var until when until.Value.DayNumber - Today.DayNumber <= 7 => $"Permission expires in {until.Value.DayNumber - Today.DayNumber} days",
+        var until => $"Permission valid until {until:d MMM yyyy}",
     };
 
     public string AuthorizationTone => Summary.Project.IsArchived ? "neutral"
@@ -32,7 +32,7 @@ public sealed record ProjectCardViewModel(ProjectSummary Summary, DateOnly Today
 
 public sealed partial class ProjectListViewModel(IProjectRepository projects, IClock clock, INavigationService navigation) : PageViewModel
 {
-    public override string Title => "Proyek";
+    public override string Title => "Projects";
     public override string NavKey => "projects";
 
     public ObservableCollection<ProjectCardViewModel> Projects { get; } = [];

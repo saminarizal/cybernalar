@@ -25,7 +25,7 @@ public sealed partial class AiValidationReviewViewModel(
     UiErrorHandler errors,
     INavigationService navigation) : PageViewModel
 {
-    public override string Title => "Tinjauan validasi";
+    public override string Title => "Validation review";
     public override string NavKey => "ai";
 
     public ObservableCollection<ProjectFilterOption> ProjectOptions { get; } = [];
@@ -43,17 +43,17 @@ public sealed partial class AiValidationReviewViewModel(
     public bool HasSeenAnalysis => Seen is not null;
     public bool NoSeenAnalysis => Selected is not null && Seen is null;
     public bool IsEmpty => !IsLoading && Pending.Count == 0;
-    public string PendingTitle => $"Belum diputuskan · {Pending.Count}";
-    public string DecisionTitle => Selected is null ? "Keputusan" : $"Keputusan untuk {Selected.Key}";
+    public string PendingTitle => $"Undecided · {Pending.Count}";
+    public string DecisionTitle => Selected is null ? "Decision" : $"Decision for {Selected.Key}";
 
     /// <summary>Duplikat dan risiko diterima memerlukan rincian tambahan yang hanya tersedia di detail temuan.</summary>
     public bool NeedsDetailPage => SelectedStatus?.Status is ValidationStatus.Duplicate or ValidationStatus.RiskAccepted;
     public bool NeedsEvidence => SelectedStatus is { } s && ValidationPolicy.RequiresEvidence(s.Status);
 
-    public string Hint => SelectedStatus is null ? "Pilih status. AI tidak memilih status untuk Anda."
-        : NeedsDetailPage ? "Status ini memerlukan temuan utama atau pemilik dan tanggal tinjau ulang. Lanjutkan di detail temuan."
-        : $"Alasan wajib minimal {ValidationPolicy.MinimumJustificationLength(SelectedStatus.Status)} karakter ({Reason.Trim().Length} saat ini)"
-          + (NeedsEvidence ? "; pilih minimal satu bukti." : ".");
+    public string Hint => SelectedStatus is null ? "Choose a status. AI does not choose a status for you."
+        : NeedsDetailPage ? "This status needs a primary finding, or an owner and a review date. Continue in the finding details."
+        : $"A reason of at least {ValidationPolicy.MinimumJustificationLength(SelectedStatus.Status)} characters is required ({Reason.Trim().Length} now)"
+          + (NeedsEvidence ? "; select at least one piece of evidence." : ".");
 
     protected override async Task OnLoadAsync(object? parameter)
     {
@@ -118,7 +118,7 @@ public sealed partial class AiValidationReviewViewModel(
         var status = SelectedStatus!;
         var command = new ValidationCommand(row.FindingId, status.Status, Reason,
             EvidenceChoices.Where(e => e.IsSelected).Select(e => e.Item.Id).ToList(), AiAnalysisSeenId: Seen?.Id);
-        if (await errors.RunAsync(() => validation.DecideAsync(command), $"Keputusan analis disimpan untuk {row.Key}: {status}.").ConfigureAwait(true))
+        if (await errors.RunAsync(() => validation.DecideAsync(command), $"Analyst decision saved for {row.Key}: {status}.").ConfigureAwait(true))
         {
             var index = Pending.IndexOf(row);
             Pending.Remove(row);

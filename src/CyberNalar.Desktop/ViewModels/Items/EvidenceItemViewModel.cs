@@ -10,7 +10,7 @@ public sealed record EvidenceItemViewModel(EvidenceItem Item)
     public string FindingId => Item.FindingId;
     public string FindingTitle => Item.FindingTitle;
     public string TypeText => Labels.ForEvidence(Item.Type);
-    public string Origin => Item.Origin == EvidenceOrigin.Import ? "Dari impor" : "Ditambahkan analis";
+    public string Origin => Item.Origin == EvidenceOrigin.Import ? "From import" : "Added by analyst";
     public string Summary => Item.Summary ?? "—";
     public string Hash => Labels.ShortHash(Item.Sha256);
     public string Size => Labels.Bytes(Item.SizeBytes);
@@ -18,7 +18,7 @@ public sealed record EvidenceItemViewModel(EvidenceItem Item)
     public bool CanVerify => Item.Sha256 is not null;
     public string IntegrityText => Labels.ForIntegrity(Item.Integrity).Text;
     public string IntegrityTone => Labels.ForIntegrity(Item.Integrity).Tone;
-    public string Created => Item.CreatedAt.ToLocalTime().ToString("d MMM yyyy HH:mm", CultureInfo.GetCultureInfo("id-ID"));
+    public string Created => Item.CreatedAt.ToLocalTime().ToString("d MMM yyyy HH:mm", CultureInfo.GetCultureInfo("en-US"));
 }
 
 public sealed record EvidenceTypeOption(EvidenceType? Value, string Label)
@@ -27,7 +27,7 @@ public sealed record EvidenceTypeOption(EvidenceType? Value, string Label)
 
     public static IReadOnlyList<EvidenceTypeOption> All { get; } =
     [
-        new(null, "Semua jenis"),
+        new(null, "All types"),
         .. Enum.GetValues<EvidenceType>().Select(t => new EvidenceTypeOption(t, Labels.ForEvidence(t))),
     ];
 }

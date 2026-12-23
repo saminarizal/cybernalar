@@ -5,8 +5,8 @@
   <!-- 13 · Finding Detail: fakta alat + provenance (kiri), panel detail 440 dengan validasi dan hipotesis AI terpisah (kanan) -->
   <Panel>
     <c:EmptyState IconKind="alert-triangle" IsVisible="{Binding NotFound}" Margin="32" VerticalAlignment="Top"
-                  Title="Temuan tidak ditemukan" Message="Temuan mungkin berasal dari workspace lain atau basis data telah dipulihkan dari cadangan.">
-      <Button Content="Kembali" Command="{Binding BackCommand}" />
+                  Title="Finding not found" Message="The finding may come from another workspace, or the database was restored from a backup.">
+      <Button Content="Back" Command="{Binding BackCommand}" />
     </c:EmptyState>
     <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding !NotFound}">
       <ScrollViewer>
@@ -15,22 +15,22 @@
             <Button Command="{Binding BackCommand}">
               <StackPanel Orientation="Horizontal" Spacing="6">
                 <c:Icon Kind="arrow-left" Width="16" Height="16" />
-                <TextBlock Text="Kembali ke daftar" />
+                <TextBlock Text="Back to list" />
               </StackPanel>
             </Button>
           </c:PageHeader>
           <Border Classes="card">
             <StackPanel Spacing="8">
-              <TextBlock Classes="h3" Text="Deskripsi dari alat" />
+              <TextBlock Classes="h3" Text="Description from the tool" />
               <SelectableTextBlock Classes="body secondary" Text="{Binding Description}" TextWrapping="Wrap" />
             </StackPanel>
           </Border>
           <StackPanel Spacing="4">
-            <TextBlock Classes="h3" Text="Hasil mentah alat" />
+            <TextBlock Classes="h3" Text="Raw tool result" />
             <TextBlock Classes="body-small muted" TextWrapping="Wrap"
-                       Text="Objek asli dari laporan alat, append-only. Severity yang dilaporkan disimpan apa adanya di samping hasil pemetaan; nilai rahasia disamarkan saat impor." />
+                       Text="The original object from the tool report, append-only. The reported severity is kept as-is beside the mapped value; secret values are redacted on import." />
           </StackPanel>
-          <TextBlock Classes="body secondary" TextWrapping="Wrap" IsVisible="{Binding !RawResults.Count}" Text="Tidak ada hasil mentah yang tertaut ke temuan ini." />
+          <TextBlock Classes="body secondary" TextWrapping="Wrap" IsVisible="{Binding !RawResults.Count}" Text="No raw results are linked to this finding." />
           <ItemsControl ItemsSource="{Binding RawResults}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="f:RawResultViewModel">
@@ -56,7 +56,7 @@
                       <Grid ColumnDefinitions="Auto,*,Auto">
                         <c:Icon Kind="lock" Width="14" Height="14" Foreground="{DynamicResource Brush.Text.Muted}" Margin="0,0,6,0" />
                         <SelectableTextBlock Grid.Column="1" FontFamily="{DynamicResource Font.Mono}" FontSize="12" Foreground="{DynamicResource Brush.Text.Muted}" Text="{Binding Source}" TextWrapping="Wrap" />
-                        <c:StatusBadge Grid.Column="2" Tone="warning" IconKind="lock" Text="Rahasia disamarkan" IsVisible="{Binding SecretMasked}" />
+                        <c:StatusBadge Grid.Column="2" Tone="warning" IconKind="lock" Text="Secrets redacted" IsVisible="{Binding SecretMasked}" />
                       </Grid>
                     </StackPanel>
                   </StackPanel>
@@ -68,20 +68,20 @@
             <StackPanel Spacing="12">
               <Grid ColumnDefinitions="*,Auto">
                 <StackPanel Spacing="2">
-                  <TextBlock Classes="h3" Text="Bukti" />
-                  <TextBlock Classes="body-small muted" Text="Hanya-baca; lampiran disalin ke workspace dan hash SHA-256 dicatat" TextWrapping="Wrap" Margin="0,0,12,0" />
+                  <TextBlock Classes="h3" Text="Evidence" />
+                  <TextBlock Classes="body-small muted" Text="Read-only; attachments are copied to the workspace and their SHA-256 hash recorded" TextWrapping="Wrap" Margin="0,0,12,0" />
                 </StackPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
-                  <Button Content="Tambah catatan" Command="{Binding AddNoteCommand}" />
+                  <Button Content="Add note" Command="{Binding AddNoteCommand}" />
                   <Button Command="{Binding AttachFileCommand}">
                     <StackPanel Orientation="Horizontal" Spacing="6">
                       <c:Icon Kind="upload" Width="16" Height="16" />
-                      <TextBlock Text="Lampirkan bukti" />
+                      <TextBlock Text="Attach evidence" />
                     </StackPanel>
                   </Button>
                 </StackPanel>
               </Grid>
-              <TextBlock Classes="body secondary" Text="Belum ada bukti untuk temuan ini." IsVisible="{Binding !Evidence.Count}" />
+              <TextBlock Classes="body secondary" Text="No evidence for this finding yet." IsVisible="{Binding !Evidence.Count}" />
               <ItemsControl ItemsSource="{Binding Evidence}">
                 <ItemsControl.ItemsPanel>
                   <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
@@ -104,7 +104,7 @@
                           </TextBlock>
                           <c:StatusBadge Grid.Column="2" Tone="{Binding IntegrityTone}" Text="{Binding IntegrityText}" />
                         </Grid>
-                        <Button Classes="ghost" Content="Verifikasi hash" IsVisible="{Binding CanVerify}" HorizontalAlignment="Left" CommandParameter="{Binding}"
+                        <Button Classes="ghost" Content="Verify hash" IsVisible="{Binding CanVerify}" HorizontalAlignment="Left" CommandParameter="{Binding}"
                                 Command="{Binding $parent[UserControl].((p:FindingDetailViewModel)DataContext).VerifyCommand}" />
                       </StackPanel>
                     </Border>
@@ -121,7 +121,7 @@
         <ScrollViewer>
           <StackPanel Margin="20" Spacing="16">
             <StackPanel Spacing="4">
-              <TextBlock Classes="overline muted"><Run Text="TEMUAN · " /><Run Text="{Binding Item.Key, FallbackValue=''}" /></TextBlock>
+              <TextBlock Classes="overline muted"><Run Text="FINDING · " /><Run Text="{Binding Item.Key, FallbackValue=''}" /></TextBlock>
               <TextBlock Classes="h3" Text="{Binding Item.Title, FallbackValue=''}" TextWrapping="Wrap" />
             </StackPanel>
             <WrapPanel>
@@ -131,54 +131,54 @@
             <Grid ColumnDefinitions="96,*" RowDefinitions="Auto,Auto,Auto,Auto">
               <TextBlock Classes="body-small muted" Text="CWE" Margin="0,0,0,8" />
               <TextBlock Grid.Column="1" FontFamily="{DynamicResource Font.Mono}" FontSize="12" Text="{Binding Item.Cwe, FallbackValue=''}" />
-              <TextBlock Grid.Row="1" Classes="body-small muted" Text="Lokasi" Margin="0,0,0,8" />
+              <TextBlock Grid.Row="1" Classes="body-small muted" Text="Location" Margin="0,0,0,8" />
               <SelectableTextBlock Grid.Row="1" Grid.Column="1" FontFamily="{DynamicResource Font.Mono}" FontSize="12" Text="{Binding Item.Location, FallbackValue=''}" TextWrapping="Wrap" />
-              <TextBlock Grid.Row="2" Classes="body-small muted" Text="Alat" Margin="0,0,0,8" />
+              <TextBlock Grid.Row="2" Classes="body-small muted" Text="Tool" Margin="0,0,0,8" />
               <TextBlock Grid.Row="2" Grid.Column="1" Classes="body-small" Text="{Binding Item.Tools, FallbackValue=''}" />
-              <TextBlock Grid.Row="3" Classes="body-small muted" Text="Proyek" />
+              <TextBlock Grid.Row="3" Classes="body-small muted" Text="Projects" />
               <TextBlock Grid.Row="3" Grid.Column="1" Classes="body-small" Text="{Binding ProjectName}" TextWrapping="Wrap" />
             </Grid>
             <Grid ColumnDefinitions="96,*" RowDefinitions="Auto,Auto,Auto" Margin="0,-8,0,0">
               <TextBlock Classes="body-small muted" Text="CVE/GHSA" Margin="0,0,0,8" />
               <SelectableTextBlock Grid.Column="1" FontFamily="{DynamicResource Font.Mono}" FontSize="12" Text="{Binding VulnIds}" TextWrapping="Wrap" />
-              <TextBlock Grid.Row="1" Classes="body-small muted" Text="Keyakinan" Margin="0,0,0,8" />
+              <TextBlock Grid.Row="1" Classes="body-small muted" Text="Confidence" Margin="0,0,0,8" />
               <TextBlock Grid.Row="1" Grid.Column="1" Classes="body-small" Text="{Binding Item.Confidence, FallbackValue=''}" />
-              <TextBlock Grid.Row="2" Classes="body-small muted" Text="Prioritas" />
+              <TextBlock Grid.Row="2" Classes="body-small muted" Text="Priority" />
               <TextBlock Grid.Row="2" Grid.Column="1" Classes="body-small" TextWrapping="Wrap"><Run Text="{Binding Item.Remediation, FallbackValue=''}" /><Run Text=" · " /><Run Text="{Binding Item.Priority, FallbackValue=''}" /></TextBlock>
             </Grid>
             <Border Classes="subtle">
               <TextBlock Classes="body-small secondary" Text="{Binding CurrentOrigin}" TextWrapping="Wrap" />
             </Border>
             <TabControl>
-              <TabItem Header="Validasi">
+              <TabItem Header="Validation">
                 <StackPanel Spacing="12" Margin="0,12,0,0">
-                  <c:FormField Label="Status validasi" Margin="0">
-                    <ComboBox ItemsSource="{Binding StatusChoices}" SelectedItem="{Binding SelectedStatus}" PlaceholderText="Pilih status" HorizontalAlignment="Stretch" AutomationProperties.Name="Status validasi" />
+                  <c:FormField Label="Validation status" Margin="0">
+                    <ComboBox ItemsSource="{Binding StatusChoices}" SelectedItem="{Binding SelectedStatus}" PlaceholderText="Choose a status" HorizontalAlignment="Stretch" AutomationProperties.Name="Validation status" />
                   </c:FormField>
-                  <c:FormField Label="Temuan utama (duplikat dari)" Margin="0" IsVisible="{Binding NeedsDuplicate}">
+                  <c:FormField Label="Primary finding (duplicate of)" Margin="0" IsVisible="{Binding NeedsDuplicate}">
                     <StackPanel Spacing="4">
-                      <ComboBox ItemsSource="{Binding DuplicateChoices}" SelectedItem="{Binding SelectedDuplicate}" HorizontalAlignment="Stretch" AutomationProperties.Name="Temuan utama" />
+                      <ComboBox ItemsSource="{Binding DuplicateChoices}" SelectedItem="{Binding SelectedDuplicate}" HorizontalAlignment="Stretch" AutomationProperties.Name="Primary finding" />
                       <TextBlock Classes="body-small muted" TextWrapping="Wrap" IsVisible="{Binding !HasDuplicateChoices}"
-                                 Text="Tidak ada kandidat duplikat (ID kerentanan, atau CWE dan berkas yang sama) di proyek ini." />
+                                 Text="No duplicate candidates (vulnerability ID, or same CWE and file) in this project." />
                     </StackPanel>
                   </c:FormField>
                   <StackPanel Spacing="12" IsVisible="{Binding NeedsRiskFields}">
-                    <c:FormField Label="Pemberi keputusan penerimaan risiko" Margin="0">
-                      <TextBox Text="{Binding DecisionOwner}" PlaceholderText="Mis. Kepala Biro TI" AutomationProperties.Name="Pemberi keputusan" />
+                    <c:FormField Label="Risk acceptance decision maker" Margin="0">
+                      <TextBox Text="{Binding DecisionOwner}" PlaceholderText="e.g. Head of IT Office" AutomationProperties.Name="Decision maker" />
                     </c:FormField>
-                    <c:FormField Label="Tanggal tinjau ulang" Margin="0">
-                      <CalendarDatePicker SelectedDate="{Binding ReviewOn}" AutomationProperties.Name="Tanggal tinjau ulang" />
+                    <c:FormField Label="Review date" Margin="0">
+                      <CalendarDatePicker SelectedDate="{Binding ReviewOn}" AutomationProperties.Name="Review date" />
                     </c:FormField>
                   </StackPanel>
-                  <c:FormField Label="Justifikasi analis" Margin="0">
+                  <c:FormField Label="Analyst justification" Margin="0">
                     <StackPanel Spacing="4">
-                      <TextBox Classes="multiline" Text="{Binding Reason}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="88" AutomationProperties.Name="Justifikasi analis" />
+                      <TextBox Classes="multiline" Text="{Binding Reason}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="88" AutomationProperties.Name="Analyst justification" />
                       <TextBlock Classes="body-small muted" Text="{Binding ReasonHint}" TextWrapping="Wrap" />
                     </StackPanel>
                   </c:FormField>
                   <StackPanel Spacing="6">
-                    <TextBlock Classes="label-small secondary" Text="Bukti yang mendasari keputusan" />
-                    <TextBlock Classes="body-small muted" Text="Wajib untuk Terkonfirmasi dan Perbaikan terverifikasi." IsVisible="{Binding NeedsEvidence}" />
+                    <TextBlock Classes="label-small secondary" Text="Evidence behind the decision" />
+                    <TextBlock Classes="body-small muted" Text="Required for Confirmed and Fix verified." IsVisible="{Binding NeedsEvidence}" />
                     <ItemsControl ItemsSource="{Binding EvidenceChoices}" MaxHeight="180">
                       <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="f:EvidenceChoiceViewModel">
@@ -189,10 +189,10 @@
                       </ItemsControl.ItemTemplate>
                     </ItemsControl>
                   </StackPanel>
-                  <Button Classes="primary" Content="Simpan validasi" Command="{Binding SaveValidationCommand}" IsEnabled="{Binding CanSave}" HorizontalAlignment="Right" />
+                  <Button Classes="primary" Content="Save validation" Command="{Binding SaveValidationCommand}" IsEnabled="{Binding CanSave}" HorizontalAlignment="Right" />
                   <Border Classes="divider" />
-                  <TextBlock Classes="label-small secondary" Text="Keputusan sebelumnya" />
-                  <TextBlock Classes="body-small muted" Text="Belum ada keputusan analis." IsVisible="{Binding !Decisions.Count}" />
+                  <TextBlock Classes="label-small secondary" Text="Previous decisions" />
+                  <TextBlock Classes="body-small muted" Text="No analyst decision yet." IsVisible="{Binding !Decisions.Count}" />
                   <ItemsControl ItemsSource="{Binding Decisions}">
                     <ItemsControl.ItemTemplate>
                       <DataTemplate x:DataType="f:DecisionViewModel">
@@ -206,7 +206,7 @@
                   </ItemsControl>
                 </StackPanel>
               </TabItem>
-              <TabItem Header="Riwayat">
+              <TabItem Header="History">
                 <ItemsControl ItemsSource="{Binding History}" Margin="0,12,0,0">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="f:HistoryEntryViewModel">
@@ -222,21 +222,21 @@
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
               </TabItem>
-              <TabItem Header="Penjelasan AI">
+              <TabItem Header="AI explanation">
                 <Border Classes="ai-panel" Margin="0,12,0,0">
                   <StackPanel Spacing="8">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                       <c:Icon Kind="sparkle" Width="16" Height="16" Foreground="{DynamicResource Brush.Ai.Text}" />
-                      <TextBlock Classes="label ai" Text="Penjelasan AI" />
+                      <TextBlock Classes="label ai" Text="AI explanation" />
                     </StackPanel>
                     <c:StatusBadge Tone="ai" IconKind="sparkle" Text="{Binding AiAnalysis.HypothesisText, FallbackValue=''}" IsVisible="{Binding HasAiAnalysis}" />
                     <TextBlock Classes="body-small muted" Text="{Binding AiAnalysis.ModelLine, FallbackValue=''}" IsVisible="{Binding HasAiAnalysis}" TextWrapping="Wrap" />
                     <TextBlock Classes="body-small muted" Text="{Binding AiAnalysis.GroundingText, FallbackValue=''}" IsVisible="{Binding HasAiAnalysis}" TextWrapping="Wrap" />
                     <TextBlock Classes="body-small" Text="{Binding AiAnalysis.Summary, FallbackValue=''}" IsVisible="{Binding HasAiAnalysis}" TextWrapping="Wrap" />
                     <TextBlock Classes="body-small secondary" TextWrapping="Wrap"
-                               Text="Hipotesis AI, bukan bukti, dan tidak pernah mengubah status validasi. Bila Anda menyimpan keputusan saat analisis ini tampil, keputusan mencatat bahwa hipotesis ini telah dilihat." />
-                    <TextBlock Classes="body-small secondary" Text="Temuan ini belum dianalisis AI." IsVisible="{Binding !HasAiAnalysis}" />
-                    <Button Classes="ghost" HorizontalAlignment="Left" Content="Buka di Analis AI" Command="{Binding OpenAiAnalystCommand}" />
+                               Text="An AI hypothesis, not evidence, and it never changes the validation status. If you save a decision while this analysis is shown, the decision records that the hypothesis was viewed." />
+                    <TextBlock Classes="body-small secondary" Text="This finding has not been analyzed by AI." IsVisible="{Binding !HasAiAnalysis}" />
+                    <Button Classes="ghost" HorizontalAlignment="Left" Content="Open in AI Analyst" Command="{Binding OpenAiAnalystCommand}" />
                   </StackPanel>
                 </Border>
               </TabItem>

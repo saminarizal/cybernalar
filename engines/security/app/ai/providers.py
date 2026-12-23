@@ -124,7 +124,7 @@ def _fail(code: ProblemCode, status: int, detail: str) -> ProblemError:
 class _HttpProvider:
     def __init__(self, config: ProviderConfig, transport: httpx.BaseTransport | None = None) -> None:
         if not config.base_url.startswith(("http://", "https://")):
-            raise _fail(ProblemCode.VALIDATION_FAILED, 400, "base_url harus http(s)://")
+            raise _fail(ProblemCode.VALIDATION_FAILED, 400, "base_url must be http(s)://")
         self.config = config
         headers = {"Accept": "application/json"}
         if config.credential:
@@ -147,30 +147,28 @@ class _HttpProvider:
             resp = self._client.request(method, path, json=body)
         except httpx.TimeoutException as exc:
             raise _fail(
-                ProblemCode.TIMEOUT, 504, f"Model tidak merespons dalam {self.config.timeout_s:.0f} detik."
+                ProblemCode.TIMEOUT,
+                504,
+                f"The model did not respond within {self.config.timeout_s:.0f} seconds.",
             ) from exc
         except httpx.HTTPError as exc:
             raise _fail(
                 ProblemCode.MODEL_UNAVAILABLE,
                 503,
-                f"Tidak dapat terhubung ke penyedia: {type(exc).__name__}.",
+                f"Cannot connect to the provider: {type(exc).__name__}.",
             ) from exc
         if len(resp.content) > MAX_RESPONSE_BYTES:
-            raise _fail(ProblemCode.VALIDATION_FAILED, 502, "Respons penyedia melebihi batas ukuran.")
+            raise _fail(ProblemCode.VALIDATION_FAILED, 502, "The provider response exceeds the size limit.")
         if resp.status_code in (401, 403):
-            raise _fail(ProblemCode.MODEL_UNAVAILABLE, 503, "Penyedia menolak kredensial.")
+            raise _fail(ProblemCode.MODEL_UNAVAILABLE, 503, "The provider rejected the credentials.")
         if resp.status_code == 404:
-            raise _fail(
-                ProblemCode.MODEL_UNAVAILABLE, 503, "Endpoint atau model tidak ditemukan di penyedia."
-            )
+            raise _fail(ProblemCode.MODEL_UNAVAILABLE, 503, "Endpoint or model not found at the provider.")
         if resp.status_code >= 400:
-            raise _fail(
-                ProblemCode.MODEL_UNAVAILABLE, 503, f"Penyedia mengembalikan HTTP {resp.status_code}."
-            )
+            raise _fail(ProblemCode.MODEL_UNAVAILABLE, 503, f"The provider returned HTTP {resp.status_code}.")
         try:
             return resp.json()
         except ValueError as exc:
-            raise _fail(ProblemCode.VALIDATION_FAILED, 502, "Respons penyedia bukan JSON.") from exc
+            raise _fail(ProblemCode.VALIDATION_FAILED, 502, "The provider response is not JSON.") from exc
 
 
 class OllamaProvider(_HttpProvider):
@@ -222,7 +220,7 @@ class OllamaProvider(_HttpProvider):
             },
         )
         if not isinstance(data, dict) or not isinstance(data.get("message"), dict):
-            raise _fail(ProblemCode.VALIDATION_FAILED, 502, "Respons /api/chat tidak sesuai bentuk.")
+            raise _fail(ProblemCode.VALIDATION_FAILED, 502, "The /api/chat response has an unexpected shape.")
         ns = 1_000_000.0
         usage = Usage(
             prompt_tokens=data.get("prompt_eval_count"),
@@ -246,7 +244,11 @@ class OllamaProvider(_HttpProvider):
         data = self._request("POST", "/api/embed", {"model": model, "input": texts})
         vectors = data.get("embeddings") if isinstance(data, dict) else None
         if not isinstance(vectors, list) or len(vectors) != len(texts):
-            raise _fail(ProblemCode.VALIDATION_FAILED, 502, "Respons /api/embed tidak sesuai jumlah masukan.")
+            raise _fail(
+                ProblemCode.VALIDATION_FAILED,
+                502,
+                "The /api/embed response does not match the number of inputs.",
+            )
         return [[float(x) for x in v] for v in vectors]
 
 
@@ -291,7 +293,7 @@ class OpenAICompatibleProvider(_HttpProvider):
             content = data["choices"][0]["message"]["content"]
         except (KeyError, IndexError, TypeError) as exc:
             raise _fail(
-                ProblemCode.VALIDATION_FAILED, 502, "Respons chat/completions tidak sesuai bentuk."
+                ProblemCode.VALIDATION_FAILED, 502, "The chat/completions response has an unexpected shape."
             ) from exc
         u = data.get("usage") or {}
         usage = Usage(
@@ -308,7 +310,9 @@ class OpenAICompatibleProvider(_HttpProvider):
         items = data.get("data") if isinstance(data, dict) else None
         if not isinstance(items, list) or len(items) != len(texts):
             raise _fail(
-                ProblemCode.VALIDATION_FAILED, 502, "Respons /embeddings tidak sesuai jumlah masukan."
+                ProblemCode.VALIDATION_FAILED,
+                502,
+                "The /embeddings response does not match the number of inputs.",
             )
         ordered = sorted(items, key=lambda d: d.get("index", 0))
         return [[float(x) for x in d["embedding"]] for d in ordered]

@@ -24,9 +24,9 @@ public sealed record DensityOption(TableDensity Value, string Label)
 public sealed record BackupItemViewModel(BackupInfo Info)
 {
     public string Name => Path.GetFileName(Info.Path);
-    public string Created => Info.CreatedAt.ToLocalTime().ToString("d MMM yyyy HH:mm", CultureInfo.GetCultureInfo("id-ID"));
+    public string Created => Info.CreatedAt.ToLocalTime().ToString("d MMM yyyy HH:mm", CultureInfo.GetCultureInfo("en-US"));
     public string Size => Labels.Bytes(Info.SizeBytes);
-    public string Kind => Info.Encrypted ? "Terenkripsi" : "Tidak terenkripsi";
+    public string Kind => Info.Encrypted ? "Encrypted" : "Not encrypted";
     public string KindTone => Info.Encrypted ? "success" : "warning";
 }
 
@@ -34,7 +34,7 @@ public sealed record MigrationItemViewModel(MigrationInfo Info)
 {
     public string Version => Info.Version.ToString("0000", CultureInfo.InvariantCulture);
     public string Name => Info.Name;
-    public string Applied => Info.AppliedAt.ToLocalTime().ToString("d MMM yyyy HH:mm", CultureInfo.GetCultureInfo("id-ID"));
+    public string Applied => Info.AppliedAt.ToLocalTime().ToString("d MMM yyyy HH:mm", CultureInfo.GetCultureInfo("en-US"));
     public string Checksum => Labels.ShortHash(Info.Checksum);
 }
 
@@ -52,20 +52,20 @@ public sealed partial class PreferencesViewModel(
     [RelayCommand]
     private Task OpenAiModels() => navigation.NavigateAsync<AiModelSettingsViewModel>();
 
-    public override string Title => "Preferensi";
+    public override string Title => "Preferences";
     public override string NavKey => "settings";
 
     public IReadOnlyList<ThemeOption> Themes { get; } =
     [
-        new(ThemePreference.Dark, "Gelap"),
-        new(ThemePreference.Light, "Terang"),
-        new(ThemePreference.System, "Ikuti sistem"),
+        new(ThemePreference.Dark, "Dark"),
+        new(ThemePreference.Light, "Light"),
+        new(ThemePreference.System, "Follow system"),
     ];
 
     public IReadOnlyList<DensityOption> Densities { get; } =
     [
-        new(TableDensity.Comfortable, "Nyaman (baris 40 px)"),
-        new(TableDensity.Compact, "Padat (baris 32 px)"),
+        new(TableDensity.Comfortable, "Comfortable (40 px rows)"),
+        new(TableDensity.Compact, "Compact (32 px rows)"),
     ];
 
     public ObservableCollection<BackupItemViewModel> Backups { get; } = [];
@@ -80,10 +80,10 @@ public sealed partial class PreferencesViewModel(
 
     public string WorkspaceName => workspaces.Current?.Name ?? "—";
     public string WorkspacePath => workspaces.Current?.RootPath ?? "—";
-    public string Retention => workspaces.Current?.RetentionDays is { } d ? $"{d} hari setelah proyek diarsipkan" : "Disimpan sampai dihapus manual";
-    public string NetworkMode => workspaces.Current?.OfflineMode == false ? "Daring diizinkan" : "Luring";
+    public string Retention => workspaces.Current?.RetentionDays is { } d ? $"{d} days after the project is archived" : "Kept until deleted manually";
+    public string NetworkMode => workspaces.Current?.OfflineMode == false ? "Online allowed" : "Offline";
     public string DatabaseSize => Labels.Bytes(Database?.SizeBytes);
-    public string Integrity => Database is null ? "—" : Database.IntegrityOk ? "PRAGMA integrity_check: ok" : "PRAGMA integrity_check gagal";
+    public string Integrity => Database is null ? "—" : Database.IntegrityOk ? "PRAGMA integrity_check: ok" : "PRAGMA integrity_check failed";
     public string IntegrityTone => Database?.IntegrityOk == true ? "success" : "error";
     public bool HasBackups => Backups.Count > 0;
 
@@ -160,8 +160,8 @@ public sealed partial class PreferencesViewModel(
     [RelayCommand]
     private async Task CreateBackupAsync()
     {
-        var dialog = new PassphraseDialogViewModel("Buat cadangan",
-            "Isi frasa sandi (minimal 12 karakter) untuk mengenkripsi cadangan dengan AES-256-GCM. Kosongkan untuk cadangan tanpa enkripsi. Frasa sandi tidak disimpan; tanpa frasa sandi itu cadangan tidak dapat dipulihkan.",
+        var dialog = new PassphraseDialogViewModel("Create backup",
+            "Enter a passphrase (at least 12 characters) to encrypt the backup with AES-256-GCM. Leave empty for an unencrypted backup. The passphrase is not stored; without it the backup cannot be restored.",
             requireConfirmation: true, optional: true);
         if (!await dialogs.ShowAsync(dialog).ConfigureAwait(true))
         {
@@ -171,7 +171,7 @@ public sealed partial class PreferencesViewModel(
         try
         {
             var passphrase = string.IsNullOrEmpty(dialog.Passphrase) ? null : dialog.Passphrase;
-            if (await errors.RunAsync(() => maintenance.CreateBackupAsync(passphrase), "Cadangan dibuat.").ConfigureAwait(true))
+            if (await errors.RunAsync(() => maintenance.CreateBackupAsync(passphrase), "Backup created.").ConfigureAwait(true))
             {
                 await RefreshDatabaseAsync().ConfigureAwait(true);
             }
@@ -194,7 +194,7 @@ public sealed partial class PreferencesViewModel(
     [RelayCommand]
     private async Task RestoreFromFileAsync()
     {
-        var path = await picker.PickFileAsync("Pilih berkas cadangan", [FilePickerService.Backup]).ConfigureAwait(true);
+        var path = await picker.PickFileAsync("Choose backup file", [FilePickerService.Backup]).ConfigureAwait(true);
         if (path is not null)
         {
             await RestoreAsync(path).ConfigureAwait(true);
@@ -203,16 +203,16 @@ public sealed partial class PreferencesViewModel(
 
     private async Task RestoreAsync(string path)
     {
-        if (!await dialogs.ConfirmAsync("Pulihkan cadangan?",
-                $"Basis data workspace akan diganti dengan isi \"{Path.GetFileName(path)}\". Basis data saat ini disimpan dulu sebagai salinan pra-pemulihan di folder cadangan. Cadangan harus berasal dari workspace yang sama dan log auditnya harus utuh.",
-                "Pulihkan", destructive: true).ConfigureAwait(true))
+        if (!await dialogs.ConfirmAsync("Restore backup?",
+                $"The workspace database will be replaced with the contents of \"{Path.GetFileName(path)}\". The current database is first saved as a pre-restore copy in the backup folder. The backup must come from the same workspace and its audit log must be intact.",
+                "Restore", destructive: true).ConfigureAwait(true))
         {
             return;
         }
         string? passphrase = null;
         if (path.EndsWith(".cnbak", StringComparison.OrdinalIgnoreCase))
         {
-            var dialog = new PassphraseDialogViewModel("Frasa sandi cadangan", "Cadangan ini terenkripsi. Masukkan frasa sandi yang dipakai saat membuatnya.", requireConfirmation: false, optional: false);
+            var dialog = new PassphraseDialogViewModel("Backup passphrase", "This backup is encrypted. Enter the passphrase used to create it.", requireConfirmation: false, optional: false);
             if (!await dialogs.ShowAsync(dialog).ConfigureAwait(true))
             {
                 return;
@@ -222,7 +222,7 @@ public sealed partial class PreferencesViewModel(
         IsWorking = true;
         try
         {
-            if (await errors.RunAsync(() => maintenance.RestoreAsync(path, passphrase), "Cadangan dipulihkan.").ConfigureAwait(true))
+            if (await errors.RunAsync(() => maintenance.RestoreAsync(path, passphrase), "Backup restored.").ConfigureAwait(true))
             {
                 await shell.RefreshAfterRestoreAsync().ConfigureAwait(true);
             }
@@ -243,8 +243,8 @@ public sealed partial class PreferencesViewModel(
             {
                 var result = await maintenance.VerifyAuditChainAsync().ConfigureAwait(true);
                 (AuditResult, AuditTone) = result.IsIntact
-                    ? ($"Rantai hash utuh: {result.EntryCount} entri diperiksa.", "success")
-                    : ($"Rantai hash putus pada entri #{result.FirstBrokenSeq}. Log audit telah diubah di luar aplikasi.", "error");
+                    ? ($"Hash chain intact: {result.EntryCount} entries checked.", "success")
+                    : ($"The hash chain breaks at entry #{result.FirstBrokenSeq}. The audit log was modified outside the app.", "error");
             }).ConfigureAwait(true);
         }
         finally

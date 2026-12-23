@@ -6,20 +6,20 @@
        disusun 3 × 2 agar tetap terbaca pada lebar 1280 px tanpa gulir horizontal. -->
   <ScrollViewer>
     <StackPanel Margin="{DynamicResource Pad.Page}" Spacing="16">
-      <c:PageHeader Title="Remediasi" Subtitle="Item perbaikan untuk temuan tervalidasi; status Terselesaikan wajib bukti dan persetujuan analis">
+      <c:PageHeader Title="Remediation" Subtitle="Fix items for validated findings; the Resolved status requires evidence and analyst approval">
         <StackPanel Orientation="Horizontal" Spacing="8">
-          <ComboBox ItemsSource="{Binding ProjectOptions}" SelectedItem="{Binding SelectedProject}" MinWidth="200" AutomationProperties.Name="Proyek" />
+          <ComboBox ItemsSource="{Binding ProjectOptions}" SelectedItem="{Binding SelectedProject}" MinWidth="200" AutomationProperties.Name="Projects" />
           <Button Classes="primary" Command="{Binding NewTaskCommand}">
             <StackPanel Orientation="Horizontal" Spacing="6">
               <c:Icon Kind="plus" Width="16" Height="16" />
-              <TextBlock Text="Item baru" />
+              <TextBlock Text="New item" />
             </StackPanel>
           </Button>
         </StackPanel>
       </c:PageHeader>
       <TextBlock Classes="body-small muted" Text="{Binding Summary}" IsVisible="{Binding !IsEmpty}" />
-      <c:EmptyState IconKind="wrench" IsVisible="{Binding IsEmpty}" Title="Belum ada item remediasi"
-                    Message="Buat item untuk temuan yang sudah dikonfirmasi analis. Temuan yang belum divalidasi tidak dapat diremediasi." />
+      <c:EmptyState IconKind="wrench" IsVisible="{Binding IsEmpty}" Title="No remediation items yet"
+                    Message="Create items for findings the analyst has confirmed. Findings that are not validated cannot be remediated." />
       <ItemsControl ItemsSource="{Binding Columns}" IsVisible="{Binding !IsEmpty}">
         <ItemsControl.ItemsPanel>
           <ItemsPanelTemplate><UniformGrid Columns="3" /></ItemsPanelTemplate>
@@ -32,7 +32,7 @@
                   <TextBlock Classes="label" Text="{Binding Title}" VerticalAlignment="Center" />
                   <c:StatusBadge Tone="neutral" Text="{Binding Count}" />
                 </StackPanel>
-                <TextBlock Classes="body-small muted" Text="Kosong" IsVisible="{Binding IsEmpty}" />
+                <TextBlock Classes="body-small muted" Text="Empty" IsVisible="{Binding IsEmpty}" />
                 <ItemsControl ItemsSource="{Binding Cards}">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="p:RemediationCardViewModel">

@@ -184,7 +184,7 @@ public sealed class EngineProblemException : Exception
 {
     public EngineProblemException()
     {
-        Problem = new EngineProblem("urn:cybernalar:ipc:internal", "Galat engine", 500, "internal", null, null, false);
+        Problem = new EngineProblem("urn:cybernalar:ipc:internal", "Engine error", 500, "internal", null, null, false);
     }
 
     public EngineProblemException(string message)

@@ -15,7 +15,7 @@ public sealed record AiModelRowViewModel(AiModelView Model)
 {
     public string Name => $"{Model.Name} · {Model.Provider}";
     public string Host => Model.EndpointHost ?? "—";
-    public string LocalityText => Model.Locality == AiLocality.Local ? "Lokal" : "Jarak jauh";
+    public string LocalityText => Model.Locality == AiLocality.Local ? "Local" : "Remote";
     public string LocalityTone => Model.Locality == AiLocality.Local ? "success" : "warning";
 }
 
@@ -23,14 +23,14 @@ public sealed record ConsentRowViewModel(ConsentView Consent, DateTimeOffset Now
 {
     public string Id => Consent.Id;
     public string Model => Consent.ModelName;
-    public string Detail => $"Redaksi {(Consent.RedactionProfile == "strict" ? "ketat (tanpa kode)" : "standar")} · {string.Join(", ", Consent.DataCategories)}";
-    public string Validity => Consent.RevokedAt is { } r ? $"Dicabut {Format(r)}"
-        : Consent.ExpiresAt <= Now ? $"Kedaluwarsa {Format(Consent.ExpiresAt)}"
-        : $"Berlaku sampai {Format(Consent.ExpiresAt)}";
+    public string Detail => $"Redaction {(Consent.RedactionProfile == "strict" ? "ketat (tanpa kode)" : "standar")} · {string.Join(", ", Consent.DataCategories)}";
+    public string Validity => Consent.RevokedAt is { } r ? $"Revoked {Format(r)}"
+        : Consent.ExpiresAt <= Now ? $"Expires {Format(Consent.ExpiresAt)}"
+        : $"Valid until {Format(Consent.ExpiresAt)}";
     public bool IsActive => Consent.IsActive(Now);
     public string Tone => IsActive ? "success" : "neutral";
 
-    private static string Format(DateTimeOffset t) => t.ToLocalTime().ToString("d MMM yyyy", CultureInfo.GetCultureInfo("id-ID"));
+    private static string Format(DateTimeOffset t) => t.ToLocalTime().ToString("d MMM yyyy", CultureInfo.GetCultureInfo("en-US"));
 }
 
 /// <summary>
@@ -45,20 +45,20 @@ public sealed partial class AiModelSettingsViewModel(
     IClock clock,
     UiErrorHandler errors) : PageViewModel
 {
-    public override string Title => "Model AI";
+    public override string Title => "AI model";
     public override string NavKey => "settings";
 
     public static IReadOnlyList<ChoiceOption<string>> ProviderKinds { get; } =
     [
-        new(AiLocalityRule.Ollama, "Ollama (lokal)"),
+        new(AiLocalityRule.Ollama, "Ollama (local)"),
         new(AiLocalityRule.OpenAiCompatible, "Server OpenAI-compatible"),
         new(AiLocalityRule.NineRouter, "9Router"),
     ];
 
     public static IReadOnlyList<ChoiceOption<string>> RedactionProfiles { get; } =
     [
-        new("standard", "Standar: rahasia, email, path, host internal diredaksi"),
-        new("strict", "Ketat: juga tanpa potongan kode"),
+        new("standard", "Standard: secrets, email, paths, internal hosts redacted"),
+        new("strict", "Strict: also without code snippets"),
     ];
 
     public ObservableCollection<AiModelRowViewModel> Models { get; } = [];
@@ -88,11 +88,11 @@ public sealed partial class AiModelSettingsViewModel(
     public bool NoConsents => Consents.Count == 0;
     public bool NeedsCredential => SelectedKind.Value != AiLocalityRule.Ollama;
     public bool IsRemote => Current().Locality == AiLocality.Remote;
-    public string LocalityText => IsRemote ? "Jarak jauh: data meninggalkan perangkat" : "Lokal: data tetap di perangkat";
+    public string LocalityText => IsRemote ? "Remote: data leaves the device" : "Local: data stays on the device";
     public string LocalityTone => IsRemote ? "warning" : "success";
     public string CredentialNote => HasStoredCredential
-        ? "Kunci untuk penyedia ini tersimpan di memori sesi. Kosongkan kolom untuk tetap memakainya."
-        : "Kunci API hanya disimpan di memori selama aplikasi terbuka dan tidak pernah ditulis ke disk atau basis data.";
+        ? "A key for this provider is held in session memory. Leave the field empty to keep using it."
+        : "API keys are kept in memory only while the app is open and are never written to disk or the database.";
 
     protected override async Task OnLoadAsync(object? parameter)
     {
@@ -139,7 +139,7 @@ public sealed partial class AiModelSettingsViewModel(
             return;
         }
         await errors.RunAsync(() => workspaces.UpdateAsync(ws.WithOfflineMode(value)),
-            value ? "Mode luring aktif: model jarak jauh dan pembaruan dari internet dinonaktifkan." : "Mode luring dimatikan untuk workspace ini.").ConfigureAwait(true);
+            value ? "Offline mode is on: remote models and internet updates are disabled." : "Offline mode is turned off for this workspace.").ConfigureAwait(true);
         _offlineMode = workspaces.Current?.OfflineMode ?? true;
         OnPropertyChanged(nameof(OfflineMode));
     }
@@ -178,7 +178,7 @@ public sealed partial class AiModelSettingsViewModel(
     private async Task SaveAsync()
     {
         var settings = Current();
-        if (await errors.RunAsync(() => ai.SaveSettingsAsync(settings, NeedsCredential && Credential.Length > 0 ? Credential : null), "Pengaturan model disimpan.").ConfigureAwait(true))
+        if (await errors.RunAsync(() => ai.SaveSettingsAsync(settings, NeedsCredential && Credential.Length > 0 ? Credential : null), "Model settings saved.").ConfigureAwait(true))
         {
             Credential = string.Empty;
             await RefreshCredentialAsync().ConfigureAwait(true);
@@ -189,7 +189,7 @@ public sealed partial class AiModelSettingsViewModel(
     private async Task TestAsync()
     {
         IsBusy = true;
-        TestResult = "Menguji koneksi…";
+        TestResult = "Testing connection…";
         TestTone = "neutral";
         try
         {
@@ -203,7 +203,7 @@ public sealed partial class AiModelSettingsViewModel(
             }
             if (!await errors.RunAsync(async () => result = await ai.TestConnectionAsync(settings).ConfigureAwait(true)).ConfigureAwait(true) || result is null)
             {
-                TestResult = "Uji koneksi gagal.";
+                TestResult = "Connection test failed.";
                 TestTone = "error";
                 return;
             }
@@ -213,12 +213,12 @@ public sealed partial class AiModelSettingsViewModel(
                 AvailableModels.Add(m);
             }
             TestTone = result is { Reachable: true, ModelAvailable: true } ? "success" : "warning";
-            TestResult = !result.Reachable ? $"Tidak terjangkau: {result.Error}"
-                : !result.ModelAvailable ? $"Terjangkau ({result.LatencyMs:0} ms), tetapi model \"{settings.Model}\" tidak tersedia. {result.Models.Count} model ditemukan."
-                : $"Terjangkau ({result.LatencyMs:0} ms) · model tersedia" + (result.EmbedModelAvailable switch
+            TestResult = !result.Reachable ? $"Unreachable: {result.Error}"
+                : !result.ModelAvailable ? $"Reachable ({result.LatencyMs:0} ms), but model \"{settings.Model}\" is not available. {result.Models.Count} models found."
+                : $"Reachable ({result.LatencyMs:0} ms) · model available" + (result.EmbedModelAvailable switch
                 {
-                    true => " · model embedding tersedia",
-                    false => " · model embedding tidak ditemukan (pencarian memakai BM25 saja)",
+                    true => " · embedding model available",
+                    false => " · embedding model not found (search uses BM25 only)",
                     _ => string.Empty,
                 });
         }
@@ -248,7 +248,7 @@ public sealed partial class AiModelSettingsViewModel(
             ? ["finding_metadata", "scanner_output", "analyst_notes", "kb_references"]
             : ["finding_metadata", "scanner_output", "code_snippet", "analyst_notes", "kb_references"];
         if (await errors.RunAsync(() => ai.GrantConsentAsync(projectId, Current(), (int)(ConsentDays ?? 30), SelectedRedaction.Value, categories),
-            "Persetujuan diberikan untuk proyek ini; dapat dicabut kapan saja.").ConfigureAwait(true))
+            "Consent granted for this project; it can be revoked at any time.").ConfigureAwait(true))
         {
             await RefreshListsAsync().ConfigureAwait(true);
         }
@@ -261,7 +261,7 @@ public sealed partial class AiModelSettingsViewModel(
         {
             return;
         }
-        if (await errors.RunAsync(() => ai.RevokeConsentAsync(projectId, row.Id), "Persetujuan dicabut.").ConfigureAwait(true))
+        if (await errors.RunAsync(() => ai.RevokeConsentAsync(projectId, row.Id), "Consent revoked.").ConfigureAwait(true))
         {
             await RefreshListsAsync().ConfigureAwait(true);
         }

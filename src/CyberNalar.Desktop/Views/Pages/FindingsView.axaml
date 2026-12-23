@@ -5,11 +5,11 @@
   <!-- Kolom Finding row (36:453): severity 96, temuan *, CWE 88, alat 112, validasi 184, hipotesis AI 268, skor 56 -->
   <!-- 12 · Findings List: status validasi dan hipotesis AI di kolom terpisah -->
   <DockPanel Margin="{DynamicResource Pad.Page}">
-    <c:PageHeader DockPanel.Dock="Top" Title="Temuan" Subtitle="Hipotesis AI dan status validasi ditampilkan di kolom terpisah">
-      <Button IsEnabled="False" ToolTip.Tip="Ekspor SARIF dibangun bersama modul laporan pada fase berikutnya." ToolTip.ShowOnDisabled="True">
+    <c:PageHeader DockPanel.Dock="Top" Title="Findings" Subtitle="AI hypotheses and validation status are shown in separate columns">
+      <Button IsEnabled="False" ToolTip.Tip="SARIF export is not available yet." ToolTip.ShowOnDisabled="True">
         <StackPanel Orientation="Horizontal" Spacing="6">
           <c:Icon Kind="download" Width="16" Height="16" />
-          <TextBlock Text="Ekspor SARIF" />
+          <TextBlock Text="Export SARIF" />
         </StackPanel>
       </Button>
     </c:PageHeader>
@@ -18,33 +18,33 @@
         <!-- Bilah filter -->
         <Border DockPanel.Dock="Top" Padding="12,10" BorderBrush="{DynamicResource Brush.Border.Default}" BorderThickness="{DynamicResource Stroke.Bottom}">
           <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto">
-            <Button Classes="icon ghost" ToolTip.Tip="Filter" AutomationProperties.Name="Filter temuan">
+            <Button Classes="icon ghost" ToolTip.Tip="Filter" AutomationProperties.Name="Finding filter">
               <c:Icon Kind="filter" Width="16" Height="16" />
               <Button.Flyout>
                 <Flyout Placement="BottomEdgeAlignedLeft">
                   <StackPanel Width="300" Spacing="12">
-                    <c:FormField Label="Kata kunci" Margin="0">
-                      <TextBox Text="{Binding Search}" PlaceholderText="Judul, lokasi, CWE, atau kunci temuan" AutomationProperties.Name="Kata kunci" />
+                    <c:FormField Label="Keyword" Margin="0">
+                      <TextBox Text="{Binding Search}" PlaceholderText="Title, location, CWE, or finding key" AutomationProperties.Name="Keyword" />
                     </c:FormField>
-                    <c:FormField Label="Proyek" Margin="0">
-                      <ComboBox ItemsSource="{Binding ProjectOptions}" SelectedItem="{Binding SelectedProject}" AutomationProperties.Name="Filter proyek" />
+                    <c:FormField Label="Projects" Margin="0">
+                      <ComboBox ItemsSource="{Binding ProjectOptions}" SelectedItem="{Binding SelectedProject}" AutomationProperties.Name="Project filter" />
                     </c:FormField>
                     <c:FormField Label="Severity" Margin="0">
                       <ComboBox ItemsSource="{Binding SeverityOptions}" SelectedItem="{Binding SelectedSeverity}" AutomationProperties.Name="Filter severity" />
                     </c:FormField>
-                    <c:FormField Label="Status validasi" Margin="0">
-                      <ComboBox ItemsSource="{Binding ValidationOptions}" SelectedItem="{Binding SelectedValidation}" AutomationProperties.Name="Filter status validasi" />
+                    <c:FormField Label="Validation status" Margin="0">
+                      <ComboBox ItemsSource="{Binding ValidationOptions}" SelectedItem="{Binding SelectedValidation}" AutomationProperties.Name="Validation status filter" />
                     </c:FormField>
-                    <c:FormField Label="Asal kesimpulan" Margin="0">
-                      <ComboBox ItemsSource="{Binding OriginOptions}" SelectedItem="{Binding SelectedOrigin}" AutomationProperties.Name="Filter asal kesimpulan" />
+                    <c:FormField Label="Conclusion source" Margin="0">
+                      <ComboBox ItemsSource="{Binding OriginOptions}" SelectedItem="{Binding SelectedOrigin}" AutomationProperties.Name="Conclusion source filter" />
                     </c:FormField>
-                    <c:FormField Label="Jenis temuan" Margin="0">
-                      <ComboBox ItemsSource="{Binding TypeOptions}" SelectedItem="{Binding SelectedType}" AutomationProperties.Name="Filter jenis temuan" />
+                    <c:FormField Label="Finding type" Margin="0">
+                      <ComboBox ItemsSource="{Binding TypeOptions}" SelectedItem="{Binding SelectedType}" AutomationProperties.Name="Finding type filter" />
                     </c:FormField>
-                    <c:FormField Label="Alat" Margin="0">
-                      <ComboBox ItemsSource="{Binding ToolOptions}" SelectedItem="{Binding SelectedTool}" AutomationProperties.Name="Filter alat" />
+                    <c:FormField Label="Tool" Margin="0">
+                      <ComboBox ItemsSource="{Binding ToolOptions}" SelectedItem="{Binding SelectedTool}" AutomationProperties.Name="Tool filter" />
                     </c:FormField>
-                    <Button Classes="ghost" Content="Hapus semua filter" Command="{Binding ClearFiltersCommand}" HorizontalAlignment="Left" />
+                    <Button Classes="ghost" Content="Clear all filters" Command="{Binding ClearFiltersCommand}" HorizontalAlignment="Left" />
                   </StackPanel>
                 </Flyout>
               </Button.Flyout>
@@ -57,7 +57,7 @@
                 <DataTemplate x:DataType="p:FilterChip">
                   <Button Classes="chip active" Margin="0,0,8,0" CommandParameter="{Binding}"
                           Command="{Binding $parent[UserControl].((p:FindingsViewModel)DataContext).RemoveFilterCommand}"
-                          AutomationProperties.Name="{Binding Label, StringFormat='Hapus filter {0}'}">
+                          AutomationProperties.Name="{Binding Label, StringFormat='Clear filter {0}'}">
                     <StackPanel Orientation="Horizontal" Spacing="6">
                       <TextBlock Text="{Binding Label}" />
                       <c:Icon Kind="x" Width="12" Height="12" />
@@ -66,8 +66,8 @@
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
-            <ComboBox Grid.Column="2" ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SelectedSort}" Width="200" Margin="0,0,8,0" AutomationProperties.Name="Urutkan" />
-            <ComboBox Grid.Column="3" ItemsSource="{Binding GroupOptions}" SelectedItem="{Binding SelectedGroup}" Width="230" Margin="0,0,12,0" AutomationProperties.Name="Kelompokkan" />
+            <ComboBox Grid.Column="2" ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SelectedSort}" Width="200" Margin="0,0,8,0" AutomationProperties.Name="Sort" />
+            <ComboBox Grid.Column="3" ItemsSource="{Binding GroupOptions}" SelectedItem="{Binding SelectedGroup}" Width="230" Margin="0,0,12,0" AutomationProperties.Name="Group by" />
             <TextBlock Grid.Column="4" Classes="body-small muted" Text="{Binding RangeText}" VerticalAlignment="Center" />
           </Grid>
         </Border>
@@ -90,22 +90,22 @@
         <Border DockPanel.Dock="Top" Classes="table-header">
           <Grid ColumnDefinitions="96,*,88,112,184,268,56">
             <TextBlock Text="Severity" />
-            <TextBlock Grid.Column="1" Text="Temuan" />
+            <TextBlock Grid.Column="1" Text="Findings" />
             <TextBlock Grid.Column="2" Text="CWE" />
-            <TextBlock Grid.Column="3" Text="Alat" />
-            <TextBlock Grid.Column="4" Text="Validasi" />
-            <TextBlock Grid.Column="5" Text="Hipotesis AI" />
-            <TextBlock Grid.Column="6" Text="Skor" HorizontalAlignment="Right" />
+            <TextBlock Grid.Column="3" Text="Tool" />
+            <TextBlock Grid.Column="4" Text="Validation" />
+            <TextBlock Grid.Column="5" Text="AI hypothesis" />
+            <TextBlock Grid.Column="6" Text="Score" HorizontalAlignment="Right" />
           </Grid>
         </Border>
         <!-- Paginasi (36:654) -->
         <Border DockPanel.Dock="Bottom" Padding="16,8" Background="{DynamicResource Brush.Bg.Surface}">
           <Grid ColumnDefinitions="*,Auto,Auto">
             <TextBlock Classes="body-small muted" Text="{Binding RangeText}" VerticalAlignment="Center" />
-            <Button Grid.Column="1" Classes="icon ghost" Command="{Binding PreviousCommand}" IsEnabled="{Binding CanPrevious}" ToolTip.Tip="Halaman sebelumnya" AutomationProperties.Name="Halaman sebelumnya">
+            <Button Grid.Column="1" Classes="icon ghost" Command="{Binding PreviousCommand}" IsEnabled="{Binding CanPrevious}" ToolTip.Tip="Previous page" AutomationProperties.Name="Previous page">
               <c:Icon Kind="arrow-left" Width="16" Height="16" />
             </Button>
-            <Button Grid.Column="2" Classes="icon ghost" Command="{Binding NextCommand}" IsEnabled="{Binding CanNext}" ToolTip.Tip="Halaman berikutnya" AutomationProperties.Name="Halaman berikutnya" Margin="4,0,0,0">
+            <Button Grid.Column="2" Classes="icon ghost" Command="{Binding NextCommand}" IsEnabled="{Binding CanNext}" ToolTip.Tip="Next page" AutomationProperties.Name="Next page" Margin="4,0,0,0">
               <c:Icon Kind="chevron-right" Width="16" Height="16" />
             </Button>
           </Grid>
@@ -114,15 +114,15 @@
           <StackPanel Margin="24" Spacing="16" IsVisible="{Binding IsEmpty}" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="560">
             <c:Icon Kind="list" Width="24" Height="24" Foreground="{DynamicResource Brush.Text.Muted}" HorizontalAlignment="Center" />
             <TextBlock Classes="h3" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
-                       Text="Tidak ada temuan yang cocok" IsVisible="{Binding HasFilters}" />
+                       Text="No matching findings" IsVisible="{Binding HasFilters}" />
             <TextBlock Classes="h3" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
-                       Text="Belum ada temuan" IsVisible="{Binding !HasFilters}" />
+                       Text="No findings yet" IsVisible="{Binding !HasFilters}" />
             <TextBlock Classes="body secondary" TextAlignment="Center" TextWrapping="Wrap"
-                       Text="Temuan hanya berasal dari hasil alat (SARIF, Semgrep, Bandit, Trivy, OSV-Scanner, ZAP) yang diimpor ke asesmen. Buka Asesmen lalu pilih Impor hasil alat; aplikasi tidak membuat temuan contoh." />
-            <Button Classes="ghost" Content="Hapus filter" Command="{Binding ClearFiltersCommand}" IsVisible="{Binding HasFilters}" HorizontalAlignment="Center" />
+                       Text="Findings only come from tool results (SARIF, Semgrep, Bandit, Trivy, OSV-Scanner, ZAP) imported into an assessment. Open Assessments and choose Import tool results; the app does not create sample findings." />
+            <Button Classes="ghost" Content="Clear filter" Command="{Binding ClearFiltersCommand}" IsVisible="{Binding HasFilters}" HorizontalAlignment="Center" />
           </StackPanel>
           <ListBox Classes="table" ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" IsVisible="{Binding !IsEmpty}"
-                   DoubleTapped="OnRowActivated" KeyDown="OnRowKeyDown" AutomationProperties.Name="Daftar temuan">
+                   DoubleTapped="OnRowActivated" KeyDown="OnRowKeyDown" AutomationProperties.Name="Findings list">
             <ListBox.DataTemplates>
               <DataTemplate DataType="{x:Type p:FindingGroupRowViewModel}" x:DataType="p:FindingGroupRowViewModel">
                 <TextBlock Classes="label-small secondary" Text="{Binding Text}" Margin="0,8,0,0" />

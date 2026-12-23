@@ -26,7 +26,7 @@ public sealed record KindOption(ScopePatternKind Value, string Label)
 /// <summary>Dialog aturan cakupan. Jenis pola dibatasi sesuai jenis aset yang dipilih.</summary>
 public sealed partial class ScopeRuleDialogViewModel : DialogViewModel
 {
-    private static readonly AssetOption AnyAsset = new(null, "Semua aset di proyek");
+    private static readonly AssetOption AnyAsset = new(null, "All assets in the project");
     private readonly ScopeService _scopes;
     private readonly string _projectId;
 
@@ -43,8 +43,8 @@ public sealed partial class ScopeRuleDialogViewModel : DialogViewModel
         _selectedKind = Kinds[0];
     }
 
-    public override string Title => "Tambah aturan cakupan";
-    public override string ConfirmText => "Tambah";
+    public override string Title => "Add scope rule";
+    public override string ConfirmText => "Add";
 
     public IReadOnlyList<AuthorizationOption> Authorizations { get; }
     public IReadOnlyList<AssetOption> Assets { get; }
@@ -79,11 +79,11 @@ public sealed partial class ScopeRuleDialogViewModel : DialogViewModel
 
     public string PatternHint => SelectedKind?.Value switch
     {
-        ScopePatternKind.PathGlob => "Relatif terhadap akar aset: src/**, config/*.yaml",
+        ScopePatternKind.PathGlob => "Relative to the asset root: src/**, config/*.yaml",
         ScopePatternKind.UrlPrefix => "https://staging.portal.example.ac.id/api/",
         ScopePatternKind.Host => "staging.portal.example.ac.id",
-        ScopePatternKind.Package => "pkg:pypi/django atau pkg:npm/*",
-        ScopePatternKind.ArtifactHash => "SHA-256 artefak, 64 karakter heksadesimal",
+        ScopePatternKind.Package => "pkg:pypi/django or pkg:npm/*",
+        ScopePatternKind.ArtifactHash => "Artifact SHA-256, 64 hexadecimal characters",
         _ => string.Empty,
     };
 
@@ -93,12 +93,12 @@ public sealed partial class ScopeRuleDialogViewModel : DialogViewModel
     {
         if (SelectedAuthorization is null)
         {
-            Error = "Tidak ada otorisasi aktif. Catat otorisasi terlebih dahulu.";
+            Error = "No active authorization. Record an authorization first.";
             return false;
         }
         if (SelectedKind is null)
         {
-            Error = "Pilih jenis pola.";
+            Error = "Choose a pattern type.";
             return false;
         }
         await _scopes.AddAsync(new AddScopeRuleCommand(_projectId, SelectedAuthorization.Value.Id, SelectedAsset?.Value?.Id,
@@ -108,10 +108,10 @@ public sealed partial class ScopeRuleDialogViewModel : DialogViewModel
 
     public static string KindLabel(ScopePatternKind kind) => kind switch
     {
-        ScopePatternKind.PathGlob => "Pola path (glob)",
-        ScopePatternKind.UrlPrefix => "Prefiks URL",
+        ScopePatternKind.PathGlob => "Path pattern (glob)",
+        ScopePatternKind.UrlPrefix => "URL prefix",
         ScopePatternKind.Host => "Host",
-        ScopePatternKind.Package => "Paket (purl)",
-        _ => "Hash artefak",
+        ScopePatternKind.Package => "Package (purl)",
+        _ => "Artifact hash",
     };
 }

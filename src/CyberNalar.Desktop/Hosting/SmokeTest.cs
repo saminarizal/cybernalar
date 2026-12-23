@@ -8,8 +8,8 @@ internal static class SmokeTest
 {
     public static void Complete(IClassicDesktopStyleApplicationLifetime desktop, MainWindowViewModel root)
     {
-        var screen = root.Content?.GetType().Name ?? "(kosong)";
-        Console.WriteLine($"smoke-test: layar pertama = {screen}");
+        var screen = root.Content?.GetType().Name ?? "(empty)";
+        Console.WriteLine($"smoke-test: first screen = {screen}");
         desktop.Shutdown(root.Content is null or SplashViewModel ? 1 : 0);
     }
 }

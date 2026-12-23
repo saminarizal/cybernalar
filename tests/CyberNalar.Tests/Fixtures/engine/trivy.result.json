@@ -27,7 +27,7 @@
     "/Results/0/Vulnerabilities/0"
    ],
    "severity": "critical",
-   "title": "CVE-2019-14234 pada Django 2.2.0",
+   "title": "CVE-2019-14234 in Django 2.2.0",
    "tools": [
     "Trivy"
    ],
@@ -64,7 +64,7 @@
     "/Results/0/Vulnerabilities/1"
    ],
    "severity": "critical",
-   "title": "CVE-2019-19844 pada Django 2.2.0",
+   "title": "CVE-2019-19844 in Django 2.2.0",
    "tools": [
     "Trivy"
    ],
@@ -101,7 +101,7 @@
     "/Results/0/Vulnerabilities/2"
    ],
    "severity": "critical",
-   "title": "CVE-2020-7471 pada Django 2.2.0",
+   "title": "CVE-2020-7471 in Django 2.2.0",
    "tools": [
     "Trivy"
    ],
@@ -138,7 +138,7 @@
     "/Results/0/Vulnerabilities/3"
    ],
    "severity": "critical",
-   "title": "CVE-2022-28346 pada Django 2.2.0",
+   "title": "CVE-2022-28346 in Django 2.2.0",
    "tools": [
     "Trivy"
    ],
@@ -175,7 +175,7 @@
     "/Results/0/Vulnerabilities/4"
    ],
    "severity": "critical",
-   "title": "CVE-2022-28347 pada Django 2.2.0",
+   "title": "CVE-2022-28347 in Django 2.2.0",
    "tools": [
     "Trivy"
    ],
@@ -212,7 +212,7 @@
     "/Results/0/Vulnerabilities/5"
    ],
    "severity": "critical",
-   "title": "CVE-2025-64459 pada Django 2.2.0",
+   "title": "CVE-2025-64459 in Django 2.2.0",
    "tools": [
     "Trivy"
    ],
@@ -249,7 +249,7 @@
     "/Results/0/Vulnerabilities/55"
    ],
    "severity": "critical",
-   "title": "CVE-2020-14343 pada PyYAML 5.3",
+   "title": "CVE-2020-14343 in PyYAML 5.3",
    "tools": [
     "Trivy"
    ],
@@ -286,7 +286,7 @@
     "/Results/0/Vulnerabilities/56"
    ],
    "severity": "critical",
-   "title": "CVE-2020-1747 pada PyYAML 5.3",
+   "title": "CVE-2020-1747 in PyYAML 5.3",
    "tools": [
     "Trivy"
    ],
@@ -323,7 +323,7 @@
     "/Results/0/Vulnerabilities/6"
    ],
    "severity": "high",
-   "title": "CVE-2019-14232 pada Django 2.2.0",
+   "title": "CVE-2019-14232 in Django 2.2.0",
    "tools": [
     "Trivy"
    ],
@@ -360,7 +360,7 @@
     "/Results/0/Vulnerabilities/7"
    ],
    "severity": "high",
-   "title": "CVE-2019-14233 pada Django 2.2.0",
+   "title": "CVE-2019-14233 in Django 2.2.0",
    "tools": [
     "Trivy"
    ],
@@ -397,7 +397,7 @@
     "/Results/0/Vulnerabilities/8"
    ],
    "severity": "high",
-   "title": "CVE-2019-14235 pada Django 2.2.0",
+   "title": "CVE-2019-14235 in Django 2.2.0",
    "tools": [
     "Trivy"
    ],
@@ -434,7 +434,7 @@
     "/Results/0/Vulnerabilities/9"
    ],
    "severity": "high",
-   "title": "CVE-2019-19118 pada Django 2.2.0",
+   "title": "CVE-2019-19118 in Django 2.2.0",
    "tools": [
     "Trivy"
    ],
@@ -471,7 +471,7 @@
     "/Results/0/Vulnerabilities/10"
    ],
    "severity": "high",
-   "title": "CVE-2020-13254 pada Django 2.2.0",
+   "title": "CVE-2020-13254 in Django 2.2.0",
    "tools": [
     "Trivy"
    ],
@@ -508,7 +508,7 @@
     "/Results/0/Vulnerabilities/11"
    ],
    "severity": "high",
-   "title": "CVE-2020-24583 pada Django 2.2.0",
+   "title": "CVE-2020-24583 in Django 2.2.0",
    "tools": [
     "Trivy"
    ],
@@ -545,7 +545,7 @@
     "/Results/0/Vulnerabilities/12"
    ],
    "severity": "high",
-   "title": "CVE-2020-9402 pada Django 2.2.0",
+   "title": "CVE-2020-9402 in Django 2.2.0",
    "tools": [
     "Trivy"
    ],
@@ -582,7 +582,7 @@
     "/Results/0/Vulnerabilities/13"
    ],
    "severity": "high",
-   "title": "CVE-2021-31542 pada Django 2.2.0",
+   "title": "CVE-2021-31542 in Django 2.2.0",
    "tools": [
     "Trivy"
    ],
@@ -619,7 +619,7 @@
     "/Results/0/Vulnerabilities/14"
    ],
    "severity": "high",
-   "title": "CVE-2021-33571 pada Django 2.2.0",
+   "title": "CVE-2021-33571 in Django 2.2.0",
    "tools": [
     "Trivy"
    ],
@@ -654,7 +654,7 @@
     "/Results/0/Vulnerabilities/15"
    ],
    "severity": "high",
-   "title": "CVE-2021-45115 pada Django 2.2.0",
+   "title": "CVE-2021-45115 in Django 2.2.0",
    "tools": [
     "Trivy"
    ],
@@ -691,7 +691,7 @@
     "/Results/0/Vulnerabilities/16"
    ],
    "severity": "high",
-   "title": "CVE-2021-45116 pada Django 2.2.0",
+   "title": "CVE-2021-45116 in Django 2.2.0",
    "tools": [
     "Trivy"
    ],
@@ -728,7 +728,7 @@
     "/Results/0/Vulnerabilities/17"
    ],
    "severity": "high",
-   "title": "CVE-2022-23833 pada Django 2.2.0",
+   "title": "CVE-2022-23833 in Django 2.2.0",
    "tools": [
     "Trivy"
    ],
@@ -765,7 +765,7 @@
     "/Results/0/Vulnerabilities/18"
    ],
    "severity": "high",
-   "title": "CVE-2022-36359 pada Django 2.2.0",
+   "title": "CVE-2022-36359 in Django 2.2.0",
    "tools": [
     "Trivy"
    ],
@@ -802,7 +802,7 @@
     "/Results/0/Vulnerabilities/19"
    ],
    "severity": "high",
-   "title": "CVE-2025-57833 pada Django 2.2.0",
+   "title": "CVE-2025-57833 in Django 2.2.0",
    "tools": [
     "Trivy"
    ],
@@ -839,7 +839,7 @@
     "/Results/0/Vulnerabilities/20"
    ],
    "severity": "high",
-   "title": "CVE-2025-64458 pada Django 2.2.0",
+   "title": "CVE-2025-64458 in Django 2.2.0",
    "tools": [
     "Trivy"
    ],
@@ -877,7 +877,7 @@
     "/Results/0/Vulnerabilities/21"
    ],
    "severity": "high",
-   "title": "CVE-2026-15307 pada Django 2.2.0",
+   "title": "CVE-2026-15307 in Django 2.2.0",
    "tools": [
     "Trivy"
    ],
@@ -912,7 +912,7 @@
     "/Results/0/Vulnerabilities/49"
    ],
    "severity": "high",
-   "title": "CVE-2019-10906 pada Jinja2 2.10",
+   "title": "CVE-2019-10906 in Jinja2 2.10",
    "tools": [
     "Trivy"
    ],
@@ -949,7 +949,7 @@
     "/Results/0/Vulnerabilities/57"
    ],
    "severity": "high",
-   "title": "CVE-2018-18074 pada requests 2.19.1",
+   "title": "CVE-2018-18074 in requests 2.19.1",
    "tools": [
     "Trivy"
    ],
@@ -986,7 +986,7 @@
     "/Results/0/Vulnerabilities/62"
    ],
    "severity": "high",
-   "title": "CVE-2019-11324 pada urllib3 1.24.1",
+   "title": "CVE-2019-11324 in urllib3 1.24.1",
    "tools": [
     "Trivy"
    ],
@@ -1023,7 +1023,7 @@
     "/Results/0/Vulnerabilities/63"
    ],
    "severity": "high",
-   "title": "CVE-2023-43804 pada urllib3 1.24.1",
+   "title": "CVE-2023-43804 in urllib3 1.24.1",
    "tools": [
     "Trivy"
    ],
@@ -1060,7 +1060,7 @@
     "/Results/0/Vulnerabilities/64"
    ],
    "severity": "high",
-   "title": "CVE-2025-66418 pada urllib3 1.24.1",
+   "title": "CVE-2025-66418 in urllib3 1.24.1",
    "tools": [
     "Trivy"
    ],
@@ -1097,7 +1097,7 @@
     "/Results/0/Vulnerabilities/65"
    ],
    "severity": "high",
-   "title": "CVE-2025-66471 pada urllib3 1.24.1",
+   "title": "CVE-2025-66471 in urllib3 1.24.1",
    "tools": [
     "Trivy"
    ],
@@ -1134,7 +1134,7 @@
     "/Results/0/Vulnerabilities/66"
    ],
    "severity": "high",
-   "title": "CVE-2026-21441 pada urllib3 1.24.1",
+   "title": "CVE-2026-21441 in urllib3 1.24.1",
    "tools": [
     "Trivy"
    ],
@@ -1171,7 +1171,7 @@
     "/Results/0/Vulnerabilities/67"
    ],
    "severity": "high",
-   "title": "CVE-2026-44431 pada urllib3 1.24.1",
+   "title": "CVE-2026-44431 in urllib3 1.24.1",
    "tools": [
     "Trivy"
    ],
@@ -1208,7 +1208,7 @@
     "/Results/0/Vulnerabilities/68"
    ],
    "severity": "high",
-   "title": "CVE-2026-97689 pada urllib3 1.24.1",
+   "title": "CVE-2026-97689 in urllib3 1.24.1",
    "tools": [
     "Trivy"
    ],
@@ -1349,7 +1349,7 @@
     "/Results/0/Vulnerabilities/22"
    ],
    "severity": "medium",
-   "title": "CVE-2019-11358 pada Django 2.2.0",
+   "title": "CVE-2019-11358 in Django 2.2.0",
    "tools": [
     "Trivy"
    ],
@@ -1386,7 +1386,7 @@
     "/Results/0/Vulnerabilities/23"
    ],
    "severity": "medium",
-   "title": "CVE-2019-12308 pada Django 2.2.0",
+   "title": "CVE-2019-12308 in Django 2.2.0",
    "tools": [
     "Trivy"
    ],
@@ -1423,7 +1423,7 @@
     "/Results/0/Vulnerabilities/24"
    ],
    "severity": "medium",
-   "title": "CVE-2019-12781 pada Django 2.2.0",
+   "title": "CVE-2019-12781 in Django 2.2.0",
    "tools": [
     "Trivy"
    ],
@@ -1460,7 +1460,7 @@
     "/Results/0/Vulnerabilities/25"
    ],
    "severity": "medium",
-   "title": "CVE-2020-13596 pada Django 2.2.0",
+   "title": "CVE-2020-13596 in Django 2.2.0",
    "tools": [
     "Trivy"
    ],
@@ -1497,7 +1497,7 @@
     "/Results/0/Vulnerabilities/26"
    ],
    "severity": "medium",
-   "title": "CVE-2020-24584 pada Django 2.2.0",
+   "title": "CVE-2020-24584 in Django 2.2.0",
    "tools": [
     "Trivy"
    ],
@@ -1534,7 +1534,7 @@
     "/Results/0/Vulnerabilities/27"
    ],
    "severity": "medium",
-   "title": "CVE-2021-28658 pada Django 2.2.0",
+   "title": "CVE-2021-28658 in Django 2.2.0",
    "tools": [
     "Trivy"
    ],
@@ -1571,7 +1571,7 @@
     "/Results/0/Vulnerabilities/28"
    ],
    "severity": "medium",
-   "title": "CVE-2021-32052 pada Django 2.2.0",
+   "title": "CVE-2021-32052 in Django 2.2.0",
    "tools": [
     "Trivy"
    ],
@@ -1608,7 +1608,7 @@
     "/Results/0/Vulnerabilities/29"
    ],
    "severity": "medium",
-   "title": "CVE-2021-3281 pada Django 2.2.0",
+   "title": "CVE-2021-3281 in Django 2.2.0",
    "tools": [
     "Trivy"
    ],
@@ -1645,7 +1645,7 @@
     "/Results/0/Vulnerabilities/30"
    ],
    "severity": "medium",
-   "title": "CVE-2021-33203 pada Django 2.2.0",
+   "title": "CVE-2021-33203 in Django 2.2.0",
    "tools": [
     "Trivy"
    ],
@@ -1680,7 +1680,7 @@
     "/Results/0/Vulnerabilities/31"
    ],
    "severity": "medium",
-   "title": "CVE-2021-44420 pada Django 2.2.0",
+   "title": "CVE-2021-44420 in Django 2.2.0",
    "tools": [
     "Trivy"
    ],
@@ -1717,7 +1717,7 @@
     "/Results/0/Vulnerabilities/32"
    ],
    "severity": "medium",
-   "title": "CVE-2021-45452 pada Django 2.2.0",
+   "title": "CVE-2021-45452 in Django 2.2.0",
    "tools": [
     "Trivy"
    ],
@@ -1754,7 +1754,7 @@
     "/Results/0/Vulnerabilities/33"
    ],
    "severity": "medium",
-   "title": "CVE-2022-22818 pada Django 2.2.0",
+   "title": "CVE-2022-22818 in Django 2.2.0",
    "tools": [
     "Trivy"
    ],
@@ -1791,7 +1791,7 @@
     "/Results/0/Vulnerabilities/34"
    ],
    "severity": "medium",
-   "title": "CVE-2024-45231 pada Django 2.2.0",
+   "title": "CVE-2024-45231 in Django 2.2.0",
    "tools": [
     "Trivy"
    ],
@@ -1828,7 +1828,7 @@
     "/Results/0/Vulnerabilities/35"
    ],
    "severity": "medium",
-   "title": "CVE-2025-48432 pada Django 2.2.0",
+   "title": "CVE-2025-48432 in Django 2.2.0",
    "tools": [
     "Trivy"
    ],
@@ -1865,7 +1865,7 @@
     "/Results/0/Vulnerabilities/36"
    ],
    "severity": "medium",
-   "title": "CVE-2026-114582 pada Django 2.2.0",
+   "title": "CVE-2026-114582 in Django 2.2.0",
    "tools": [
     "Trivy"
    ],
@@ -1902,7 +1902,7 @@
     "/Results/0/Vulnerabilities/37"
    ],
    "severity": "medium",
-   "title": "CVE-2026-15830 pada Django 2.2.0",
+   "title": "CVE-2026-15830 in Django 2.2.0",
    "tools": [
     "Trivy"
    ],
@@ -1939,7 +1939,7 @@
     "/Results/0/Vulnerabilities/38"
    ],
    "severity": "medium",
-   "title": "CVE-2026-53877 pada Django 2.2.0",
+   "title": "CVE-2026-53877 in Django 2.2.0",
    "tools": [
     "Trivy"
    ],
@@ -1976,7 +1976,7 @@
     "/Results/0/Vulnerabilities/39"
    ],
    "severity": "medium",
-   "title": "CVE-2026-53878 pada Django 2.2.0",
+   "title": "CVE-2026-53878 in Django 2.2.0",
    "tools": [
     "Trivy"
    ],
@@ -2013,7 +2013,7 @@
     "/Results/0/Vulnerabilities/40"
    ],
    "severity": "medium",
-   "title": "CVE-2026-77050 pada Django 2.2.0",
+   "title": "CVE-2026-77050 in Django 2.2.0",
    "tools": [
     "Trivy"
    ],
@@ -2050,7 +2050,7 @@
     "/Results/0/Vulnerabilities/41"
    ],
    "severity": "medium",
-   "title": "CVE-2026-84429 pada Django 2.2.0",
+   "title": "CVE-2026-84429 in Django 2.2.0",
    "tools": [
     "Trivy"
    ],
@@ -2087,7 +2087,7 @@
     "/Results/0/Vulnerabilities/42"
    ],
    "severity": "medium",
-   "title": "CVE-2026-87890 pada Django 2.2.0",
+   "title": "CVE-2026-87890 in Django 2.2.0",
    "tools": [
     "Trivy"
    ],
@@ -2124,7 +2124,7 @@
     "/Results/0/Vulnerabilities/43"
    ],
    "severity": "medium",
-   "title": "CVE-2026-87975 pada Django 2.2.0",
+   "title": "CVE-2026-87975 in Django 2.2.0",
    "tools": [
     "Trivy"
    ],
@@ -2161,7 +2161,7 @@
     "/Results/0/Vulnerabilities/50"
    ],
    "severity": "medium",
-   "title": "CVE-2020-28493 pada Jinja2 2.10",
+   "title": "CVE-2020-28493 in Jinja2 2.10",
    "tools": [
     "Trivy"
    ],
@@ -2198,7 +2198,7 @@
     "/Results/0/Vulnerabilities/51"
    ],
    "severity": "medium",
-   "title": "CVE-2024-22195 pada Jinja2 2.10",
+   "title": "CVE-2024-22195 in Jinja2 2.10",
    "tools": [
     "Trivy"
    ],
@@ -2235,7 +2235,7 @@
     "/Results/0/Vulnerabilities/52"
    ],
    "severity": "medium",
-   "title": "CVE-2024-34064 pada Jinja2 2.10",
+   "title": "CVE-2024-34064 in Jinja2 2.10",
    "tools": [
     "Trivy"
    ],
@@ -2273,7 +2273,7 @@
     "/Results/0/Vulnerabilities/53"
    ],
    "severity": "medium",
-   "title": "CVE-2024-56326 pada Jinja2 2.10",
+   "title": "CVE-2024-56326 in Jinja2 2.10",
    "tools": [
     "Trivy"
    ],
@@ -2310,7 +2310,7 @@
     "/Results/0/Vulnerabilities/54"
    ],
    "severity": "medium",
-   "title": "CVE-2025-27516 pada Jinja2 2.10",
+   "title": "CVE-2025-27516 in Jinja2 2.10",
    "tools": [
     "Trivy"
    ],
@@ -2347,7 +2347,7 @@
     "/Results/0/Vulnerabilities/58"
    ],
    "severity": "medium",
-   "title": "CVE-2023-32681 pada requests 2.19.1",
+   "title": "CVE-2023-32681 in requests 2.19.1",
    "tools": [
     "Trivy"
    ],
@@ -2384,7 +2384,7 @@
     "/Results/0/Vulnerabilities/59"
    ],
    "severity": "medium",
-   "title": "CVE-2024-35195 pada requests 2.19.1",
+   "title": "CVE-2024-35195 in requests 2.19.1",
    "tools": [
     "Trivy"
    ],
@@ -2421,7 +2421,7 @@
     "/Results/0/Vulnerabilities/60"
    ],
    "severity": "medium",
-   "title": "CVE-2024-47081 pada requests 2.19.1",
+   "title": "CVE-2024-47081 in requests 2.19.1",
    "tools": [
     "Trivy"
    ],
@@ -2458,7 +2458,7 @@
     "/Results/0/Vulnerabilities/61"
    ],
    "severity": "medium",
-   "title": "CVE-2026-25645 pada requests 2.19.1",
+   "title": "CVE-2026-25645 in requests 2.19.1",
    "tools": [
     "Trivy"
    ],
@@ -2495,7 +2495,7 @@
     "/Results/0/Vulnerabilities/69"
    ],
    "severity": "medium",
-   "title": "CVE-2018-25091 pada urllib3 1.24.1",
+   "title": "CVE-2018-25091 in urllib3 1.24.1",
    "tools": [
     "Trivy"
    ],
@@ -2532,7 +2532,7 @@
     "/Results/0/Vulnerabilities/70"
    ],
    "severity": "medium",
-   "title": "CVE-2019-11236 pada urllib3 1.24.1",
+   "title": "CVE-2019-11236 in urllib3 1.24.1",
    "tools": [
     "Trivy"
    ],
@@ -2569,7 +2569,7 @@
     "/Results/0/Vulnerabilities/71"
    ],
    "severity": "medium",
-   "title": "CVE-2020-26137 pada urllib3 1.24.1",
+   "title": "CVE-2020-26137 in urllib3 1.24.1",
    "tools": [
     "Trivy"
    ],
@@ -2606,7 +2606,7 @@
     "/Results/0/Vulnerabilities/72"
    ],
    "severity": "medium",
-   "title": "CVE-2023-45803 pada urllib3 1.24.1",
+   "title": "CVE-2023-45803 in urllib3 1.24.1",
    "tools": [
     "Trivy"
    ],
@@ -2643,7 +2643,7 @@
     "/Results/0/Vulnerabilities/73"
    ],
    "severity": "medium",
-   "title": "CVE-2024-37891 pada urllib3 1.24.1",
+   "title": "CVE-2024-37891 in urllib3 1.24.1",
    "tools": [
     "Trivy"
    ],
@@ -2680,7 +2680,7 @@
     "/Results/0/Vulnerabilities/74"
    ],
    "severity": "medium",
-   "title": "CVE-2025-50181 pada urllib3 1.24.1",
+   "title": "CVE-2025-50181 in urllib3 1.24.1",
    "tools": [
     "Trivy"
    ],
@@ -2847,7 +2847,7 @@
     "/Results/0/Vulnerabilities/44"
    ],
    "severity": "low",
-   "title": "CVE-2026-113593 pada Django 2.2.0",
+   "title": "CVE-2026-113593 in Django 2.2.0",
    "tools": [
     "Trivy"
    ],
@@ -2884,7 +2884,7 @@
     "/Results/0/Vulnerabilities/45"
    ],
    "severity": "low",
-   "title": "CVE-2026-48587 pada Django 2.2.0",
+   "title": "CVE-2026-48587 in Django 2.2.0",
    "tools": [
     "Trivy"
    ],
@@ -2921,7 +2921,7 @@
     "/Results/0/Vulnerabilities/46"
    ],
    "severity": "low",
-   "title": "CVE-2026-48588 pada Django 2.2.0",
+   "title": "CVE-2026-48588 in Django 2.2.0",
    "tools": [
     "Trivy"
    ],
@@ -2958,7 +2958,7 @@
     "/Results/0/Vulnerabilities/47"
    ],
    "severity": "low",
-   "title": "CVE-2026-6873 pada Django 2.2.0",
+   "title": "CVE-2026-6873 in Django 2.2.0",
    "tools": [
     "Trivy"
    ],
@@ -2995,7 +2995,7 @@
     "/Results/0/Vulnerabilities/48"
    ],
    "severity": "low",
-   "title": "CVE-2026-8404 pada Django 2.2.0",
+   "title": "CVE-2026-8404 in Django 2.2.0",
    "tools": [
     "Trivy"
    ],

@@ -50,7 +50,7 @@ def ahp_weights(pairwise: list[list[float]]) -> tuple[np.ndarray, float]:
     a = np.asarray(pairwise, dtype=float)
     n = a.shape[0]
     if a.shape != (n, n) or np.any(a <= 0) or not np.allclose(a * a.T, 1.0, atol=1e-6):
-        raise ValueError("Matriks AHP harus persegi, positif, dan resiprokal (a_ij = 1/a_ji).")
+        raise ValueError("The AHP matrix must be square, positive, and reciprocal (a_ij = 1/a_ji).")
     vals, vecs = np.linalg.eig(a)
     i = int(np.argmax(vals.real))
     w = np.abs(vecs[:, i].real)
@@ -283,14 +283,14 @@ def prioritize(req: PrioritizationRequest) -> dict[str, Any]:
         w = entropy_weights(mat)
     elif req.weighting == "ahp":
         if not req.ahp_pairwise:
-            raise ValueError("Bobot AHP membutuhkan matriks perbandingan berpasangan.")
+            raise ValueError("AHP weights require a pairwise comparison matrix.")
         full, cr = ahp_weights(req.ahp_pairwise)
         w = full[keep] / full[keep].sum()
     elif req.weighting == "custom":
         cw = req.custom_weights or {}
         w = np.array([max(0.0, float(cw.get(c, 0.0))) for c in crit])
         if w.sum() <= 0:
-            raise ValueError("Bobot kustom harus memiliki jumlah positif.")
+            raise ValueError("Custom weights must have a positive sum.")
         w = w / w.sum()
     else:
         w = equal_weights(len(crit))
@@ -372,10 +372,9 @@ def prioritize(req: PrioritizationRequest) -> dict[str, Any]:
         "items": items,
         "excluded": excluded,
         "note": (
-            "Peringkat kontekstual relatif terhadap himpunan temuan ini; severity teknis ditampilkan "
-            "terpisah."
+            "Contextual ranking relative to this set of findings; technical severity is shown separately."
             if req.method == "topsis"
-            else "Skor absolut dengan skala tetap."
+            else "Absolute score on a fixed scale."
         ),
     }
     if req.with_sensitivity and req.method == "topsis" and len(ids) >= 2:

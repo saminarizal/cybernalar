@@ -141,15 +141,15 @@ public sealed class FindingQueries(WorkspaceDatabase db) : IFindingQueries
                     var first = group.First();
                     var isFirst = entries.Count == 0;
                     entries.Add(new FindingHistoryEntry(first.At, isFirst ? FindingHistoryKind.Detected : FindingHistoryKind.Correlated,
-                        isFirst ? $"Terdeteksi oleh {first.Tool ?? "alat"}" : $"Dilaporkan lagi oleh {first.Tool ?? "alat"}",
-                        $"{first.File} · {first.Assessment} · {group.Count()} hasil · aturan {string.Join(", ", group.Select(g => g.Rule).Distinct())}", first.User));
+                        isFirst ? $"Detected by {first.Tool ?? "alat"}" : $"Reported again by {first.Tool ?? "alat"}",
+                        $"{first.File} · {first.Assessment} · {group.Count()} results · rule {string.Join(", ", group.Select(g => g.Rule).Distinct())}", first.User));
                 }
             }
             foreach (var d in await DecisionsAsync(findingId, cancellationToken).ConfigureAwait(false))
             {
-                var detail = d.Reason + (d.DuplicateOfKey is null ? "" : $" · duplikat dari {d.DuplicateOfKey}")
-                    + (d.ReviewOn is null ? "" : string.Create(CultureInfo.InvariantCulture, $" · tinjau ulang {d.ReviewOn:yyyy-MM-dd}"));
-                entries.Add(new FindingHistoryEntry(d.DecidedAt, FindingHistoryKind.Validation, $"Validasi: {ValidationPolicy.Label(d.Status)}", detail, d.DecidedBy));
+                var detail = d.Reason + (d.DuplicateOfKey is null ? "" : $" · duplicate of {d.DuplicateOfKey}")
+                    + (d.ReviewOn is null ? "" : string.Create(CultureInfo.InvariantCulture, $" · review {d.ReviewOn:yyyy-MM-dd}"));
+                entries.Add(new FindingHistoryEntry(d.DecidedAt, FindingHistoryKind.Validation, $"Validation: {ValidationPolicy.Label(d.Status)}", detail, d.DecidedBy));
             }
             await using (var evidence = c.Command("""
                 SELECT e.created_at, e.evidence_type, e.summary, u.display_name FROM finding_evidence e LEFT JOIN users u ON u.id = e.created_by
@@ -157,7 +157,7 @@ public sealed class FindingQueries(WorkspaceDatabase db) : IFindingQueries
                 """).With("$id", findingId))
             {
                 var rows = await evidence.ReadAllAsync(r => new FindingHistoryEntry(DbValues.ParseTime(r.GetString(0)), FindingHistoryKind.Evidence,
-                    r.GetString(1) == "note" ? "Catatan bukti ditambahkan" : "Lampiran bukti ditambahkan", r.GetNullableString(2), r.GetNullableString(3)), cancellationToken).ConfigureAwait(false);
+                    r.GetString(1) == "note" ? "Evidence note added" : "Evidence attachment added", r.GetNullableString(2), r.GetNullableString(3)), cancellationToken).ConfigureAwait(false);
                 entries.AddRange(rows);
             }
             return entries.OrderByDescending(e => e.At).ToList();
@@ -300,9 +300,9 @@ public sealed class FindingQueries(WorkspaceDatabase db) : IFindingQueries
         {
             return grouping switch
             {
-                FindingGrouping.Asset => "Tanpa aset",
-                FindingGrouping.Cwe => "Tanpa CWE",
-                FindingGrouping.Tool => "Tanpa alat",
+                FindingGrouping.Asset => "No asset",
+                FindingGrouping.Cwe => "No CWE",
+                FindingGrouping.Tool => "No tool",
                 _ => "—",
             };
         }
@@ -317,21 +317,21 @@ public sealed class FindingQueries(WorkspaceDatabase db) : IFindingQueries
 
     internal static string SeverityLabel(Severity severity) => severity switch
     {
-        Severity.Critical => "Kritis",
-        Severity.High => "Tinggi",
-        Severity.Medium => "Sedang",
-        Severity.Low => "Rendah",
+        Severity.Critical => "Critical",
+        Severity.High => "High",
+        Severity.Medium => "Medium",
+        Severity.Low => "Low",
         Severity.Info => "Info",
-        _ => "Tanpa severity",
+        _ => "No severity",
     };
 
     internal static string TypeLabel(FindingType type) => type switch
     {
-        FindingType.Code => "Kode (statis)",
-        FindingType.Web => "Web/API (dinamis)",
-        FindingType.Dependency => "Dependensi",
-        FindingType.DesktopArtifact => "Artefak desktop",
-        FindingType.Configuration => "Konfigurasi",
+        FindingType.Code => "Code (static)",
+        FindingType.Web => "Web/API (dynamic)",
+        FindingType.Dependency => "Dependencies",
+        FindingType.DesktopArtifact => "Desktop artifact",
+        FindingType.Configuration => "Configuration",
         _ => type.ToString(),
     };
 
@@ -363,7 +363,7 @@ public sealed class FindingQueries(WorkspaceDatabase db) : IFindingQueries
             if (d.TryGetProperty("package", out var p) && p.ValueKind == JsonValueKind.Object)
             {
                 var fixedVersion = Str(p, "fixed_version");
-                package = $"{Str(p, "ecosystem") ?? "?"} · {Str(p, "name")}@{Str(p, "version") ?? "?"}" + (fixedVersion is null ? "" : $" → perbaikan {fixedVersion}");
+                package = $"{Str(p, "ecosystem") ?? "?"} · {Str(p, "name")}@{Str(p, "version") ?? "?"}" + (fixedVersion is null ? "" : $" → fix {fixedVersion}");
             }
             if (d.TryGetProperty("web", out var w) && w.ValueKind == JsonValueKind.Object)
             {

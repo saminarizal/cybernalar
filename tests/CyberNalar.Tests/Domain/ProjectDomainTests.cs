@@ -20,7 +20,7 @@ public class ProjectTests
         p.Archive(Now.AddDays(1));
         Assert.True(p.IsArchived);
         Assert.Throws<DomainRuleException>(p.EnsureActive);
-        Assert.Throws<DomainRuleException>(() => p.UpdateDetails("Baru", "Biro TI", null, Now.AddDays(2)));
+        Assert.Throws<DomainRuleException>(() => p.UpdateDetails("New", "Biro TI", null, Now.AddDays(2)));
     }
 
     [Theory]

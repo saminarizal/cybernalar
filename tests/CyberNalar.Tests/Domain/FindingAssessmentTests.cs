@@ -123,7 +123,7 @@ public class ValidationTests
     {
         var ex = Assert.Throws<DomainRuleException>(() =>
             HumanValidation.Create(status, "terlalu pendek", "Samin", Now, ["ev-1"]));
-        Assert.Contains("20 karakter", ex.Message, StringComparison.Ordinal);
+        Assert.Contains("20 characters", ex.Message, StringComparison.Ordinal);
     }
 
     [Fact]

@@ -24,7 +24,7 @@ public class UsabilityRegressionTests
     [InlineData("accepted_risk")]
     public void Finding_list_shows_a_label_not_a_database_code_for_every_remediation_status(string code)
     {
-        var item = new FindingItemViewModel(new FindingListItem("f", "p", "FND-0001", "Judul", Severity.High, FindingType.Code, null, "", "", ValidationStatus.Confirmed, null, null)
+        var item = new FindingItemViewModel(new FindingListItem("f", "p", "FND-0001", "Title", Severity.High, FindingType.Code, null, "", "", ValidationStatus.Confirmed, null, null)
         {
             RemediationStatus = code,
         });

@@ -46,7 +46,7 @@ public sealed class ReportService(
     {
         if ((title?.Trim().Length ?? 0) < 3)
         {
-            throw new DomainRuleException("Judul laporan minimal 3 karakter.");
+            throw new DomainRuleException("The report title must be at least 3 characters.");
         }
         var id = Guid.CreateVersion7().ToString();
         await reports.CreateAsync(id, projectId, assessmentId, template, title!.Trim(), clock.UtcNow, cancellationToken).ConfigureAwait(false);
@@ -85,11 +85,11 @@ public sealed class ReportService(
     /// <summary>Isi beku sebuah versi, untuk pratinjau versi tersimpan.</summary>
     public async Task<ReportPreview> GetVersionAsync(string versionId, CancellationToken cancellationToken = default)
     {
-        var v = await reports.GetVersionAsync(versionId, cancellationToken).ConfigureAwait(false) ?? throw new NotFoundException("Versi laporan tidak ditemukan.");
-        var document = JsonSerializer.Deserialize<ReportDocument>(v.ContentJson, Json) ?? throw new InvalidDataException("Isi versi laporan tidak dapat dibaca.");
+        var v = await reports.GetVersionAsync(versionId, cancellationToken).ConfigureAwait(false) ?? throw new NotFoundException("Report version not found.");
+        var document = JsonSerializer.Deserialize<ReportDocument>(v.ContentJson, Json) ?? throw new InvalidDataException("The report version content cannot be read.");
         if (Sha256(v.ContentJson) != v.Version.ContentSha256)
         {
-            throw new InvalidDataException("Hash isi versi laporan tidak cocok; isi mungkin telah diubah di luar aplikasi.");
+            throw new InvalidDataException("The report version content hash does not match; the content may have been changed outside the app.");
         }
         return new ReportPreview(document, v.Version.ContentSha256);
     }
@@ -98,9 +98,9 @@ public sealed class ReportService(
     {
         if (!_renderers.TryGetValue(format, out var renderer))
         {
-            throw new DomainRuleException($"Format {ReportCatalog.Label(format)} belum didukung.");
+            throw new DomainRuleException($"The {ReportCatalog.Label(format)} format is not supported yet.");
         }
-        var v = await reports.GetVersionAsync(versionId, cancellationToken).ConfigureAwait(false) ?? throw new NotFoundException("Versi laporan tidak ditemukan.");
+        var v = await reports.GetVersionAsync(versionId, cancellationToken).ConfigureAwait(false) ?? throw new NotFoundException("Report version not found.");
         var preview = await GetVersionAsync(versionId, cancellationToken).ConfigureAwait(false);
         var bytes = renderer.Render(preview.Document, preview.ContentSha256);
         var name = $"{Slug(preview.Document.Meta.Title)}-v{v.Version.VersionNo}{ReportCatalog.Extension(format)}";
@@ -121,7 +121,7 @@ public sealed class ReportService(
     public static string Sha256(string content) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(content)));
 
     private async Task<ReportSummary> GetReportAsync(string reportId, CancellationToken ct) =>
-        await reports.GetAsync(reportId, ct).ConfigureAwait(false) ?? throw new NotFoundException("Laporan tidak ditemukan.");
+        await reports.GetAsync(reportId, ct).ConfigureAwait(false) ?? throw new NotFoundException("Report not found.");
 
     private async Task<(ReportDocument, ReportBuilder)> BuildAsync(ReportSummary report, int version, ReportCustomization customization, CancellationToken ct)
     {
@@ -129,7 +129,7 @@ public sealed class ReportService(
         var custom = Normalize(customization);
         if (custom.Title.Trim().Length < 3)
         {
-            throw new DomainRuleException("Judul laporan minimal 3 karakter.");
+            throw new DomainRuleException("The report title must be at least 3 characters.");
         }
         var data = await source.LoadAsync(report.ProjectId, custom.AssessmentId, ct).ConfigureAwait(false);
         var builder = new ReportBuilder(data, custom);
@@ -163,6 +163,6 @@ public sealed class ReportService(
             }
         }
         var s = sb.ToString().Trim('-');
-        return s.Length == 0 ? "laporan" : s[..Math.Min(s.Length, 60)];
+        return s.Length == 0 ? "report" : s[..Math.Min(s.Length, 60)];
     }
 }

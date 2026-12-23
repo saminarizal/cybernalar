@@ -29,9 +29,9 @@ public sealed record RemediationCardViewModel(RemediationTaskView Task, DateOnly
 
     public string Meta => string.Join(" · ", new[]
     {
-        Task.Assignee ?? "Belum ditugaskan",
-        Task.Status == RemediationStatus.Resolved && Task.ClosedAt is { } c ? $"selesai {c.ToLocalTime():d MMM}" : Task.DueDate is { } d ? d.ToString("d MMM", CultureInfo.GetCultureInfo("id-ID")) : null,
-        $"{Task.Findings.Count} temuan",
+        Task.Assignee ?? "Unassigned",
+        Task.Status == RemediationStatus.Resolved && Task.ClosedAt is { } c ? $"done {c.ToLocalTime():d MMM}" : Task.DueDate is { } d ? d.ToString("d MMM", CultureInfo.GetCultureInfo("en-US")) : null,
+        $"{Task.Findings.Count} findings",
     }.Where(x => x is not null));
 
     public bool IsOverdue => RemediationWorkflow.IsOverdue(Task.Status, Task.DueDate, Today);
@@ -40,10 +40,10 @@ public sealed record RemediationCardViewModel(RemediationTaskView Task, DateOnly
     public string ProgressText => $"{Task.ProgressPercent}%";
     public string StateText => Task.Status switch
     {
-        RemediationStatus.PendingVerification => "Menunggu bukti dan persetujuan",
-        RemediationStatus.Resolved => "Bukti verifikasi disetujui",
-        RemediationStatus.AcceptedRisk => Task.RiskReviewDue is { } r ? $"Tinjau ulang {r.ToString("d MMM yyyy", CultureInfo.GetCultureInfo("id-ID"))}" : "Risiko diterima",
-        _ => IsOverdue ? "Lewat tenggat" : string.Empty,
+        RemediationStatus.PendingVerification => "Awaiting evidence and approval",
+        RemediationStatus.Resolved => "Verification evidence approved",
+        RemediationStatus.AcceptedRisk => Task.RiskReviewDue is { } r ? $"Review {r.ToString("d MMM yyyy", CultureInfo.GetCultureInfo("en-US"))}" : "Accepted risk",
+        _ => IsOverdue ? "Overdue" : string.Empty,
     };
 
     public string StateTone => Task.Status switch
@@ -71,7 +71,7 @@ public sealed partial class RemediationBoardViewModel(RemediationService remedia
 {
     private bool _loading;
 
-    public override string Title => "Remediasi";
+    public override string Title => "Remediation";
     public override string NavKey => "remediation";
 
     public ObservableCollection<ProjectFilterOption> ProjectOptions { get; } = [];
@@ -108,7 +108,7 @@ public sealed partial class RemediationBoardViewModel(RemediationService remedia
         if (SelectedProject?.Id is not { } projectId)
         {
             IsEmpty = true;
-            Summary = "Pilih proyek.";
+            Summary = "Choose a project.";
             return;
         }
         var today = clock.Today;
@@ -119,7 +119,7 @@ public sealed partial class RemediationBoardViewModel(RemediationService remedia
         }
         IsEmpty = tasks.Count == 0;
         Summary = tasks.Count == 0 ? string.Empty
-            : $"{tasks.Count} item · {tasks.Count(t => t.Status == RemediationStatus.Resolved)} terselesaikan · {tasks.Count(t => RemediationWorkflow.IsOverdue(t.Status, t.DueDate, today))} lewat tenggat";
+            : $"{tasks.Count} items · {tasks.Count(t => t.Status == RemediationStatus.Resolved)} resolved · {tasks.Count(t => RemediationWorkflow.IsOverdue(t.Status, t.DueDate, today))} overdue";
     }
 
     [RelayCommand]
@@ -167,7 +167,7 @@ public sealed partial class RemediationTaskViewModel(
 {
     private string _projectId = string.Empty;
 
-    public override string Title => IsNew ? "Item remediasi baru" : "Item remediasi";
+    public override string Title => IsNew ? "New remediation item" : "Remediation items";
     public override string NavKey => "remediation";
 
     public static IReadOnlyList<ChoiceOption<RemediationPriority>> Priorities { get; } =
@@ -201,23 +201,23 @@ public sealed partial class RemediationTaskViewModel(
     public bool CanVerify => Detail?.Task.Status == RemediationStatus.PendingVerification;
     public bool IsClosed => Detail is { } d && RemediationWorkflow.IsClosed(d.Task.Status);
     public bool NeedsRiskFields => NextStatus?.Value == RemediationStatus.AcceptedRisk;
-    public string StatusText => Detail is { } d ? RemediationWorkflow.Label(d.Task.Status) : "Baru";
+    public string StatusText => Detail is { } d ? RemediationWorkflow.Label(d.Task.Status) : "New";
     public string StatusTone => Detail is { } d ? DashboardViewModel.RemediationTone(d.Task.Status) : "neutral";
-    public string ProgressText => Detail is { } d ? $"Progres {d.Task.ProgressPercent}%" : string.Empty;
+    public string ProgressText => Detail is { } d ? $"Progress {d.Task.ProgressPercent}%" : string.Empty;
     public double ProgressFraction => (Detail?.Task.ProgressPercent ?? 0) / 100.0;
 
-    public string StatusHint => NextStatus is null ? "Pilih status berikutnya. Terselesaikan hanya lewat verifikasi di bawah."
-        : $"Alasan minimal {RemediationWorkflow.MinimumReasonLength(NextStatus.Value)} karakter ({StatusReason.Trim().Length} saat ini)."
-          + (NeedsRiskFields ? " Risiko diterima memerlukan pemilik dan tanggal tinjau ulang; temuan terkait dicatat sebagai risiko diterima." : string.Empty)
-          + (NextStatus.Value == RemediationStatus.Reopened ? " Temuan terkait kembali berstatus Terkonfirmasi." : string.Empty);
+    public string StatusHint => NextStatus is null ? "Choose the next status. Resolved is only reached through the verification below."
+        : $"Reason must be at least {RemediationWorkflow.MinimumReasonLength(NextStatus.Value)} characters ({StatusReason.Trim().Length} now)."
+          + (NeedsRiskFields ? " Accepted risk requires an owner and a review date; related findings are recorded as accepted risk." : string.Empty)
+          + (NextStatus.Value == RemediationStatus.Reopened ? " Related findings return to Confirmed." : string.Empty);
 
     public string VerificationHint =>
-        $"Pilih minimal satu bukti setelah perbaikan untuk setiap temuan, lalu tulis apa yang Anda periksa (minimal {RemediationWorkflow.ImportantReasonLength} karakter, {VerificationStatement.Trim().Length} saat ini). "
-        + "Persetujuan Anda mencatat keputusan validasi Perbaikan terverifikasi untuk setiap temuan.";
+        $"Choose at least one piece of post-fix evidence for every finding, then describe what you checked (at least {RemediationWorkflow.ImportantReasonLength} characters, {VerificationStatement.Trim().Length} now). "
+        + "Your approval records a Fix verified validation decision for every finding.";
 
     protected override async Task OnLoadAsync(object? parameter)
     {
-        var target = parameter as RemediationTarget ?? throw new ArgumentException("Sasaran remediasi tidak ada.", nameof(parameter));
+        var target = parameter as RemediationTarget ?? throw new ArgumentException("The remediation target does not exist.", nameof(parameter));
         _projectId = target.ProjectId;
         IsNew = target.TaskId is null;
         if (target.TaskId is { } id)
@@ -262,7 +262,7 @@ public sealed partial class RemediationTaskViewModel(
         NextStatus = null;
         StatusReason = string.Empty;
         Progress = t.ProgressPercent;
-        var culture = CultureInfo.GetCultureInfo("id-ID");
+        var culture = CultureInfo.GetCultureInfo("en-US");
         History.Clear();
         foreach (var h in detail.History.Reverse())
         {
@@ -272,7 +272,7 @@ public sealed partial class RemediationTaskViewModel(
         Notes.Clear();
         foreach (var n in detail.Notes.Reverse())
         {
-            Notes.Add(new HistoryRowViewModel(n.CreatedAt.ToLocalTime().ToString("d MMM yyyy HH.mm", culture), n.ProgressPercent is { } p ? $"Progres {p}%" : "Catatan", n.Body, n.Author));
+            Notes.Add(new HistoryRowViewModel(n.CreatedAt.ToLocalTime().ToString("d MMM yyyy HH.mm", culture), n.ProgressPercent is { } p ? $"Progress {p}%" : "Notes", n.Body, n.Author));
         }
         _ = LoadVerificationEvidenceAsync();
         OnPropertyChanged(nameof(CanVerify));
@@ -309,12 +309,12 @@ public sealed partial class RemediationTaskViewModel(
         {
             var selected = LinkChoices.Where(c => c.IsSelected).Select(c => c.Finding.FindingId).ToList();
             await errors.RunAsync(async () => result = await remediation.CreateAsync(new NewRemediationTask(_projectId, TaskTitle, Description, Assignee, Priority.Value, Due, selected))
-                .ConfigureAwait(true), "Item remediasi dibuat.").ConfigureAwait(true);
+                .ConfigureAwait(true), "Remediation item created.").ConfigureAwait(true);
         }
         else
         {
             await errors.RunAsync(async () => result = await remediation.UpdateDetailsAsync(new RemediationDetailsUpdate(Detail!.Task.Id, TaskTitle, Description, Assignee, Priority.Value, Due))
-                .ConfigureAwait(true), "Perubahan disimpan.").ConfigureAwait(true);
+                .ConfigureAwait(true), "Changes saved.").ConfigureAwait(true);
         }
         if (result is not null)
         {
@@ -333,7 +333,7 @@ public sealed partial class RemediationTaskViewModel(
             return;
         }
         RemediationDetail? result = null;
-        if (await errors.RunAsync(async () => result = await remediation.LinkAsync(Detail.Task.Id, selected).ConfigureAwait(true), "Temuan dikaitkan.").ConfigureAwait(true))
+        if (await errors.RunAsync(async () => result = await remediation.LinkAsync(Detail.Task.Id, selected).ConfigureAwait(true), "Findings linked.").ConfigureAwait(true))
         {
             Show(result!);
             await LoadLinkChoicesAsync().ConfigureAwait(true);
@@ -348,7 +348,7 @@ public sealed partial class RemediationTaskViewModel(
             return;
         }
         RemediationDetail? result = null;
-        if (await errors.RunAsync(async () => result = await remediation.UnlinkAsync(Detail.Task.Id, finding.FindingId).ConfigureAwait(true), "Temuan dilepas dari item.").ConfigureAwait(true))
+        if (await errors.RunAsync(async () => result = await remediation.UnlinkAsync(Detail.Task.Id, finding.FindingId).ConfigureAwait(true), "Finding removed from the item.").ConfigureAwait(true))
         {
             Show(result!);
             await LoadLinkChoicesAsync().ConfigureAwait(true);
@@ -364,7 +364,7 @@ public sealed partial class RemediationTaskViewModel(
         }
         int? progress = Progress is { } p && (int)p != Detail.Task.ProgressPercent ? (int)p : null;
         RemediationDetail? result = null;
-        if (await errors.RunAsync(async () => result = await remediation.AddNoteAsync(Detail.Task.Id, NoteText, progress).ConfigureAwait(true), "Catatan disimpan.").ConfigureAwait(true))
+        if (await errors.RunAsync(async () => result = await remediation.AddNoteAsync(Detail.Task.Id, NoteText, progress).ConfigureAwait(true), "Note saved.").ConfigureAwait(true))
         {
             NoteText = string.Empty;
             Show(result!);
@@ -382,7 +382,7 @@ public sealed partial class RemediationTaskViewModel(
         var owner = string.IsNullOrWhiteSpace(RiskOwner) ? null : RiskOwner.Trim();
         RemediationDetail? result = null;
         if (await errors.RunAsync(async () => result = await remediation.ChangeStatusAsync(new RemediationStatusChange(Detail.Task.Id, NextStatus.Value, StatusReason, review, owner)).ConfigureAwait(true),
-            $"Status diubah ke {NextStatus.Label}.").ConfigureAwait(true))
+            $"Status changed to {NextStatus.Label}.").ConfigureAwait(true))
         {
             Show(result!);
         }
@@ -404,7 +404,7 @@ public sealed partial class RemediationTaskViewModel(
             .ToDictionary(g => g.Key, g => (IReadOnlyCollection<string>)g.Select(e => e.EvidenceId).ToList());
         RemediationDetail? result = null;
         if (await errors.RunAsync(async () => result = await remediation.VerifyAsync(new RemediationVerificationCommand(Detail.Task.Id, outcome, VerificationStatement, byFinding)).ConfigureAwait(true),
-            outcome == VerificationOutcome.Approved ? "Verifikasi disetujui; item terselesaikan dan temuan dicatat Perbaikan terverifikasi." : "Verifikasi ditolak; item kembali Dikerjakan.").ConfigureAwait(true))
+            outcome == VerificationOutcome.Approved ? "Verification approved; the item is resolved and the findings are recorded as Fix verified." : "Verification rejected; the item returns to In progress.").ConfigureAwait(true))
         {
             VerificationStatement = string.Empty;
             Show(result!);
@@ -419,7 +419,7 @@ public sealed partial class RemediationTaskViewModel(
         {
             return;
         }
-        if (await errors.RunAsync(() => evidenceService.AddNoteAsync(finding.FindingId, NewEvidenceFinding, false), $"Bukti uji ulang ditambahkan ke {finding.DisplayKey}.").ConfigureAwait(true))
+        if (await errors.RunAsync(() => evidenceService.AddNoteAsync(finding.FindingId, NewEvidenceFinding, false), $"Retest evidence added to {finding.DisplayKey}.").ConfigureAwait(true))
         {
             NewEvidenceFinding = string.Empty;
             await LoadVerificationEvidenceAsync().ConfigureAwait(true);

@@ -27,15 +27,15 @@ public sealed record WorkspaceProfile
 
     public static WorkspaceProfile Restore(string id, string name, string rootPath, bool offlineMode, int? retentionDays)
     {
-        var cleanName = Text.Required(name, "Nama workspace", 80);
-        var cleanPath = Text.Required(rootPath, "Lokasi data", 1024);
+        var cleanName = Text.Required(name, "Workspace name", 80);
+        var cleanPath = Text.Required(rootPath, "Data location", 1024);
         if (!Path.IsPathFullyQualified(cleanPath))
         {
-            throw new DomainRuleException("Lokasi data harus berupa path absolut.");
+            throw new DomainRuleException("The data location must be an absolute path.");
         }
         if (retentionDays is < MinimumRetentionDays)
         {
-            throw new DomainRuleException($"Retensi minimal {MinimumRetentionDays} hari.");
+            throw new DomainRuleException($"Retention must be at least {MinimumRetentionDays} days.");
         }
         return new WorkspaceProfile(id, cleanName, cleanPath, offlineMode, retentionDays);
     }

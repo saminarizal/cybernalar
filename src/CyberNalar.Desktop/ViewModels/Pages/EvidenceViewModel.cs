@@ -13,7 +13,7 @@ namespace CyberNalar.Desktop.ViewModels.Pages;
 /// <summary>Semua bukti di workspace, dengan verifikasi hash. Bukti baru ditambahkan dari halaman temuan.</summary>
 public sealed partial class EvidenceViewModel(IEvidenceRepository repository, EvidenceService evidence, IProjectRepository projects, UiErrorHandler errors, INavigationService navigation) : PageViewModel
 {
-    public override string Title => "Bukti";
+    public override string Title => "Evidence";
     public override string NavKey => "evidence";
 
     public ObservableCollection<EvidenceItemViewModel> Items { get; } = [];
@@ -73,9 +73,9 @@ public sealed partial class EvidenceViewModel(IEvidenceRepository repository, Ev
         }).ConfigureAwait(true);
         if (ok)
         {
-            VerifySummary = candidates.Count == 0 ? "Tidak ada berkas bukti untuk diverifikasi."
-                : failed == 0 ? $"{candidates.Count} berkas bukti diverifikasi; semua hash cocok."
-                : $"{failed} dari {candidates.Count} berkas bukti gagal verifikasi hash.";
+            VerifySummary = candidates.Count == 0 ? "No evidence files to verify."
+                : failed == 0 ? $"{candidates.Count} evidence files verified; all hashes match."
+                : $"{failed} of {candidates.Count} evidence files failed hash verification.";
         }
         await QueryAsync().ConfigureAwait(true);
     }

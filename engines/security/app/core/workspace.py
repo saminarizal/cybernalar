@@ -27,10 +27,12 @@ class Workspace:
 
     def set_root(self, root: Path) -> Path:
         if not root.is_absolute():
-            raise ProblemError(ProblemCode.VALIDATION_FAILED, 400, "Akar workspace harus path absolut.")
+            raise ProblemError(
+                ProblemCode.VALIDATION_FAILED, 400, "The workspace root must be an absolute path."
+            )
         resolved = root.resolve(strict=False)
         if not resolved.is_dir():
-            raise ProblemError(ProblemCode.VALIDATION_FAILED, 400, "Akar workspace tidak ditemukan.")
+            raise ProblemError(ProblemCode.VALIDATION_FAILED, 400, "Workspace root not found.")
         with self._lock:
             self._root = resolved
         return resolved
@@ -43,19 +45,19 @@ class Workspace:
         """Path di dalam workspace; menolak path absolut, `..`, dan symlink yang keluar akar."""
         root = self.root
         if root is None:
-            raise ProblemError(ProblemCode.WORKSPACE_NOT_SET, 409, "Buka workspace sebelum mengimpor.")
+            raise ProblemError(ProblemCode.WORKSPACE_NOT_SET, 409, "Open a workspace before importing.")
         text = relative.replace("\\", "/")
         if not text or text.startswith("/") or _DRIVE.match(text) or "\x00" in text:
             raise ProblemError(
-                ProblemCode.PATH_OUTSIDE_WORKSPACE, 400, "Path harus relatif terhadap workspace."
+                ProblemCode.PATH_OUTSIDE_WORKSPACE, 400, "The path must be relative to the workspace."
             )
         parts = PurePosixPath(text).parts
         if any(p == ".." for p in parts):
-            raise ProblemError(ProblemCode.PATH_OUTSIDE_WORKSPACE, 400, "Path tidak boleh memuat '..'.")
+            raise ProblemError(ProblemCode.PATH_OUTSIDE_WORKSPACE, 400, "The path must not contain '..'.")
         candidate = root.joinpath(*parts)
         resolved = candidate.resolve(strict=False)
         if resolved != root and root not in resolved.parents:
-            raise ProblemError(ProblemCode.PATH_OUTSIDE_WORKSPACE, 400, "Path keluar dari workspace.")
+            raise ProblemError(ProblemCode.PATH_OUTSIDE_WORKSPACE, 400, "The path leaves the workspace.")
         return resolved
 
     def relative(self, path: Path) -> str:

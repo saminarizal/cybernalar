@@ -42,7 +42,7 @@ public sealed class PdfReportRenderer : IReportRenderer
         var meta = new SKDocumentPdfMetadata
         {
             Title = document.Meta.Title,
-            Subject = $"Laporan asesmen keamanan · {document.Meta.ProjectName}",
+            Subject = $"Security assessment report · {document.Meta.ProjectName}",
             Creator = $"CyberNalar {document.Meta.GeneratorVersion}",
             Producer = "CyberNalar (SkiaSharp PDF)",
             Author = document.Meta.PreparedBy ?? string.Empty,
@@ -80,8 +80,8 @@ public sealed class PdfReportRenderer : IReportRenderer
         canvas.DrawText(Fit(doc.Meta.Classification, f, Width * 0.38f), PageW - Margin, 40, SKTextAlign.Right, f, paint);
         canvas.DrawLine(Margin, 48, PageW - Margin, 48, rule);
         canvas.DrawLine(Margin, PageH - 46, PageW - Margin, PageH - 46, rule);
-        canvas.DrawText($"Versi {doc.Meta.Version} · SHA-256 isi {sha[..12]}…", Margin, PageH - 34, SKTextAlign.Left, f, paint);
-        canvas.DrawText($"Halaman {page} dari {total}", PageW - Margin, PageH - 34, SKTextAlign.Right, f, paint);
+        canvas.DrawText($"Version {doc.Meta.Version} · content SHA-256 {sha[..12]}…", Margin, PageH - 34, SKTextAlign.Left, f, paint);
+        canvas.DrawText($"Page {page} of {total}", PageW - Margin, PageH - 34, SKTextAlign.Right, f, paint);
     }
 
     private static string Fit(string text, SKFont font, float max)
@@ -117,7 +117,7 @@ public sealed class PdfReportRenderer : IReportRenderer
         private static SKTypeface Load(string name)
         {
             using var data = SKData.CreateCopy(ReportAssets.Read(name));
-            return SKTypeface.FromData(data) ?? throw new InvalidOperationException($"Fon {name} tidak dapat dimuat.");
+            return SKTypeface.FromData(data) ?? throw new InvalidOperationException($"Font {name} cannot be loaded.");
         }
 
         public void Dispose()
@@ -167,7 +167,7 @@ public sealed class PdfReportRenderer : IReportRenderer
                 c.DrawImage(image, SKRect.Create(Margin, 80, w, h), new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear));
             });
             _y = 220;
-            Text("LAPORAN ASESMEN KEAMANAN", fonts.Font(fonts.Medium, 9), Brand, 0, 14);
+            Text("SECURITY ASSESSMENT REPORT", fonts.Font(fonts.Medium, 9), Brand, 0, 14);
             _y += 4;
             Text(doc.Meta.Title, fonts.Font(fonts.Bold, 24), Ink, 0, 30);
             _y += 8;
@@ -187,8 +187,8 @@ public sealed class PdfReportRenderer : IReportRenderer
             {
                 using var p = new SKPaint { Color = Muted, IsAntialias = true };
                 c.DrawText(doc.Meta.Classification, Margin, y, SKTextAlign.Left, f, p);
-                c.DrawText($"SHA-256 isi beku: {sha}", Margin, y + 12, SKTextAlign.Left, f, p);
-                c.DrawText($"Dibuat dengan CyberNalar {doc.Meta.GeneratorVersion}. Status temuan diputuskan analis; keluaran AI adalah hipotesis.", Margin, y + 24,
+                c.DrawText($"Frozen content SHA-256: {sha}", Margin, y + 12, SKTextAlign.Left, f, p);
+                c.DrawText($"Generated with CyberNalar {doc.Meta.GeneratorVersion}. Finding statuses are decided by analysts; AI output is a hypothesis.", Margin, y + 24,
                     SKTextAlign.Left, f, p);
             });
         }
@@ -197,7 +197,7 @@ public sealed class PdfReportRenderer : IReportRenderer
         {
             Ensure(56);
             var y = _y;
-            var boxes = new[] { ("Tervalidasi manusia", counts.Validated, Brand), ("Belum diverifikasi", counts.Unverified, SKColor.Parse("#B45309")), ("Ditolak analis", counts.Rejected, Muted) };
+            var boxes = new[] { ("Validated by a human", counts.Validated, Brand), ("Not verified", counts.Unverified, SKColor.Parse("#B45309")), ("Rejected by analyst", counts.Rejected, Muted) };
             var w = (Width - 16) / 3;
             var label = fonts.Font(fonts.Regular, 8);
             var value = fonts.Font(fonts.Bold, 18);
@@ -433,11 +433,11 @@ public sealed class PdfReportRenderer : IReportRenderer
         {
             var (label, fill, bar) = tone switch
             {
-                "ai" => ("AI · hipotesis, bukan bukti", SKColor.Parse("#F5F0FF"), SKColor.Parse("#7C3AED")),
-                "unverified" => ("Belum diverifikasi manusia", SKColor.Parse("#FFF7E6"), SKColor.Parse("#B45309")),
-                "warning" => ("Perhatian", SKColor.Parse("#FFF7E6"), SKColor.Parse("#B45309")),
-                "validated" => ("Tervalidasi manusia", SKColor.Parse("#ECFDF3"), Brand),
-                _ => ("Catatan", SKColor.Parse("#EFF6FF"), SKColor.Parse("#2563EB")),
+                "ai" => ("AI · hypothesis, not evidence", SKColor.Parse("#F5F0FF"), SKColor.Parse("#7C3AED")),
+                "unverified" => ("Not verified by a human", SKColor.Parse("#FFF7E6"), SKColor.Parse("#B45309")),
+                "warning" => ("Attention", SKColor.Parse("#FFF7E6"), SKColor.Parse("#B45309")),
+                "validated" => ("Validated by a human", SKColor.Parse("#ECFDF3"), Brand),
+                _ => ("Notes", SKColor.Parse("#EFF6FF"), SKColor.Parse("#2563EB")),
             };
             var labelFont = fonts.Font(fonts.Bold, 8f);
             var body = fonts.Font(fonts.Regular, 9f);
@@ -462,7 +462,7 @@ public sealed class PdfReportRenderer : IReportRenderer
                     using var ink = new SKPaint { Color = Ink, IsAntialias = true };
                     c.DrawRect(SKRect.Create(Margin, y, Width, h), f);
                     c.DrawRect(SKRect.Create(Margin, y, 3, h), b);
-                    c.DrawText(showLabel ? label : label + " (lanjutan)", Margin + 12, y + 13, SKTextAlign.Left, labelFont, l);
+                    c.DrawText(showLabel ? label : label + " (continued)", Margin + 12, y + 13, SKTextAlign.Left, labelFont, l);
                     for (var i = 0; i < chunk.Count; i++)
                     {
                         c.DrawText(chunk[i], Margin + 12, y + 26 + (i * lh), SKTextAlign.Left, body, ink);

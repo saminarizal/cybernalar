@@ -17,7 +17,7 @@ public sealed record WorkspaceLayout(string RootPath)
     {
         var full = Path.GetFullPath(Path.Combine(RootPath, relativePath));
         var root = Path.GetFullPath(RootPath) + Path.DirectorySeparatorChar;
-        return full.StartsWith(root, StringComparison.Ordinal) ? full : throw new UnauthorizedAccessException("Path berada di luar workspace.");
+        return full.StartsWith(root, StringComparison.Ordinal) ? full : throw new UnauthorizedAccessException("The path is outside the workspace.");
     }
 }
 
@@ -29,7 +29,7 @@ public sealed class WorkspaceDatabase
 {
     private WorkspaceLayout? _layout;
 
-    public WorkspaceLayout Layout => _layout ?? throw new InvalidOperationException("Belum ada workspace yang dibuka.");
+    public WorkspaceLayout Layout => _layout ?? throw new InvalidOperationException("No workspace is open yet.");
 
     public bool IsOpen => _layout is not null;
 

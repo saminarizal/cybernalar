@@ -7,22 +7,22 @@
       <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource Brush.Border.Default}" BorderThickness="{DynamicResource Stroke.Bottom}" Padding="20,12">
         <Grid ColumnDefinitions="Auto,*,Auto">
           <c:Icon Kind="search" Width="20" Height="20" Foreground="{DynamicResource Brush.Text.Secondary}" Margin="0,0,12,0" />
-          <TextBox Name="QueryBox" Grid.Column="1" Text="{Binding Query}" PlaceholderText="Cari proyek, aset, asesmen, atau temuan"
-                   BorderThickness="0" Background="Transparent" Padding="0" AutomationProperties.Name="Kata kunci pencarian" />
+          <TextBox Name="QueryBox" Grid.Column="1" Text="{Binding Query}" PlaceholderText="Search projects, assets, assessments, or findings"
+                   BorderThickness="0" Background="Transparent" Padding="0" AutomationProperties.Name="Search keyword" />
           <Border Grid.Column="2" Classes="kbd" Margin="12,0,0,0" Background="{DynamicResource Brush.Bg.Subtle}">
             <TextBlock Classes="body-small secondary" FontFamily="{DynamicResource Font.Mono}" Text="Esc" />
           </Border>
         </Grid>
       </Border>
       <Border DockPanel.Dock="Bottom" Background="{DynamicResource Brush.Bg.Raised}" Padding="20,8">
-        <TextBlock Classes="body-small muted" Text="↑↓ pilih   ·   Enter buka   ·   Esc tutup" />
+        <TextBlock Classes="body-small muted" Text="↑↓ select   ·   Enter open   ·   Esc close" />
       </Border>
       <Panel MaxHeight="360" MinHeight="96">
-        <TextBlock Classes="body-small muted" Margin="20,16" Text="Ketik minimal 2 karakter. Pencarian hanya di basis data workspace ini."
+        <TextBlock Classes="body-small muted" Margin="20,16" Text="Type at least 2 characters. Search covers this workspace's database only."
                    IsVisible="{Binding !HasSearched}" />
-        <TextBlock Classes="body secondary" Margin="20,16" Text="Tidak ada hasil untuk kata kunci ini." IsVisible="{Binding ShowEmpty}" />
+        <TextBlock Classes="body secondary" Margin="20,16" Text="No results for this keyword." IsVisible="{Binding ShowEmpty}" />
         <ListBox Name="ResultList" Classes="palette" ItemsSource="{Binding Results}" SelectedItem="{Binding Selected}"
-                 DoubleTapped="OnResultActivated" AutomationProperties.Name="Hasil pencarian">
+                 DoubleTapped="OnResultActivated" AutomationProperties.Name="Search results">
           <ListBox.ItemTemplate>
             <DataTemplate x:DataType="vm:SearchItemViewModel">
               <Grid ColumnDefinitions="Auto,*,Auto">

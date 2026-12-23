@@ -113,13 +113,13 @@ public class ScreenshotTests
             var preview = (ReportPreviewViewModel)shell.CurrentPage!;
             await preview.SaveVersionCommand.ExecuteAsync(null);
             await preview.ExportPdfCommand.ExecuteAsync(null);
-            await session.WaitForAsync(() => preview.Exports.Count > 0, "riwayat ekspor");
+            await session.WaitForAsync(() => preview.Exports.Count > 0, "export history");
             session.Capture(Name("20-report-preview"));
             if (width == 1440 && theme == "light")
             {
                 // Berkas ekspor nyata dari versi beku, disalin ke folder artefak untuk diperiksa secara visual.
                 await preview.ExportDocxCommand.ExecuteAsync(null);
-                await session.WaitForAsync(() => preview.Exports.Count > 1, "ekspor DOCX");
+                await session.WaitForAsync(() => preview.Exports.Count > 1, "DOCX export");
                 var shotDir = Path.GetDirectoryName(session.Capture(Name("20-report-preview-exported")))!;
                 foreach (var row in preview.Exports)
                 {
@@ -129,11 +129,11 @@ public class ScreenshotTests
 
             shell.Search.Open();
             shell.Search.Query = "sql";
-            await session.WaitForAsync(() => shell.Search.Results.Count > 0, "hasil pencarian");
+            await session.WaitForAsync(() => shell.Search.Results.Count > 0, "search results");
             session.Capture(Name("31-command-palette"));
             shell.Search.IsOpen = false;
 
-            var confirm = session.Get<DialogService>().ConfirmAsync("Arsipkan proyek?", "Proyek yang diarsipkan tidak dapat menerima aset, cakupan, atau asesmen baru.", "Arsipkan", destructive: true);
+            var confirm = session.Get<DialogService>().ConfirmAsync("Archive project?", "Archived projects cannot receive new assets, scope, or assessments. The data and its history are kept.", "Archive", destructive: true);
             session.Capture(Name("31-modal-destructive"));
             session.Root.Dialogs.Current!.Complete(false);
             Assert.False(await confirm);
@@ -152,14 +152,14 @@ public class ScreenshotTests
         var modelId = await repo.EnsureModelAsync("fixture-uji", "127.0.0.1:11434", "llm_analyst", "ollama", AiLocality.Local, "127.0.0.1:11434", now);
         var output = new JsonObject
         {
-            ["summary"] = "Fixture uji: string SQL disusun dari parameter permintaan.",
-            ["observed_evidence"] = new JsonArray(new JsonObject { ["evidence_id"] = "E1", ["statement"] = "Hasil alat melaporkan konstruksi query berbasis string.", ["support_ratio"] = 0.8 }),
-            ["inferences"] = new JsonArray(new JsonObject { ["statement"] = "Nilai kemungkinan berasal dari masukan pengguna.", ["confidence"] = "medium", ["based_on"] = new JsonArray("E1"), ["grounded"] = true }),
-            ["assessment"] = new JsonObject { ["hypothesis"] = "likely_true_positive", ["rationale"] = "Tidak terlihat parameterisasi.", ["based_on"] = new JsonArray("E1"), ["grounded"] = true },
-            ["remediation"] = new JsonArray(new JsonObject { ["step"] = "Gunakan query berparameter.", ["based_on"] = new JsonArray("R1"), ["referenced"] = true }),
+            ["summary"] = "Test fixture: the SQL string is built from a request parameter.",
+            ["observed_evidence"] = new JsonArray(new JsonObject { ["evidence_id"] = "E1", ["statement"] = "The tool result reports string-based query construction.", ["support_ratio"] = 0.8 }),
+            ["inferences"] = new JsonArray(new JsonObject { ["statement"] = "The value probably comes from user input.", ["confidence"] = "medium", ["based_on"] = new JsonArray("E1"), ["grounded"] = true }),
+            ["assessment"] = new JsonObject { ["hypothesis"] = "likely_true_positive", ["rationale"] = "No parameterization is visible.", ["based_on"] = new JsonArray("E1"), ["grounded"] = true },
+            ["remediation"] = new JsonArray(new JsonObject { ["step"] = "Use a parameterized query.", ["based_on"] = new JsonArray("R1"), ["referenced"] = true }),
             ["references_used"] = new JsonArray("R1"),
-            ["missing_information"] = new JsonArray("Asal nilai masukan."),
-            ["limitations"] = new JsonArray("Fixture uji, bukan keluaran model."),
+            ["missing_information"] = new JsonArray("Origin of the input value."),
+            ["limitations"] = new JsonArray("Test fixture, not model output."),
         };
         var grounding = new JsonObject { ["grounded"] = true, ["citation_validity"] = 1.0, ["flags"] = new JsonArray(), ["rejected_items"] = new JsonArray() };
         await repo.SaveAnalysisAsync(new NewAiAnalysis(Guid.CreateVersion7().ToString(), findingId, null, null, projectId, modelId, "finding_analysis", "completed",
@@ -177,17 +177,17 @@ public class ScreenshotTests
         var validation = session.Get<ValidationService>();
         foreach (var f in items.Take(2))
         {
-            await evidence.AddNoteAsync(f.Id, $"Reproduksi {f.DisplayKey} di lingkungan uji yang diizinkan.", false);
+            await evidence.AddNoteAsync(f.Id, $"Reproduced {f.DisplayKey} in the authorized test environment.", false);
             var ev = (await session.Get<IEvidenceRepository>().ListAsync(new EvidenceQuery { FindingId = f.Id })).Select(e => e.Id).First();
-            await validation.DecideAsync(new ValidationCommand(f.Id, ValidationStatus.Confirmed, "Direproduksi manual pada lingkungan uji.", [ev]));
+            await validation.DecideAsync(new ValidationCommand(f.Id, ValidationStatus.Confirmed, "Reproduced manually in the test environment.", [ev]));
         }
         var remediation = session.Get<RemediationService>();
         var today = session.Get<IClock>().Today;
-        var first = await remediation.CreateAsync(new NewRemediationTask(projectId, "Ganti query dinamis dengan prepared statement", "Gunakan parameter terikat di modul user.",
-            "Tim Backend", RemediationPriority.Critical, today.AddDays(7), [items[0].Id]));
-        await remediation.ChangeStatusAsync(new RemediationStatusChange(first.Task.Id, RemediationStatus.InProgress, "Mulai dikerjakan"));
-        await remediation.AddNoteAsync(first.Task.Id, "Modul user selesai; modul laporan masih memakai string SQL.", 40);
-        await remediation.CreateAsync(new NewRemediationTask(projectId, "Perbarui dependensi rentan", null, "Tim Platform", RemediationPriority.High, today.AddDays(14), [items[1].Id]));
+        var first = await remediation.CreateAsync(new NewRemediationTask(projectId, "Replace the dynamic query with a prepared statement", "Use bound parameters in the user module.",
+            "Backend team", RemediationPriority.Critical, today.AddDays(7), [items[0].Id]));
+        await remediation.ChangeStatusAsync(new RemediationStatusChange(first.Task.Id, RemediationStatus.InProgress, "Work started"));
+        await remediation.AddNoteAsync(first.Task.Id, "User module done; the report module still uses SQL strings.", 40);
+        await remediation.CreateAsync(new NewRemediationTask(projectId, "Update vulnerable dependencies", null, "Platform team", RemediationPriority.High, today.AddDays(14), [items[1].Id]));
         return first.Task.Id;
     }
 
@@ -196,28 +196,28 @@ public class ScreenshotTests
     {
         var today = session.Get<IClock>().Today;
         var projects = session.Get<ProjectService>();
-        var project = await projects.CreateAsync(new CreateProjectCommand("Portal Akademik", "Biro TI", "Repositori dan aplikasi web", "Kepala Biro TI",
+        var project = await projects.CreateAsync(new CreateProjectCommand("Academic Portal", "IT Office", "Repository and web application", "Head of IT Office",
             today.AddDays(-19), today.AddDays(4), [AssessmentType.Sast, AssessmentType.Sca], null, true,
-            new InitialAsset(AssetType.SourceRepository, "portal-akademik", "git.example.ac.id/biro-ti/portal-akademik")));
-        await projects.CreateAsync(new CreateProjectCommand("SIAKAD Mobile API", "Pusat Data", "API", "Kepala Pusat Data",
+            new InitialAsset(AssetType.SourceRepository, "portal-akademik", "git.example.edu/it-office/academic-portal")));
+        await projects.CreateAsync(new CreateProjectCommand("SIAKAD Mobile API", "Data Center", "API", "Head of Data Center",
             today.AddDays(-3), today.AddDays(40), [AssessmentType.Dast], null, true,
-            new InitialAsset(AssetType.Api, "siakad-api", "https://api.siakad.example.ac.id/v1/")));
+            new InitialAsset(AssetType.Api, "siakad-api", "https://api.siakad.example.edu/v1/")));
         var assets = session.Get<AssetService>();
         await assets.RegisterAsync(new RegisterAssetCommand(project.Id, AssetType.DependencyManifest, "requirements.txt", "requirements.txt", null, null));
         var auth = (await session.Get<IAuthorizationRepository>().ListByProjectAsync(project.Id))[0];
         var repo = (await session.Get<IAssetRepository>().ListByProjectAsync(project.Id)).First(a => a.Type == AssetType.SourceRepository);
         var scopes = session.Get<ScopeService>();
         var include = await scopes.AddAsync(new AddScopeRuleCommand(project.Id, auth.Id, repo.Id, ScopeRuleType.Include, ScopePatternKind.PathGlob, "src/**", null));
-        var exclude = await scopes.AddAsync(new AddScopeRuleCommand(project.Id, auth.Id, repo.Id, ScopeRuleType.Exclude, ScopePatternKind.PathGlob, "src/tests/**", "Kode uji"));
-        var assessment = await session.Get<AssessmentService>().CreateAsync(new CreateAssessmentCommand(project.Id, "SAST rilis 2.4", AssessmentDomain.Sast, null, false, [include.Id, exclude.Id]));
+        var exclude = await scopes.AddAsync(new AddScopeRuleCommand(project.Id, auth.Id, repo.Id, ScopeRuleType.Exclude, ScopePatternKind.PathGlob, "src/tests/**", "Test code"));
+        var assessment = await session.Get<AssessmentService>().CreateAsync(new CreateAssessmentCommand(project.Id, "SAST release 2.4", AssessmentDomain.Sast, null, false, [include.Id, exclude.Id]));
 
         var rows = new (string Key, string Title, string Severity, string Location)[]
         {
-            ("FND-0001", "SQL injection pada parameter id", "critical", "src/api/user.py:42"),
-            ("FND-0002", "Dependensi dengan CVE di KEV", "high", "requirements.txt:12"),
-            ("FND-0003", "Header keamanan tidak ada", "high", "src/web/middleware.py:10"),
-            ("FND-0004", "Kredensial tertanam di konfigurasi", "medium", "config/settings.py:8"),
-            ("FND-0005", "Validasi input lemah pada unggahan", "low", "src/upload/handler.py:77"),
+            ("FND-0001", "SQL injection in the id parameter", "critical", "src/api/user.py:42"),
+            ("FND-0002", "Dependency with a CVE in KEV", "high", "requirements.txt:12"),
+            ("FND-0003", "Missing security headers", "high", "src/web/middleware.py:10"),
+            ("FND-0004", "Hard-coded credentials in configuration", "medium", "config/settings.py:8"),
+            ("FND-0005", "Weak input validation on upload", "low", "src/upload/handler.py:77"),
         };
         await using (var c = await WorkspaceDatabase.OpenAsync(new WorkspaceLayout(session.WorkspaceRoot).DatabasePath))
         {
@@ -241,7 +241,7 @@ public class ScreenshotTests
             }
         }
         var first = (await session.Get<IFindingQueries>().ListAsync(new Application.ReadModels.FindingQuery { ProjectId = project.Id })).Items[0];
-        await session.Get<EvidenceService>().AddNoteAsync(first.Id, "Parameter id dipakai langsung di query SQL tanpa parameterisasi.", false);
+        await session.Get<EvidenceService>().AddNoteAsync(first.Id, "The id parameter is used directly in the SQL query without parameterization.", false);
         return (project.Id, assessment.Id);
     }
 }

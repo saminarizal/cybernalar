@@ -39,11 +39,11 @@ SEVERITY_MIDPOINT = {"critical": 9.5, "high": 7.95, "medium": 5.45, "low": 2.0, 
 TOOL_CONFIDENCE = {"high": 0.8, "medium": 0.5, "low": 0.2}
 AI_HYPOTHESIS = {"likely_true_positive": 0.8, "insufficient_evidence": 0.5, "likely_false_positive": 0.2}
 EXCLUDED = {
-    "false_positive": "Positif palsu (keputusan analis)",
-    "not_applicable": "Tidak berlaku (keputusan analis)",
-    "duplicate": "Duplikat dari temuan lain",
-    "risk_accepted": "Risiko diterima (keputusan analis)",
-    "fixed_verified": "Perbaikan terverifikasi",
+    "false_positive": "False positive (analyst decision)",
+    "not_applicable": "Not applicable (analyst decision)",
+    "duplicate": "Duplicate of another finding",
+    "risk_accepted": "Accepted risk (analyst decision)",
+    "fixed_verified": "Fix verified",
 }
 
 
@@ -107,26 +107,26 @@ def describe() -> list[dict[str, Any]]:
     return [
         {
             "id": "technical_severity",
-            "label": "Severity teknis",
-            "source": "CVSS dari CNA, atau severity alat (titik tengah pita CVSS)",
+            "label": "Technical severity",
+            "source": "CVSS from the CNA, or tool severity (CVSS band midpoint)",
             "direction": "benefit",
         },
         {
             "id": "exploitation_evidence",
-            "label": "Bukti eksploitasi",
-            "source": "CISA KEV (1) atau EPSS",
+            "label": "Exploit evidence",
+            "source": "CISA KEV (1) or EPSS",
             "direction": "benefit",
         },
         {
             "id": "asset_criticality",
-            "label": "Kekritisan aset / dampak bisnis",
-            "source": "Penilaian analis 1-5",
+            "label": "Asset criticality / business impact",
+            "source": "Analyst rating 1-5",
             "direction": "benefit",
         },
         {
             "id": "evidence_confidence",
-            "label": "Keyakinan bukti",
-            "source": "Keputusan analis; jika belum, keyakinan alat, korelasi, hipotesis AI",
+            "label": "Evidence confidence",
+            "source": "Analyst decision; otherwise tool confidence, correlation, AI hypothesis",
             "direction": "benefit",
         },
     ]

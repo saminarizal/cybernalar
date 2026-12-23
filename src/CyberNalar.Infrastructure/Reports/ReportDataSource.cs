@@ -21,7 +21,7 @@ public sealed class ReportDataSource(WorkspaceDatabase db) : IReportDataSource
             var ct = cancellationToken;
             await using var pc = c.Command("SELECT id, name, asset_owner, purpose FROM projects WHERE id = $p").With("$p", projectId);
             var project = (await pc.ReadAllAsync(r => new ReportProject(r.GetString(0), r.GetString(1), r.GetNullableString(2), r.GetNullableString(3)), ct).ConfigureAwait(false))
-                .FirstOrDefault() ?? throw new NotFoundException("Proyek tidak ditemukan.");
+                .FirstOrDefault() ?? throw new NotFoundException("Project not found.");
 
             await using var ac = c.Command("SELECT grantor, document_sha256, valid_from, valid_until, revoked_at FROM authorizations WHERE project_id = $p ORDER BY valid_from").With("$p", projectId);
             var auths = await ac.ReadAllAsync(r => new ReportAuthorization(r.GetString(0), r.GetNullableString(1), DbValues.ParseDate(r.GetString(2)), DbValues.ParseDate(r.GetString(3)),
@@ -56,7 +56,7 @@ public sealed class ReportDataSource(WorkspaceDatabase db) : IReportDataSource
                 WHERE a.project_id = $p AND ($a IS NULL OR a.id = $a) AND s.withdrawn_at IS NULL AND s.processing_status = 'completed'
                 ORDER BY s.imported_at
                 """).With("$p", projectId).With("$a", assessmentId);
-            var tools = await tc.ReadAllAsync(r => new ReportToolRun(r.GetNullableString(0) ?? "Tidak dikenal", r.GetNullableString(1), r.GetNullableString(2) ?? "—",
+            var tools = await tc.ReadAllAsync(r => new ReportToolRun(r.GetNullableString(0) ?? "Unknown", r.GetNullableString(1), r.GetNullableString(2) ?? "—",
                 r.GetNullableString(3), r.GetNullableString(4), r.GetString(5), DbValues.ParseTime(r.GetString(6)), r.IsDBNull(7) ? 0 : r.GetInt32(7), r.IsDBNull(8) ? 0 : r.GetInt32(8)), ct).ConfigureAwait(false);
 
             var findings = await FindingsAsync(c, projectId, assessmentId, ct).ConfigureAwait(false);

@@ -20,12 +20,12 @@ public sealed partial class App : Avalonia.Application
     /// <summary>Opsi peluncuran dari <see cref="Program"/> (mis. --smoke-test). Diisi sebelum aplikasi dibuat.</summary>
     internal static LaunchOptions Launch { get; set; } = new();
 
-    public IServiceProvider Services => _services ?? throw new InvalidOperationException("Layanan belum dibangun.");
+    public IServiceProvider Services => _services ?? throw new InvalidOperationException("Services have not been built.");
 
-    /// <summary>Antarmuka berbahasa Indonesia: tanggal dan angka diformat id-ID di semua OS.</summary>
-    public static void UseIndonesianCulture()
+    /// <summary>English interface: dates and numbers are formatted as en-US on every OS.</summary>
+    public static void UseEnglishCulture()
     {
-        var culture = CultureInfo.GetCultureInfo("id-ID");
+        var culture = CultureInfo.GetCultureInfo("en-US");
         CultureInfo.DefaultThreadCurrentCulture = culture;
         CultureInfo.DefaultThreadCurrentUICulture = culture;
         CultureInfo.CurrentCulture = culture;
@@ -34,7 +34,7 @@ public sealed partial class App : Avalonia.Application
 
     public override void Initialize()
     {
-        UseIndonesianCulture();
+        UseEnglishCulture();
         AvaloniaXamlLoader.Load(this);
         FluentBridge.Apply(this);
     }
@@ -57,7 +57,7 @@ public sealed partial class App : Avalonia.Application
             Dispatcher.UIThread.UnhandledException += (_, e) =>
             {
                 errors.ReportUnhandled(e.Exception);
-                notifications.Error("Terjadi kesalahan tak terduga. Rinciannya dicatat di log aplikasi.");
+                notifications.Error("An unexpected error occurred. Details are recorded in the application log.");
                 e.Handled = !Launch.SmokeTest;
             };
             TaskScheduler.UnobservedTaskException += (_, e) =>

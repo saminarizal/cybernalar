@@ -152,7 +152,7 @@ public sealed class ReportRepository(WorkspaceDatabase db, IClock clock) : IRepo
         }
 
         // Versi dari skema lama tidak menyimpan kustomisasi.
-        static ReportCustomization Legacy() => new() { Title = "Laporan lama", Sections = ReportCatalog.AllSections };
+        static ReportCustomization Legacy() => new() { Title = "Previous reports", Sections = ReportCatalog.AllSections };
     }
 }
 

@@ -63,7 +63,7 @@ public sealed partial class JsonAppPreferencesStore : IAppPreferencesStore, IDis
         }
     }
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "Berkas preferensi {Path} tidak dapat dibaca; memakai nilai bawaan")]
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Preferences file {Path} cannot be read; using defaults")]
     private partial void LogCorrupt(Exception ex, string path);
 }
 

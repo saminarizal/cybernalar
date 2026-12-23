@@ -46,7 +46,7 @@ class FormatInfo:
 FORMATS: tuple[FormatInfo, ...] = (
     FormatInfo(
         "sarif-2.1.0",
-        "SARIF generik / Semgrep, Bandit, Trivy, OSV-Scanner, ZAP",
+        "Generic SARIF / Semgrep, Bandit, Trivy, OSV-Scanner, ZAP",
         "L1-L2",
         "--sarif / -f sarif",
     ),
@@ -54,7 +54,7 @@ FORMATS: tuple[FormatInfo, ...] = (
     FormatInfo("bandit-json", "Bandit", "L3", "bandit -f json"),
     FormatInfo("trivy-json", "Trivy", "L3", "trivy fs|image --format json"),
     FormatInfo("osv-json", "OSV-Scanner v2", "L3", "osv-scanner scan --format json"),
-    FormatInfo("zap-json", "ZAP by Checkmarx", "L3", "laporan traditional-json"),
+    FormatInfo("zap-json", "ZAP by Checkmarx", "L3", "traditional-json report"),
 )
 
 
@@ -71,20 +71,18 @@ def select_importer(document: Any, filename: str, expected_format: str = "auto")
     if expected_format != "auto":
         importer = next((i for i in IMPORTERS if i.format_id == expected_format), None)
         if importer is None:
-            raise ImportFailure(
-                ImportErrorCode.UNSUPPORTED_FORMAT, f"Format {expected_format} tidak dikenal."
-            )
+            raise ImportFailure(ImportErrorCode.UNSUPPORTED_FORMAT, f"Format {expected_format} is unknown.")
         if importer.detect(document, filename) < MIN_CONFIDENCE:
             raise ImportFailure(
                 ImportErrorCode.UNSUPPORTED_FORMAT,
-                f"Isi berkas tidak cocok dengan format {expected_format}.",
+                f"The file content does not match the {expected_format} format.",
             )
         return importer
     found = detect(document, filename)
     if found is None:
         raise ImportFailure(
             ImportErrorCode.UNSUPPORTED_FORMAT,
-            "Format laporan tidak dikenali. Didukung: " + ", ".join(FORMAT_IDS) + ".",
+            "Report format not recognized. Supported: " + ", ".join(FORMAT_IDS) + ".",
         )
     return found[0]
 

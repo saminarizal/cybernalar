@@ -53,7 +53,7 @@ public sealed partial class ReportBuilderViewModel(
 {
     private bool _loading;
 
-    public override string Title => "Penyusun laporan";
+    public override string Title => "Report builder";
     public override string NavKey => "reports";
 
     public static IReadOnlyList<ChoiceOption<ReportTemplate>> Templates { get; } =
@@ -61,9 +61,9 @@ public sealed partial class ReportBuilderViewModel(
 
     public static IReadOnlyList<ChoiceOption<EvidenceDetail>> EvidenceLevels { get; } =
     [
-        new(EvidenceDetail.None, "Jumlah bukti saja"),
-        new(EvidenceDetail.Summary, "Ringkasan dan hash bukti"),
-        new(EvidenceDetail.Excerpt, "Ringkasan dan potongan isi (diredaksi)"),
+        new(EvidenceDetail.None, "Evidence count only"),
+        new(EvidenceDetail.Summary, "Evidence summary and hashes"),
+        new(EvidenceDetail.Excerpt, "Summary and content snippets (redacted)"),
     ];
 
     public ObservableCollection<ProjectFilterOption> ProjectOptions { get; } = [];
@@ -80,7 +80,7 @@ public sealed partial class ReportBuilderViewModel(
     [ObservableProperty] private string _reportTitle = string.Empty;
     [ObservableProperty] private string _organization = string.Empty;
     [ObservableProperty] private string _preparedBy = string.Empty;
-    [ObservableProperty] private string _classification = "Rahasia — untuk pemilik aset";
+    [ObservableProperty] private string _classification = "Confidential — for the asset owner";
     [ObservableProperty] private bool _includeUnverified = true;
     [ObservableProperty] private bool _includeRejected;
     [ObservableProperty] private bool _includeAiHypotheses = true;
@@ -92,7 +92,7 @@ public sealed partial class ReportBuilderViewModel(
     [ObservableProperty] private string _objectives = string.Empty;
     [ObservableProperty] private string _limitationsNote = string.Empty;
     [ObservableProperty] private string _conclusion = string.Empty;
-    [ObservableProperty] private string _frozenInfo = "Belum ada versi tersimpan";
+    [ObservableProperty] private string _frozenInfo = "No saved versions yet";
 
     public bool IsNewReport => SelectedReport?.Value is null;
 
@@ -140,13 +140,13 @@ public sealed partial class ReportBuilderViewModel(
         ReportOptions.Clear();
         AssessmentOptions.Clear();
         FindingChoices.Clear();
-        ReportOptions.Add(new ChoiceOption<string?>(null, "Laporan baru"));
-        AssessmentOptions.Add(new ChoiceOption<string?>(null, "Semua asesmen proyek"));
+        ReportOptions.Add(new ChoiceOption<string?>(null, "New report"));
+        AssessmentOptions.Add(new ChoiceOption<string?>(null, "All project assessments"));
         if (SelectedProject?.Id is { } projectId)
         {
             foreach (var r in await reports.ListAsync(projectId).ConfigureAwait(true))
             {
-                ReportOptions.Add(new ChoiceOption<string?>(r.Id, $"{r.Title} · {ReportCatalog.Label(r.Template)} · {r.Versions} versi"));
+                ReportOptions.Add(new ChoiceOption<string?>(r.Id, $"{r.Title} · {ReportCatalog.Label(r.Template)} · {r.Versions} versions"));
             }
             foreach (var a in await assessments.ListAsync(projectId).ConfigureAwait(true))
             {
@@ -161,7 +161,7 @@ public sealed partial class ReportBuilderViewModel(
             }
             if (string.IsNullOrWhiteSpace(ReportTitle))
             {
-                ReportTitle = $"Asesmen keamanan {SelectedProject.Name}";
+                ReportTitle = $"Security assessment of {SelectedProject.Name}";
             }
         }
         SelectedReport = ReportOptions[0];
@@ -172,14 +172,14 @@ public sealed partial class ReportBuilderViewModel(
 
     private async Task LoadReportAsync()
     {
-        FrozenInfo = "Belum ada versi tersimpan";
+        FrozenInfo = "No saved versions yet";
         if (SelectedReport?.Value is { } reportId)
         {
             var versions = await reports.VersionsAsync(reportId).ConfigureAwait(true);
             if (versions.FirstOrDefault() is { } last)
             {
                 Apply(last.Customization);
-                FrozenInfo = $"Versi {last.VersionNo} dibekukan {last.GeneratedAt.ToLocalTime().ToString("d MMM yyyy HH.mm", CultureInfo.GetCultureInfo("id-ID"))} · {last.FindingCount} temuan";
+                FrozenInfo = $"Version {last.VersionNo} frozen {last.GeneratedAt.ToLocalTime().ToString("d MMM yyyy HH.mm", CultureInfo.GetCultureInfo("en-US"))} · {last.FindingCount} findings";
             }
         }
         UpdateContent();
@@ -246,9 +246,9 @@ public sealed partial class ReportBuilderViewModel(
         {
             var detail = s.Section switch
             {
-                ReportSection.DetailedFindings => $"{validated} tervalidasi · {unverified} belum diverifikasi · {rejected} ditolak",
-                ReportSection.FindingsSummary or ReportSection.SeverityDistribution => $"{validated + unverified + rejected} temuan",
-                ReportSection.AiDisclosure => IncludeAiHypotheses ? "dengan rincian hipotesis" : "ringkasan saja",
+                ReportSection.DetailedFindings => $"{validated} validated · {unverified} not verified · {rejected} rejected",
+                ReportSection.FindingsSummary or ReportSection.SeverityDistribution => $"{validated + unverified + rejected} findings",
+                ReportSection.AiDisclosure => IncludeAiHypotheses ? "with hypothesis details" : "summary only",
                 _ => string.Empty,
             };
             Content.Add(new ContentLineViewModel($"{++n}. {s.Title}", detail));
@@ -273,7 +273,7 @@ public sealed partial class ReportBuilderViewModel(
         Title = ReportTitle.Trim(),
         Organization = Organization,
         PreparedBy = PreparedBy,
-        Classification = string.IsNullOrWhiteSpace(Classification) ? "Rahasia — untuk pemilik aset" : Classification.Trim(),
+        Classification = string.IsNullOrWhiteSpace(Classification) ? "Confidential — for the asset owner" : Classification.Trim(),
         Sections = Sections.Where(s => s.IsSelected).Select(s => s.Section).ToList(),
         AssessmentId = SelectedAssessment?.Value,
         FindingIds = FindingChoices.All(f => f.IsSelected) ? null : FindingChoices.Where(f => f.IsSelected).Select(f => f.Item.Id).ToList(),
@@ -358,8 +358,8 @@ public sealed record PreviewSection(string Title, IReadOnlyList<PreviewBlock> Bl
 public sealed record ExportRowViewModel(ReportExportView Export, string AbsolutePath)
 {
     public string FormatText => ReportCatalog.Label(Export.Format);
-    public string When => Export.ExportedAt.ToLocalTime().ToString("d MMM yyyy HH.mm", CultureInfo.GetCultureInfo("id-ID"));
-    public string Detail => $"Versi {Export.VersionNo} · {Size(Export.SizeBytes)} · SHA-256 {Export.FileSha256?[..12]}… · {Export.ExportedBy}";
+    public string When => Export.ExportedAt.ToLocalTime().ToString("d MMM yyyy HH.mm", CultureInfo.GetCultureInfo("en-US"));
+    public string Detail => $"Version {Export.VersionNo} · {Size(Export.SizeBytes)} · SHA-256 {Export.FileSha256?[..12]}… · {Export.ExportedBy}";
     public string FileName => Path.GetFileName(AbsolutePath);
 
     private static string Size(long? bytes) => bytes switch
@@ -380,7 +380,7 @@ public sealed partial class ReportPreviewViewModel(ReportService reports, FilePi
     private ReportPreviewTarget? _target;
     private bool _loading;
 
-    public override string Title => "Pratinjau laporan";
+    public override string Title => "Report preview";
     public override string NavKey => "reports";
 
     public ObservableCollection<ChoiceOption<string?>> VersionOptions { get; } = [];
@@ -402,7 +402,7 @@ public sealed partial class ReportPreviewViewModel(ReportService reports, FilePi
 
     protected override async Task OnLoadAsync(object? parameter)
     {
-        _target = parameter as ReportPreviewTarget ?? throw new ArgumentException("Sasaran pratinjau tidak ada.", nameof(parameter));
+        _target = parameter as ReportPreviewTarget ?? throw new ArgumentException("The preview target does not exist.", nameof(parameter));
         await LoadVersionsAsync(_target.VersionId).ConfigureAwait(true);
     }
 
@@ -412,12 +412,12 @@ public sealed partial class ReportPreviewViewModel(ReportService reports, FilePi
         VersionOptions.Clear();
         if (_target!.Draft is not null)
         {
-            VersionOptions.Add(new ChoiceOption<string?>(null, "Pratinjau dari data terkini (belum disimpan)"));
+            VersionOptions.Add(new ChoiceOption<string?>(null, "Preview from current data (not saved)"));
         }
         var versions = await reports.VersionsAsync(_target.ReportId).ConfigureAwait(true);
         foreach (var v in versions)
         {
-            VersionOptions.Add(new ChoiceOption<string?>(v.Id, $"Versi {v.VersionNo} · {v.GeneratedAt.ToLocalTime().ToString("d MMM yyyy HH.mm", CultureInfo.GetCultureInfo("id-ID"))}"));
+            VersionOptions.Add(new ChoiceOption<string?>(v.Id, $"Version {v.VersionNo} · {v.GeneratedAt.ToLocalTime().ToString("d MMM yyyy HH.mm", CultureInfo.GetCultureInfo("en-US"))}"));
         }
         SelectedVersion = VersionOptions.FirstOrDefault(o => o.Value == select) ?? VersionOptions.FirstOrDefault();
         _loading = false;
@@ -452,10 +452,10 @@ public sealed partial class ReportPreviewViewModel(ReportService reports, FilePi
         var d = preview.Document;
         DocumentTitle = d.Meta.Title;
         Subtitle = $"{ReportCatalog.Label(d.Meta.Template)} · {d.Meta.ProjectName}";
-        HashText = IsDraft ? $"SHA-256 isi (belum dibekukan) {preview.ContentSha256[..16]}…" : $"SHA-256 isi beku {preview.ContentSha256}";
-        CountsText = $"{d.Counts.Validated} tervalidasi manusia · {d.Counts.Unverified} belum diverifikasi · {d.Counts.Rejected} ditolak analis";
-        RedactionText = d.RedactionsApplied.Count == 0 ? "Tidak ada informasi sensitif yang perlu disamarkan."
-            : $"Disamarkan saat penyusunan: {string.Join(", ", d.RedactionsApplied.Select(RedactionLabel))}.";
+        HashText = IsDraft ? $"Content SHA-256 (not frozen) {preview.ContentSha256[..16]}…" : $"Frozen content SHA-256 {preview.ContentSha256}";
+        CountsText = $"{d.Counts.Validated} validated by a human · {d.Counts.Unverified} not verified · {d.Counts.Rejected} rejected by analysts";
+        RedactionText = d.RedactionsApplied.Count == 0 ? "No sensitive information needed redaction."
+            : $"Redacted during composition: {string.Join(", ", d.RedactionsApplied.Select(RedactionLabel))}.";
         foreach (var pair in d.Sections.FirstOrDefault(s => s.Section == ReportSection.Cover)?.Blocks.SelectMany(b => b.Pairs ?? []) ?? [])
         {
             CoverPairs.Add(pair);
@@ -488,7 +488,7 @@ public sealed partial class ReportPreviewViewModel(ReportService reports, FilePi
             return;
         }
         ReportVersionView? version = null;
-        if (await errors.RunAsync(async () => version = await reports.GenerateVersionAsync(_target.ReportId, _target.Draft).ConfigureAwait(true), "Versi laporan dibekukan.").ConfigureAwait(true))
+        if (await errors.RunAsync(async () => version = await reports.GenerateVersionAsync(_target.ReportId, _target.Draft).ConfigureAwait(true), "Report version frozen.").ConfigureAwait(true))
         {
             await LoadVersionsAsync(version!.Id).ConfigureAwait(true);
         }
@@ -516,7 +516,7 @@ public sealed partial class ReportPreviewViewModel(ReportService reports, FilePi
         try
         {
             ReportExportResult? result = null;
-            if (await errors.RunAsync(async () => result = await reports.ExportAsync(versionId, format).ConfigureAwait(true), $"{ReportCatalog.Label(format)} dibuat di workspace.").ConfigureAwait(true))
+            if (await errors.RunAsync(async () => result = await reports.ExportAsync(versionId, format).ConfigureAwait(true), $"{ReportCatalog.Label(format)} created in the workspace.").ConfigureAwait(true))
             {
                 await LoadExportsAsync().ConfigureAwait(true);
             }
@@ -534,11 +534,11 @@ public sealed partial class ReportPreviewViewModel(ReportService reports, FilePi
         {
             return;
         }
-        if (await picker.PickSaveFileAsync("Simpan salinan laporan", row.FileName).ConfigureAwait(true) is not { } destination)
+        if (await picker.PickSaveFileAsync("Save a copy of the report", row.FileName).ConfigureAwait(true) is not { } destination)
         {
             return;
         }
-        await errors.RunAsync(() => Task.Run(() => File.Copy(row.AbsolutePath, destination, overwrite: true)), $"Salinan disimpan: {Path.GetFileName(destination)}").ConfigureAwait(true);
+        await errors.RunAsync(() => Task.Run(() => File.Copy(row.AbsolutePath, destination, overwrite: true)), $"Copy saved: {Path.GetFileName(destination)}").ConfigureAwait(true);
     }
 
     [RelayCommand]
@@ -552,10 +552,10 @@ public sealed partial class ReportPreviewViewModel(ReportService reports, FilePi
         BlockKind.KeyValues => new PreviewPairs(b.Pairs ?? []),
         BlockKind.Callout => new PreviewCallout(b.Tone switch
         {
-            "ai" => "AI · hipotesis, bukan bukti",
-            "unverified" => "Belum diverifikasi manusia",
-            "warning" => "Perhatian",
-            _ => "Catatan",
+            "ai" => "AI · hypothesis, not evidence",
+            "unverified" => "Not verified by a human",
+            "warning" => "Attention",
+            _ => "Notes",
         }, b.Text ?? string.Empty, b.Tone == "ai" ? "ai" : b.Tone is "unverified" or "warning" ? "warning" : "info"),
         BlockKind.Code => new PreviewCode(b.Text ?? string.Empty),
         BlockKind.Table when b.Table is { } t => new PreviewTable([new PreviewTableRow(t.Columns, true), .. t.Rows.Select(r => new PreviewTableRow(r, false))]),
@@ -564,12 +564,12 @@ public sealed partial class ReportPreviewViewModel(ReportService reports, FilePi
 
     private static string RedactionLabel(string tag) => tag switch
     {
-        "secrets" => "nilai rahasia",
-        "local_paths" => "path lokal",
+        "secrets" => "secret values",
+        "local_paths" => "local paths",
         "emails" => "email",
         "internal_hosts" => "host internal",
-        "truncated" => "potongan panjang dipotong",
-        "code_removed" => "kode tidak disertakan",
+        "truncated" => "long snippets truncated",
+        "code_removed" => "code not included",
         _ => tag,
     };
 }

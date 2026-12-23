@@ -39,21 +39,21 @@ public static class RemediationWorkflow
 
     public static string Label(RemediationStatus status) => status switch
     {
-        RemediationStatus.Open => "Terbuka",
-        RemediationStatus.InProgress => "Dikerjakan",
-        RemediationStatus.PendingVerification => "Menunggu verifikasi",
-        RemediationStatus.Resolved => "Terselesaikan",
-        RemediationStatus.Reopened => "Dibuka kembali",
-        RemediationStatus.AcceptedRisk => "Risiko diterima",
+        RemediationStatus.Open => "Open",
+        RemediationStatus.InProgress => "In progress",
+        RemediationStatus.PendingVerification => "Pending verification",
+        RemediationStatus.Resolved => "Resolved",
+        RemediationStatus.Reopened => "Reopened",
+        RemediationStatus.AcceptedRisk => "Accepted risk",
         _ => status.ToString(),
     };
 
     public static string Label(RemediationPriority priority) => priority switch
     {
-        RemediationPriority.Critical => "Kritis",
-        RemediationPriority.High => "Tinggi",
-        RemediationPriority.Medium => "Sedang",
-        RemediationPriority.Low => "Rendah",
+        RemediationPriority.Critical => "Critical",
+        RemediationPriority.High => "High",
+        RemediationPriority.Medium => "Medium",
+        RemediationPriority.Low => "Low",
         _ => priority.ToString(),
     };
 
@@ -90,26 +90,26 @@ public static class RemediationWorkflow
     {
         if (to == RemediationStatus.Resolved)
         {
-            throw new DomainRuleException("Status Terselesaikan hanya lewat verifikasi berbukti yang disetujui.");
+            throw new DomainRuleException("The Resolved status is only reached through approved, evidence-backed verification.");
         }
         if (!NextManual(from).Contains(to))
         {
-            throw new DomainRuleException($"Perubahan dari {Label(from)} ke {Label(to)} tidak diizinkan.");
+            throw new DomainRuleException($"A change from {Label(from)} to {Label(to)} is not allowed.");
         }
         var min = MinimumReasonLength(to);
         if ((reason?.Trim().Length ?? 0) < min)
         {
-            throw new DomainRuleException($"Alasan perubahan ke {Label(to)} minimal {min} karakter.");
+            throw new DomainRuleException($"A reason for changing to {Label(to)} must be at least {min} characters.");
         }
         if (to == RemediationStatus.AcceptedRisk)
         {
             if (reviewOn is null || reviewOn <= today)
             {
-                throw new DomainRuleException("Risiko diterima memerlukan tanggal tinjau ulang di masa depan.");
+                throw new DomainRuleException("Accepted risk requires a future review date.");
             }
             if (string.IsNullOrWhiteSpace(riskOwner))
             {
-                throw new DomainRuleException("Risiko diterima memerlukan pemilik risiko.");
+                throw new DomainRuleException("Accepted risk requires a risk owner.");
             }
         }
     }
@@ -125,11 +125,11 @@ public static class RemediationWorkflow
         ArgumentNullException.ThrowIfNull(evidenceByFinding);
         if (from != RemediationStatus.PendingVerification)
         {
-            throw new DomainRuleException("Verifikasi hanya untuk item berstatus Menunggu verifikasi.");
+            throw new DomainRuleException("Verification is only for items in Pending verification.");
         }
         if ((statement?.Trim().Length ?? 0) < ImportantReasonLength)
         {
-            throw new DomainRuleException($"Pernyataan verifikasi minimal {ImportantReasonLength} karakter: sebutkan apa yang diperiksa.");
+            throw new DomainRuleException($"The verification statement must be at least {ImportantReasonLength} characters: say what was checked.");
         }
         if (outcome == VerificationOutcome.Rejected)
         {
@@ -137,12 +137,12 @@ public static class RemediationWorkflow
         }
         if (linkedFindingIds.Count == 0)
         {
-            throw new DomainRuleException("Item tanpa temuan terkait tidak dapat diselesaikan.");
+            throw new DomainRuleException("An item with no linked findings cannot be resolved.");
         }
         var missing = linkedFindingIds.Where(f => !evidenceByFinding.TryGetValue(f, out var ev) || ev.Count == 0).ToList();
         if (missing.Count > 0)
         {
-            throw new DomainRuleException($"Setiap temuan terkait wajib punya bukti verifikasi ({missing.Count} temuan belum).");
+            throw new DomainRuleException($"Every linked finding must have verification evidence ({missing.Count} findings do not yet).");
         }
     }
 
@@ -151,7 +151,7 @@ public static class RemediationWorkflow
         var t = title?.Trim() ?? string.Empty;
         if (t.Length < 3 || t.Length > MaxTitleLength)
         {
-            throw new DomainRuleException($"Judul item remediasi 3–{MaxTitleLength} karakter.");
+            throw new DomainRuleException($"Remediation item titles must be 3–{MaxTitleLength} characters.");
         }
     }
 
@@ -159,7 +159,7 @@ public static class RemediationWorkflow
     {
         if (percent is < 0 or > 100)
         {
-            throw new DomainRuleException("Progres 0–100%.");
+            throw new DomainRuleException("Progress 0–100%.");
         }
     }
 

@@ -19,7 +19,7 @@ public sealed class AssessmentService(IAssessmentRepository assessments, IAuthor
         var auths = await authorizations.ListByProjectAsync(project.Id, cancellationToken).ConfigureAwait(false);
         if (!auths.Any(a => a.Allows(command.Domain, today)))
         {
-            throw new DomainRuleException($"Tidak ada otorisasi aktif yang mengizinkan {AssessmentTypeNames.Label(command.Domain)} hari ini.");
+            throw new DomainRuleException($"No active authorization permits {AssessmentTypeNames.Label(command.Domain)} today.");
         }
         var assessment = Assessment.Create(project.Id, command.Name, command.Domain, command.Purpose, command.IsVerification, clock.UtcNow);
         await assessments.AddAsync(assessment, command.ScopeRuleIds, cancellationToken).ConfigureAwait(false);

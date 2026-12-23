@@ -29,18 +29,18 @@ public sealed record AuthorizationItemViewModel(AssessmentAuthorization Authoriz
     public string Grantor => Authorization.Grantor;
     public string Period => $"{Authorization.ValidFrom:d MMM yyyy} – {Authorization.ValidUntil:d MMM yyyy}";
     public string Types => string.Join(", ", Authorization.AssessmentTypes.Order().Select(AssessmentTypeNames.Label));
-    public string Document => Authorization.DocumentSha256 is null ? "Tanpa dokumen" : $"Dokumen · sha256 {Labels.ShortHash(Authorization.DocumentSha256)}";
+    public string Document => Authorization.DocumentSha256 is null ? "No document" : $"Document · sha256 {Labels.ShortHash(Authorization.DocumentSha256)}";
     public bool CanRevoke => !Authorization.IsRevoked && Authorization.ValidUntil >= Today;
-    public (string Text, string Tone) Status => Authorization.IsRevoked ? ("Dicabut", "neutral")
-        : Authorization.IsActiveOn(Today) ? (Authorization.DaysRemaining(Today) <= 7 ? ($"Berakhir {Authorization.DaysRemaining(Today)} hari lagi", "warning") : ("Berlaku", "success"))
-        : Authorization.ValidFrom > Today ? ("Belum berlaku", "info") : ("Kedaluwarsa", "error");
+    public (string Text, string Tone) Status => Authorization.IsRevoked ? ("Revoked", "neutral")
+        : Authorization.IsActiveOn(Today) ? (Authorization.DaysRemaining(Today) <= 7 ? ($"Expires in {Authorization.DaysRemaining(Today)} days", "warning") : ("Valid", "success"))
+        : Authorization.ValidFrom > Today ? ("Not yet in effect", "info") : ("Expired", "error");
     public string StatusText => Status.Text;
     public string StatusTone => Status.Tone;
 }
 
 public sealed record ScopeRuleItemViewModel(ScopeRule Rule, string AssetName)
 {
-    public string RuleText => Rule.RuleType == ScopeRuleType.Include ? "Termasuk" : "Kecuali";
+    public string RuleText => Rule.RuleType == ScopeRuleType.Include ? "Included" : "Except";
     public string RuleTone => Rule.RuleType == ScopeRuleType.Include ? "success" : "error";
     public string Kind => ScopeRuleDialogViewModel.KindLabel(Rule.Kind);
     public string Pattern => Rule.Pattern;
@@ -64,7 +64,7 @@ public sealed partial class ProjectDetailViewModel(
 {
     private string _projectId = string.Empty;
 
-    public override string Title => Project?.Name ?? "Proyek";
+    public override string Title => Project?.Name ?? "Projects";
     public override string NavKey => "projects";
 
     [ObservableProperty]
@@ -120,7 +120,7 @@ public sealed partial class ProjectDetailViewModel(
         ScopeRules.Clear();
         foreach (var r in await scopeRepository.ListByProjectAsync(_projectId).ConfigureAwait(true))
         {
-            ScopeRules.Add(new ScopeRuleItemViewModel(r, assetList.FirstOrDefault(a => a.Id == r.AssetId)?.Name ?? "Semua aset"));
+            ScopeRules.Add(new ScopeRuleItemViewModel(r, assetList.FirstOrDefault(a => a.Id == r.AssetId)?.Name ?? "All assets"));
         }
         Assessments.Clear();
         foreach (var s in await assessmentRepository.ListAsync(_projectId).ConfigureAwait(true))
@@ -133,7 +133,7 @@ public sealed partial class ProjectDetailViewModel(
     [RelayCommand]
     private async Task SaveDetailsAsync()
     {
-        if (await errors.RunAsync(() => projects.UpdateAsync(_projectId, EditName, EditOwner, EditPurpose), "Detail proyek tersimpan.").ConfigureAwait(true))
+        if (await errors.RunAsync(() => projects.UpdateAsync(_projectId, EditName, EditOwner, EditPurpose), "Project details saved.").ConfigureAwait(true))
         {
             await ReloadAsync().ConfigureAwait(true);
         }
@@ -142,11 +142,11 @@ public sealed partial class ProjectDetailViewModel(
     [RelayCommand]
     private async Task ArchiveAsync()
     {
-        if (!await dialogs.ConfirmAsync("Arsipkan proyek?", "Proyek yang diarsipkan tidak dapat menerima aset, cakupan, atau asesmen baru. Data dan riwayatnya tetap tersimpan.", "Arsipkan", destructive: true).ConfigureAwait(true))
+        if (!await dialogs.ConfirmAsync("Archive project?", "Archived projects cannot receive new assets, scope, or assessments. The data and its history are kept.", "Archive", destructive: true).ConfigureAwait(true))
         {
             return;
         }
-        if (await errors.RunAsync(() => projects.ArchiveAsync(_projectId), "Proyek diarsipkan.").ConfigureAwait(true))
+        if (await errors.RunAsync(() => projects.ArchiveAsync(_projectId), "Project archived.").ConfigureAwait(true))
         {
             await ReloadAsync().ConfigureAwait(true);
         }
@@ -164,11 +164,11 @@ public sealed partial class ProjectDetailViewModel(
     [RelayCommand]
     private async Task RemoveAssetAsync(AssetItemViewModel? item)
     {
-        if (item is null || !await dialogs.ConfirmAsync("Hapus aset?", $"Aset \"{item.Name}\" akan dihapus. Aturan cakupan yang merujuknya berlaku untuk semua aset.", "Hapus", destructive: true).ConfigureAwait(true))
+        if (item is null || !await dialogs.ConfirmAsync("Delete asset?", $"Asset \"{item.Name}\" will be deleted. Scope rules that refer to it will apply to all assets.", "Delete", destructive: true).ConfigureAwait(true))
         {
             return;
         }
-        if (await errors.RunAsync(() => assets.RemoveAsync(item.Asset.Id), "Aset dihapus.").ConfigureAwait(true))
+        if (await errors.RunAsync(() => assets.RemoveAsync(item.Asset.Id), "Asset deleted.").ConfigureAwait(true))
         {
             await ReloadAsync().ConfigureAwait(true);
         }
@@ -191,7 +191,7 @@ public sealed partial class ProjectDetailViewModel(
         {
             return;
         }
-        if (await errors.RunAsync(() => scopes.RemoveAsync(item.Rule), "Aturan cakupan dihapus.").ConfigureAwait(true))
+        if (await errors.RunAsync(() => scopes.RemoveAsync(item.Rule), "Scope rule deleted.").ConfigureAwait(true))
         {
             await ReloadAsync().ConfigureAwait(true);
         }
@@ -209,11 +209,11 @@ public sealed partial class ProjectDetailViewModel(
     [RelayCommand]
     private async Task RevokeAuthorizationAsync(AuthorizationItemViewModel? item)
     {
-        if (item is null || !await dialogs.ConfirmAsync("Cabut otorisasi?", "Impor dan asesmen baru di bawah otorisasi ini akan ditolak. Tindakan ini tercatat di log audit dan tidak dapat dibatalkan.", "Cabut", destructive: true).ConfigureAwait(true))
+        if (item is null || !await dialogs.ConfirmAsync("Revoke authorization?", "New imports and assessments under this authorization will be rejected. This action is recorded in the audit log and cannot be undone.", "Revoke", destructive: true).ConfigureAwait(true))
         {
             return;
         }
-        if (await errors.RunAsync(() => projects.RevokeAuthorizationAsync(item.Authorization.Id), "Otorisasi dicabut.").ConfigureAwait(true))
+        if (await errors.RunAsync(() => projects.RevokeAuthorizationAsync(item.Authorization.Id), "Authorization revoked.").ConfigureAwait(true))
         {
             await ReloadAsync().ConfigureAwait(true);
         }

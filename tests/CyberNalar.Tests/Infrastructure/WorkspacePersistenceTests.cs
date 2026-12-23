@@ -92,7 +92,7 @@ public class ProjectPersistenceTests
         await using var ws = await TestWorkspace.CreateAsync();
         await ws.CreateProjectAsync("Portal");
         var ex = await Assert.ThrowsAsync<DomainRuleException>(() => ws.CreateProjectAsync("Portal"));
-        Assert.Contains("sudah dipakai", ex.Message, StringComparison.Ordinal);
+        Assert.Contains("already used", ex.Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -341,7 +341,7 @@ public class BackupRestoreTests
         var foreign = await other.Get<IDatabaseMaintenance>().CreateBackupAsync(null);
         await using var ws = await TestWorkspace.CreateAsync();
         var ex = await Assert.ThrowsAsync<InvalidDataException>(() => ws.Get<IDatabaseMaintenance>().RestoreAsync(foreign.Path, null));
-        Assert.Contains("workspace lain", ex.Message, StringComparison.Ordinal);
+        Assert.Contains("another workspace", ex.Message, StringComparison.Ordinal);
     }
 }
 

@@ -88,10 +88,10 @@ public static class ReportCatalog
 
     public static string Label(ReportTemplate template) => template switch
     {
-        ReportTemplate.Technical => "Laporan teknis lengkap",
-        ReportTemplate.Executive => "Ringkasan eksekutif",
-        ReportTemplate.Remediation => "Rencana remediasi untuk pengembang",
-        ReportTemplate.ResearchAppendix => "Lampiran riset (metode, AI, validasi)",
+        ReportTemplate.Technical => "Full technical report",
+        ReportTemplate.Executive => "Executive summary",
+        ReportTemplate.Remediation => "Remediation plan for developers",
+        ReportTemplate.ResearchAppendix => "Research appendix (method, AI, validation)",
         _ => template.ToString(),
     };
 
@@ -99,8 +99,8 @@ public static class ReportCatalog
     {
         ReportFormat.Pdf => "PDF",
         ReportFormat.Docx => "Word (DOCX)",
-        ReportFormat.Json => "JSON (data terstruktur)",
-        ReportFormat.Csv => "CSV (tabel temuan)",
+        ReportFormat.Json => "JSON (structured data)",
+        ReportFormat.Csv => "CSV (findings table)",
         _ => format.ToString(),
     };
 
@@ -115,31 +115,31 @@ public static class ReportCatalog
 
     public static string Title(ReportSection section) => section switch
     {
-        ReportSection.Cover => "Sampul",
-        ReportSection.ExecutiveSummary => "Ringkasan eksekutif",
-        ReportSection.Objectives => "Tujuan asesmen",
-        ReportSection.AuthorizedScope => "Cakupan asesmen yang diotorisasi",
-        ReportSection.Methodology => "Metodologi asesmen",
-        ReportSection.ToolsAndModels => "Versi alat dan model AI",
-        ReportSection.FindingsSummary => "Ringkasan temuan",
-        ReportSection.SeverityDistribution => "Distribusi severity",
-        ReportSection.DetailedFindings => "Rincian temuan keamanan",
-        ReportSection.SupportingEvidence => "Bukti pendukung",
-        ReportSection.AiDisclosure => "Pengungkapan analisis AI",
-        ReportSection.ValidationDecisions => "Keputusan validasi manusia",
-        ReportSection.RiskPrioritization => "Prioritas risiko",
-        ReportSection.Remediation => "Rekomendasi remediasi",
-        ReportSection.Limitations => "Batasan asesmen",
-        ReportSection.Conclusion => "Kesimpulan",
-        ReportSection.References => "Referensi",
+        ReportSection.Cover => "Cover",
+        ReportSection.ExecutiveSummary => "Executive summary",
+        ReportSection.Objectives => "Assessment purpose",
+        ReportSection.AuthorizedScope => "Authorized assessment scope",
+        ReportSection.Methodology => "Assessment methodology",
+        ReportSection.ToolsAndModels => "Tool and AI model versions",
+        ReportSection.FindingsSummary => "Finding summary",
+        ReportSection.SeverityDistribution => "Severity distribution",
+        ReportSection.DetailedFindings => "Security finding details",
+        ReportSection.SupportingEvidence => "Supporting evidence",
+        ReportSection.AiDisclosure => "AI analysis disclosure",
+        ReportSection.ValidationDecisions => "Human validation decision",
+        ReportSection.RiskPrioritization => "Risk priority",
+        ReportSection.Remediation => "Remediation recommendation",
+        ReportSection.Limitations => "Assessment limitations",
+        ReportSection.Conclusion => "Conclusion",
+        ReportSection.References => "References",
         _ => section.ToString(),
     };
 
     public static string Label(ReportFindingGroup group) => group switch
     {
-        ReportFindingGroup.Validated => "Tervalidasi manusia",
-        ReportFindingGroup.Rejected => "Ditolak analis",
-        ReportFindingGroup.Unverified => "Belum diverifikasi",
+        ReportFindingGroup.Validated => "Validated by a human",
+        ReportFindingGroup.Rejected => "Rejected by analyst",
+        ReportFindingGroup.Unverified => "Not verified",
         _ => group.ToString(),
     };
 

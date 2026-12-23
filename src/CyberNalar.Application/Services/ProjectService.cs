@@ -20,7 +20,7 @@ public sealed record CreateProjectCommand(
     bool AuthorizationConfirmed,
     InitialAsset? FirstAsset = null);
 
-/// <summary>Aset pertama yang dicatat bersama proyek (layar "Proyek baru"). Hanya lokasi yang dicatat.</summary>
+/// <summary>Aset pertama yang dicatat bersama proyek (layar "New project"). Hanya lokasi yang dicatat.</summary>
 public sealed record InitialAsset(AssetType Type, string Name, string Locator);
 
 public sealed record AddAuthorizationCommand(string ProjectId, string Grantor, DateOnly ValidFrom, DateOnly ValidUntil, IReadOnlyCollection<AssessmentType> AssessmentTypes, string? DocumentPath);
@@ -33,7 +33,7 @@ public sealed class ProjectService(IProjectRepository projects, IAuthorizationRe
         ArgumentNullException.ThrowIfNull(command);
         if (!command.AuthorizationConfirmed)
         {
-            throw new DomainRuleException("Nyatakan bahwa izin asesmen sah sebelum menyimpan proyek.");
+            throw new DomainRuleException("Declare that the assessment permission is valid before saving the project.");
         }
         var now = clock.UtcNow;
         var project = Project.Create(command.Name, command.AssetOwner, command.Purpose, now);
@@ -77,14 +77,14 @@ public sealed class ProjectService(IProjectRepository projects, IAuthorizationRe
     public async Task RevokeAuthorizationAsync(string authorizationId, CancellationToken cancellationToken = default)
     {
         var authorization = await authorizations.GetAsync(authorizationId, cancellationToken).ConfigureAwait(false)
-            ?? throw new NotFoundException("Otorisasi tidak ditemukan.");
+            ?? throw new NotFoundException("Authorization not found.");
         authorization.Revoke(clock.UtcNow);
         await authorizations.RevokeAsync(authorization, cancellationToken).ConfigureAwait(false);
         changes.Publish(new DataChange("authorization", authorization.ProjectId));
     }
 
     public async Task<Project> RequireAsync(string projectId, CancellationToken cancellationToken = default) =>
-        await projects.GetAsync(projectId, cancellationToken).ConfigureAwait(false) ?? throw new NotFoundException("Proyek tidak ditemukan.");
+        await projects.GetAsync(projectId, cancellationToken).ConfigureAwait(false) ?? throw new NotFoundException("Project not found.");
 
     private async Task<StoredFile?> ImportDocumentAsync(string? path, CancellationToken cancellationToken)
     {

@@ -19,22 +19,22 @@ public sealed class ScopeService(IScopeRuleRepository rules, IAuthorizationRepos
         var authorization = await authorizations.GetAsync(command.AuthorizationId, cancellationToken).ConfigureAwait(false);
         if (authorization is null || authorization.ProjectId != project.Id)
         {
-            throw new DomainRuleException("Otorisasi tidak ditemukan di proyek ini.");
+            throw new DomainRuleException("Authorization not found in this project.");
         }
         if (!authorization.IsActiveOn(clock.Today))
         {
-            throw new DomainRuleException("Otorisasi tidak berlaku hari ini; perbarui izin sebelum menambah cakupan.");
+            throw new DomainRuleException("The authorization is not valid today; renew the permission before adding scope.");
         }
         if (command.AssetId is not null)
         {
             var asset = await assets.GetAsync(command.AssetId, cancellationToken).ConfigureAwait(false);
             if (asset is null || asset.ProjectId != project.Id)
             {
-                throw new DomainRuleException("Aset tidak ditemukan di proyek ini.");
+                throw new DomainRuleException("Asset not found in this project.");
             }
             if (!AssessmentCapabilityCatalog.PatternKindsFor(asset.Type).Contains(command.Kind))
             {
-                throw new DomainRuleException($"Jenis pola ini tidak cocok untuk aset {AssessmentCapabilityCatalog.Label(asset.Type)}.");
+                throw new DomainRuleException($"This pattern type does not fit a {AssessmentCapabilityCatalog.Label(asset.Type)} asset.");
             }
         }
         var rule = ScopeRule.Create(project.Id, authorization.Id, command.AssetId, command.RuleType, command.Kind, command.Pattern, command.Note, clock.UtcNow);

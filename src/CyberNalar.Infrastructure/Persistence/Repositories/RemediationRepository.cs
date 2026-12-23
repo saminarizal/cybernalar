@@ -146,7 +146,7 @@ public sealed class RemediationRepository(WorkspaceDatabase db, IClock clock) : 
                 await cmd.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
             }
             await InsertLinksAsync(c, tx, id, task.FindingIds, cancellationToken).ConfigureAwait(false);
-            await HistoryAsync(c, tx, Guid.CreateVersion7().ToString(), id, null, RemediationStatus.Open, "Item remediasi dibuat", null, at, cancellationToken).ConfigureAwait(false);
+            await HistoryAsync(c, tx, Guid.CreateVersion7().ToString(), id, null, RemediationStatus.Open, "Remediation item created", null, at, cancellationToken).ConfigureAwait(false);
             var details = new JsonObject
             {
                 ["title"] = task.Title,
@@ -287,7 +287,7 @@ public sealed class RemediationRepository(WorkspaceDatabase db, IClock clock) : 
             {
                 await upd.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
             }
-            var reason = approved ? $"Verifikasi disetujui: {command.Statement}" : $"Verifikasi ditolak: {command.Statement}";
+            var reason = approved ? $"Verification approved: {command.Statement}" : $"Verification rejected: {command.Statement}";
             await HistoryAsync(c, tx, historyId, state.TaskId, state.Status, to, reason, verificationId, at, cancellationToken).ConfigureAwait(false);
             var details = new JsonObject
             {

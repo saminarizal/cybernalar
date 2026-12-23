@@ -189,7 +189,7 @@ def test_oversized_response_is_rejected(server: Any) -> None:
     body = b'{"message": {"content": "' + b"a" * (MAX_RESPONSE_BYTES + 10) + b'"}}'
     srv = server(lambda conn: conn.sendall(http(body)))
     err = problem(lambda: analyze_finding(provider(srv.url), finding(), None, Options(use_retrieval=False)))
-    assert err.code is ProblemCode.VALIDATION_FAILED and "batas ukuran" in (err.detail or "")
+    assert err.code is ProblemCode.VALIDATION_FAILED and "size limit" in (err.detail or "")
 
 
 def test_valid_json_that_breaks_the_schema_twice_is_recorded_not_raised(server: Any) -> None:

@@ -10,7 +10,7 @@ public sealed record RawResultViewModel(RawResultView Raw)
 {
     public string Header => $"{Raw.Tool ?? "Alat"} · {Raw.RuleId ?? "tanpa aturan"}";
     public string Source => $"{Path.GetFileName(Raw.SourceFile)} · sha256 {Labels.ShortHash(Raw.SourceSha256)} · {Raw.JsonPointer}";
-    public string Reported => $"Dilaporkan: {Raw.ReportedLevel ?? "—"} → {Labels.ForSeverity(Raw.ReportedSeverity).Text}" + (Raw.ReportedConfidence is { } c ? $" · keyakinan alat {c}" : string.Empty);
+    public string Reported => $"Reported: {Raw.ReportedLevel ?? "—"} → {Labels.ForSeverity(Raw.ReportedSeverity).Text}" + (Raw.ReportedConfidence is { } c ? $" · tool confidence {c}" : string.Empty);
     public string? Location => Raw.Location;
     public bool HasLocation => !string.IsNullOrEmpty(Raw.Location);
     public string? Message => Raw.Message;
@@ -25,15 +25,15 @@ public sealed record RawResultViewModel(RawResultView Raw)
     public bool HasIds => Raw.VulnIds.Count + Raw.CweIds.Count > 0;
     public string Correlation => Raw.CorrelationRule switch
     {
-        "primary" => "Hasil utama",
-        "location_cwe" => "Dikorelasikan: lokasi + CWE sama",
-        "package_vuln" => "Dikorelasikan: paket + ID kerentanan sama",
-        "alert_instance" => "Dikorelasikan: alert yang sama",
-        "manual" => "Ditautkan analis",
+        "primary" => "Key result",
+        "location_cwe" => "Correlated: same location + CWE",
+        "package_vuln" => "Correlated: same package + vulnerability ID",
+        "alert_instance" => "Correlated: same alert",
+        "manual" => "Linked by analyst",
         _ => Raw.CorrelationRule,
     };
     public bool SecretMasked => Raw.SecretMasked;
-    public string Imported => Raw.ImportedAt.ToLocalTime().ToString("d MMM yyyy HH:mm", CultureInfo.GetCultureInfo("id-ID"));
+    public string Imported => Raw.ImportedAt.ToLocalTime().ToString("d MMM yyyy HH:mm", CultureInfo.GetCultureInfo("en-US"));
 }
 
 public sealed record DecisionViewModel(ValidationDecisionView Decision)
@@ -42,17 +42,17 @@ public sealed record DecisionViewModel(ValidationDecisionView Decision)
     public string StatusTone => Labels.ForValidation(Decision.Status).Tone;
     public string StatusIcon => Labels.ForValidation(Decision.Status).Icon;
     public string Reason => Decision.Reason;
-    public string Meta => $"{Decision.DecidedBy} · {Decision.DecidedAt.ToLocalTime().ToString("d MMM yyyy HH:mm", CultureInfo.GetCultureInfo("id-ID"))} · {Decision.EvidenceCount} bukti"
-        + (Decision.DuplicateOfKey is { } k ? $" · duplikat dari {k}" : string.Empty)
-        + (Decision.DecisionOwner is { } o ? $" · diputuskan {o}" : string.Empty)
-        + (Decision.ReviewOn is { } r ? $" · tinjau ulang {r.ToString("d MMM yyyy", CultureInfo.GetCultureInfo("id-ID"))}" : string.Empty);
+    public string Meta => $"{Decision.DecidedBy} · {Decision.DecidedAt.ToLocalTime().ToString("d MMM yyyy HH:mm", CultureInfo.GetCultureInfo("en-US"))} · {Decision.EvidenceCount} evidence"
+        + (Decision.DuplicateOfKey is { } k ? $" · duplicate of {k}" : string.Empty)
+        + (Decision.DecisionOwner is { } o ? $" · decided {o}" : string.Empty)
+        + (Decision.ReviewOn is { } r ? $" · review {r.ToString("d MMM yyyy", CultureInfo.GetCultureInfo("en-US"))}" : string.Empty);
 }
 
 public sealed record HistoryEntryViewModel(FindingHistoryEntry Entry)
 {
     public string Title => Entry.Title;
     public string? Detail => Entry.Detail;
-    public string Meta => $"{Entry.At.ToLocalTime().ToString("d MMM yyyy HH:mm", CultureInfo.GetCultureInfo("id-ID"))}" + (Entry.Actor is { } a ? $" · {a}" : string.Empty);
+    public string Meta => $"{Entry.At.ToLocalTime().ToString("d MMM yyyy HH:mm", CultureInfo.GetCultureInfo("en-US"))}" + (Entry.Actor is { } a ? $" · {a}" : string.Empty);
     public string Icon => Entry.Kind switch
     {
         FindingHistoryKind.Detected => "download",

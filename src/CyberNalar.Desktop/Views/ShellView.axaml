@@ -13,27 +13,27 @@
             </Border>
             <Button Name="ProjectSwitcher" Padding="12,8" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                     BorderBrush="{DynamicResource Brush.Border.Default}" Command="{Binding LoadProjectChoicesCommand}"
-                    AutomationProperties.Name="Pengalih proyek">
+                    AutomationProperties.Name="Project switcher">
               <Button.Flyout>
                 <Flyout Placement="BottomEdgeAlignedLeft">
                   <StackPanel Width="240" Spacing="2">
-                    <TextBlock Classes="overline muted" Text="PROYEK AKTIF" Margin="8,4,8,4" />
+                    <TextBlock Classes="overline muted" Text="ACTIVE PROJECT" Margin="8,4,8,4" />
                     <ListBox ItemsSource="{Binding ProjectChoices}" SelectedItem="{Binding SelectedProjectChoice}"
-                             Background="Transparent" SelectionChanged="OnProjectChosen" AutomationProperties.Name="Daftar proyek aktif">
+                             Background="Transparent" SelectionChanged="OnProjectChosen" AutomationProperties.Name="Active project list">
                       <ListBox.ItemTemplate>
                         <DataTemplate x:DataType="p:ProjectFilterOption">
                           <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
                         </DataTemplate>
                       </ListBox.ItemTemplate>
                     </ListBox>
-                    <TextBlock Classes="body-small muted" Margin="8,4" Text="Belum ada proyek aktif."
+                    <TextBlock Classes="body-small muted" Margin="8,4" Text="No active project yet."
                                IsVisible="{Binding !ProjectChoices.Count}" />
                     <Border Classes="divider" Margin="0,4" />
                     <Button Classes="ghost" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" FontWeight="Normal"
                             Command="{Binding CloseWorkspaceCommand}">
                       <StackPanel Orientation="Horizontal" Spacing="8">
                         <c:Icon Kind="folder" Width="16" Height="16" />
-                        <TextBlock Text="Tutup workspace" />
+                        <TextBlock Text="Close workspace" />
                       </StackPanel>
                     </Button>
                   </StackPanel>
@@ -41,13 +41,13 @@
               </Button.Flyout>
               <Grid ColumnDefinitions="*,Auto">
                 <StackPanel>
-                  <TextBlock Classes="overline muted" Text="PROYEK AKTIF" />
+                  <TextBlock Classes="overline muted" Text="ACTIVE PROJECT" />
                   <TextBlock Classes="label ellipsis" Text="{Binding ActiveProjectLabel}" />
                 </StackPanel>
                 <c:Icon Grid.Column="1" Kind="chevron-down" Width="16" Height="16" Foreground="{DynamicResource Brush.Text.Secondary}" />
               </Grid>
             </Button>
-            <ItemsControl ItemsSource="{Binding NavItems}" AutomationProperties.Name="Navigasi utama">
+            <ItemsControl ItemsSource="{Binding NavItems}" AutomationProperties.Name="Main navigation">
               <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate><StackPanel Spacing="2" /></ItemsPanelTemplate>
               </ItemsControl.ItemsPanel>
@@ -89,7 +89,7 @@
           <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto">
             <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
               <Button Classes="icon ghost" Width="28" Height="28" Command="{Binding GoBackCommand}" IsVisible="{Binding CanGoBack}"
-                      ToolTip.Tip="Kembali" AutomationProperties.Name="Kembali">
+                      ToolTip.Tip="Back" AutomationProperties.Name="Back">
                 <c:Icon Kind="arrow-left" Width="16" Height="16" />
               </Button>
               <TextBlock Classes="secondary" Text="{Binding Crumb}" VerticalAlignment="Center" MaxWidth="280" TextTrimming="CharacterEllipsis" />
@@ -98,23 +98,23 @@
             </StackPanel>
             <Button Grid.Column="1" Width="320" Margin="16,0" VerticalAlignment="Center" HorizontalContentAlignment="Stretch" Background="{DynamicResource Brush.Bg.Surface}"
                     BorderBrush="{DynamicResource Brush.Border.Default}" FontWeight="Normal" Command="{Binding OpenSearchCommand}"
-                    AutomationProperties.Name="Cari (Ctrl+K)">
+                    AutomationProperties.Name="Search (Ctrl+K)">
               <Grid ColumnDefinitions="Auto,*,Auto">
                 <c:Icon Kind="search" Width="16" Height="16" Foreground="{DynamicResource Brush.Text.Muted}" Margin="0,0,8,0" />
-                <TextBlock Grid.Column="1" Classes="muted" Text="Cari proyek, aset, asesmen, temuan" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="1" Classes="muted" Text="Search projects, assets, assessments, findings" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                 <Border Grid.Column="2" Classes="kbd">
                   <TextBlock Classes="body-small secondary" FontFamily="{DynamicResource Font.Mono}" Text="Ctrl K" />
                 </Border>
               </Grid>
             </Button>
-            <Border Grid.Column="2" Classes="chip" Margin="0,0,16,0" VerticalAlignment="Center" ToolTip.Tip="Mode jaringan workspace">
+            <Border Grid.Column="2" Classes="chip" Margin="0,0,16,0" VerticalAlignment="Center" ToolTip.Tip="Workspace network mode">
               <StackPanel Orientation="Horizontal" Spacing="6">
                 <c:Icon Kind="lock" Width="14" Height="14" Foreground="{DynamicResource Brush.Text.Secondary}" />
                 <TextBlock Classes="label-small secondary" Text="{Binding OfflineLabel}" />
               </StackPanel>
             </Border>
-            <Button Grid.Column="3" Classes="icon ghost" Command="{Binding OpenNotificationsCommand}" ToolTip.Tip="Riwayat notifikasi"
-                    AutomationProperties.Name="Riwayat notifikasi">
+            <Button Grid.Column="3" Classes="icon ghost" Command="{Binding OpenNotificationsCommand}" ToolTip.Tip="Notification history"
+                    AutomationProperties.Name="Notification history">
               <c:Icon Kind="bell" Width="16" Height="16" />
             </Button>
             <Button Grid.Column="4" Classes="icon ghost" Command="{Binding ToggleThemeCommand}" ToolTip.Tip="{Binding ThemeToggleLabel}"

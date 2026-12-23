@@ -6,7 +6,7 @@ using CyberNalar.Desktop.Services;
 
 namespace CyberNalar.Desktop.ViewModels.Pages;
 
-/// <summary>Layar "Proyek baru": identitas proyek dan otorisasi asesmen pertama (wajib).</summary>
+/// <summary>Layar "New project": identitas proyek dan otorisasi asesmen pertama (wajib).</summary>
 public sealed partial class ProjectEditorViewModel : PageViewModel
 {
     private readonly ProjectService _projects;
@@ -26,7 +26,7 @@ public sealed partial class ProjectEditorViewModel : PageViewModel
         _validUntil = today.AddDays(30);
     }
 
-    public override string Title => "Proyek baru";
+    public override string Title => "New project";
     public override string NavKey => "projects";
 
     public List<AssessmentTypeOption> Types { get; } = AssessmentTypeOption.All(Domain.Assessments.AssessmentType.Sast);
@@ -64,7 +64,7 @@ public sealed partial class ProjectEditorViewModel : PageViewModel
     [ObservableProperty] private string? _dateError;
     [ObservableProperty] private string? _typesError;
 
-    public string DocumentLabel => DocumentPath is null ? "Belum ada dokumen dilampirkan (opsional)" : Path.GetFileName(DocumentPath);
+    public string DocumentLabel => DocumentPath is null ? "No documents attached yet (optional)" : Path.GetFileName(DocumentPath);
 
     partial void OnDocumentPathChanged(string? value) => OnPropertyChanged(nameof(DocumentLabel));
 
@@ -73,7 +73,7 @@ public sealed partial class ProjectEditorViewModel : PageViewModel
     [RelayCommand]
     private async Task AttachDocumentAsync()
     {
-        var path = await _picker.PickFileAsync("Pilih dokumen izin", [FilePickerService.Pdf, FilePickerService.Any]).ConfigureAwait(true);
+        var path = await _picker.PickFileAsync("Choose permission document", [FilePickerService.Pdf, FilePickerService.Any]).ConfigureAwait(true);
         if (path is not null)
         {
             DocumentPath = path;
@@ -107,7 +107,7 @@ public sealed partial class ProjectEditorViewModel : PageViewModel
                     Types.Where(t => t.IsSelected).Select(t => t.Type).ToList(), DocumentPath, Confirmed,
                     new InitialAsset(SelectedAssetType.Type, AssetName(AssetLocator), AssetLocator))).ConfigureAwait(true);
                 createdId = project.Id;
-            }, "Proyek dan otorisasinya tersimpan.").ConfigureAwait(true);
+            }, "The project and its authorization have been saved.").ConfigureAwait(true);
             if (ok && createdId is not null)
             {
                 await _navigation.NavigateAsync<ProjectDetailViewModel>(new ProjectDetailArgs(createdId, ProjectTab.Assets)).ConfigureAwait(true);
@@ -121,13 +121,13 @@ public sealed partial class ProjectEditorViewModel : PageViewModel
 
     internal bool Validate()
     {
-        NameError = string.IsNullOrWhiteSpace(Name) ? "Nama proyek wajib diisi." : null;
-        OwnerError = string.IsNullOrWhiteSpace(AssetOwner) ? "Pemilik aset wajib diisi." : null;
-        GrantorError = string.IsNullOrWhiteSpace(Grantor) ? "Pemberi izin wajib diisi." : null;
-        DateError = ValidFrom is null || ValidUntil is null ? "Isi tanggal mulai dan berakhir izin."
-            : ValidUntil < ValidFrom ? "Tanggal berakhir tidak boleh sebelum tanggal mulai." : null;
-        LocatorError = string.IsNullOrWhiteSpace(AssetLocator) ? "Lokasi aset wajib diisi." : null;
-        TypesError = Types.Any(t => t.IsSelected) ? null : "Pilih minimal satu jenis asesmen yang diizinkan.";
+        NameError = string.IsNullOrWhiteSpace(Name) ? "Project name is required." : null;
+        OwnerError = string.IsNullOrWhiteSpace(AssetOwner) ? "Asset owner is required." : null;
+        GrantorError = string.IsNullOrWhiteSpace(Grantor) ? "The permission grantor is required." : null;
+        DateError = ValidFrom is null || ValidUntil is null ? "Enter the permission start and end dates."
+            : ValidUntil < ValidFrom ? "The end date cannot be before the start date." : null;
+        LocatorError = string.IsNullOrWhiteSpace(AssetLocator) ? "Asset location is required." : null;
+        TypesError = Types.Any(t => t.IsSelected) ? null : "Choose at least one permitted assessment type.";
         return NameError is null && OwnerError is null && GrantorError is null && DateError is null && TypesError is null && LocatorError is null;
     }
 

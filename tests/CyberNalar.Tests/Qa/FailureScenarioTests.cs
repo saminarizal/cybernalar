@@ -99,7 +99,7 @@ public sealed class FailureScenarioTests : IAsyncLifetime
         var preview = await reports.PreviewAsync(report.Id, ReportCustomization.For(ReportTemplate.Technical, "Laporan QA"));
         var evidence = preview.Document.Sections.Single(s => s.Section == ReportSection.SupportingEvidence);
         var cells = evidence.Blocks.Where(b => b.Table is not null).SelectMany(b => b.Table!.Rows).SelectMany(r => r).ToList();
-        Assert.Contains("Gagal", cells);
+        Assert.Contains("Failed", cells);
     }
 
     // DEF-QA-02 (gagal di CI 2026-12-23, Linux dan Windows): dijalankan di langkah CI "Known defects".
@@ -265,11 +265,11 @@ public sealed class FailureScenarioTests : IAsyncLifetime
             ["error"] = new JsonObject
             {
                 ["type"] = "urn:cybernalar:ipc:model_unavailable", ["title"] = "model_unavailable", ["status"] = 503,
-                ["code"] = "model_unavailable", ["retriable"] = false, ["detail"] = "Tidak dapat terhubung ke penyedia: ConnectError.",
+                ["code"] = "model_unavailable", ["retriable"] = false, ["detail"] = "Cannot connect to the provider: ConnectError.",
             },
         };
         var error = await Assert.ThrowsAnyAsync<Exception>(() => _ws.Get<AiAnalysisService>().AnalyzeFindingAsync(_findings[0].Id));
-        Assert.Contains("penyedia", error.Message + error.InnerException?.Message, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("provider", error.Message + error.InnerException?.Message, StringComparison.OrdinalIgnoreCase);
         Assert.Equal(0, await TestSeed.ScalarAsync(_ws, "SELECT count(*) FROM ai_analyses"));
     }
 

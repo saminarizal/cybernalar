@@ -22,7 +22,7 @@ public sealed partial class FindingsViewModel(IFindingQueries findings, IProject
     private const int PageSize = 50;
     private CancellationTokenSource? _pendingSearch;
 
-    public override string Title => "Temuan";
+    public override string Title => "Findings";
     public override string NavKey => "findings";
 
     public ObservableCollection<object> Items { get; } = [];
@@ -50,7 +50,7 @@ public sealed partial class FindingsViewModel(IFindingQueries findings, IProject
     [ObservableProperty] private string _selectedTool = AllTools;
     [ObservableProperty] private string? _assessmentId;
 
-    private const string AllTools = "Semua alat";
+    private const string AllTools = "All tools";
 
     public ObservableCollection<FilterChip> ActiveFilters { get; } = [];
 
@@ -64,7 +64,7 @@ public sealed partial class FindingsViewModel(IFindingQueries findings, IProject
     public bool HasFilters => SelectedProject?.Id is not null || SelectedSeverity.Value is not null || SelectedValidation.Value is not null
         || SelectedType.Value is not null || SelectedOrigin.Value != FindingOrigin.All || SelectedTool != AllTools || AssessmentId is not null || Search.Trim().Length > 0;
     private int RowCount => Items.OfType<FindingItemViewModel>().Count();
-    public string RangeText => Total == 0 ? "0 temuan" : $"{Offset + 1}–{Offset + RowCount} dari {Total} temuan";
+    public string RangeText => Total == 0 ? "0 findings" : $"{Offset + 1}–{Offset + RowCount} of {Total} findings";
     public bool CanPrevious => Offset > 0;
     public bool CanNext => Offset + RowCount < Total;
     public bool HasGroups => Groups.Count > 0;
@@ -206,11 +206,11 @@ public sealed partial class FindingsViewModel(IFindingQueries findings, IProject
         }
         if (SelectedTool != AllTools)
         {
-            ActiveFilters.Add(new FilterChip(FilterKind.Tool, $"Alat {SelectedTool}"));
+            ActiveFilters.Add(new FilterChip(FilterKind.Tool, $"Tool {SelectedTool}"));
         }
         if (AssessmentId is not null)
         {
-            ActiveFilters.Add(new FilterChip(FilterKind.Assessment, "Asesmen terpilih"));
+            ActiveFilters.Add(new FilterChip(FilterKind.Assessment, "Selected assessment"));
         }
         if (Search.Trim().Length > 0)
         {
@@ -293,39 +293,39 @@ public static class Choices
 {
     public static IReadOnlyList<Choice<Domain.Findings.FindingType?>> Types { get; } =
     [
-        new(null, "Semua jenis"),
-        new(Domain.Findings.FindingType.Code, "Kode (statis)"),
-        new(Domain.Findings.FindingType.Web, "Web/API (dinamis)"),
-        new(Domain.Findings.FindingType.Dependency, "Dependensi"),
-        new(Domain.Findings.FindingType.Configuration, "Konfigurasi"),
-        new(Domain.Findings.FindingType.DesktopArtifact, "Artefak desktop"),
+        new(null, "All types"),
+        new(Domain.Findings.FindingType.Code, "Code (static)"),
+        new(Domain.Findings.FindingType.Web, "Web/API (dynamic)"),
+        new(Domain.Findings.FindingType.Dependency, "Dependencies"),
+        new(Domain.Findings.FindingType.Configuration, "Configuration"),
+        new(Domain.Findings.FindingType.DesktopArtifact, "Desktop artifact"),
     ];
 
     public static IReadOnlyList<Choice<FindingOrigin>> Origins { get; } =
     [
-        new(FindingOrigin.All, "Semua asal"),
-        new(FindingOrigin.ScannerReported, "Hasil alat, belum diputuskan"),
-        new(FindingOrigin.HumanValidated, "Sudah divalidasi analis"),
+        new(FindingOrigin.All, "All origins"),
+        new(FindingOrigin.ScannerReported, "Tool result, undecided"),
+        new(FindingOrigin.HumanValidated, "Validated by analyst"),
     ];
 
     public static IReadOnlyList<Choice<FindingSort>> Sorts { get; } =
     [
-        new(FindingSort.SeverityDesc, "Severity tertinggi"),
-        new(FindingSort.DetectedNewest, "Terdeteksi terbaru"),
-        new(FindingSort.DetectedOldest, "Terdeteksi terlama"),
-        new(FindingSort.TitleAsc, "Judul A–Z"),
-        new(FindingSort.ValidationStatus, "Status validasi"),
+        new(FindingSort.SeverityDesc, "Highest severity"),
+        new(FindingSort.DetectedNewest, "Most recently detected"),
+        new(FindingSort.DetectedOldest, "Oldest detected"),
+        new(FindingSort.TitleAsc, "Title A–Z"),
+        new(FindingSort.ValidationStatus, "Validation status"),
     ];
 
     public static IReadOnlyList<Choice<FindingGrouping>> Groupings { get; } =
     [
-        new(FindingGrouping.None, "Tanpa pengelompokan"),
-        new(FindingGrouping.Severity, "Kelompokkan: severity"),
-        new(FindingGrouping.Type, "Kelompokkan: jenis"),
-        new(FindingGrouping.Validation, "Kelompokkan: status validasi"),
-        new(FindingGrouping.Tool, "Kelompokkan: alat"),
-        new(FindingGrouping.Asset, "Kelompokkan: aset"),
-        new(FindingGrouping.Cwe, "Kelompokkan: CWE"),
+        new(FindingGrouping.None, "No grouping"),
+        new(FindingGrouping.Severity, "Group by: severity"),
+        new(FindingGrouping.Type, "Group by: type"),
+        new(FindingGrouping.Validation, "Group by: validation status"),
+        new(FindingGrouping.Tool, "Group by: tool"),
+        new(FindingGrouping.Asset, "Group by: asset"),
+        new(FindingGrouping.Cwe, "Group by: CWE"),
     ];
 }
 

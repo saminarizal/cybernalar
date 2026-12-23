@@ -42,16 +42,16 @@ public static class CrashReporter
         ArgumentNullException.ThrowIfNull(exception);
         var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         var sb = new StringBuilder()
-            .AppendLine("CyberNalar — laporan crash lokal (tidak dikirim ke mana pun)")
-            .AppendLine(FormattableString.Invariant($"Waktu (UTC): {at.UtcDateTime:yyyy-MM-ddTHH:mm:ss.fffZ}"))
-            .AppendLine($"Versi: {ProductVersion}")
+            .AppendLine("CyberNalar — local crash report (not sent anywhere)")
+            .AppendLine(FormattableString.Invariant($"Time (UTC): {at.UtcDateTime:yyyy-MM-ddTHH:mm:ss.fffZ}"))
+            .AppendLine($"Version: {ProductVersion}")
             .AppendLine($"OS: {RuntimeInformation.OSDescription} ({RuntimeInformation.OSArchitecture})")
             .AppendLine($"Runtime: {RuntimeInformation.FrameworkDescription} ({RuntimeInformation.ProcessArchitecture})")
             .AppendLine();
         for (var e = exception; e is not null; e = e.InnerException)
         {
-            sb.AppendLine(e == exception ? $"Exception: {e.GetType().FullName}" : $"Penyebab: {e.GetType().FullName}");
-            sb.AppendLine(Redact(e.StackTrace ?? "(tanpa stack trace)", dataRoot, home));
+            sb.AppendLine(e == exception ? $"Exception: {e.GetType().FullName}" : $"Cause: {e.GetType().FullName}");
+            sb.AppendLine(Redact(e.StackTrace ?? "(no stack trace)", dataRoot, home));
         }
         return sb.ToString();
     }
@@ -72,7 +72,7 @@ public static class CrashReporter
     }
 
     internal static string ProductVersion =>
-        typeof(CrashReporter).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "tidak diketahui";
+        typeof(CrashReporter).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "unknown";
 
     private static void Prune(string dir)
     {

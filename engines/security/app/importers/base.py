@@ -76,7 +76,7 @@ class CancelToken:
 
     def raise_if_cancelled(self) -> None:
         if self._event.is_set():
-            raise ImportFailure(self._reason, "Impor dihentikan sebelum selesai.")
+            raise ImportFailure(self._reason, "The import was stopped before it finished.")
 
 
 @dataclass(frozen=True, slots=True)
@@ -220,7 +220,7 @@ class ParseContext:
         if self._count > self.limits.max_results:
             raise ImportFailure(
                 ImportErrorCode.TOO_LARGE,
-                f"Berkas memuat lebih dari {self.limits.max_results} hasil (batas impor).",
+                f"The file contains more than {self.limits.max_results} results (import limit).",
             )
         if self._count % 200 == 0:
             self.cancel.raise_if_cancelled()
@@ -231,14 +231,14 @@ class ParseContext:
 
 
 def _reject_constant(name: str) -> Any:
-    raise ImportFailure(ImportErrorCode.SCHEMA_INVALID, f"Nilai JSON non-standar ditolak: {name}.")
+    raise ImportFailure(ImportErrorCode.SCHEMA_INVALID, f"Non-standard JSON value rejected: {name}.")
 
 
 def _pairs_no_duplicates(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     out: dict[str, Any] = {}
     for key, value in pairs:
         if key in out:
-            raise ImportFailure(ImportErrorCode.SCHEMA_INVALID, "Objek JSON memuat kunci ganda.")
+            raise ImportFailure(ImportErrorCode.SCHEMA_INVALID, "A JSON object contains duplicate keys.")
         out[key] = value
     return out
 
@@ -247,31 +247,31 @@ def load_json(data: bytes, limits: Limits) -> Any:
     """Mem-parsing JSON tidak tepercaya dengan batas ukuran dan kedalaman."""
     if len(data) > limits.max_bytes:
         raise ImportFailure(
-            ImportErrorCode.TOO_LARGE, f"Ukuran berkas melebihi batas {limits.max_bytes} byte."
+            ImportErrorCode.TOO_LARGE, f"File size exceeds the limit of {limits.max_bytes} bytes."
         )
     text_bytes = data[3:] if data.startswith(b"\xef\xbb\xbf") else data
     try:
         text = text_bytes.decode("utf-8")
     except UnicodeDecodeError as exc:
-        raise ImportFailure(ImportErrorCode.UNSUPPORTED_FORMAT, "Berkas bukan teks UTF-8.") from exc
+        raise ImportFailure(ImportErrorCode.UNSUPPORTED_FORMAT, "The file is not UTF-8 text.") from exc
     if not text.lstrip().startswith(("{", "[")):
         raise ImportFailure(
             ImportErrorCode.UNSUPPORTED_FORMAT,
-            "Berkas bukan JSON. Format yang didukung: SARIF 2.1.0 dan JSON asli alat.",
+            "The file is not JSON. Supported formats: SARIF 2.1.0 and native tool JSON.",
         )
     try:
         document = json.loads(text, object_pairs_hook=_pairs_no_duplicates, parse_constant=_reject_constant)
     except RecursionError as exc:
-        raise ImportFailure(ImportErrorCode.SCHEMA_INVALID, "Struktur JSON terlalu dalam.") from exc
+        raise ImportFailure(ImportErrorCode.SCHEMA_INVALID, "The JSON structure is too deep.") from exc
     except json.JSONDecodeError as exc:
         raise ImportFailure(
-            ImportErrorCode.SCHEMA_INVALID, f"JSON tidak valid pada baris {exc.lineno}, kolom {exc.colno}."
+            ImportErrorCode.SCHEMA_INVALID, f"Invalid JSON at line {exc.lineno}, column {exc.colno}."
         ) from exc
     depth = json_depth(document)
     if depth > limits.max_json_depth:
         raise ImportFailure(
             ImportErrorCode.SCHEMA_INVALID,
-            f"Kedalaman JSON {depth} melebihi batas {limits.max_json_depth}.",
+            f"JSON depth {depth} exceeds the limit {limits.max_json_depth}.",
         )
     return document
 

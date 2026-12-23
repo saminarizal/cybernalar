@@ -47,6 +47,25 @@ def trim(img: Image.Image, background: tuple[int, int, int], margin: int) -> Ima
     return img.convert("RGB").crop((left, top, right, bottom))
 
 
+def background_to_alpha(img: Image.Image, background: tuple[int, int, int]) -> Image.Image:
+    """Jadikan latar polos logo transparan tanpa mengubah tampilan logo di atas latar itu.
+
+    Setiap piksel dianggap campuran warna logo dan warna latar (color-to-alpha): alfa terkecil yang membuat
+    warna logo tetap dalam rentang 0..255 dipilih, lalu warna asli logo dipulihkan. Bila dikomposisikan di atas
+    `background`, hasilnya sama dengan logo resmi; di atas warna lain, tidak ada kotak latar yang terlihat.
+    """
+    rgb = np.asarray(img.convert("RGB")).astype(np.float64) / 255.0
+    bg = np.array(background, dtype=np.float64) / 255.0
+    with np.errstate(divide="ignore", invalid="ignore"):
+        up = np.where(rgb > bg, (rgb - bg) / (1.0 - bg), 0.0)
+        down = np.where(rgb < bg, (bg - rgb) / bg, 0.0)
+    alpha = np.clip(np.nan_to_num(np.maximum(up, down)).max(axis=2), 0.0, 1.0)
+    safe = np.where(alpha > 0, alpha, 1.0)[..., None]
+    color = np.clip((rgb - (1.0 - alpha[..., None]) * bg) / safe, 0.0, 1.0)
+    out = np.dstack([color, alpha]) * 255.0
+    return Image.fromarray(np.round(out).astype(np.uint8), "RGBA")
+
+
 def icon_with_transparent_canvas(img: Image.Image) -> Image.Image:
     """Ganti kanvas terang di luar kotak membulat dengan transparansi.
 
@@ -75,8 +94,12 @@ def build(target_root: Path) -> dict[str, str]:
     for d in (derived, brand):
         d.mkdir(parents=True, exist_ok=True)
 
-    horiz_dark = trim(Image.open(ORIGINAL / "Logo Desktop.png"), (0x0B, 0x16, 0x26), margin=24)
-    horiz_light = trim(Image.open(ORIGINAL / "Logo Desktop Terang.png"), (0xFF, 0xFF, 0xFF), margin=24)
+    # Latar logo horizontal dijadikan transparan agar logo menyatu dengan permukaan tempatnya
+    # (sidebar, splash, laporan, website) dan tidak tampil sebagai kotak berwarna lain (revisi 2026-12-23).
+    horiz_dark = background_to_alpha(trim(Image.open(ORIGINAL / "Logo Desktop.png"), (0x0B, 0x16, 0x26), margin=24),
+                                     (0x0B, 0x16, 0x26))
+    horiz_light = background_to_alpha(trim(Image.open(ORIGINAL / "Logo Desktop Terang.png"), (0xFF, 0xFF, 0xFF), margin=24),
+                                      (0xFF, 0xFF, 0xFF))
     icon = icon_with_transparent_canvas(Image.open(ORIGINAL / "Logo Aplikasi.png"))
 
     outputs: dict[Path, Image.Image] = {

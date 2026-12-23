@@ -90,7 +90,7 @@ class KnowledgeBase:
         self, meta: SourceMeta, version: str, docs: list[Document], max_chars: int = 1600
     ) -> dict[str, Any]:
         if not docs:
-            raise ValueError("Snapshot tanpa dokumen ditolak.")
+            raise ValueError("A snapshot without documents is rejected.")
         safe_version = "".join(c if c.isalnum() or c in "._-" else "_" for c in version)[:80]
         chunks = [c for d in docs for c in chunk_document(d, safe_version, meta.license, max_chars)]
         body = "\n".join(json.dumps(c.as_dict(), ensure_ascii=False) for c in chunks).encode()
@@ -271,7 +271,9 @@ class KnowledgeBase:
         if mode in ("dense", "hybrid"):
             if dense is None or query_embedder is None:
                 if mode == "dense":
-                    raise LookupError("Indeks vektor belum dibangun atau model embedding tidak tersedia.")
+                    raise LookupError(
+                        "The vector index has not been built or the embedding model is unavailable."
+                    )
             else:
                 q_prefix, _ = embed_prefixes(model)
                 sem = top_k(dense.scores(query_embedder([q_prefix + query])[0]), pool, allowed)

@@ -49,12 +49,12 @@ class IngestError(ValueError):
 def _get(client: httpx.Client, url: str) -> bytes:
     with client.stream("GET", url) as resp:
         if resp.status_code != 200:
-            raise IngestError(f"Unduhan gagal (HTTP {resp.status_code}) dari {url}")
+            raise IngestError(f"Download failed (HTTP {resp.status_code}) from {url}")
         buf = bytearray()
         for part in resp.iter_bytes():
             buf.extend(part)
             if len(buf) > MAX_DOWNLOAD:
-                raise IngestError("Unduhan melebihi batas ukuran.")
+                raise IngestError("The download exceeds the size limit.")
         return bytes(buf)
 
 
@@ -104,7 +104,7 @@ def from_local(
         return _user_document(path, user_meta or {})
     meta = SOURCES.get(source_id)
     if meta is None:
-        raise IngestError(f"Sumber tidak dikenal: {source_id}")
+        raise IngestError(f"Unknown source: {source_id}")
     if source_id == "mitre-cwe":
         data = path.read_bytes()
         v, docs = parse_cwe_xml(data)
@@ -124,7 +124,7 @@ def from_local(
             v = version or _short_sha(data)
         uri_for = cheatsheet_uri if source_id == "owasp-cheatsheets" else top10_uri
         if not files:
-            raise IngestError("Tidak ada berkas Markdown yang cocok di sumber.")
+            raise IngestError("No matching Markdown files in the source.")
         return meta, v or "unknown", parse_markdown_files(files, source_id, uri_for)
     if source_id == "nist-sp-800-218":
         data = path.read_bytes()
@@ -139,7 +139,7 @@ def from_local(
         docs = [parser(f.read_bytes()) for f in records]
         digest = hashlib.sha256(b"".join(f.read_bytes() for f in records)).hexdigest()[:12]
         return meta, version or f"set-{digest}", docs
-    raise IngestError(f"Sumber {source_id} tidak dapat dimuat dari berkas lokal.")
+    raise IngestError(f"Source {source_id} cannot be loaded from a local file.")
 
 
 def _user_document(path: Path, info: dict[str, Any]) -> tuple[SourceMeta, str, list[Document]]:
@@ -147,7 +147,7 @@ def _user_document(path: Path, info: dict[str, Any]) -> tuple[SourceMeta, str, l
     lic = str(info.get("license", "")).strip()
     title = str(info.get("title", "")).strip()
     if not lic or not title:
-        raise IngestError("Dokumen pengguna wajib memiliki judul dan lisensi.")
+        raise IngestError("A user document must have a title and a license.")
     slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")[:40] or "dokumen"
     meta = SourceMeta(
         f"user-{slug}",
@@ -178,7 +178,7 @@ def fetch(
     dibutuhkan)."""
     meta = SOURCES.get(source_id)
     if meta is None:
-        raise IngestError(f"Sumber tidak dikenal: {source_id}")
+        raise IngestError(f"Unknown source: {source_id}")
     with _client(timeout) as client:
         if source_id == "mitre-cwe":
             v, docs = parse_cwe_xml(_get(client, OFFICIAL[source_id]))
@@ -202,13 +202,13 @@ def fetch(
             uri_for = cheatsheet_uri if source_id == "owasp-cheatsheets" else top10_uri
             return meta, commit[:12], parse_markdown_files(_repo_files(data, picker), source_id, uri_for)
         if not ids:
-            raise IngestError("Daftar ID wajib untuk sumber rekaman kerentanan.")
+            raise IngestError("ID list required for vulnerability record sources.")
         docs, raw = [], b""
         for vid in sorted(set(ids))[:500]:
             if source_id == "cve":
                 m = _CVE.match(vid)
                 if not m:
-                    raise IngestError(f"ID CVE tidak valid: {vid}")
+                    raise IngestError(f"Invalid CVE ID: {vid}")
                 bucket = f"{int(m.group(2)) // 1000}xxx"
                 data = _get(
                     client,
@@ -217,7 +217,7 @@ def fetch(
                 docs.append(parse_cve_json5(data))
             else:
                 if not _GHSA.match(vid):
-                    raise IngestError(f"ID GHSA tidak valid: {vid}")
+                    raise IngestError(f"Invalid GHSA ID: {vid}")
                 data = _get(client, f"https://api.osv.dev/v1/vulns/{vid}")
                 docs.append(parse_osv(data))
             raw += data

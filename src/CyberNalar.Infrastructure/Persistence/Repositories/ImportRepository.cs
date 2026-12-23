@@ -50,7 +50,7 @@ public sealed class ImportRepository(WorkspaceDatabase db, IClock clock) : IImpo
                 }
                 catch (SqliteException ex) when (ex.SqliteErrorCode == 19 && ex.Message.Contains("UNIQUE", StringComparison.Ordinal))
                 {
-                    throw new DomainRuleException("Berkas yang sama sedang atau sudah diimpor ke asesmen ini.");
+                    throw new DomainRuleException("The same file is being or has already been imported into this assessment.");
                 }
             }
             await using (var status = c.Command("UPDATE assessments SET status = 'importing' WHERE id = $a AND status IN ('draft','ready')", tx).With("$a", source.AssessmentId))

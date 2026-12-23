@@ -88,7 +88,7 @@ FACTS = [
 
 def test_prioritize_topsis_explains_and_keeps_severity_separate() -> None:
     res = prioritize(PrioritizationRequest(FACTS, with_sensitivity=True, top_k=2))
-    assert res["excluded"] == [{"finding_id": "e", "reason": "Positif palsu (keputusan analis)"}]
+    assert res["excluded"] == [{"finding_id": "e", "reason": "False positive (analyst decision)"}]
     assert [i["rank"] for i in res["items"]] == list(range(1, 6))
     first = res["items"][0]
     assert {"technical_severity", "d_plus", "d_minus", "why", "components"} <= first.keys()

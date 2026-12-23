@@ -25,17 +25,17 @@ public sealed partial class WorkspaceSetupViewModel : ViewModelBase
         _workspaces = workspaces;
         _picker = picker;
         _errors = errors;
-        _location = Path.Combine(paths.DefaultWorkspacesDirectory, "workspace-utama");
+        _location = Path.Combine(paths.DefaultWorkspacesDirectory, "main-workspace");
         _retention = RetentionOptions[3];
     }
 
     public IReadOnlyList<RetentionOption> RetentionOptions { get; } =
     [
-        new("Disimpan 30 hari setelah diarsipkan", 30),
-        new("Disimpan 90 hari setelah diarsipkan", 90),
-        new("Disimpan 180 hari setelah diarsipkan", 180),
-        new("Disimpan 365 hari setelah diarsipkan", 365),
-        new("Disimpan sampai dihapus manual", null),
+        new("Kept for 30 days after archiving", 30),
+        new("Kept for 90 days after archiving", 90),
+        new("Kept for 180 days after archiving", 180),
+        new("Kept for 365 days after archiving", 365),
+        new("Kept until deleted manually", null),
     ];
 
     [ObservableProperty]
@@ -68,7 +68,7 @@ public sealed partial class WorkspaceSetupViewModel : ViewModelBase
     [RelayCommand]
     private async Task BrowseAsync()
     {
-        var folder = await _picker.PickFolderAsync("Pilih folder induk workspace").ConfigureAwait(true);
+        var folder = await _picker.PickFolderAsync("Choose the workspace parent folder").ConfigureAwait(true);
         if (folder is not null)
         {
             Location = Path.Combine(folder, string.IsNullOrWhiteSpace(Name) ? "workspace-cybernalar" : Slug(Name));
@@ -81,9 +81,9 @@ public sealed partial class WorkspaceSetupViewModel : ViewModelBase
     [RelayCommand]
     private async Task CreateAsync()
     {
-        NameError = string.IsNullOrWhiteSpace(Name) ? "Nama workspace wajib diisi." : null;
-        LocationError = string.IsNullOrWhiteSpace(Location) || !Path.IsPathFullyQualified(Location) ? "Lokasi harus path folder lengkap." : null;
-        ConfirmError = Confirmed ? null : "Centang pernyataan ini untuk melanjutkan.";
+        NameError = string.IsNullOrWhiteSpace(Name) ? "Workspace name is required." : null;
+        LocationError = string.IsNullOrWhiteSpace(Location) || !Path.IsPathFullyQualified(Location) ? "The location must be a full folder path." : null;
+        ConfirmError = Confirmed ? null : "Check this statement to continue.";
         if (NameError is not null || LocationError is not null || ConfirmError is not null)
         {
             return;

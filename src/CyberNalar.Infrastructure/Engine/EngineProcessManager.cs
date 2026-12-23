@@ -43,7 +43,7 @@ public sealed partial class EngineProcessManager : IEngineHost
             var options = _optionsProvider();
             if (options is null)
             {
-                SetState(EngineState.NotConfigured, "AI Engine belum dikonfigurasi.");
+                SetState(EngineState.NotConfigured, "The AI Engine is not configured.");
                 throw new InvalidOperationException(LastError);
             }
 
@@ -82,7 +82,7 @@ public sealed partial class EngineProcessManager : IEngineHost
             catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or PlatformNotSupportedException or InvalidOperationException)
             {
                 process.Dispose();
-                SetState(EngineState.Failed, $"Gagal menjalankan engine: {ex.Message}");
+                SetState(EngineState.Failed, $"Failed to start the engine: {ex.Message}");
                 throw;
             }
 
@@ -100,7 +100,7 @@ public sealed partial class EngineProcessManager : IEngineHost
                 if (State == EngineState.Running)
                 {
                     Connection = null;
-                    SetState(EngineState.Failed, "AI Engine berhenti tanpa diminta.");
+                    SetState(EngineState.Failed, "The AI Engine stopped unexpectedly.");
                 }
             };
 
@@ -114,7 +114,7 @@ public sealed partial class EngineProcessManager : IEngineHost
             catch (OperationCanceledException)
             {
                 await KillAsync().ConfigureAwait(false);
-                SetState(EngineState.Failed, $"Engine tidak mengirim handshake dalam {options.HandshakeTimeout.TotalSeconds:0} detik.");
+                SetState(EngineState.Failed, $"The engine did not send a handshake within {options.HandshakeTimeout.TotalSeconds:0} seconds.");
                 throw new TimeoutException(LastError);
             }
 
@@ -126,7 +126,7 @@ public sealed partial class EngineProcessManager : IEngineHost
             catch (FormatException ex)
             {
                 await KillAsync().ConfigureAwait(false);
-                SetState(EngineState.Failed, $"Handshake engine tidak valid: {ex.Message}");
+                SetState(EngineState.Failed, $"Invalid engine handshake: {ex.Message}");
                 throw;
             }
 

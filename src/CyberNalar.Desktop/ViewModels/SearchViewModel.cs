@@ -14,10 +14,10 @@ public sealed record SearchItemViewModel(SearchResult Result)
     public string Subtitle => Result.Subtitle;
     public string Kind => Result.Kind switch
     {
-        SearchResultKind.Project => "Proyek",
-        SearchResultKind.Asset => "Aset",
-        SearchResultKind.Assessment => "Asesmen",
-        _ => "Temuan",
+        SearchResultKind.Project => "Projects",
+        SearchResultKind.Asset => "Asset",
+        SearchResultKind.Assessment => "Assessment",
+        _ => "Findings",
     };
     public string Icon => Result.Kind switch
     {

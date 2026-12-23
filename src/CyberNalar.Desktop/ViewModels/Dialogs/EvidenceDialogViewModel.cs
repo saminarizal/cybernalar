@@ -8,8 +8,8 @@ public sealed partial class EvidenceDialogViewModel(EvidenceService evidence, st
 {
     public const int MaxNoteLength = 20_000;
 
-    public override string Title => IsAttachment ? "Lampirkan bukti" : "Tambah catatan analis";
-    public override string ConfirmText => "Simpan bukti";
+    public override string Title => IsAttachment ? "Attach evidence" : "Add analyst note";
+    public override string ConfirmText => "Save evidence";
 
     public bool IsAttachment => attachmentPath is not null;
     public string? FileName => attachmentPath is null ? null : Path.GetFileName(attachmentPath);

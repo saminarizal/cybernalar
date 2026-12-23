@@ -26,7 +26,7 @@ public sealed class ViewLocator : IDataTemplate
         }
         return Map.TryGetValue(param.GetType(), out var viewType)
             ? (Control)Activator.CreateInstance(viewType)!
-            : new TextBlock { Text = $"Tampilan untuk {param.GetType().Name} belum dibuat." };
+            : new TextBlock { Text = $"No view has been created for {param.GetType().Name}." };
     }
 
     public bool Match(object? data) => data is ViewModelBase && Map.ContainsKey(data.GetType());

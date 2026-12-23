@@ -5,22 +5,22 @@
   <!-- 07 · Create Project: identitas proyek + aset pertama (kiri), otorisasi asesmen (kanan) -->
   <ScrollViewer>
     <StackPanel Margin="{DynamicResource Pad.Page}">
-      <c:PageHeader Title="Proyek baru" Subtitle="Proyek menyimpan izin, aset, dan semua asesmen untuk satu penugasan" />
+      <c:PageHeader Title="New project" Subtitle="A project holds the permission, assets, and all assessments for one engagement" />
       <Grid ColumnDefinitions="*,16,*">
         <Border Classes="card" VerticalAlignment="Top">
           <StackPanel>
-            <TextBlock Classes="h3" Text="Identitas proyek" Margin="0,0,0,16" />
-            <c:FormField Label="Nama proyek" IsRequired="True" Hint="Nama yang dikenali tim." Error="{Binding NameError}">
-              <TextBox Text="{Binding Name}" PlaceholderText="mis. Portal Akademik" MaxLength="160" AutomationProperties.Name="Nama proyek" />
+            <TextBlock Classes="h3" Text="Project identity" Margin="0,0,0,16" />
+            <c:FormField Label="Project name" IsRequired="True" Hint="A name your team recognizes." Error="{Binding NameError}">
+              <TextBox Text="{Binding Name}" PlaceholderText="e.g. Academic Portal" MaxLength="160" AutomationProperties.Name="Project name" />
             </c:FormField>
-            <c:FormField Label="Pemilik aset" IsRequired="True" Hint="Unit yang bertanggung jawab atas aplikasi." Error="{Binding OwnerError}">
-              <TextBox Text="{Binding AssetOwner}" PlaceholderText="mis. Biro TI" MaxLength="160" AutomationProperties.Name="Pemilik aset" />
+            <c:FormField Label="Asset owner" IsRequired="True" Hint="The unit responsible for the application." Error="{Binding OwnerError}">
+              <TextBox Text="{Binding AssetOwner}" PlaceholderText="e.g. IT Office" MaxLength="160" AutomationProperties.Name="Asset owner" />
             </c:FormField>
-            <c:FormField Label="Tujuan" Hint="Opsional; muncul di laporan.">
-              <TextBox Text="{Binding Purpose}" MaxLength="2000" AutomationProperties.Name="Tujuan proyek" />
+            <c:FormField Label="Purpose" Hint="Optional; shown in reports.">
+              <TextBox Text="{Binding Purpose}" MaxLength="2000" AutomationProperties.Name="Project purpose" />
             </c:FormField>
-            <c:FormField Label="Jenis aset" IsRequired="True">
-              <ComboBox ItemsSource="{Binding AssetTypes}" SelectedItem="{Binding SelectedAssetType}" AutomationProperties.Name="Jenis aset">
+            <c:FormField Label="Asset type" IsRequired="True">
+              <ComboBox ItemsSource="{Binding AssetTypes}" SelectedItem="{Binding SelectedAssetType}" AutomationProperties.Name="Asset type">
                 <ComboBox.ItemTemplate>
                   <DataTemplate x:DataType="vm:AssetTypeOption">
                     <StackPanel Orientation="Horizontal" Spacing="8">
@@ -31,35 +31,35 @@
                 </ComboBox.ItemTemplate>
               </ComboBox>
             </c:FormField>
-            <c:FormField Label="Lokasi aset" IsRequired="True" Hint="Hanya dicatat; aplikasi tidak menghubunginya." Error="{Binding LocatorError}" Margin="0">
-              <TextBox Classes="mono" Text="{Binding AssetLocator}" PlaceholderText="{Binding LocatorHint}" MaxLength="2048" AutomationProperties.Name="Lokasi aset" />
+            <c:FormField Label="Asset location" IsRequired="True" Hint="Recorded only; the app does not contact it." Error="{Binding LocatorError}" Margin="0">
+              <TextBox Classes="mono" Text="{Binding AssetLocator}" PlaceholderText="{Binding LocatorHint}" MaxLength="2048" AutomationProperties.Name="Asset location" />
             </c:FormField>
           </StackPanel>
         </Border>
         <Border Grid.Column="2" Classes="card" VerticalAlignment="Top">
           <StackPanel>
-            <TextBlock Classes="h3" Text="Otorisasi asesmen" />
-            <TextBlock Classes="body-small muted" Text="Wajib sebelum hasil apa pun bisa diimpor" Margin="0,4,0,16" />
-            <c:FormField Label="Pemberi izin" IsRequired="True" Hint="Nama dan jabatan." Error="{Binding GrantorError}">
-              <TextBox Text="{Binding Grantor}" PlaceholderText="mis. Kepala Biro TI" MaxLength="160" AutomationProperties.Name="Pemberi izin" />
+            <TextBlock Classes="h3" Text="Assessment authorization" />
+            <TextBlock Classes="body-small muted" Text="Required before any results can be imported" Margin="0,4,0,16" />
+            <c:FormField Label="Permission grantor" IsRequired="True" Hint="Name and title." Error="{Binding GrantorError}">
+              <TextBox Text="{Binding Grantor}" PlaceholderText="e.g. Head of IT Office" MaxLength="160" AutomationProperties.Name="Permission grantor" />
             </c:FormField>
-            <c:FormField Label="Masa berlaku" IsRequired="True" Hint="Impor ditolak di luar rentang ini." Error="{Binding DateError}">
+            <c:FormField Label="Validity period" IsRequired="True" Hint="Imports are rejected outside this range." Error="{Binding DateError}">
               <Grid ColumnDefinitions="*,Auto,*">
-                <CalendarDatePicker SelectedDate="{Binding ValidFrom}" AutomationProperties.Name="Tanggal mulai izin" />
+                <CalendarDatePicker SelectedDate="{Binding ValidFrom}" AutomationProperties.Name="Permission start date" />
                 <TextBlock Grid.Column="1" Classes="secondary" Text="–" Margin="8,0" VerticalAlignment="Center" />
-                <CalendarDatePicker Grid.Column="2" SelectedDate="{Binding ValidUntil}" AutomationProperties.Name="Tanggal berakhir izin" />
+                <CalendarDatePicker Grid.Column="2" SelectedDate="{Binding ValidUntil}" AutomationProperties.Name="Permission end date" />
               </Grid>
             </c:FormField>
             <Button HorizontalAlignment="Stretch" Padding="16" Margin="0,0,0,16" Background="Transparent" BorderBrush="{DynamicResource Brush.Border.Strong}"
-                    Command="{Binding AttachDocumentCommand}" AutomationProperties.Name="Lampirkan dokumen izin">
+                    Command="{Binding AttachDocumentCommand}" AutomationProperties.Name="Attach permission document">
               <StackPanel Spacing="4" HorizontalAlignment="Center">
                 <c:Icon Kind="upload" Width="16" Height="16" HorizontalAlignment="Center" />
-                <TextBlock Text="Lampirkan dokumen izin (PDF)" HorizontalAlignment="Center" />
-                <TextBlock Classes="body-small muted" FontWeight="Normal" Text="Disalin ke workspace; hash SHA-256 dicatat" HorizontalAlignment="Center" />
+                <TextBlock Text="Attach permission document (PDF)" HorizontalAlignment="Center" />
+                <TextBlock Classes="body-small muted" FontWeight="Normal" Text="Copied to the workspace; SHA-256 hash recorded" HorizontalAlignment="Center" />
                 <TextBlock Classes="body-small accent" Text="{Binding DocumentLabel}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
               </StackPanel>
             </Button>
-            <TextBlock Classes="label-small secondary" Text="Jenis asesmen yang diizinkan" Margin="0,0,0,6" />
+            <TextBlock Classes="label-small secondary" Text="Permitted assessment types" Margin="0,0,0,6" />
             <ItemsControl ItemsSource="{Binding Types}">
               <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
@@ -72,21 +72,21 @@
             </ItemsControl>
             <TextBlock Classes="body-small error" Text="{Binding TypesError}" IsVisible="{Binding TypesError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
             <CheckBox IsChecked="{Binding Confirmed}" Margin="0,12,0,0">
-              <TextBlock TextWrapping="Wrap" Text="Saya menyatakan izin ini sah dan cakupannya sesuai" />
+              <TextBlock TextWrapping="Wrap" Text="I declare that this permission is valid and its scope is correct" />
             </CheckBox>
           </StackPanel>
         </Border>
       </Grid>
       <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,16,0,0">
-        <Button Classes="ghost" Content="Batal" Command="{Binding CancelCommand}" />
+        <Button Classes="ghost" Content="Cancel" Command="{Binding CancelCommand}" />
         <Button Classes="primary" Command="{Binding SaveCommand}">
           <StackPanel Orientation="Horizontal" Spacing="6">
             <c:Icon Kind="check" Width="16" Height="16" />
-            <TextBlock Text="Simpan proyek" />
+            <TextBlock Text="Save project" />
           </StackPanel>
         </Button>
       </StackPanel>
-      <TextBlock Classes="body-small muted" Text="Tombol aktif setelah pernyataan izin dicentang." Margin="0,12,0,0" />
+      <TextBlock Classes="body-small muted" Text="The button is enabled after the permission statement is checked." Margin="0,12,0,0" />
     </StackPanel>
   </ScrollViewer>
 </UserControl>

@@ -154,7 +154,7 @@ def test_cross_format_and_cross_tool_fingerprints(a: str, b: str, expected: int)
 def test_relative_paths_require_known_root() -> None:
     report, _, _ = parse("osv-scanner/osv.json", bases=())
     assert report.results[0].location.uri.startswith("/")  # type: ignore[union-attr]
-    assert any("path absolut" in w for w in report.warnings)
+    assert any("absolute paths" in w for w in report.warnings)
 
 
 @pytest.mark.parametrize("rel", ["bandit/manifest.json", "semgrep/manifest.json"])

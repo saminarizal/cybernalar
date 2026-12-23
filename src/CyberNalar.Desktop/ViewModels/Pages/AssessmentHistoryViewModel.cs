@@ -12,7 +12,7 @@ public sealed partial class AssessmentHistoryViewModel(IAssessmentRepository ass
 {
     private List<AssessmentItemViewModel> _all = [];
 
-    public override string Title => "Asesmen";
+    public override string Title => "Assessment";
     public override string NavKey => "assessments";
 
     public ObservableCollection<AssessmentItemViewModel> Items { get; } = [];
@@ -24,7 +24,7 @@ public sealed partial class AssessmentHistoryViewModel(IAssessmentRepository ass
 
     public bool IsEmpty => !IsLoading && Items.Count == 0;
     public bool HasNoAssessments => _all.Count == 0;
-    public string Summary => $"{Items.Count} dari {_all.Count} asesmen";
+    public string Summary => $"{Items.Count} of {_all.Count} assessments";
 
     protected override async Task OnLoadAsync(object? parameter)
     {
@@ -80,7 +80,7 @@ public sealed partial class AssessmentHistoryViewModel(IAssessmentRepository ass
 
 public sealed record ProjectFilterOption(string? Id, string Name)
 {
-    public static ProjectFilterOption AllProjects { get; } = new(null, "Semua proyek");
+    public static ProjectFilterOption AllProjects { get; } = new(null, "All projects");
 
     public override string ToString() => Name;
 }

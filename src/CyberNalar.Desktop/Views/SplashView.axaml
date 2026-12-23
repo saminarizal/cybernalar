@@ -10,7 +10,7 @@
       <StackPanel Spacing="8" HorizontalAlignment="Center" Width="320">
         <ProgressBar IsIndeterminate="True" Height="4" MinHeight="4" CornerRadius="{DynamicResource Radius.Full}" />
         <TextBlock Classes="label" Text="{Binding Status}" HorizontalAlignment="Center" />
-        <TextBlock Classes="body-small muted" Text="Memeriksa basis data lokal dan menyiapkan workspace" HorizontalAlignment="Center" />
+        <TextBlock Classes="body-small muted" Text="Checking the local database and preparing the workspace" HorizontalAlignment="Center" />
       </StackPanel>
     </StackPanel>
     <TextBlock Grid.Row="1" Classes="body-small muted" Text="{Binding Version}" HorizontalAlignment="Center" Margin="0,0,0,32" />

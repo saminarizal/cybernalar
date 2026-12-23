@@ -26,15 +26,15 @@ public static class ValidationPolicy
 
     public static string Label(ValidationStatus status) => status switch
     {
-        ValidationStatus.NotValidated => "Belum ditinjau",
-        ValidationStatus.UnderReview => "Sedang ditinjau",
-        ValidationStatus.Confirmed => "Terkonfirmasi",
-        ValidationStatus.FalsePositive => "Positif palsu",
-        ValidationStatus.Duplicate => "Duplikat",
-        ValidationStatus.NeedsMoreEvidence => "Perlu investigasi",
-        ValidationStatus.RiskAccepted => "Risiko diterima",
-        ValidationStatus.NotApplicable => "Tidak berlaku",
-        ValidationStatus.FixedVerified => "Perbaikan terverifikasi",
+        ValidationStatus.NotValidated => "Not reviewed",
+        ValidationStatus.UnderReview => "Under review",
+        ValidationStatus.Confirmed => "Confirmed",
+        ValidationStatus.FalsePositive => "False positive",
+        ValidationStatus.Duplicate => "Duplicate",
+        ValidationStatus.NeedsMoreEvidence => "Needs investigation",
+        ValidationStatus.RiskAccepted => "Accepted risk",
+        ValidationStatus.NotApplicable => "Not applicable",
+        ValidationStatus.FixedVerified => "Fix verified",
         _ => status.ToString(),
     };
 
@@ -54,22 +54,22 @@ public static class ValidationPolicy
     public static bool RequiresEvidence(ValidationStatus status) => status is ValidationStatus.Confirmed or ValidationStatus.FixedVerified;
 
     /// <summary>
-    /// Transisi yang ditolak: kembali ke "belum ditinjau" (riwayat tidak dihapus), keputusan yang sama berulang,
+    /// Transisi yang ditolak: kembali ke "not reviewed" (riwayat tidak dihapus), keputusan yang sama berulang,
     /// dan "perbaikan terverifikasi" tanpa konfirmasi sebelumnya.
     /// </summary>
     public static void EnsureTransition(ValidationStatus from, ValidationStatus to)
     {
         if (to == ValidationStatus.NotValidated)
         {
-            throw new DomainRuleException("Status tidak dapat dikembalikan ke Belum ditinjau; catat keputusan baru.");
+            throw new DomainRuleException("The status cannot go back to Not reviewed; record a new decision.");
         }
         if (from == to && to != ValidationStatus.UnderReview && to != ValidationStatus.NeedsMoreEvidence)
         {
-            throw new DomainRuleException($"Temuan sudah berstatus {Label(to)}.");
+            throw new DomainRuleException($"The finding already has status {Label(to)}.");
         }
         if (to == ValidationStatus.FixedVerified && from is not (ValidationStatus.Confirmed or ValidationStatus.RiskAccepted))
         {
-            throw new DomainRuleException("Perbaikan terverifikasi hanya untuk temuan yang sebelumnya terkonfirmasi atau risikonya diterima.");
+            throw new DomainRuleException("Fix verified is only for findings previously confirmed or with accepted risk.");
         }
     }
 }

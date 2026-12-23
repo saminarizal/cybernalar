@@ -37,18 +37,18 @@ public sealed class Asset
 
     public static Asset Create(string projectId, AssetType type, string name, string locator, string? artifactSha256, string? description, DateTimeOffset now)
     {
-        var cleanLocator = Text.Required(locator, "Lokasi aset", 2048);
+        var cleanLocator = Text.Required(locator, "Asset location", 2048);
         ValidateLocator(type, cleanLocator);
         var sha = string.IsNullOrWhiteSpace(artifactSha256) ? null : artifactSha256.Trim().ToLowerInvariant();
         if (sha is not null && !Text.IsSha256Hex(sha))
         {
-            throw new DomainRuleException("Hash artefak harus SHA-256 (64 karakter heksadesimal).");
+            throw new DomainRuleException("An artifact hash must be SHA-256 (64 hexadecimal characters).");
         }
         if (sha is not null && type != AssetType.DesktopArtifact)
         {
-            throw new DomainRuleException("Hash artefak hanya untuk aset artefak desktop.");
+            throw new DomainRuleException("An artifact hash is only for desktop artifact assets.");
         }
-        return new Asset(Text.NewId(), Text.Required(projectId, "Proyek", 36), type, Text.Required(name, "Nama aset", 160), cleanLocator, sha, Text.Optional(description, "Deskripsi", 2000), now);
+        return new Asset(Text.NewId(), Text.Required(projectId, "Projects", 36), type, Text.Required(name, "Asset name", 160), cleanLocator, sha, Text.Optional(description, "Description", 2000), now);
     }
 
     public static Asset Restore(string id, string projectId, AssetType type, string name, string locator, string? artifactSha256, string? description, DateTimeOffset createdAt) =>
@@ -60,11 +60,11 @@ public sealed class Asset
         {
             if (!Uri.TryCreate(locator, UriKind.Absolute, out var uri) || (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp))
             {
-                throw new DomainRuleException("Lokasi aplikasi web atau API harus URL http(s) lengkap, mis. https://staging.example.ac.id/.");
+                throw new DomainRuleException("A web application or API location must be a full http(s) URL, e.g. https://staging.example.edu/.");
             }
             if (!string.IsNullOrEmpty(uri.UserInfo))
             {
-                throw new DomainRuleException("Jangan menyimpan nama pengguna atau kata sandi di URL aset.");
+                throw new DomainRuleException("Do not store user names or passwords in asset URLs.");
             }
         }
     }

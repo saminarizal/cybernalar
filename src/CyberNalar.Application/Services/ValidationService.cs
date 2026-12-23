@@ -25,21 +25,21 @@ public sealed record ValidationCommand(
 public sealed class ValidationService(IValidationRepository validations, IFindingQueries findings, IClock clock, IDataChangeNotifier changes)
 {
     /// <summary>Nama validator untuk aturan Domain; yang disimpan adalah ID operator workspace.</summary>
-    private const string LocalAnalyst = "analis";
+    private const string LocalAnalyst = "analyst";
 
     public async Task<ValidationDecisionView> DecideAsync(ValidationCommand command, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(command);
         var state = await validations.GetStateAsync(command.FindingId, cancellationToken).ConfigureAwait(false)
-            ?? throw new NotFoundException("Temuan tidak ditemukan.");
+            ?? throw new NotFoundException("Finding not found.");
         if (!state.ProjectActive)
         {
-            throw new DomainRuleException("Proyek diarsipkan bersifat baca-saja.");
+            throw new DomainRuleException("Archived projects are read-only.");
         }
         var unknown = command.EvidenceIds.Where(e => !state.EvidenceIds.Contains(e)).ToList();
         if (unknown.Count > 0)
         {
-            throw new DomainRuleException("Bukti yang dirujuk bukan milik temuan ini.");
+            throw new DomainRuleException("The referenced evidence does not belong to this finding.");
         }
         // Waktu disimpan dengan presisi milidetik dan keputusan terakhir dipilih menurut waktu. Dua keputusan dalam
         // milidetik yang sama akan seri dan urutannya bergantung pada bagian acak UUIDv7, sehingga keputusan baru
@@ -57,11 +57,11 @@ public sealed class ValidationService(IValidationRepository validations, IFindin
             var primary = await validations.GetStateAsync(primaryId, cancellationToken).ConfigureAwait(false);
             if (primary is null || primary.ProjectId != state.ProjectId)
             {
-                throw new DomainRuleException("Temuan utama harus berada di proyek yang sama.");
+                throw new DomainRuleException("The primary finding must be in the same project.");
             }
             if (primary.Current == ValidationStatus.Duplicate)
             {
-                throw new DomainRuleException("Temuan utama sendiri berstatus Duplikat; pilih temuan utamanya.");
+                throw new DomainRuleException("The primary finding is itself a Duplicate; choose its primary finding.");
             }
         }
         var id = Guid.CreateVersion7().ToString();
