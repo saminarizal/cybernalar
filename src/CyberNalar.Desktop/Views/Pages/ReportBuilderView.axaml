@@ -1,0 +1,138 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:p="using:CyberNalar.Desktop.ViewModels.Pages" xmlns:c="using:CyberNalar.Desktop.Controls"
+             x:Class="CyberNalar.Desktop.Views.Pages.ReportBuilderView" x:DataType="p:ReportBuilderViewModel">
+  <!-- 19 · Report Builder. Kiri: Pengaturan (templat, bagian, isi, redaksi); kanan: Isi laporan dan tombol
+       "Buat pratinjau". Format dipilih saat ekspor di pratinjau karena setiap ekspor berasal dari versi beku. -->
+  <ScrollViewer>
+    <StackPanel Margin="{DynamicResource Pad.Page}" Spacing="16">
+      <c:PageHeader Title="Penyusun laporan" Subtitle="Laporan dibuat dari data beku; hash isi dicatat saat versi disimpan dan saat ekspor">
+        <ComboBox ItemsSource="{Binding ProjectOptions}" SelectedItem="{Binding SelectedProject}" MinWidth="220" AutomationProperties.Name="Proyek" />
+      </c:PageHeader>
+      <Grid ColumnDefinitions="*,16,380">
+        <StackPanel Spacing="16">
+          <Border Classes="card">
+            <StackPanel Spacing="10">
+              <TextBlock Classes="h3" Text="Pengaturan" />
+              <Grid ColumnDefinitions="*,12,*">
+                <c:FormField Label="Laporan">
+                  <ComboBox ItemsSource="{Binding ReportOptions}" SelectedItem="{Binding SelectedReport}" HorizontalAlignment="Stretch" AutomationProperties.Name="Laporan" />
+                </c:FormField>
+                <c:FormField Grid.Column="2" Label="Templat" Hint="Templat hanya dipilih saat membuat laporan baru">
+                  <ComboBox ItemsSource="{x:Static p:ReportBuilderViewModel.Templates}" SelectedItem="{Binding Template}" IsEnabled="{Binding IsNewReport}" HorizontalAlignment="Stretch" AutomationProperties.Name="Templat" />
+                </c:FormField>
+              </Grid>
+              <c:FormField Label="Judul laporan" IsRequired="True">
+                <TextBox Text="{Binding ReportTitle}" AutomationProperties.Name="Judul laporan" />
+              </c:FormField>
+              <Grid ColumnDefinitions="*,12,*,12,*">
+                <c:FormField Label="Organisasi pemilik aset">
+                  <TextBox Text="{Binding Organization}" AutomationProperties.Name="Organisasi" />
+                </c:FormField>
+                <c:FormField Grid.Column="2" Label="Disusun oleh">
+                  <TextBox Text="{Binding PreparedBy}" AutomationProperties.Name="Disusun oleh" />
+                </c:FormField>
+                <c:FormField Grid.Column="4" Label="Klasifikasi">
+                  <TextBox Text="{Binding Classification}" AutomationProperties.Name="Klasifikasi" />
+                </c:FormField>
+              </Grid>
+              <c:FormField Label="Asesmen">
+                <ComboBox ItemsSource="{Binding AssessmentOptions}" SelectedItem="{Binding SelectedAssessment}" HorizontalAlignment="Stretch" AutomationProperties.Name="Asesmen" />
+              </c:FormField>
+              <TextBlock Classes="label" Text="Isi temuan" />
+              <CheckBox IsChecked="{Binding IncludeUnverified}" Content="Sertakan temuan belum diverifikasi (bagian terpisah, berlabel)" />
+              <CheckBox IsChecked="{Binding IncludeRejected}" Content="Sertakan temuan yang ditolak analis (positif palsu, duplikat, tidak berlaku)" />
+              <CheckBox IsChecked="{Binding IncludeAiHypotheses}" Content="Sertakan rincian hipotesis AI (selalu ditandai bukan bukti)" />
+              <c:FormField Label="Rincian bukti">
+                <ComboBox ItemsSource="{x:Static p:ReportBuilderViewModel.EvidenceLevels}" SelectedItem="{Binding Evidence}" HorizontalAlignment="Stretch" AutomationProperties.Name="Rincian bukti" />
+              </c:FormField>
+              <TextBlock Classes="label" Text="Penyamaran" />
+              <TextBlock Classes="body-small muted" TextWrapping="Wrap"
+                         Text="Rahasia (kunci, token, kata sandi, kunci privat) dan path lokal selalu disamarkan. Lampiran tidak pernah disalin; hanya hash-nya." />
+              <CheckBox IsChecked="{Binding RedactEmails}" Content="Samarkan alamat email" />
+              <CheckBox IsChecked="{Binding RedactInternalHosts}" Content="Samarkan host dan IP internal" />
+              <CheckBox IsChecked="{Binding IncludeCodeSnippets}" Content="Sertakan potongan kode sumber" />
+            </StackPanel>
+          </Border>
+
+          <Border Classes="card">
+            <StackPanel Spacing="10">
+              <TextBlock Classes="h3" Text="Teks analis" />
+              <c:FormField Label="Catatan ringkasan eksekutif">
+                <TextBox Text="{Binding ExecutiveNote}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="56" AutomationProperties.Name="Catatan ringkasan eksekutif" />
+              </c:FormField>
+              <c:FormField Label="Tujuan asesmen" Hint="Kosongkan untuk memakai tujuan dari otorisasi proyek">
+                <TextBox Text="{Binding Objectives}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="56" AutomationProperties.Name="Tujuan asesmen" />
+              </c:FormField>
+              <c:FormField Label="Keterbatasan tambahan">
+                <TextBox Text="{Binding LimitationsNote}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="56" AutomationProperties.Name="Keterbatasan tambahan" />
+              </c:FormField>
+              <c:FormField Label="Kesimpulan analis">
+                <TextBox Text="{Binding Conclusion}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="56" AutomationProperties.Name="Kesimpulan" />
+              </c:FormField>
+            </StackPanel>
+          </Border>
+
+          <Border Classes="card">
+            <StackPanel Spacing="10">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Classes="h3" Text="Pilihan temuan" />
+                <Button Grid.Column="1" Classes="ghost" Content="Pilih atau lepas semua" Command="{Binding SelectAllFindingsCommand}" />
+              </Grid>
+              <ItemsControl ItemsSource="{Binding FindingChoices}" MaxHeight="360">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="p:FindingChoiceViewModel">
+                    <CheckBox IsChecked="{Binding IsSelected}" Margin="0,0,0,4">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <c:StatusBadge Tone="{Binding SeverityTone}" Text="{Binding SeverityText}" />
+                        <c:StatusBadge Tone="{Binding GroupTone}" Text="{Binding GroupText}" />
+                        <TextBlock Classes="body-small" Text="{Binding Label}" TextTrimming="CharacterEllipsis" MaxWidth="520" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </CheckBox>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <StackPanel Grid.Column="2" Spacing="16">
+          <Border Classes="card">
+            <StackPanel Spacing="10">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Classes="h3" Text="Isi laporan" />
+                <Button Grid.Column="1" Classes="ghost" Content="Kembalikan ke templat" Command="{Binding ResetToTemplateCommand}" />
+              </Grid>
+              <ItemsControl ItemsSource="{Binding Sections}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="p:SectionChoiceViewModel">
+                    <CheckBox IsChecked="{Binding IsSelected}" IsEnabled="{Binding IsEditable}" Content="{Binding Title}" Margin="0,0,0,2" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <c:NotificationBar Tone="info" Title="Bagian wajib" Message="Sampul, pengungkapan analisis AI, dan keterbatasan asesmen selalu disertakan." />
+              <Rectangle Height="1" Fill="{DynamicResource Brush.Border.Default}" />
+              <ItemsControl ItemsSource="{Binding Content}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="p:ContentLineViewModel">
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,4">
+                      <TextBlock Classes="body-small" Text="{Binding Title}" TextWrapping="Wrap" />
+                      <TextBlock Grid.Column="1" Classes="body-small muted" Text="{Binding Detail}" Margin="8,0,0,0" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <TextBlock Classes="body-small muted" Text="{Binding FrozenInfo}" TextWrapping="Wrap" />
+              <Button Classes="primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Command="{Binding PreviewCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <c:Icon Kind="file" Width="16" Height="16" />
+                  <TextBlock Text="Buat pratinjau" />
+                </StackPanel>
+              </Button>
+              <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="Buka versi tersimpan" Command="{Binding OpenLatestCommand}" IsVisible="{Binding !IsNewReport}" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </Grid>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

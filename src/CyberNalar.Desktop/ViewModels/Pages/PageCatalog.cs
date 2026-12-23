@@ -12,5 +12,6 @@ public static class PageCatalog
         typeof(AssessmentHistoryViewModel), typeof(AssessmentEditorViewModel), typeof(FindingsViewModel), typeof(FindingDetailViewModel),
         typeof(EvidenceViewModel), typeof(PreferencesViewModel), typeof(ImportViewModel),
         typeof(AiAnalystViewModel), typeof(AiValidationReviewViewModel), typeof(KnowledgeBaseViewModel), typeof(AiModelSettingsViewModel),
+        typeof(RemediationBoardViewModel), typeof(RemediationTaskViewModel), typeof(ReportBuilderViewModel), typeof(ReportPreviewViewModel),
     ];
 }

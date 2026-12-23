@@ -40,6 +40,23 @@ public sealed class FilePickerService
         return folders.Count == 0 ? null : folders[0].TryGetLocalPath();
     }
 
+    /// <summary>Dialog simpan berkas; mengembalikan path lokal tujuan atau null bila dibatalkan.</summary>
+    public async Task<string?> PickSaveFileAsync(string title, string suggestedName)
+    {
+        if (_topLevel?.StorageProvider is not { CanSave: true } storage)
+        {
+            return null;
+        }
+        var file = await storage.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = title,
+            SuggestedFileName = suggestedName,
+            DefaultExtension = Path.GetExtension(suggestedName).TrimStart('.'),
+            ShowOverwritePrompt = true,
+        }).ConfigureAwait(true);
+        return file?.TryGetLocalPath();
+    }
+
     public static readonly FilePickerFileType Pdf = new("Dokumen PDF") { Patterns = ["*.pdf"], MimeTypes = ["application/pdf"] };
 
     public static readonly FilePickerFileType Backup = new("Cadangan CyberNalar") { Patterns = ["*.db", "*.cnbak"] };

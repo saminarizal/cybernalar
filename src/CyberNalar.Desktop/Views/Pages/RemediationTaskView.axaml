@@ -1,0 +1,173 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:p="using:CyberNalar.Desktop.ViewModels.Pages" xmlns:c="using:CyberNalar.Desktop.Controls"
+             xmlns:r="using:CyberNalar.Application.Remediation"
+             x:Class="CyberNalar.Desktop.Views.Pages.RemediationTaskView" x:DataType="p:RemediationTaskViewModel">
+  <!-- Detail item remediasi (tidak ada frame Figma khusus; komponen dari pustaka yang disetujui: kartu, formulir,
+       chip status, ToneBar, daftar). -->
+  <UserControl.DataTemplates>
+    <DataTemplate x:DataType="p:HistoryRowViewModel">
+      <Grid ColumnDefinitions="140,*" Margin="0,0,0,8">
+        <StackPanel Spacing="2">
+          <TextBlock Classes="body-small muted" Text="{Binding When}" />
+          <TextBlock Classes="body-small muted" Text="{Binding Who}" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Spacing="2">
+          <TextBlock Classes="body-small" FontWeight="SemiBold" Text="{Binding Text}" />
+          <TextBlock Classes="body-small secondary" Text="{Binding Reason}" TextWrapping="Wrap" />
+        </StackPanel>
+      </Grid>
+    </DataTemplate>
+  </UserControl.DataTemplates>
+  <ScrollViewer>
+    <StackPanel Margin="{DynamicResource Pad.Page}" Spacing="16">
+      <c:PageHeader Title="{Binding Title}" Subtitle="Hanya temuan yang sudah divalidasi analis dapat dikaitkan">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <c:StatusBadge Tone="{Binding StatusTone}" Text="{Binding StatusText}" VerticalAlignment="Center" />
+          <Button Classes="ghost" Content="Kembali ke papan" Command="{Binding BackCommand}" />
+        </StackPanel>
+      </c:PageHeader>
+
+      <Grid ColumnDefinitions="*,16,*">
+        <StackPanel Spacing="16">
+          <Border Classes="card">
+            <StackPanel Spacing="10">
+              <TextBlock Classes="h3" Text="Rincian" />
+              <c:FormField Label="Judul" IsRequired="True">
+                <TextBox Text="{Binding TaskTitle}" AutomationProperties.Name="Judul item" />
+              </c:FormField>
+              <c:FormField Label="Uraian perbaikan">
+                <TextBox Text="{Binding Description}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="64" AutomationProperties.Name="Uraian perbaikan" />
+              </c:FormField>
+              <Grid ColumnDefinitions="*,12,*,12,*">
+                <c:FormField Label="Penanggung jawab">
+                  <TextBox Text="{Binding Assignee}" Watermark="mis. Tim Backend" AutomationProperties.Name="Penanggung jawab" />
+                </c:FormField>
+                <c:FormField Grid.Column="2" Label="Prioritas">
+                  <ComboBox ItemsSource="{x:Static p:RemediationTaskViewModel.Priorities}" SelectedItem="{Binding Priority}" HorizontalAlignment="Stretch" AutomationProperties.Name="Prioritas" />
+                </c:FormField>
+                <c:FormField Grid.Column="4" Label="Tenggat">
+                  <CalendarDatePicker SelectedDate="{Binding DueDate}" AutomationProperties.Name="Tenggat" />
+                </c:FormField>
+              </Grid>
+              <Button Classes="primary" HorizontalAlignment="Left" Content="Simpan" Command="{Binding SaveCommand}" IsEnabled="{Binding !IsClosed}" />
+            </StackPanel>
+          </Border>
+
+          <Border Classes="card">
+            <StackPanel Spacing="10">
+              <TextBlock Classes="h3" Text="Temuan terkait" />
+              <ItemsControl ItemsSource="{Binding Findings}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="r:RemediationFindingView">
+                    <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,6">
+                      <Button Classes="link" HorizontalAlignment="Left" Command="{Binding $parent[UserControl].((p:RemediationTaskViewModel)DataContext).OpenFindingCommand}" CommandParameter="{Binding}">
+                        <TextBlock Classes="body-small" TextWrapping="Wrap"><Run Text="{Binding DisplayKey}" /><Run Text=" · " /><Run Text="{Binding Title}" /></TextBlock>
+                      </Button>
+                      <TextBlock Grid.Column="1" Classes="body-small muted" Margin="8,0" VerticalAlignment="Center"><Run Text="{Binding EvidenceCount}" /><Run Text=" bukti" /></TextBlock>
+                      <Button Grid.Column="2" Classes="ghost" Content="Lepas" Command="{Binding $parent[UserControl].((p:RemediationTaskViewModel)DataContext).UnlinkCommand}" CommandParameter="{Binding}" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <TextBlock Classes="label" Text="Temuan tervalidasi yang dapat dikaitkan" />
+              <TextBlock Classes="body-small muted" TextWrapping="Wrap" Text="Belum ada temuan lain yang terkonfirmasi atau berisiko diterima di proyek ini." IsVisible="{Binding NoLinkChoices}" />
+              <ItemsControl ItemsSource="{Binding LinkChoices}" MaxHeight="280">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="p:LinkChoiceViewModel">
+                    <CheckBox IsChecked="{Binding IsSelected}" Margin="0,0,0,4">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <c:StatusBadge Tone="{Binding SeverityTone}" Text="{Binding SeverityText}" />
+                        <TextBlock Classes="body-small" Text="{Binding Label}" TextWrapping="Wrap" MaxWidth="420" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </CheckBox>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <Button HorizontalAlignment="Left" Content="Kaitkan yang dipilih" Command="{Binding LinkSelectedCommand}" IsVisible="{Binding IsExisting}" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <StackPanel Grid.Column="2" Spacing="16" IsVisible="{Binding IsExisting}">
+          <Border Classes="card">
+            <StackPanel Spacing="10">
+              <TextBlock Classes="h3" Text="Progres dan catatan" />
+              <TextBlock Classes="body-small" Text="{Binding ProgressText}" />
+              <c:ToneBar Tone="info" Fraction="{Binding ProgressFraction}" />
+              <Grid ColumnDefinitions="*,12,120">
+                <TextBox Text="{Binding NoteText}" Watermark="Catatan remediasi" AutomationProperties.Name="Catatan remediasi" />
+                <NumericUpDown Grid.Column="2" Value="{Binding Progress}" Minimum="0" Maximum="99" Increment="10" FormatString="0'%'" AutomationProperties.Name="Progres" />
+              </Grid>
+              <Button HorizontalAlignment="Left" Content="Tambah catatan" Command="{Binding AddNoteCommand}" IsEnabled="{Binding !IsClosed}" />
+              <ItemsControl ItemsSource="{Binding Notes}" />
+            </StackPanel>
+          </Border>
+
+          <Border Classes="card">
+            <StackPanel Spacing="10">
+              <TextBlock Classes="h3" Text="Ubah status" />
+              <Grid ColumnDefinitions="220,12,*">
+                <ComboBox ItemsSource="{Binding NextStatuses}" SelectedItem="{Binding NextStatus}" PlaceholderText="Status berikutnya" HorizontalAlignment="Stretch" AutomationProperties.Name="Status berikutnya" />
+                <TextBox Grid.Column="2" Text="{Binding StatusReason}" Watermark="Alasan (wajib)" AutomationProperties.Name="Alasan perubahan status" />
+              </Grid>
+              <Grid ColumnDefinitions="*,12,*" IsVisible="{Binding NeedsRiskFields}">
+                <TextBox Text="{Binding RiskOwner}" Watermark="Pemilik risiko" AutomationProperties.Name="Pemilik risiko" />
+                <CalendarDatePicker Grid.Column="2" SelectedDate="{Binding RiskReviewOn}" AutomationProperties.Name="Tanggal tinjau ulang risiko" />
+              </Grid>
+              <TextBlock Classes="body-small muted" Text="{Binding StatusHint}" TextWrapping="Wrap" />
+              <Button HorizontalAlignment="Left" Content="Ubah status" Command="{Binding ChangeStatusCommand}" />
+            </StackPanel>
+          </Border>
+
+          <Border Classes="card" IsVisible="{Binding CanVerify}">
+            <StackPanel Spacing="10">
+              <TextBlock Classes="h3" Text="Verifikasi perbaikan" />
+              <TextBlock Classes="body-small muted" Text="{Binding VerificationHint}" TextWrapping="Wrap" />
+              <ItemsControl ItemsSource="{Binding VerificationEvidence}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="p:VerificationEvidenceViewModel">
+                    <CheckBox IsChecked="{Binding IsSelected}" Margin="0,0,0,4">
+                      <TextBlock Classes="body-small" TextWrapping="Wrap" MaxWidth="480"><Run Text="{Binding FindingLabel}" FontWeight="SemiBold" /><Run Text=" · " /><Run Text="{Binding Summary}" /></TextBlock>
+                    </CheckBox>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <TextBlock Classes="label" Text="Tambah bukti uji ulang" />
+              <TextBox Text="{Binding NewEvidenceFinding}" Watermark="Hasil uji ulang setelah perbaikan" AcceptsReturn="True" TextWrapping="Wrap" AutomationProperties.Name="Bukti uji ulang" />
+              <ItemsControl ItemsSource="{Binding Findings}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="r:RemediationFindingView">
+                    <Button Classes="ghost" Margin="0,0,8,4" Command="{Binding $parent[UserControl].((p:RemediationTaskViewModel)DataContext).AddRetestNoteCommand}" CommandParameter="{Binding}">
+                      <TextBlock Classes="body-small"><Run Text="Simpan sebagai bukti " /><Run Text="{Binding DisplayKey}" /></TextBlock>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <TextBox Text="{Binding VerificationStatement}" Watermark="Pernyataan verifikasi: apa yang diperiksa dan hasilnya" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="56"
+                       AutomationProperties.Name="Pernyataan verifikasi" />
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Classes="primary" Command="{Binding ApproveCommand}">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <c:Icon Kind="check" Width="16" Height="16" />
+                    <TextBlock Text="Setujui dan selesaikan" />
+                  </StackPanel>
+                </Button>
+                <Button Classes="ghost" Content="Tolak bukti" Command="{Binding RejectCommand}" />
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
+          <Border Classes="card">
+            <StackPanel Spacing="10">
+              <TextBlock Classes="h3" Text="Riwayat status" />
+              <ItemsControl ItemsSource="{Binding History}" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </Grid>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

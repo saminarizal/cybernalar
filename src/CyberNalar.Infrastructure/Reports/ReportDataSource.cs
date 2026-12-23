@@ -24,7 +24,7 @@ public sealed class ReportDataSource(WorkspaceDatabase db) : IReportDataSource
                 .FirstOrDefault() ?? throw new NotFoundException("Proyek tidak ditemukan.");
 
             await using var ac = c.Command("SELECT grantor, document_sha256, valid_from, valid_until, revoked_at FROM authorizations WHERE project_id = $p ORDER BY valid_from").With("$p", projectId);
-            var auths = await ac.ReadAllAsync(r => new ReportAuthorization(r.GetString(0), r.GetString(1), DbValues.ParseDate(r.GetString(2)), DbValues.ParseDate(r.GetString(3)),
+            var auths = await ac.ReadAllAsync(r => new ReportAuthorization(r.GetString(0), r.GetNullableString(1), DbValues.ParseDate(r.GetString(2)), DbValues.ParseDate(r.GetString(3)),
                 r.IsDBNull(4) ? null : DbValues.ParseTime(r.GetString(4))), ct).ConfigureAwait(false);
 
             await using var asc = c.Command("""

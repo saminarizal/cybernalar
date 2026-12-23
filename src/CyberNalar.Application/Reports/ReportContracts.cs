@@ -134,7 +134,7 @@ public sealed record ReportDocument(
 
 public sealed record ReportProject(string Id, string Name, string? AssetOwner, string? Purpose);
 
-public sealed record ReportAuthorization(string Grantor, string DocumentSha256, DateOnly ValidFrom, DateOnly ValidUntil, DateTimeOffset? RevokedAt);
+public sealed record ReportAuthorization(string Grantor, string? DocumentSha256, DateOnly ValidFrom, DateOnly ValidUntil, DateTimeOffset? RevokedAt);
 
 public sealed record ReportAsset(string Id, string Name, string Type, string? Locator, int? Criticality, bool HasImports);
 

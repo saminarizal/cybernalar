@@ -1,0 +1,61 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:p="using:CyberNalar.Desktop.ViewModels.Pages" xmlns:c="using:CyberNalar.Desktop.Controls"
+             x:Class="CyberNalar.Desktop.Views.Pages.RemediationBoardView" x:DataType="p:RemediationBoardViewModel">
+  <!-- 18 · Remediation Tracker. Kolom mengikuti enam status remediasi (Figma memuat empat: Terbuka, Dikerjakan,
+       Siap verifikasi, Terverifikasi); kolom Dibuka kembali dan Risiko diterima memakai kartu yang sama. -->
+  <ScrollViewer HorizontalScrollBarVisibility="Auto">
+    <StackPanel Margin="{DynamicResource Pad.Page}" Spacing="16">
+      <c:PageHeader Title="Remediasi" Subtitle="Item perbaikan untuk temuan tervalidasi; status Terselesaikan wajib bukti dan persetujuan analis">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <ComboBox ItemsSource="{Binding ProjectOptions}" SelectedItem="{Binding SelectedProject}" MinWidth="200" AutomationProperties.Name="Proyek" />
+          <Button Classes="primary" Command="{Binding NewTaskCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <c:Icon Kind="plus" Width="16" Height="16" />
+              <TextBlock Text="Item baru" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </c:PageHeader>
+      <TextBlock Classes="body-small muted" Text="{Binding Summary}" IsVisible="{Binding !IsEmpty}" />
+      <c:EmptyState IconKind="wrench" IsVisible="{Binding IsEmpty}" Title="Belum ada item remediasi"
+                    Message="Buat item untuk temuan yang sudah dikonfirmasi analis. Temuan yang belum divalidasi tidak dapat diremediasi." />
+      <ItemsControl ItemsSource="{Binding Columns}" IsVisible="{Binding !IsEmpty}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><UniformGrid Columns="6" /></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="p:RemediationColumnViewModel">
+            <Border Classes="card" Margin="0,0,12,0" VerticalAlignment="Top" Padding="12">
+              <StackPanel Spacing="10">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Classes="label" Text="{Binding Title}" VerticalAlignment="Center" />
+                  <c:StatusBadge Tone="neutral" Text="{Binding Count}" />
+                </StackPanel>
+                <TextBlock Classes="body-small muted" Text="Kosong" IsVisible="{Binding IsEmpty}" />
+                <ItemsControl ItemsSource="{Binding Cards}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="p:RemediationCardViewModel">
+                      <Button Classes="ghost" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="0" Margin="0,0,0,8"
+                              Command="{Binding $parent[UserControl].((p:RemediationBoardViewModel)DataContext).OpenCommand}" CommandParameter="{Binding}"
+                              AutomationProperties.Name="{Binding Title}">
+                        <Border Classes="subtle">
+                          <StackPanel Spacing="6">
+                            <c:StatusBadge Tone="{Binding PriorityTone}" Text="{Binding PriorityText}" HorizontalAlignment="Left" />
+                            <TextBlock Classes="body-small" FontWeight="SemiBold" Text="{Binding Title}" TextWrapping="Wrap" />
+                            <TextBlock Classes="body-small muted" Text="{Binding Meta}" TextWrapping="Wrap" />
+                            <c:ToneBar Tone="info" Fraction="{Binding Fraction}" IsVisible="{Binding ShowProgress}" />
+                            <c:StatusBadge Tone="{Binding StateTone}" Text="{Binding StateText}" IsVisible="{Binding HasState}" HorizontalAlignment="Left" />
+                          </StackPanel>
+                        </Border>
+                      </Button>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

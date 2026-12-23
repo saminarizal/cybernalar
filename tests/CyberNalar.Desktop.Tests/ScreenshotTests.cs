@@ -3,6 +3,8 @@ using System.Text.Json.Nodes;
 using CyberNalar.Application.Abstractions;
 using CyberNalar.Application.Ai;
 using CyberNalar.Application.Persistence;
+using CyberNalar.Application.Remediation;
+using CyberNalar.Application.Reports;
 using CyberNalar.Application.Services;
 using CyberNalar.Desktop.Services;
 using CyberNalar.Desktop.ViewModels;
@@ -10,6 +12,9 @@ using CyberNalar.Desktop.ViewModels.Pages;
 using CyberNalar.Domain.Ai;
 using CyberNalar.Domain.Assessments;
 using CyberNalar.Domain.Assets;
+using CyberNalar.Domain.Findings;
+using CyberNalar.Domain.Remediation;
+using CyberNalar.Domain.Reports;
 using CyberNalar.Domain.Scopes;
 using CyberNalar.Infrastructure.Persistence;
 
@@ -91,6 +96,25 @@ public class ScreenshotTests
             await nav.NavigateAsync<AiModelSettingsViewModel>(projectId);
             session.Capture(Name("22-ai-model-settings"));
 
+            // Remediasi dan laporan: keputusan validasi, item remediasi, dan versi laporan dibuat lewat use case.
+            var taskId = await SeedRemediationAsync(session, projectId);
+            await shell.NavigateCommand.ExecuteAsync(shell.NavItems.First(n => n.Key == "dashboard"));
+            session.Capture(Name("05-dashboard-remediation"));
+            await nav.NavigateAsync<RemediationBoardViewModel>(projectId);
+            session.Capture(Name("18-remediation"));
+            await nav.NavigateAsync<RemediationTaskViewModel>(new RemediationTarget(projectId, taskId));
+            session.Capture(Name("18-remediation-task"));
+            await nav.NavigateAsync<ReportBuilderViewModel>(projectId);
+            session.Capture(Name("19-report-builder"));
+            var builder = (ReportBuilderViewModel)shell.CurrentPage!;
+            await builder.PreviewCommand.ExecuteAsync(null);
+            session.Capture(Name("20-report-preview-draft"));
+            var preview = (ReportPreviewViewModel)shell.CurrentPage!;
+            await preview.SaveVersionCommand.ExecuteAsync(null);
+            await preview.ExportPdfCommand.ExecuteAsync(null);
+            await session.WaitForAsync(() => preview.Exports.Count > 0, "riwayat ekspor");
+            session.Capture(Name("20-report-preview"));
+
             shell.Search.Open();
             shell.Search.Query = "sql";
             await session.WaitForAsync(() => shell.Search.Results.Count > 0, "hasil pencarian");
@@ -131,6 +155,28 @@ public class ScreenshotTests
             "cn-ai-2026.12.1", new string('0', 64), "kb-fixture", new string('a', 64), 7, "0.3.0", false, null, null, 1, null, now,
             [new AiReferenceView("R1", "chunk-1", "owasp-cheatsheets", "fixture", "Query Parameterization Cheat Sheet", "Prepared statements",
                 "https://cheatsheetseries.owasp.org/cheatsheets/Query_Parameterization_Cheat_Sheet.html", "CC BY-SA 4.0", 0.5, true)]));
+    }
+
+    /// <summary>Dua temuan dikonfirmasi analis dengan bukti; dua item remediasi (satu dikerjakan 40%).</summary>
+    private static async Task<string> SeedRemediationAsync(UiSession session, string projectId)
+    {
+        var items = (await session.Get<IFindingQueries>().ListAsync(new Application.ReadModels.FindingQuery { ProjectId = projectId })).Items;
+        var evidence = session.Get<EvidenceService>();
+        var validation = session.Get<ValidationService>();
+        foreach (var f in items.Take(2))
+        {
+            await evidence.AddNoteAsync(f.Id, $"Reproduksi {f.DisplayKey} di lingkungan uji yang diizinkan.", false);
+            var ev = (await session.Get<IEvidenceRepository>().ListAsync(new EvidenceQuery { FindingId = f.Id })).Select(e => e.Id).First();
+            await validation.DecideAsync(new ValidationCommand(f.Id, ValidationStatus.Confirmed, "Direproduksi manual pada lingkungan uji.", [ev]));
+        }
+        var remediation = session.Get<RemediationService>();
+        var today = session.Get<IClock>().Today;
+        var first = await remediation.CreateAsync(new NewRemediationTask(projectId, "Ganti query dinamis dengan prepared statement", "Gunakan parameter terikat di modul user.",
+            "Tim Backend", RemediationPriority.Critical, today.AddDays(7), [items[0].Id]));
+        await remediation.ChangeStatusAsync(new RemediationStatusChange(first.Task.Id, RemediationStatus.InProgress, "Mulai dikerjakan"));
+        await remediation.AddNoteAsync(first.Task.Id, "Modul user selesai; modul laporan masih memakai string SQL.", 40);
+        await remediation.CreateAsync(new NewRemediationTask(projectId, "Perbarui dependensi rentan", null, "Tim Platform", RemediationPriority.High, today.AddDays(14), [items[1].Id]));
+        return first.Task.Id;
     }
 
     /// <summary>Dua proyek dengan aset, cakupan, asesmen; lima temuan fixture dan satu catatan bukti.</summary>

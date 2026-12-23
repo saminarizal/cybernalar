@@ -101,7 +101,7 @@ public class AppFlowTests
     }
 
     [AvaloniaFact]
-    public async Task Navigation_reaches_every_built_module_and_planned_ones_are_disabled()
+    public async Task Navigation_reaches_every_module()
     {
         var session = await UiSession.StartAsync();
         try
@@ -121,10 +121,10 @@ public class AppFlowTests
                 Assert.True(item.IsActive);
                 Assert.Single(shell.NavItems, n => n.IsActive);
             }
-            Assert.Equal(["remediation", "reports"], shell.NavItems.Where(n => n.IsPlanned).Select(n => n.Key));
+            Assert.Empty(shell.NavItems.Where(n => n.IsPlanned));
             Assert.True(shell.CanGoBack);
             await shell.GoBackCommand.ExecuteAsync(null);
-            Assert.IsType<KnowledgeBaseViewModel>(shell.CurrentPage);
+            Assert.IsType<ReportBuilderViewModel>(shell.CurrentPage);
         }
         finally
         {

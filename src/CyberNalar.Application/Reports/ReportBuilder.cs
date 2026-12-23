@@ -743,7 +743,7 @@ public sealed class ReportBuilder
         _ => "Belum diperiksa",
     };
 
-    private static string Short(string sha) => sha.Length > 16 ? $"{sha[..8]}…{sha[^6..]}" : sha;
+    private static string Short(string? sha) => sha is null ? "—" : sha.Length > 16 ? $"{sha[..8]}…{sha[^6..]}" : sha;
 
     private static string Date(DateOnly d) => d.ToString("d MMM yyyy", Id);
 

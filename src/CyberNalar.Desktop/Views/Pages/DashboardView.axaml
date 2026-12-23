@@ -1,16 +1,38 @@
 <UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:p="using:CyberNalar.Desktop.ViewModels.Pages" xmlns:c="using:CyberNalar.Desktop.Controls"
              x:Class="CyberNalar.Desktop.Views.Pages.DashboardView" x:DataType="p:DashboardViewModel">
-  <!-- 05 · Overview Dashboard: semua angka dari basis data workspace -->
+  <!-- 05 · Overview Dashboard: semua angka dari basis data workspace. Baris ketiga (validasi, cakupan, AI, aktivitas)
+       adalah tambahan atas Figma memakai kartu yang sama. -->
+  <UserControl.DataTemplates>
+    <DataTemplate x:DataType="p:BarViewModel">
+      <Grid ColumnDefinitions="136,*,40" Height="24">
+        <TextBlock Classes="body-small secondary" Text="{Binding Label}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        <c:ToneBar Grid.Column="1" Tone="{Binding Tone}" Fraction="{Binding Fraction}" Margin="0,0,12,0" />
+        <TextBlock Grid.Column="2" Classes="body-small" Text="{Binding ValueText}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+      </Grid>
+    </DataTemplate>
+    <DataTemplate x:DataType="p:MetricViewModel">
+      <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,8">
+        <StackPanel Spacing="2">
+          <TextBlock Classes="body-small" Text="{Binding Label}" />
+          <TextBlock Classes="body-small muted" Text="{Binding Note}" />
+        </StackPanel>
+        <TextBlock Grid.Column="1" Classes="h3" Text="{Binding Value}" VerticalAlignment="Center" />
+      </Grid>
+    </DataTemplate>
+  </UserControl.DataTemplates>
   <ScrollViewer>
     <StackPanel Margin="{DynamicResource Pad.Page}">
       <c:PageHeader Title="Ikhtisar" Subtitle="{Binding Subtitle}">
-        <Button Classes="primary" IsEnabled="False" ToolTip.Tip="Importer hasil alat dibangun pada fase berikutnya." ToolTip.ShowOnDisabled="True">
-          <StackPanel Orientation="Horizontal" Spacing="6">
-            <c:Icon Kind="upload" Width="16" Height="16" />
-            <TextBlock Text="Impor hasil" />
-          </StackPanel>
-        </Button>
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <ComboBox ItemsSource="{Binding ProjectOptions}" SelectedItem="{Binding SelectedProject}" MinWidth="200" AutomationProperties.Name="Proyek" />
+          <Button Classes="primary" Command="{Binding OpenImportCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <c:Icon Kind="upload" Width="16" Height="16" />
+              <TextBlock Text="Impor hasil" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
       </c:PageHeader>
 
       <c:NotificationBar Tone="warning" Title="Otorisasi segera berakhir" Message="{Binding AuthorizationWarning}"
@@ -39,55 +61,87 @@
         </ItemsControl.ItemTemplate>
       </ItemsControl>
 
-      <Grid ColumnDefinitions="*,16,*,16,*">
+      <Grid ColumnDefinitions="*,16,*,16,*" Margin="0,0,0,16">
         <Border Classes="card" VerticalAlignment="Top">
           <StackPanel Spacing="12">
             <StackPanel Spacing="2">
-              <TextBlock Classes="h3" Text="Temuan per severity" />
-              <TextBlock Classes="body-small muted" Text="Severity dari alat, bukan skor prioritas" />
+              <TextBlock Classes="h3" Text="{Binding SeverityHeadline}" TextWrapping="Wrap" />
+              <TextBlock Classes="body-small muted" Text="Severity dilaporkan alat, bukan skor prioritas" />
             </StackPanel>
             <TextBlock Classes="body secondary" Text="Belum ada temuan yang diimpor." IsVisible="{Binding !HasFindings}" TextWrapping="Wrap" />
-            <ItemsControl ItemsSource="{Binding SeverityBars}" IsVisible="{Binding HasFindings}">
-              <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="p:BarViewModel">
-                  <Grid ColumnDefinitions="64,*,40" Height="24">
-                    <TextBlock Classes="body-small secondary" Text="{Binding Label}" VerticalAlignment="Center" />
-                    <c:ToneBar Grid.Column="1" Tone="{Binding Tone}" Fraction="{Binding Fraction}" Margin="0,0,12,0" />
-                    <TextBlock Grid.Column="2" Classes="body-small" Text="{Binding ValueText}" HorizontalAlignment="Right" VerticalAlignment="Center" />
-                  </Grid>
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
+            <ItemsControl ItemsSource="{Binding SeverityBars}" IsVisible="{Binding HasFindings}" />
           </StackPanel>
         </Border>
         <Border Grid.Column="2" Classes="card" VerticalAlignment="Top">
           <StackPanel Spacing="12">
             <StackPanel Spacing="2">
-              <TextBlock Classes="h3" Text="Status validasi" />
-              <TextBlock Classes="body-small muted" Text="Keputusan manusia; terpisah dari hipotesis AI" />
+              <TextBlock Classes="h3" Text="{Binding RemediationHeadline}" TextWrapping="Wrap" />
+              <TextBlock Classes="body-small muted" Text="Status item remediasi; terselesaikan hanya dengan bukti dan persetujuan" TextWrapping="Wrap" />
             </StackPanel>
-            <TextBlock Classes="body secondary" Text="Belum ada temuan untuk divalidasi." IsVisible="{Binding !HasFindings}" TextWrapping="Wrap" />
-            <ItemsControl ItemsSource="{Binding ValidationBars}" IsVisible="{Binding HasFindings}">
-              <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="p:BarViewModel">
-                  <Grid ColumnDefinitions="128,*,40" Height="24">
-                    <TextBlock Classes="body-small secondary" Text="{Binding Label}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                    <c:ToneBar Grid.Column="1" Tone="{Binding Tone}" Fraction="{Binding Fraction}" Margin="0,0,12,0" />
-                    <TextBlock Grid.Column="2" Classes="body-small" Text="{Binding ValueText}" HorizontalAlignment="Right" VerticalAlignment="Center" />
-                  </Grid>
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
+            <ItemsControl ItemsSource="{Binding RemediationBars}" IsVisible="{Binding HasRemediation}" />
+            <Button Classes="link" HorizontalAlignment="Left" Content="Buka remediasi" Command="{Binding OpenRemediationCommand}" />
           </StackPanel>
         </Border>
         <Border Grid.Column="4" Classes="card" VerticalAlignment="Top">
           <StackPanel Spacing="12">
             <StackPanel Spacing="2">
               <TextBlock Classes="h3" Text="Prioritas teratas" />
-              <TextBlock Classes="body-small muted" Text="Hanya temuan terkonfirmasi yang diberi skor" />
+              <TextBlock Classes="body-small muted" Text="Hanya temuan terkonfirmasi di peringkat terbaru" />
             </StackPanel>
-            <TextBlock Classes="body secondary" TextWrapping="Wrap"
-                       Text="Skor prioritas dihitung modul risiko pada fase berikutnya. Sampai saat itu tidak ada skor yang ditampilkan." />
+            <TextBlock Classes="body secondary" TextWrapping="Wrap" IsVisible="{Binding !HasPriorities}"
+                       Text="Belum ada peringkat prioritas. Hitung peringkat di Analis AI setelah temuan dikonfirmasi." />
+            <ItemsControl ItemsSource="{Binding Priorities}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="p:PriorityItemViewModel">
+                  <Button Classes="ghost" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="0,4"
+                          Command="{Binding $parent[UserControl].((p:DashboardViewModel)DataContext).OpenFindingCommand}" CommandParameter="{Binding}">
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                      <c:StatusBadge Tone="{Binding SeverityTone}" Text="{Binding SeverityText}" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="1" Classes="body-small ellipsis" Text="{Binding Title}" Margin="8,0" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="2" Classes="body-small" FontWeight="SemiBold" Text="{Binding Score}" VerticalAlignment="Center" />
+                    </Grid>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <Grid ColumnDefinitions="*,16,*,16,*">
+        <Border Classes="card" VerticalAlignment="Top">
+          <StackPanel Spacing="12">
+            <StackPanel Spacing="2">
+              <TextBlock Classes="h3" Text="{Binding ValidationHeadline}" TextWrapping="Wrap" />
+              <TextBlock Classes="body-small muted" Text="Keputusan manusia; terpisah dari hipotesis AI" />
+            </StackPanel>
+            <ItemsControl ItemsSource="{Binding ValidationBars}" IsVisible="{Binding HasFindings}" />
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="2" Classes="card" VerticalAlignment="Top">
+          <StackPanel Spacing="8">
+            <TextBlock Classes="h3" Text="Cakupan asesmen" />
+            <ItemsControl ItemsSource="{Binding Coverage}" />
+            <TextBlock Classes="h3" Text="Status analisis AI" Margin="0,8,0,0" />
+            <ItemsControl ItemsSource="{Binding AiStatus}" />
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="4" Classes="card" VerticalAlignment="Top">
+          <StackPanel Spacing="8">
+            <StackPanel Spacing="2">
+              <TextBlock Classes="h3" Text="Aktivitas proyek" />
+              <TextBlock Classes="body-small muted" Text="{Binding ActivityNote}" TextWrapping="Wrap" />
+            </StackPanel>
+            <ItemsControl ItemsSource="{Binding Activity}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="p:ActivityViewModel">
+                  <Grid ColumnDefinitions="88,*" Margin="0,0,0,6">
+                    <TextBlock Classes="body-small muted" Text="{Binding When}" />
+                    <TextBlock Grid.Column="1" Classes="body-small" Text="{Binding Text}" TextWrapping="Wrap" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
           </StackPanel>
         </Border>
       </Grid>
