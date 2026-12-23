@@ -351,7 +351,7 @@ public sealed class ReportBuilder
                 Add(pairs, "CWE", f.Cwes.Count == 0 ? null : string.Join(", ", f.Cwes.Select(c => $"CWE-{c}")));
                 Add(pairs, "Lokasi", f.Location is null ? null : R(f.Location));
                 Add(pairs, "Aset", f.Asset);
-                pairs.Add(new("Dilaporkan oleh", string.Join(", ", f.Tools)));
+                pairs.Add(new("Dilaporkan oleh", f.Tools.Count == 0 ? "— (tanpa hasil alat terimpor)" : string.Join(", ", f.Tools)));
                 pairs.Add(new("Pertama terlihat", Time(f.FirstSeen)));
                 if (group != ReportFindingGroup.Unverified && f.Decisions.LastOrDefault() is { } d)
                 {

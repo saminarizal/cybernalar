@@ -236,7 +236,7 @@ public sealed class DocxReportRenderer : IReportRenderer
             MakeStyle("Title", "Title", "36", "111827", bold: true, after: "120"),
             MakeStyle("Subtitle", "Subtitle", "22", "4B5563", after: "240"),
             MakeStyle("Eyebrow", "Eyebrow", "18", "17A05D", bold: true, after: "60"),
-            MakeStyle("Heading1", "heading 1", "30", "111827", bold: true, before: "360", after: "160", outline: 0, pageBreak: true, border: "17A05D"),
+            MakeStyle("Heading1", "heading 1", "30", "111827", bold: true, before: "360", after: "160", outline: 0, border: "17A05D"),
             MakeStyle("Heading2", "heading 2", "24", "111827", bold: true, before: "240", after: "100", outline: 1),
             MakeStyle("Heading3", "heading 3", "21", "111827", bold: true, before: "160", after: "80", outline: 2),
             MakeStyle("Small", "Small", "16", "4B5563", after: "40"),
