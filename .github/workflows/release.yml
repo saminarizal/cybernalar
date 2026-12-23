@@ -8,6 +8,8 @@ name: release
 on:
   push:
     branches: ["feat/release", "release/**"]
+    # Perubahan dokumen atau website saja tidak membangun ulang paket.
+    paths-ignore: ["docs/**", "website/**", "**/*.md"]
   workflow_dispatch:
     inputs:
       draft_release:

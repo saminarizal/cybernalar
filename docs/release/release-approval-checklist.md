@@ -14,7 +14,7 @@
 | 4 | Installer dan DMG dapat direproduksi byte demi byte | ❌ | Belum diupayakan; keduanya memuat stempel waktu pembuatan |
 | 5 | Dependensi terkunci dan diverifikasi hash | ✅ | NuGet locked mode; Python `--require-hashes` |
 | 6 | Pemindaian kerentanan dependensi | ❌ | .NET bersih (build-desktop); audit Python di CI rusak (DEF-QA-12); audit lokal: Pillow di grup dev (DEF-QA-13), tidak ikut paket |
-| 7 | Paket dipasang, dijalankan, engine sehat, dan dihapus di runner | ✅ / ⏳ | package-verification.md |
+| 7 | Paket dipasang, dijalankan, engine sehat, dan dihapus di runner | ✅ | Windows 21/21, macOS 15/15 langkah (package-verification.md) |
 | 8 | Uji di instalasi OS bersih dan perangkat pengguna | ❌ | Belum dilakukan; runner GitHub bukan OS bersih |
 | 9 | Tanda tangan kode dan notarisasi | ❌ | Tidak ada sertifikat; diumumkan di catatan rilis, website, dan panduan instalasi |
 | 10 | `SHA256SUMS.txt` dan manifest rilis dari CI | ✅ | Job `release` |
