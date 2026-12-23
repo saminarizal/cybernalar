@@ -1,0 +1,106 @@
+name: generate-fixtures-vulnlab
+
+# Menghasilkan fixture importer 0.2.0 dari tests/sample-apps/vulnlab-portal (docs/18). Semua target
+# lokal: berkas di repo atau portal yang dijalankan di runner ini pada 127.0.0.1. Nuclei hanya template
+# non-intrusif. Fixture dicetak ke log dan diunggah sebagai artifact untuk ditinjau, lalu di-commit
+# secara manual (CI tidak pernah meng-commit fixture).
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["feat/importers-*"]
+    paths: ["scripts/fixtures/**", "tests/sample-apps/vulnlab-portal/**", ".github/workflows/generate-fixtures-vulnlab.yml"]
+
+permissions:
+  contents: read
+
+env:
+  GITLEAKS_VERSION: v8.30.1
+  GRYPE_VERSION: v0.124.0
+  NUCLEI_VERSION: v3.11.1
+  CHECKOV_VERSION: "3.4.16"
+  PIP_AUDIT_VERSION: "2.10.1"
+  MODELSCAN_VERSION: "0.8.8"
+  MODELAUDIT_VERSION: "0.3.3"
+  PROMPTFOO_VERSION: "0.128.0"
+  GARAK_VERSION: "0.18.0"
+  PYRIT_VERSION: "1.2.1"
+  KICS_IMAGE: checkmarx/kics:v2.2.3
+  HADOLINT_IMAGE: hadolint/hadolint:v2.17.0
+
+jobs:
+  fixtures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
+        with:
+          go-version: "1.27.x"
+          cache: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      # Alat Go dibangun dari tag yang dipin; modul diverifikasi lewat sum.golang.org.
+      - name: Install tools
+        run: |
+          go install "github.com/zricethezav/gitleaks/v8@${GITLEAKS_VERSION}"
+          go install "github.com/anchore/grype/cmd/grype@${GRYPE_VERSION}"
+          go install "github.com/projectdiscovery/nuclei/v3/cmd/nuclei@${NUCLEI_VERSION}"
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+          uv tool install "checkov==${CHECKOV_VERSION}"
+          uv tool install "pip-audit==${PIP_AUDIT_VERSION}"
+          uv tool install "modelscan==${MODELSCAN_VERSION}"
+          uv tool install "modelaudit==${MODELAUDIT_VERSION}"
+          docker pull "$KICS_IMAGE"
+          docker pull "$HADOLINT_IMAGE"
+      - name: Tool versions and image digests
+        run: |
+          gitleaks version; grype version | head -3; nuclei -version 2>&1 | tail -1
+          checkov --version; pip-audit --version; modelscan --version || true; modelaudit --version || true
+          for i in "$KICS_IMAGE" "$HADOLINT_IMAGE"; do docker image inspect --format '{{index .RepoDigests 0}}' "$i"; done
+      - name: Static fixtures
+        run: scripts/fixtures/vulnlab.sh gitleaks grype pip-audit npm-audit checkov kics hadolint modelscan modelaudit
+      # Portal berjalan di 127.0.0.1 saja; VULNLAB_UNSAFE_RUNTIME tidak diset, jadi sink berbahaya terkunci.
+      - name: Start vulnlab-portal on 127.0.0.1:5000
+        working-directory: tests/sample-apps/vulnlab-portal
+        run: |
+          uv venv -q /tmp/portal && VIRTUAL_ENV=/tmp/portal uv pip install -q -r requirements.txt
+          nohup /tmp/portal/bin/python -m app.portal > /tmp/portal.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:5000/ >/dev/null && break; sleep 1; done
+          curl -fsS http://127.0.0.1:5000/v1/models
+      - name: Dynamic fixtures
+        run: scripts/fixtures/vulnlab.sh nuclei promptfoo
+      # garak dan PyRIT: langkah penjajakan dulu. Opsi generator dan API ekspor dicetak agar konfigurasi
+      # fixture disusun dari versi yang benar-benar terpasang, bukan dari tebakan.
+      - name: Probe garak and PyRIT interfaces
+        continue-on-error: true
+        run: |
+          uv venv -q /tmp/ai && VIRTUAL_ENV=/tmp/ai uv pip install -q "garak==${GARAK_VERSION}" "pyrit==${PYRIT_VERSION}"
+          /tmp/ai/bin/python -m garak --version || true
+          /tmp/ai/bin/python -m garak --plugin_info generators.openai.OpenAICompatible || true
+          /tmp/ai/bin/python - <<'PY'
+          import inspect, pyrit
+          print("pyrit", pyrit.__version__)
+          from pyrit import memory, prompt_target, score
+          print("memory:", [n for n in dir(memory) if not n.startswith("_")])
+          print("targets:", [n for n in dir(prompt_target) if "OpenAI" in n])
+          print("scorers:", [n for n in dir(score) if "Substring" in n or "SubString" in n])
+          from pyrit.memory import MemoryInterface
+          print("export:", inspect.signature(MemoryInterface.export_conversations))
+          PY
+      - name: Portal log
+        if: always()
+        run: tail -50 /tmp/portal.log || true
+      - name: Print fixtures for review
+        if: always()
+        run: |
+          for t in gitleaks grype pip-audit npm-audit checkov kics hadolint modelscan modelaudit nuclei promptfoo; do
+            for f in engines/security/tests/fixtures/$t/*; do
+              [ -f "$f" ] || continue
+              echo "=====FIXTURE $f"; base64 -w 4000 "$f"; echo "=====END"
+            done
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: vulnlab-fixtures
+          path: engines/security/tests/fixtures/
