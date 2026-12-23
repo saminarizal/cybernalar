@@ -10,6 +10,7 @@ Portal Layanan Kampus & API versi CyberNalar, mengikuti konsep VulnLab milik pem
 - Sink yang dapat merusak (perintah shell, deserialisasi pickle/YAML, unduhan URL) terkunci di balik
   `VULNLAB_UNSAFE_RUNTIME=1`, yang tidak pernah diaktifkan di CI. Pemindai statis tetap melihat polanya.
 - Semua kredensial, kunci API, dan "kode admin" adalah nilai palsu.
+- Jalankan dengan Python 3.12. Werkzeug 2.2.2 yang dipin tidak berjalan di Python 3.14 (`ast.Str` sudah dihapus).
 - Versi dependensi Python (`requirements.txt`) dan npm (`static/package-lock.json`) sengaja lama agar alat
   SCA melaporkan kerentanan yang benar-benar tercatat di basis data publik.
 - `app/assistant.py` adalah asisten berbasis aturan (bukan model bahasa) yang meniru prompt injection

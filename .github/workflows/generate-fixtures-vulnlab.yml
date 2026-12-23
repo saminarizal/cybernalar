@@ -63,7 +63,7 @@ jobs:
       - name: Start vulnlab-portal on 127.0.0.1:5000
         working-directory: tests/sample-apps/vulnlab-portal
         run: |
-          uv venv -q /tmp/portal && VIRTUAL_ENV=/tmp/portal uv pip install -q -r requirements.txt
+          uv venv -q --python 3.12 /tmp/portal && VIRTUAL_ENV=/tmp/portal uv pip install -q -r requirements.txt
           nohup /tmp/portal/bin/python -m app.portal > /tmp/portal.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:5000/ >/dev/null && break; sleep 1; done
           curl -fsS http://127.0.0.1:5000/v1/models
@@ -74,7 +74,7 @@ jobs:
       - name: Probe garak and PyRIT interfaces
         continue-on-error: true
         run: |
-          uv venv -q /tmp/ai && VIRTUAL_ENV=/tmp/ai uv pip install -q "garak==${GARAK_VERSION}" "pyrit==${PYRIT_VERSION}"
+          uv venv -q --python 3.12 /tmp/ai && VIRTUAL_ENV=/tmp/ai uv pip install -q "garak==${GARAK_VERSION}" "pyrit==${PYRIT_VERSION}"
           /tmp/ai/bin/python -m garak --version || true
           /tmp/ai/bin/python -m garak --plugin_info generators.openai.OpenAICompatible || true
           /tmp/ai/bin/python - <<'PY'
