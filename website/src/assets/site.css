@@ -1,0 +1,138 @@
+/* CyberNalar website. Warna dari design-system/tokens.json (tema terang/gelap aplikasi).
+   Identitas visual: biru tua merek pada kepala dan kaki halaman; tiga jenis informasi produk
+   dipakai sebagai kode warna yang konsisten: hasil alat (netral), hipotesis AI (ungu), keputusan analis (hijau). */
+@font-face{font-family:Inter;src:url(fonts/Inter-Regular.ttf) format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:Inter;src:url(fonts/Inter-Medium.ttf) format("truetype");font-weight:500;font-display:swap}
+@font-face{font-family:Inter;src:url(fonts/Inter-SemiBold.ttf) format("truetype");font-weight:600;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url(fonts/JetBrainsMono-Regular.ttf) format("truetype");font-display:swap}
+:root{color-scheme:light dark;
+  --navy:#0B1626;--navy-2:#13233A;--on-navy:#F4F8FA;--on-navy-2:#B7C6D6;--brand:#3DDC97;
+  --bg:light-dark(#F4F7FA,#0B1626);--surface:light-dark(#FFFFFF,#13233A);--raised:light-dark(#EEF2F6,#1A2D47);
+  --ink:light-dark(#0B1626,#F4F8FA);--ink-2:light-dark(#4A5C70,#B7C6D6);--line:light-dark(#D5DEE7,#26405F);--line-strong:light-dark(#74859A,#6A86A8);
+  --accent:light-dark(#0A7F4F,#3DDC97);--accent-soft:light-dark(#E3F7EE,#0F3A2B);--on-accent:light-dark(#FFFFFF,#0B1626);
+  --ai:light-dark(#6D28D9,#C4B5FD);--ai-soft:light-dark(#F1ECFE,#2A2452);
+  --tool:light-dark(#4A5C70,#B7C6D6);--tool-soft:light-dark(#EEF2F6,#1F3552);
+  --warn:light-dark(#8A5A00,#FACC15);--warn-soft:light-dark(#FBF3D9,#352E14);
+  --focus:light-dark(#0A7F4F,#3DDC97)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:88px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;font-weight:600;letter-spacing:-.01em;margin:0 0 .5em}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05}h2{font-size:clamp(26px,3.2vw,34px)}h3{font-size:20px;line-height:1.3}
+p,li{max-width:68ch}a{color:var(--accent);text-underline-offset:3px}
+code,pre{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:14px}code{overflow-wrap:anywhere}
+pre{overflow-x:auto;background:var(--raised);border:1px solid var(--line);border-radius:8px;padding:14px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:4px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+.skip{position:absolute;left:-999px;top:8px;background:var(--surface);color:var(--ink);padding:10px 14px;z-index:20}.skip:focus{left:12px}
+.scroll{overflow-x:auto}
+.th-dark{display:none!important}
+:root[data-theme=dark] .th-dark{display:block!important}:root[data-theme=dark] .th-light{display:none!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .th-dark{display:block!important}:root:not([data-theme=light]) .th-light{display:none!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:8px;font:600 16px/1.2 Inter,sans-serif;text-decoration:none;border:1px solid transparent;cursor:pointer}
+.btn.primary{background:var(--brand);color:var(--navy)}.btn.primary:hover{background:#6BE5B0}
+.btn.ghost{color:var(--on-navy);border-color:#6A86A8;background:transparent}.btn.ghost:hover{border-color:var(--on-navy)}
+.btn.copy{background:var(--surface);color:var(--ink);border-color:var(--line-strong);font-size:15px;min-height:40px}
+
+/* Kepala halaman: selalu biru tua merek agar logo resmi tampil pada latarnya sendiri. */
+.top{background:var(--navy);color:var(--on-navy);position:sticky;top:0;z-index:10;border-bottom:1px solid #26405F}
+.bar{display:flex;align-items:center;gap:20px;min-height:72px}
+.brand img{display:block;height:46px;width:auto}
+#nav{display:flex;flex-wrap:wrap;gap:2px 4px;margin-left:auto}
+#nav a{color:var(--on-navy-2);text-decoration:none;padding:10px 10px;border-radius:6px;font-size:15px;font-weight:500}
+#nav a:hover{color:var(--on-navy);background:#1A2D47}
+#nav a[aria-current=page]{color:var(--on-navy);box-shadow:inset 0 -2px 0 var(--brand);border-radius:0}
+.theme-btn,.menu-btn{background:transparent;color:var(--on-navy);border:1px solid #6A86A8;border-radius:8px;min-height:44px;padding:8px 12px;font:500 14px Inter,sans-serif;cursor:pointer}
+.menu-btn{display:none}
+@media (max-width:1100px){
+  .menu-btn{display:block;margin-left:auto}
+  #nav{display:none;position:absolute;left:0;right:0;top:72px;background:var(--navy);flex-direction:column;padding:8px 16px 16px;border-bottom:1px solid #26405F}
+  #nav.open{display:flex}#nav a{padding:12px}
+  .theme-btn{padding:8px}
+}
+
+/* Hero beranda */
+.hero{background:var(--navy);color:var(--on-navy);overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px;align-items:center;padding-block:56px 64px}
+.hero p.lead{color:var(--on-navy-2);font-size:19px}
+.hero .actions{display:flex;flex-wrap:wrap;gap:12px;margin:28px 0 20px}
+.hero .shot{margin-right:calc(-1 * clamp(16px,4vw,40px) - 120px)}
+.hero .shot img{border-radius:12px 0 0 12px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.pill{display:inline-block;font-size:14px;font-weight:500;padding:6px 12px;border-radius:999px;background:#352E14;color:#FACC15;border:1px solid #6b5a1a}
+@media (max-width:900px){.hero-grid{grid-template-columns:minmax(0,1fr)}.hero .shot{margin-right:0}.hero .shot img{border-radius:10px}}
+
+/* Tiga jalur informasi: tanda khas produk */
+.lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--surface)}
+.lane{padding:24px;border-top:6px solid var(--c)}
+.lane+.lane{border-left:1px solid var(--line)}
+.lane h3{color:var(--c)}.lane p{margin:0;color:var(--ink-2)}
+.lane .tag{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--s);color:var(--c);margin-bottom:12px}
+.lane.tool{--c:var(--tool);--s:var(--tool-soft)}.lane.ai{--c:var(--ai);--s:var(--ai-soft)}.lane.human{--c:var(--accent);--s:var(--accent-soft)}
+@media (max-width:760px){.lanes{grid-template-columns:minmax(0,1fr)}.lane+.lane{border-left:0;border-top:6px solid var(--c)}}
+
+/* Bagian halaman */
+.band{padding-block:64px}.band.alt{background:var(--surface);border-block:1px solid var(--line)}
+.page-head{background:var(--navy);color:var(--on-navy);padding-block:48px 40px}
+.page-head p{color:var(--on-navy-2);font-size:19px;margin:0}
+.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px;align-items:start}
+.split.rev{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}.split.rev>:first-child{order:2}
+@media (max-width:900px){.split,.split.rev{grid-template-columns:minmax(0,1fr)}.split.rev>:first-child{order:0}}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px}
+.grid3>div{border-top:2px solid var(--line);padding-top:16px}
+.grid3 p{color:var(--ink-2);margin:0}
+.shot{margin:0}.shot img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}
+.shot figcaption{font-size:14px;color:var(--ink-2);margin-top:8px}
+.hero .shot figcaption{color:var(--on-navy-2)}
+.note{background:var(--warn-soft);color:var(--ink);border-left:4px solid var(--warn);padding:14px 18px;border-radius:6px}
+.status{padding:14px 18px;border-radius:8px;border:1px solid var(--line)}
+.status.wait{background:var(--warn-soft);border-color:var(--warn)}.status.ok{background:var(--accent-soft);border-color:var(--accent)}
+.meta-line{color:var(--ink-2);font-size:15px}
+.feature{padding-block:48px;border-top:1px solid var(--line)}
+.feature:first-of-type{border-top:0}
+ul.plain{padding-left:20px}ul.plain li{margin-bottom:6px}
+
+/* Langkah berurutan (alur kerja sungguhan) */
+ol.steps{list-style:none;padding:0;margin:0;counter-reset:s;display:grid;gap:0}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:56px minmax(0,1fr);gap:16px;padding:18px 0;border-top:1px solid var(--line);max-width:none}
+ol.steps li::before{content:counter(s);width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:600;background:var(--k,var(--tool-soft));color:var(--kc,var(--tool))}
+ol.steps li.ai{--k:var(--ai-soft);--kc:var(--ai)}ol.steps li.human{--k:var(--accent-soft);--kc:var(--accent)}
+ol.steps h3{margin:6px 0 4px}ol.steps p{margin:0;color:var(--ink-2)}
+
+/* Diagram arsitektur dalam HTML */
+.arch{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:stretch}
+.arch .box{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
+.arch .box.dev{border-color:var(--accent)}.arch .box.opt{border-style:dashed}
+.arch .box h3{font-size:17px}.arch .box p{font-size:15px;color:var(--ink-2);margin:0}
+.arch .link{align-self:center;font-size:13px;color:var(--ink-2);text-align:center;max-width:120px}
+@media (max-width:900px){.arch{grid-template-columns:minmax(0,1fr)}.arch .link{max-width:none}}
+
+/* Hasil riset: batang HTML */
+.bars{display:grid;gap:10px;margin:16px 0}
+.bar-row{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr) 64px;gap:12px;align-items:center;font-size:15px}
+.bar-row .track{background:var(--raised);height:14px;border-radius:7px;overflow:hidden}
+.bar-row .fill{height:100%;background:var(--c,var(--tool))}
+.bar-row.ai{--c:var(--ai)}.bar-row.human{--c:var(--accent)}.bar-row.base{--c:var(--line-strong)}
+.bar-row b{text-align:right;font-variant-numeric:tabular-nums}
+@media (max-width:600px){.bar-row{grid-template-columns:minmax(0,1fr) 56px}.bar-row .track{grid-column:1/-1;order:3}}
+
+/* Tabel */
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;background:var(--raised)}
+table.files td.fname{white-space:nowrap}
+code.hash{font-size:12.5px;word-break:break-all}
+tr.k-installer td:first-child{font-weight:600}
+details.sums{margin-top:16px}details.sums summary{cursor:pointer;font-weight:500;min-height:44px;display:flex;align-items:center}
+.note-md{border-top:1px solid var(--line);padding-top:24px;margin-top:24px}
+.note-md:first-child{border-top:0;margin-top:0;padding-top:0}
+.doc-md h1{font-size:30px}.doc-md h2{font-size:22px;margin-top:1.4em}
+.toc{display:flex;flex-wrap:wrap;gap:8px 20px;margin:0 0 24px;padding:0;list-style:none}
+
+/* Kaki halaman */
+.foot{background:var(--navy);color:var(--on-navy-2);padding-block:40px;margin-top:0;font-size:15px}
+.foot a{color:var(--brand)}.foot strong{color:var(--on-navy)}
+.foot-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:32px}
+.foot img{height:40px;width:auto;display:block;margin-bottom:12px}
+.logo-card img{border-radius:8px;border:1px solid var(--line)}

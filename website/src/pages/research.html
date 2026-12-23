@@ -1,0 +1,62 @@
+<!-- {"title": "Riset", "description": "Ringkasan evaluasi riset CyberNalar: perbandingan hasil pemindai, analisis LLM, analisis berbasis RAG, dan prioritas kontekstual pada 309 temuan berlabel OWASP Benchmark Python, termasuk hasil negatif dan ancaman validitas."} -->
+<section class="page-head"><div class="wrap"><h1>Riset</h1><p>CyberNalar mendukung tesis XAI-VD tentang AI yang dapat dijelaskan untuk deteksi kerentanan. Berikut hasil evaluasi apa adanya, termasuk yang tidak mendukung hipotesis.</p></div></section>
+
+<section class="band">
+  <div class="wrap split">
+    <div>
+      <h2>Desain eksperimen</h2>
+      <p>Empat kondisi dibandingkan pada 309 temuan Bandit dan Semgrep yang berlabel (191 kerentanan nyata, 118 positif palsu) dari OWASP Benchmark Python.</p>
+      <ul class="plain">
+        <li><strong>A</strong>: hasil pemindai apa adanya.</li>
+        <li><strong>B</strong>: analisis LLM tanpa rujukan.</li>
+        <li><strong>C</strong>: analisis LLM dengan basis pengetahuan (RAG hybrid BM25 + dense, top-4).</li>
+        <li><strong>D</strong>: C ditambah prioritas kontekstual TOPSIS.</li>
+      </ul>
+      <p class="meta-line">Model qwen3:4b lokal lewat Ollama, satu prompt, satu seed. Uji McNemar eksak dan interval kepercayaan 95% bootstrap. Dataset dapat dibangun ulang dari commit yang dipin, dan hasil bangun ulang cocok 309 dari 309 unit.</p>
+    </div>
+    <div>
+      <h2>Triase: berapa positif palsu yang lolos</h2>
+      <p>False positive rate, makin rendah makin baik. A meloloskan semua temuan.</p>
+      <div class="bars" role="list">
+        <div class="bar-row base" role="listitem"><span>A pemindai</span><div class="track"><div class="fill" style="width:100%"></div></div><b>1,000</b></div>
+        <div class="bar-row ai" role="listitem"><span>B LLM</span><div class="track"><div class="fill" style="width:75.4%"></div></div><b>0,754</b></div>
+        <div class="bar-row ai" role="listitem"><span>C LLM + RAG</span><div class="track"><div class="fill" style="width:94.1%"></div></div><b>0,941</b></div>
+      </div>
+      <p>B menyaring 29 positif palsu tetapi juga membuang 13 dari 191 kerentanan nyata (FNR 6,8%); bedanya dari A signifikan (p = 0,0195). C hampir tidak menyaring (FNR 1,0%) dan tidak berbeda bermakna dari A (p = 0,18). Menambahkan RAG justru membuat model lebih jarang menolak laporan alat.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap split rev">
+    <div>
+      <h2>Peringkat: belum lebih baik daripada acak</h2>
+      <p>Average precision terhadap label kerentanan nyata (makin tinggi makin baik).</p>
+      <div class="bars" role="list">
+        <div class="bar-row base" role="listitem"><span>Urutan acak</span><div class="track"><div class="fill" style="width:62.5%"></div></div><b>0,625</b></div>
+        <div class="bar-row" role="listitem"><span>Severity alat</span><div class="track"><div class="fill" style="width:50.1%"></div></div><b>0,501</b></div>
+        <div class="bar-row" role="listitem"><span>prio-v1 / TOPSIS</span><div class="track"><div class="fill" style="width:54.1%"></div></div><b>0,541</b></div>
+        <div class="bar-row ai" role="listitem"><span>D: TOPSIS + C</span><div class="track"><div class="fill" style="width:54.2%"></div></div><b>0,542</b></div>
+      </div>
+    </div>
+    <div>
+      <p>Semua varian peringkat berada di bawah rata-rata urutan acak (0,625, interval 0,574 sampai 0,679). Pada dataset ini, severity yang dilaporkan alat berkorelasi terbalik dengan label: temuan berseverity rendah lebih sering merupakan kerentanan nyata daripada yang tinggi. Kriteria kontekstual yang menjadi alasan model D (kekritisan aset, KEV, EPSS) tidak ada di dataset, sehingga kontribusinya belum teruji.</p>
+      <h3>Retrieval</h3>
+      <p>Rujukan yang diberikan ke model di kondisi C relevan pada posisi pertama untuk 65,4% kueri, dan 92,2% kueri memiliki setidaknya satu rujukan relevan di empat teratas. Relevansi diukur dengan proksi CWE, bukan penilaian manusia.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Batasan dan yang belum dilakukan</h2>
+    <ul class="plain">
+      <li>Label OWASP Benchmark menilai kecocokan CWE per berkas uji, bukan eksploitabilitas.</li>
+      <li>Satu model kecil, satu prompt, satu seed, tanpa pengulangan untuk variasi stokastik.</li>
+      <li>Satu bahasa (Python), kode benchmark sintetis, dua pemindai SAST. Hasil tidak dapat digeneralisasi ke kode produksi.</li>
+      <li>Review pakar atas rasional AI belum dilakukan. Recall@K tidak dihitung.</li>
+      <li>Uji usabilitas dengan peserta (SUS dan tugas) belum dilakukan.</li>
+    </ul>
+    <p>Laporan lengkap: <a href="{{repo}}/blob/{{ref}}/docs/qa/experimental-evaluation-report.md">evaluasi eksperimental A sampai D</a> dan <a href="{{repo}}/blob/{{ref}}/docs/16-kerangka-eksperimen.md">kerangka eksperimen</a>. Data mentah ada di folder <code>research/results</code> repositori.</p>
+  </div>
+</section>

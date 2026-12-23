@@ -1,0 +1,32 @@
+<!-- {"title": "Dokumentasi", "description": "Panduan instalasi CyberNalar di Windows dan macOS, verifikasi berkas rilis, data lokal, cadangan, pembaruan, dan penghapusan."} -->
+<section class="page-head"><div class="wrap"><h1>Dokumentasi</h1><p>Panduan pemasangan dan pemakaian dasar. Dokumentasi teknis lengkap ada di repositori.</p></div></section>
+
+<div class="wrap band">
+  <ul class="toc"><li><a href="#windows">Windows</a></li><li><a href="#macos">macOS</a></li><li><a href="#verify">Verifikasi</a></li><li><a href="#data">Data dan cadangan</a></li><li><a href="#lanjut">Dokumentasi teknis</a></li></ul>
+  <section class="doc-md" id="windows">{{doc:install-windows}}</section>
+  <section class="doc-md" id="macos">{{doc:install-macos}}</section>
+  <section class="doc-md" id="verify">{{doc:verify}}</section>
+  <section class="doc-md" id="data">
+    <h1>Data, cadangan, dan diagnosis</h1>
+    <div class="scroll"><table>
+      <thead><tr><th>Isi</th><th>Windows</th><th>macOS</th></tr></thead>
+      <tbody>
+        <tr><td>Aplikasi</td><td><code>%LOCALAPPDATA%\Programs\CyberNalar</code></td><td><code>/Applications/CyberNalar.app</code></td></tr>
+        <tr><td>Preferensi, log, laporan crash, workspace bawaan</td><td><code>%LOCALAPPDATA%\CyberNalar</code></td><td><code>~/Library/Application Support/CyberNalar</code></td></tr>
+      </tbody>
+    </table></div>
+    <p><strong>Cadangan dan pemulihan:</strong> di Pengaturan, bagian Cadangan dan pemulihan, buat cadangan basis data workspace ke folder <code>backups</code> workspace, dengan enkripsi opsional AES-256-GCM dari frasa sandi Anda (PBKDF2-SHA256), lalu pulihkan dari cadangan bila perlu. Cadangan terenkripsi tidak dapat dibuka tanpa frasa sandinya. Karena cadangan ada di dalam folder workspace, salin juga ke lokasi lain sebelum memperbarui atau menghapus aplikasi.</p>
+    <p><strong>Laporan crash:</strong> bila aplikasi berhenti karena galat, laporan ditulis ke <code>logs/crash</code> di folder data. Laporan memuat versi, OS, jenis exception, dan stack trace, dengan folder profil dan folder data disamarkan. Laporan tidak dikirim ke mana pun; lampirkan sendiri bila Anda melaporkan masalah.</p>
+    <p><strong>Diagnosis engine:</strong> jalankan aplikasi dengan <code>--check-engine</code>. Aplikasi menyalakan engine lokal, memeriksa kesehatannya, lalu keluar tanpa membuka jendela.</p>
+  </section>
+  <section class="doc-md" id="lanjut">
+    <h1>Dokumentasi teknis</h1>
+    <ul class="plain">
+      <li><a href="{{repo}}/blob/{{ref}}/docs/release/README.md">Proses rilis, versi, reprodusibilitas, dan strategi pembaruan</a></li>
+      <li><a href="{{repo}}/blob/{{ref}}/docs/02-arsitektur.md">Arsitektur</a> dan <a href="{{repo}}/tree/{{ref}}/docs/adr">catatan keputusan arsitektur (ADR)</a></li>
+      <li><a href="{{repo}}/blob/{{ref}}/docs/04-importer-dan-format.md">Importer dan format masukan</a></li>
+      <li><a href="{{repo}}/blob/{{ref}}/docs/07-keamanan-dan-privasi.md">Keamanan dan privasi</a></li>
+      <li><a href="{{repo}}/blob/{{ref}}/docs/qa/README.md">Dokumentasi QA</a></li>
+    </ul>
+  </section>
+</div>

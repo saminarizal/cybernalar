@@ -42,11 +42,15 @@ POST_STRIP_GLOBS = (
 )
 
 
-def run(cmd: list[str], **kw: object) -> str:
+def run(cmd: list[str], check: bool = True, **kw: object) -> str:
     print("+", " ".join(cmd), flush=True)
-    out = subprocess.run(cmd, check=True, capture_output=True, text=True, **kw)  # type: ignore[call-overload]
+    out = subprocess.run(cmd, check=False, capture_output=True, text=True, **kw)  # type: ignore[call-overload]
     if out.stderr.strip():
         print(out.stderr.strip(), file=sys.stderr)
+    if out.returncode != 0:
+        print(out.stdout[-4000:], file=sys.stderr)
+        if check:
+            raise subprocess.CalledProcessError(out.returncode, cmd)
     return out.stdout
 
 
@@ -76,6 +80,12 @@ def copy_runtime(src: Path, dst: Path) -> None:
     if dst.exists():
         shutil.rmtree(dst)
     shutil.copytree(src, dst, symlinks=True, ignore=ignore)
+    # Symlink yang menunjuk ke luar bundel (mis. ke instalasi uv) diganti salinan berkasnya.
+    for link in [p for p in dst.rglob("*") if p.is_symlink()]:
+        target = link.resolve()
+        if not target.is_relative_to(dst.resolve()):
+            link.unlink()
+            (shutil.copytree if target.is_dir() else shutil.copy2)(target, link)
 
 
 def normalize_dist_info(runtime: Path) -> None:
@@ -104,11 +114,15 @@ def main(argv: list[str] | None = None) -> int:
     env = {**os.environ, "SOURCE_DATE_EPOCH": os.environ.get("SOURCE_DATE_EPOCH", "1766448000")}
 
     run(["uv", "python", "install", a.python])
-    src_exe = Path(run(["uv", "python", "find", "--managed-python", a.python]).strip())
+    # resolve(): uv dapat mengembalikan path lewat folder symlink versi minor; salin instalasi aslinya.
+    src_exe = Path(run(["uv", "python", "find", "--managed-python", a.python]).strip()).resolve()
     copy_runtime(runtime_root(src_exe), out / "python")
     py = bundled_python(out)
     if not py.exists():
         raise SystemExit(f"interpreter tidak ditemukan di bundel: {py}")
+    prefix = run([str(py), "-I", "-c", "import sys; print(sys.prefix)"]).strip()
+    if Path(prefix).resolve() != (out / "python").resolve():
+        raise SystemExit(f"interpreter bundel memakai prefix di luar bundel: {prefix}")
 
     with tempfile.TemporaryDirectory() as tmp_s:
         tmp = Path(tmp_s)
@@ -132,8 +146,13 @@ def main(argv: list[str] | None = None) -> int:
     normalize_dist_info(out / "python")
 
     # -s: path build tidak tertanam di .pyc (importlib memperbaiki co_filename saat memuat).
-    run([str(py), "-I", "-m", "compileall", "-q", "-f", "-j", "0", "--invalidation-mode", "unchecked-hash",
-         "-s", str(out / "python"), str(out / "python")], env=env)
+    # Stdlib dikompilasi best-effort (beberapa modul contoh di runtime Windows bukan Python 3 yang valid);
+    # site-packages (engine dan dependensinya) wajib lulus.
+    compile_cmd = [str(py), "-I", "-m", "compileall", "-q", "-f", "-j", "0", "--invalidation-mode", "unchecked-hash",
+                   "-s", str(out / "python")]
+    site = next((out / "python").glob("**/site-packages"))
+    run([*compile_cmd, "-x", r"[/\\]site-packages[/\\]", str(out / "python")], check=False, env=env)
+    run([*compile_cmd, str(site)], env=env)
 
     freeze = json.loads(run(["uv", "pip", "list", "--python", str(py), "--format", "json"]))
     version = run([str(py), "-I", "-c", "import app; print(app.__version__)"]).strip()

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}} | CyberNalar</title>
+<meta name="claude:search" content="Website resmi CyberNalar, aplikasi desktop asesmen keamanan aplikasi berbantuan AI yang memisahkan hasil alat, hipotesis AI, dan keputusan analis. Halaman fitur, cara kerja, riset, unduhan dengan checksum SHA-256, dokumentasi instalasi, catatan rilis, serta keamanan dan privasi. Tampilan biru tua dan hijau merek dengan tema terang dan gelap.">
+<meta name="description" content="{{description}}">
+<link rel="icon" type="image/png" href="assets/app-icon-1024.png">
+<link rel="stylesheet" href="assets/site.css">
+<script>try{const t=localStorage.getItem('cn-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Langsung ke isi</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="index.html" aria-label="CyberNalar, beranda"><img src="assets/logo-horizontal-dark.png" alt="CyberNalar" width="168" height="58"></a>
+    <button type="button" class="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav id="nav" aria-label="Navigasi utama">{{nav}}</nav>
+    <button type="button" class="theme-btn" id="theme" aria-label="Ganti tema">Tema: otomatis</button>
+  </div>
+</header>
+<main id="main">
+{{content}}
+</main>
+<footer class="foot">
+  <div class="wrap foot-grid">
+    <div>
+      <img src="assets/logo-horizontal-dark.png" alt="CyberNalar" width="168" height="58">
+      <p>Kode berlisensi Apache-2.0. Nama dan logo CyberNalar tidak termasuk dalam lisensi kode.</p>
+    </div>
+    <div>
+      <p><strong>Versi saat ini:</strong> {{version}} (pra-rilis)</p>
+      <p><a href="{{repo}}">Kode sumber di GitHub</a></p>
+      <p><a href="{{repo}}/security/advisories/new">Laporkan kerentanan</a></p>
+    </div>
+    <div>
+      <p>Bagian dari tesis XAI-VD, Magister Teknologi Informasi, Universitas Bina Sarana Informatika.</p>
+      <p>Font Inter dan JetBrains Mono di bawah <a href="assets/fonts/OFL-Inter.txt">SIL Open Font License</a>.</p>
+    </div>
+  </div>
+</footer>
+<script src="assets/site.js"></script>
+</body>
+</html>

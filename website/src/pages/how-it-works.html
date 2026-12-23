@@ -1,0 +1,41 @@
+<!-- {"title": "Cara kerja", "description": "Alur kerja asesmen di CyberNalar dari otorisasi sampai laporan, serta arsitektur lokal aplikasi desktop dan engine."} -->
+<section class="page-head"><div class="wrap"><h1>Cara kerja</h1><p>Alur asesmen dari otorisasi sampai laporan, dan apa yang berjalan di komputer Anda.</p></div></section>
+
+<section class="band">
+  <div class="wrap split">
+    <div>
+      <h2>Alur asesmen</h2>
+      <p>Warna nomor langkah menunjukkan siapa yang menghasilkan informasinya: alat dan aplikasi (abu), AI (ungu), atau analis (hijau).</p>
+    </div>
+    <ol class="steps">
+      <li class="human"><div><h3>Buat proyek dan catat otorisasi</h3><p>Pemberi izin, masa berlaku, dan dokumen otorisasi. Tanpa otorisasi aktif, impor ditolak.</p></div></li>
+      <li class="human"><div><h3>Daftarkan aset dan cakupan</h3><p>Misalnya repositori kode sumber atau API, beserta aturan termasuk dan pengecualian.</p></div></li>
+      <li><div><h3>Jalankan alat Anda sendiri, lalu impor hasilnya</h3><p>Di luar CyberNalar, pada lingkungan yang diizinkan. Aplikasi menormalkan severity, CWE, lokasi, dan sidik jari, lalu mengorelasikan temuan yang sama dari beberapa alat.</p></div></li>
+      <li><div><h3>Lampirkan dan periksa bukti</h3><p>Hasil mentah alat, catatan, dan lampiran disimpan dengan hash SHA-256.</p></div></li>
+      <li class="ai"><div><h3>Minta analisis AI</h3><p>Model lokal menyusun hipotesis terstruktur dengan rujukan ke bukti dan basis pengetahuan. Hasilnya tidak mengubah status apa pun.</p></div></li>
+      <li class="human"><div><h3>Putuskan validasi</h3><p>Terkonfirmasi, positif palsu, duplikat, perlu investigasi, atau risiko diterima, selalu dengan alasan.</p></div></li>
+      <li><div><h3>Hitung prioritas</h3><p>Peringkat kontekstual untuk temuan terkonfirmasi, dengan kontribusi tiap kriteria.</p></div></li>
+      <li class="human"><div><h3>Kelola remediasi</h3><p>Penanggung jawab, tenggat, progres, lalu verifikasi berbukti dan persetujuan.</p></div></li>
+      <li class="human"><div><h3>Bekukan dan ekspor laporan</h3><p>Versi laporan dengan hash, diekspor ke PDF, DOCX, JSON, atau CSV.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Apa yang berjalan di komputer Anda</h2>
+    <p>CyberNalar terdiri dari aplikasi desktop dan engine analisis lokal. Keduanya ada di dalam paket instalasi.</p>
+    <div class="arch" role="list">
+      <div class="box dev" role="listitem"><h3>Aplikasi desktop</h3><p>.NET 10 dan Avalonia. Antarmuka, aturan domain, workspace SQLite, log audit, laporan, dan cadangan.</p></div>
+      <div class="link" role="presentation">HTTP di 127.0.0.1, token sesi per peluncuran</div>
+      <div class="box dev" role="listitem"><h3>Engine lokal</h3><p>Python 3.12 (FastAPI) yang dibundel. Importer, normalisasi, basis pengetahuan, prioritas, dan permintaan ke model AI.</p></div>
+      <div class="link" role="presentation">Hanya bila Anda mengaktifkan AI</div>
+      <div class="box opt" role="listitem"><h3>Model AI</h3><p>Ollama di komputer Anda (bawaan). Penyedia jarak jauh hanya dengan persetujuan per proyek. Tidak termasuk dalam paket.</p></div>
+    </div>
+    <ul class="plain" style="margin-top:24px">
+      <li>Engine hanya mendengarkan alamat loopback, menolak permintaan tanpa token sesi, dan memeriksa header Host.</li>
+      <li>Engine yang dibundel berjalan dalam mode terisolasi Python dan hanya memuat paket yang hash-nya diverifikasi saat build.</li>
+      <li>Engine berhenti bila aplikasi desktop berhenti.</li>
+    </ul>
+  </div>
+</section>

@@ -72,3 +72,6 @@ installers/**/*.pkg
 
 # ---- Spike results (info sistem lokal) ----
 spike-results/
+
+# Website hasil build
+website/dist/

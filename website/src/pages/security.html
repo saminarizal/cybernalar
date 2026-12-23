@@ -1,0 +1,49 @@
+<!-- {"title": "Keamanan dan privasi", "description": "Bagaimana CyberNalar menangani data asesmen: pemrosesan lokal, jaringan, penyimpanan, AI jarak jauh dengan persetujuan, laporan crash lokal, status tanda tangan paket, dan pelaporan kerentanan."} -->
+<section class="page-head"><div class="wrap"><h1>Keamanan dan privasi</h1><p>Data asesmen keamanan bersifat sensitif. Berikut yang dilakukan dan tidak dilakukan CyberNalar dengan data Anda.</p></div></section>
+
+<section class="band">
+  <div class="wrap grid3">
+    <div><h3>Diproses di perangkat Anda</h3><p>Workspace, bukti, analisis, dan laporan disimpan di folder lokal. Tidak ada akun, server CyberNalar, telemetri, atau analitik.</p></div>
+    <div><h3>Jaringan seminimal mungkin</h3><p>Aplikasi dan engine berkomunikasi lewat 127.0.0.1 dengan token sesi. Basis pengetahuan diperbarui hanya atas perintah Anda, sebagai unduhan berkas lengkap, bukan kueri per CVE.</p></div>
+    <div><h3>AI jarak jauh hanya dengan persetujuan</h3><p>Model lokal adalah bawaan. Penyedia jarak jauh memerlukan persetujuan per proyek selama 1 sampai 90 hari, dapat dicabut, dan tercatat di audit. Mode luring memblokirnya.</p></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap split">
+    <div>
+      <h2>Penanganan data</h2>
+      <ul class="plain">
+        <li>Berkas impor diperlakukan sebagai masukan tidak tepercaya, dengan batas ukuran dan kedalaman serta pemeriksaan path.</li>
+        <li>Sebelum dikirim ke model, kunci PEM, penugasan rahasia, dan token disamarkan, juga untuk model lokal. Untuk model jarak jauh, email, path absolut, dan host internal juga disamarkan.</li>
+        <li>Kredensial penyedia AI jarak jauh hanya disimpan di memori selama aplikasi terbuka. Penyimpanan ke keychain OS belum dibangun.</li>
+        <li>Ekspor laporan menyamarkan rahasia dan path lokal berbasis pola. Penyamaran berbasis pola dapat melewatkan format yang tidak dikenali; periksa laporan sebelum dibagikan.</li>
+        <li>Laporan crash hanya ditulis ke folder log lokal, tanpa pesan exception, dengan path profil dan data disamarkan.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Integritas rilis</h2>
+      <ul class="plain">
+        <li>Checksum SHA-256 untuk setiap berkas rilis, diambil dari manifest yang dibuat CI.</li>
+        <li>Atestasi provenance build GitHub (Sigstore) untuk berkas rilis yang dibuat lewat workflow rilis.</li>
+        <li>SBOM CycloneDX dan pemberitahuan lisensi pihak ketiga di setiap paket.</li>
+        <li>Dependensi Python dipasang dengan hash dari lock file; paket .NET dikunci dengan lock file.</li>
+        <li>Semua GitHub Action dipin ke commit SHA.</li>
+      </ul>
+      <p class="note">Paket {{version}} belum ditandatangani dengan Authenticode atau Developer ID dan belum dinotarisasi Apple. CyberNalar tidak memiliki sertifikasi keamanan atau audit pihak ketiga.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap split">
+    <div>
+      <h2>Penggunaan yang diizinkan</h2>
+      <p>CyberNalar dibuat untuk asesmen yang diotorisasi pemilik sistem. Aplikasi tidak memindai, tidak menyerang, dan tidak mengotomatiskan eksploitasi; ia membaca hasil alat yang Anda jalankan sendiri di lingkungan yang diizinkan.</p>
+    </div>
+    <div>
+      <h2>Melaporkan kerentanan</h2>
+      <p>Jangan membuka issue publik untuk kerentanan. Laporkan secara privat lewat <a href="{{repo}}/security/advisories/new">GitHub Security Advisories</a> di repositori CyberNalar.</p>
+    </div>
+  </div>
+</section>

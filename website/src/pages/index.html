@@ -1,0 +1,59 @@
+<!-- {"title": "Asesmen keamanan aplikasi yang bernalar dari bukti", "description": "CyberNalar adalah aplikasi desktop untuk analis keamanan: impor hasil alat, simpan bukti, minta hipotesis AI dari model lokal, dan putuskan setiap temuan sendiri. Data tetap di perangkat Anda."} -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <p><span class="pill">Kandidat rilis {{version}}, belum untuk produksi</span></p>
+      <h1>Asesmen keamanan aplikasi yang bernalar dari bukti</h1>
+      <p class="lead">CyberNalar adalah aplikasi desktop untuk analis keamanan. Impor hasil alat yang Anda jalankan sendiri, simpan buktinya, minta model AI lokal menyusun hipotesis, lalu putuskan setiap temuan. Data tetap di perangkat Anda.</p>
+      <div class="actions">
+        <a class="btn primary" href="downloads.html">Lihat unduhan</a>
+        <a class="btn ghost" href="how-it-works.html">Pelajari cara kerjanya</a>
+      </div>
+    </div>
+    {{shot:validation|Layar Tinjauan validasi CyberNalar: daftar temuan yang belum diputuskan dan panel keputusan analis dengan alasan wajib|Tangkapan layar asli dari uji UI otomatis, dengan data uji. eager}}
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Tiga jenis informasi yang tidak pernah dicampur</h2>
+    <p>Di setiap layar, laporan, dan ekspor, CyberNalar memisahkan apa yang dilaporkan alat, apa yang diduga AI, dan apa yang diputuskan analis.</p>
+    <div class="lanes">
+      <div class="lane tool"><span class="tag">Hasil alat</span><h3>Dilaporkan pemindai</h3><p>Temuan dari Semgrep, Bandit, Trivy, OSV-Scanner, ZAP, atau SARIF generik. Severity asli disimpan apa adanya dan diberi label belum diverifikasi.</p></div>
+      <div class="lane ai"><span class="tag">Hipotesis AI</span><h3>Diduga model</h3><p>Analisis terstruktur dari model lokal, dengan rujukan ke bukti dan basis pengetahuan. Selalu berlabel hipotesis dan tidak dapat mengubah status validasi.</p></div>
+      <div class="lane human"><span class="tag">Keputusan analis</span><h3>Diputuskan manusia</h3><p>Status validasi hanya berubah lewat keputusan Anda, dengan alasan wajib dan jejak audit. Remediasi baru selesai setelah ada bukti verifikasi dan persetujuan.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap split">
+    <div>
+      <h2>Satu tempat untuk seluruh asesmen</h2>
+      <ul class="plain">
+        <li>Proyek, otorisasi asesmen, aset, dan cakupan. Impor ditolak di luar cakupan atau setelah otorisasi berakhir.</li>
+        <li>Bukti dengan hash SHA-256 yang dapat diverifikasi ulang kapan saja.</li>
+        <li>Prioritas kontekstual yang dapat dijelaskan per kriteria.</li>
+        <li>Remediasi dengan enam status dan verifikasi berbukti.</li>
+        <li>Laporan berversi dari isi beku, diekspor ke PDF, DOCX, JSON, dan CSV.</li>
+      </ul>
+      <p><a href="features.html">Semua fitur</a></p>
+    </div>
+    {{shot:dashboard|Layar Ikhtisar: jumlah temuan, status validasi, severity, cakupan, dan aktivitas proyek|Ikhtisar membaca setiap angka dari basis data workspace lokal.}}
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap grid3">
+    <div><h3>Tidak memindai target</h3><p>CyberNalar hanya membaca berkas hasil alat yang Anda jalankan sendiri dengan izin. Tidak ada otomatisasi eksploitasi.</p></div>
+    <div><h3>Lokal secara bawaan</h3><p>Tanpa akun, tanpa telemetri. Model AI jarak jauh hanya dipakai bila Anda menyetujuinya per proyek.</p></div>
+    <div><h3>Dapat diperiksa</h3><p>Kode sumber terbuka (Apache-2.0), paket dibangun di CI publik, dan checksum setiap berkas diterbitkan.</p></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Platform</h2>
+    <p>Windows 11 x64, serta macOS 15 atau lebih baru di Apple Silicon dan Intel. Paket {{version}} belum ditandatangani dengan sertifikat penerbit, sehingga Windows dan macOS menampilkan peringatan saat dibuka. <a href="downloads.html">Unduhan dan persyaratan sistem</a>.</p>
+  </div>
+</section>
