@@ -24,6 +24,7 @@ def duration_ms(text: str | None) -> float:
 
 
 def main(folder: str) -> int:
+    sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[attr-defined]  # Windows: konsol cp1252
     root = Path(folder)
     for trx in sorted(root.rglob("*.trx")):
         tree = ET.parse(trx)

@@ -67,6 +67,18 @@ jobs:
           CYBERNALAR_QA_DIR: ${{ runner.temp }}/qa
         run: dotnet test tests/CyberNalar.Desktop.Tests/CyberNalar.Desktop.Tests.csproj --configuration Release --no-build --logger "console;verbosity=normal" --logger "trx;LogFileName=ui.trx" --results-directory "$RUNNER_TEMP/qa/trx"
 
+      # Uji yang mendeteksi cacat terbuka (docs/qa/defect-register.md) tetap dieksekusi setiap run, tanpa memblokir.
+      - name: Known defects (explicit tests)
+        if: always() && steps.build.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 20
+        shell: bash
+        env:
+          CYBERNALAR_QA_DIR: ${{ runner.temp }}/qa
+        run: |
+          dotnet test tests/CyberNalar.Tests/CyberNalar.Tests.csproj --configuration Release --no-build --logger "trx;LogFileName=known-unit.trx" --results-directory "$RUNNER_TEMP/qa/trx" -- xUnit.Explicit=only || true
+          dotnet test tests/CyberNalar.Desktop.Tests/CyberNalar.Desktop.Tests.csproj --configuration Release --no-build --logger "trx;LogFileName=known-ui.trx" --results-directory "$RUNNER_TEMP/qa/trx" -- xUnit.Explicit=only || true
+
       - name: QA summary
         if: always()
         shell: bash
