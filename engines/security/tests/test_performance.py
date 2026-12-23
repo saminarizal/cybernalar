@@ -54,13 +54,16 @@ def sarif(n: int) -> bytes:
     return json.dumps(doc).encode()
 
 
-def measure(name: str, out: dict[str, Any], fn: Callable[[], Any]) -> Any:
-    tracemalloc.start()
+def measure(name: str, out: dict[str, Any], fn: Callable[[], Any], trace: bool = True) -> Any:
+    """Waktu dinding; dengan `trace`, juga puncak alokasi Python (tracemalloc memperlambat kode Python murni)."""
+    if trace:
+        tracemalloc.start()
     t = time.perf_counter()
     value = fn()
     out[f"{name}_ms"] = round((time.perf_counter() - t) * 1000, 1)
-    out[f"{name}_py_peak_mb"] = round(tracemalloc.get_traced_memory()[1] / 1048576, 1)
-    tracemalloc.stop()
+    if trace:
+        out[f"{name}_py_peak_mb"] = round(tracemalloc.get_traced_memory()[1] / 1048576, 1)
+        tracemalloc.stop()
     return value
 
 
@@ -92,14 +95,17 @@ def test_engine_benchmarks() -> None:
         lambda: prioritize(PrioritizationRequest(facts, method="topsis", weighting="entropy")),
     )
     assert len(res["items"]) == 5000
-    res = measure(
-        "topsis_1000_with_sensitivity",
-        out,
-        lambda: prioritize(
-            PrioritizationRequest(facts[:1000], method="topsis", weighting="equal", with_sensitivity=True)
-        ),
-    )
-    assert len(res["items"]) == 1000
+    # Sensitivitas (OAT, Monte Carlo, rank reversal) diukur pada beberapa ukuran untuk melihat skalanya.
+    for n in (100, 200, 400):
+        res = measure(
+            f"topsis_sensitivity_{n}",
+            out,
+            lambda n=n: prioritize(  # type: ignore[misc]
+                PrioritizationRequest(facts[:n], method="topsis", weighting="equal", with_sensitivity=True)
+            ),
+            trace=False,
+        )
+        assert len(res["items"]) == n
 
     if sys.platform != "win32":
         import resource
