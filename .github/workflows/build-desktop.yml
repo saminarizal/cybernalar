@@ -109,9 +109,13 @@ jobs:
       - name: Print 1440x900 screenshots for review (base64)
         if: runner.os == 'Linux' && always()
         shell: bash
+        env:
+          WEBSITE_SHOTS: 05-dashboard 08-project-scope 10-import 14-evidence 15-ai-analyst 16-ai-validation-review 18-remediation 20-report-preview-draft
         run: |
+          site=" $WEBSITE_SHOTS "
           for f in "$RUNNER_TEMP"/screenshots/*-1440x900.png; do
             [ -f "$f" ] || continue
+            case "$site" in *" $(basename "$f" | sed -E 's/-(light|dark)-1440x900.png$//') "*) continue ;; esac
             echo "=====PNG $(basename "$f")"; base64 -w 4000 "$f"; echo "=====END"
           done
           for f in "$RUNNER_TEMP"/screenshots/report-export.*; do
@@ -127,6 +131,19 @@ jobs:
           done
       - name: Vulnerable packages
         run: dotnet list CyberNalar.slnx package --vulnerable --include-transitive
+      # Langkah terakhir: log job dipotong dari awal bila terlalu besar, jadi tangkapan layar untuk
+      # website (website/src/assets/shots) dicetak paling akhir agar selalu utuh.
+      - name: Print website screenshots (base64)
+        if: runner.os == 'Linux' && always()
+        shell: bash
+        run: |
+          for n in 05-dashboard 08-project-scope 10-import 14-evidence 15-ai-analyst 16-ai-validation-review 18-remediation 20-report-preview-draft; do
+            for theme in light dark; do
+              f="$RUNNER_TEMP/screenshots/$n-$theme-1440x900.png"
+              [ -f "$f" ] || { echo "=====MISSING $(basename "$f")"; continue; }
+              echo "=====PNG $(basename "$f")"; base64 -w 4000 "$f"; echo "=====END"
+            done
+          done
 
   design-and-contracts:
     runs-on: ubuntu-latest
