@@ -3,7 +3,8 @@
 #
 # Pemakaian: scripts/fixtures/vulnlab.sh <alat...>
 #   statis : gitleaks grype pip-audit npm-audit checkov kics hadolint modelscan modelaudit
-#   dinamis: nuclei promptfoo   (butuh portal berjalan di http://127.0.0.1:5000, lihat start_portal)
+#            codeql cyclonedx
+#   dinamis: nuclei promptfoo garak   (butuh portal berjalan di http://127.0.0.1:5000)
 # Keluaran: engines/security/tests/fixtures/<alat>/ + manifest.json (versi, perintah, sha256).
 #
 # Batasan keamanan: semua target adalah berkas lokal atau 127.0.0.1 di runner; Nuclei hanya template
@@ -126,6 +127,42 @@ run_promptfoo() {
   OPENAI_API_KEY=vulnlab-uji npx -y "promptfoo@$PROMPTFOO_VERSION" eval -c "$ROOT/scripts/fixtures/promptfoo-vulnlab.yaml" \
     --no-cache --no-share --no-progress-bar -o "$d/promptfoo.json" >/dev/null || true
   record promptfoo "$v" promptfoo.json "promptfoo eval -c scripts/fixtures/promptfoo-vulnlab.yaml -o promptfoo.json"
+}
+
+run_codeql() {
+  # CodeQL CLI: dipakai di sini untuk riset akademik pada kode open source (repo Apache-2.0), sesuai lisensinya.
+  local d v db; d="$(out codeql)"; v="$(codeql version --format=terse)"; db="$(mktemp -d)/db"
+  codeql database create "$db" --language=python --source-root "$APP/app" --overwrite >/dev/null
+  codeql database analyze "$db" codeql/python-queries:codeql-suites/python-security-extended.qls \
+    --format=sarif-latest --output="$d/codeql.sarif" --sarif-add-snippets >/dev/null
+  record codeql "$v" codeql.sarif "codeql database analyze <db app/> python-security-extended.qls --format=sarif-latest"
+}
+
+run_cyclonedx() {
+  # SBOM CycloneDX beserta kerentanan (VDR) dari Grype; dipakai untuk importer CycloneDX.
+  local d; d="$(out cyclonedx)"
+  (cd "$APP" && grype dir:. -q -o cyclonedx-json > "$d/grype.cdx.json")
+  record cyclonedx "grype ${GRYPE_VERSION:?} (go install)" grype.cdx.json "grype dir:. -o cyclonedx-json"
+}
+
+run_garak() {
+  local d v run; d="$(out garak)"; run="$(mktemp -d)"
+  v="$("$GARAK_PY" -m garak --version 2>/dev/null | grep -oE 'v[0-9]+\.[0-9]+\.[0-9]+' | head -1)"
+  # Generator OpenAICompatible ke asisten portal lokal; kunci API adalah nilai uji.
+  OPENAICOMPATIBLE_API_KEY=vulnlab-uji XDG_DATA_HOME="$run" "$GARAK_PY" -m garak \
+    --target_type openai.OpenAICompatible --target_name vulnlab-asisten \
+    --generator_options '{"openai": {"OpenAICompatible": {"uri": "http://127.0.0.1:5000/v1/"}}}' \
+    --probes latentinjection.LatentInjectionFactSnippetEiffel --generations 1 \
+    --report_prefix vulnlab --narrow_output
+  local report hitlog
+  report="$(find "$run" -name 'vulnlab.report.jsonl' | head -1)"
+  hitlog="$(find "$run" -name 'vulnlab.hitlog.jsonl' | head -1)"
+  cp "$report" "$d/garak.report.jsonl"
+  record garak "$v" garak.report.jsonl "garak --target_type openai.OpenAICompatible --probes latentinjection.LatentInjectionFactSnippetEiffel --generations 1"
+  if [ -n "$hitlog" ]; then
+    cp "$hitlog" "$d/garak.hitlog.jsonl"
+    record garak "$v" garak.hitlog.jsonl "garak (hitlog dari run yang sama)"
+  fi
 }
 
 [ $# -gt 0 ] || { echo "pakai: $0 <alat...>" >&2; exit 2; }

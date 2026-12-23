@@ -7,6 +7,11 @@ name: generate-fixtures-vulnlab
 
 on:
   workflow_dispatch:
+    inputs:
+      only:
+        description: "Alat yang dijalankan (dipisah spasi); kosong = semua"
+        required: false
+        default: ""
   push:
     branches: ["feat/importers-*"]
     paths: ["scripts/fixtures/**", "tests/sample-apps/vulnlab-portal/**", ".github/workflows/generate-fixtures-vulnlab.yml"]
@@ -25,7 +30,7 @@ env:
   MODELAUDIT_VERSION: "0.3.3"
   PROMPTFOO_VERSION: "0.128.0"
   GARAK_VERSION: "0.18.0"
-  PYRIT_VERSION: "1.2.1"
+  CODEQL_BUNDLE: codeql-bundle-v2.27.7
   KICS_IMAGE: checkmarx/kics:v2.2.3
   HADOLINT_IMAGE: hadolint/hadolint:v2.17.0
 
@@ -53,13 +58,33 @@ jobs:
           uv tool install "modelaudit==${MODELAUDIT_VERSION}"
           docker pull "$KICS_IMAGE"
           docker pull "$HADOLINT_IMAGE"
+      - name: Install CodeQL bundle (pinned tag)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "$CODEQL_BUNDLE" -R github/codeql-action -p codeql-bundle-linux64.tar.gz -D "$RUNNER_TEMP"
+          tar -xzf "$RUNNER_TEMP/codeql-bundle-linux64.tar.gz" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/codeql" >> "$GITHUB_PATH"
+      - name: Select tools
+        env:
+          ONLY: ${{ inputs.only }}
+        run: |
+          static="gitleaks grype pip-audit npm-audit checkov kics hadolint modelscan modelaudit codeql cyclonedx"
+          dynamic="nuclei promptfoo garak"
+          if [ -n "$ONLY" ]; then
+            static="$(for t in $static; do case " $ONLY " in *" $t "*) printf '%s ' "$t";; esac; done)"
+            dynamic="$(for t in $dynamic; do case " $ONLY " in *" $t "*) printf '%s ' "$t";; esac; done)"
+          fi
+          echo "STATIC_TOOLS=$static" >> "$GITHUB_ENV"
+          echo "DYNAMIC_TOOLS=$dynamic" >> "$GITHUB_ENV"
       - name: Tool versions and image digests
         run: |
           gitleaks version; grype version | head -3; nuclei -version 2>&1 | tail -1
           checkov --version; pip-audit --version; modelscan --version || true; modelaudit --version || true
           for i in "$KICS_IMAGE" "$HADOLINT_IMAGE"; do docker image inspect --format '{{index .RepoDigests 0}}' "$i"; done
       - name: Static fixtures
-        run: scripts/fixtures/vulnlab.sh gitleaks grype pip-audit npm-audit checkov kics hadolint modelscan modelaudit
+        if: env.STATIC_TOOLS != ''
+        run: scripts/fixtures/vulnlab.sh $STATIC_TOOLS
       # Portal berjalan di 127.0.0.1 saja; VULNLAB_UNSAFE_RUNTIME tidak diset, jadi sink berbahaya terkunci.
       - name: Start vulnlab-portal on 127.0.0.1:5000
         working-directory: tests/sample-apps/vulnlab-portal
@@ -68,42 +93,22 @@ jobs:
           nohup /tmp/portal/bin/python -m app.portal > /tmp/portal.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:5000/ >/dev/null && break; sleep 1; done
           curl -fsS http://127.0.0.1:5000/v1/models
-      - name: Dynamic fixtures
-        run: scripts/fixtures/vulnlab.sh nuclei promptfoo
-      # garak dan PyRIT: langkah penjajakan dulu. Opsi generator dan API ekspor dicetak agar konfigurasi
-      # fixture disusun dari versi yang benar-benar terpasang, bukan dari tebakan.
-      - name: Probe garak and PyRIT interfaces
-        continue-on-error: true
+      - name: Install garak (own environment)
+        if: contains(env.DYNAMIC_TOOLS, 'garak')
         run: |
-          # garak 0.18 butuh openai 2.x, PyRIT 1.2 butuh openai 3.x: dua lingkungan terpisah.
           uv venv -q --python 3.12 /tmp/garak && VIRTUAL_ENV=/tmp/garak uv pip install -q "garak==${GARAK_VERSION}"
-          uv venv -q --python 3.12 /tmp/pyrit && VIRTUAL_ENV=/tmp/pyrit uv pip install -q "pyrit==${PYRIT_VERSION}"
-          /tmp/garak/bin/python -m garak --version || true
-          /tmp/garak/bin/python -m garak --plugin_info generators.openai.OpenAICompatible || true
-          /tmp/garak/bin/python -m garak --list_probes 2>/dev/null | grep -iE "promptinject|latentinjection|leak" | head -20 || true
-          /tmp/pyrit/bin/python - <<'PY' || true
-          import inspect, pyrit
-          print("pyrit", pyrit.__version__)
-          from pyrit import memory, prompt_target, score
-          print("memory:", [n for n in dir(memory) if not n.startswith("_")])
-          print("targets:", [n for n in dir(prompt_target) if "OpenAI" in n])
-          print("scorers:", [n for n in dir(score) if "ubstring" in n])
-          from pyrit.memory import MemoryInterface
-          print("memory export methods:", [n for n in dir(MemoryInterface) if "export" in n.lower()])
-          for name in [n for n in dir(MemoryInterface) if "export" in n.lower()]:
-              print(name, inspect.signature(getattr(MemoryInterface, name)))
-          import pyrit.memory as m, pkgutil
-          print("memory modules:", [x.name for x in pkgutil.iter_modules(m.__path__)])
-          from pyrit.prompt_target import OpenAIChatTarget
-          print("OpenAIChatTarget:", inspect.signature(OpenAIChatTarget.__init__))
-          PY
+          echo "GARAK_PY=/tmp/garak/bin/python" >> "$GITHUB_ENV"
+          /tmp/garak/bin/python -m garak --help | grep -E "target_type|model_type|generator_option|report_prefix|narrow" || true
+      - name: Dynamic fixtures
+        if: env.DYNAMIC_TOOLS != ''
+        run: scripts/fixtures/vulnlab.sh $DYNAMIC_TOOLS
       - name: Portal log
         if: always()
         run: tail -50 /tmp/portal.log || true
       - name: Print fixtures for review
         if: always()
         run: |
-          for t in gitleaks grype pip-audit npm-audit checkov kics hadolint modelscan modelaudit nuclei promptfoo; do
+          for t in gitleaks grype pip-audit npm-audit checkov kics hadolint modelscan modelaudit codeql cyclonedx nuclei promptfoo garak; do
             for f in engines/security/tests/fixtures/$t/*; do
               [ -f "$f" ] || continue
               echo "=====FIXTURE $f"; base64 -w 4000 "$f"; echo "=====END"
