@@ -1,0 +1,12 @@
+{
+  "name": "vulnlab-portal-static",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Aset front-end portal uji. Versi lama sengaja dipilih agar npm audit, Trivy, Grype, dan OSV-Scanner melaporkan kerentanan nyata. Jangan dipasang di luar runner CI.",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "lodash": "4.17.15",
+    "minimist": "1.2.5",
+    "jquery": "3.4.1"
+  }
+}

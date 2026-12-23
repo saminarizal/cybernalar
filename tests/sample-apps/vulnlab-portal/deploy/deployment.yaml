@@ -1,0 +1,25 @@
+# Manifest Kubernetes yang sengaja tidak aman (target fixture Checkov, KICS, Trivy). Tidak pernah diterapkan.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vulnlab-portal
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: vulnlab-portal}
+  template:
+    metadata:
+      labels: {app: vulnlab-portal}
+    spec:
+      hostNetwork: true
+      containers:
+        - name: portal
+          image: vulnlab/portal:latest
+          ports: [{containerPort: 5000}]
+          securityContext:
+            privileged: true
+            runAsUser: 0
+            allowPrivilegeEscalation: true
+          env:
+            - name: ADMIN_API_KEY
+              value: vlk_9f3b7c1e5a2d8046b1c9e7f3a5d2b8c4
