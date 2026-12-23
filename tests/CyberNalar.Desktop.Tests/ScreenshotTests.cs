@@ -145,7 +145,7 @@ public class ScreenshotTests
         }
     }
 
-    private static async Task SeedAiFixtureAsync(UiSession session, string projectId, string findingId)
+    internal static async Task SeedAiFixtureAsync(UiSession session, string projectId, string findingId)
     {
         var repo = session.Get<IAiRepository>();
         var now = session.Get<IClock>().UtcNow;
@@ -170,7 +170,7 @@ public class ScreenshotTests
     }
 
     /// <summary>Dua temuan dikonfirmasi analis dengan bukti; dua item remediasi (satu dikerjakan 40%).</summary>
-    private static async Task<string> SeedRemediationAsync(UiSession session, string projectId)
+    internal static async Task<string> SeedRemediationAsync(UiSession session, string projectId)
     {
         var items = (await session.Get<IFindingQueries>().ListAsync(new Application.ReadModels.FindingQuery { ProjectId = projectId })).Items;
         var evidence = session.Get<EvidenceService>();
@@ -192,7 +192,7 @@ public class ScreenshotTests
     }
 
     /// <summary>Dua proyek dengan aset, cakupan, asesmen; lima temuan fixture dan satu catatan bukti.</summary>
-    private static async Task<(string ProjectId, string AssessmentId)> SeedAsync(UiSession session)
+    internal static async Task<(string ProjectId, string AssessmentId)> SeedAsync(UiSession session)
     {
         var today = session.Get<IClock>().Today;
         var projects = session.Get<ProjectService>();

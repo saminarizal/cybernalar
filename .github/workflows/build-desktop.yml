@@ -48,16 +48,29 @@ jobs:
           "CYBERNALAR_ENGINE_DIR=$env:GITHUB_WORKSPACE\engines\security" >> $env:GITHUB_ENV
 
       - name: Build
+        id: build
         run: dotnet build CyberNalar.slnx --configuration Release
 
+      # Hasil per uji (TRX) dan berkas QA (benchmark, aksesibilitas) diringkas ke log oleh tools/qa/trx_summary.py.
       - name: Unit and integration tests
-        run: dotnet test tests/CyberNalar.Tests/CyberNalar.Tests.csproj --configuration Release --no-build --logger "console;verbosity=normal"
+        env:
+          CYBERNALAR_QA_DIR: ${{ runner.temp }}/qa
+        run: dotnet test tests/CyberNalar.Tests/CyberNalar.Tests.csproj --configuration Release --no-build --logger "console;verbosity=normal" --logger "trx;LogFileName=unit.trx" --results-directory "${{ runner.temp }}/qa/trx"
 
       - name: Headless UI tests and screenshots
+        if: always() && steps.build.outcome == 'success'
         shell: bash
         env:
           CYBERNALAR_SCREENSHOT_DIR: ${{ runner.temp }}/screenshots
-        run: dotnet test tests/CyberNalar.Desktop.Tests/CyberNalar.Desktop.Tests.csproj --configuration Release --no-build --logger "console;verbosity=normal"
+          CYBERNALAR_QA_DIR: ${{ runner.temp }}/qa
+        run: dotnet test tests/CyberNalar.Desktop.Tests/CyberNalar.Desktop.Tests.csproj --configuration Release --no-build --logger "console;verbosity=normal" --logger "trx;LogFileName=ui.trx" --results-directory "$RUNNER_TEMP/qa/trx"
+
+      - name: QA summary
+        if: always()
+        shell: bash
+        run: |
+          PY=$(command -v python3 || command -v python)
+          [ -d "$RUNNER_TEMP/qa" ] && "$PY" tools/qa/trx_summary.py "$RUNNER_TEMP/qa" || echo "tidak ada hasil QA"
 
       - name: Upload screenshots
         if: always()

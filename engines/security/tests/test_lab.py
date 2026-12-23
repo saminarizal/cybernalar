@@ -137,3 +137,16 @@ def test_pipeline_end_to_end(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) ->
     }
     assert res["retrieval"]["bm25"]["hit@1"] == 1.0
     assert res["dataset_manifest"]["labels"]["TP"] == 1
+
+
+def test_extended_classification_by_hand() -> None:
+    from lab.extended import classification, keep_rule, ndcg_full
+
+    # 3 TP (1 disaring), 2 FP (1 disaring): tp=2 fp=1 fn=1 tn=1
+    m = classification([True, True, True, False, False], [True, True, False, True, False])
+    assert (m["tp"], m["fp"], m["fn"], m["tn"]) == (2, 1, 1, 1)
+    assert m["accuracy"] == 0.6 and m["precision"] == 0.6667 and m["recall"] == 0.6667
+    assert m["fpr"] == 0.5 and m["fnr"] == 0.3333 and m["f1"] == 0.6667
+    assert keep_rule("insufficient_evidence", "filter_fp") is True
+    assert keep_rule("insufficient_evidence", "filter_fp_and_insufficient") is False
+    assert ndcg_full([1, 1, 0]) == 1.0 and ndcg_full([0, 1, 1]) is not None and ndcg_full([0, 0]) is None
