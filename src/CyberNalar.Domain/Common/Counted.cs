@@ -10,5 +10,7 @@ public static class Counted
     public static string Of(long count, string singular, string? plural = null) =>
         count.ToString("N0", English) + " " + (count == 1 ? singular : plural ?? singular + "s");
 
+    public static string Of(long? count, string singular, string? plural = null) => Of(count ?? 0, singular, plural);
+
     public static string Of(double count, string singular, string? plural = null) => Of((long)count, singular, plural);
 }
