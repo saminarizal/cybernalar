@@ -1,0 +1,4 @@
+tools,n,tp,fp,B_fp_filtered,B_tp_filtered,B_precision,B_recall,C_fp_filtered,C_tp_filtered,C_precision,C_recall
+Bandit,133,108,25,11,11,0.8739,0.8981,3,0,0.8308,1.0
+Bandit+Semgrep,40,26,14,0,0,0.65,1.0,0,0,0.65,1.0
+Semgrep,136,57,79,18,2,0.4741,0.9649,4,2,0.4231,0.9649

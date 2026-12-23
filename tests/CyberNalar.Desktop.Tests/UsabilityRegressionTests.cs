@@ -1,7 +1,7 @@
 using Avalonia.Headless.XUnit;
+using CyberNalar.Desktop.ViewModels;
 using CyberNalar.Application.ReadModels;
 using CyberNalar.Desktop.Services;
-using CyberNalar.Desktop.ViewModels.Items;
 using CyberNalar.Desktop.ViewModels.Pages;
 using CyberNalar.Domain.Findings;
 
