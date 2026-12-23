@@ -351,3 +351,20 @@ def test_tool_catalog_formats_all_have_importers() -> None:
     known = {f.format_id for f in FORMATS}
     assert {f for t in TOOLS for f in t.import_formats} <= known
     assert len({t.tool_id for t in TOOLS}) == len(TOOLS)
+
+
+def test_database_accepts_exactly_the_registered_formats() -> None:
+    """CHECK detected_format di migrasi terbaru harus sama dengan registri importer (lihat 0005)."""
+    import re
+
+    from app.importers.registry import FORMATS
+
+    migrations = sorted((Path(__file__).resolve().parents[3] / "db" / "migrations").glob("*.sql"))
+    allowed: set[str] | None = None
+    for migration in migrations:
+        for match in re.finditer(
+            r"CHECK \(detected_format IN \(([^)]*)\)\)", migration.read_text(encoding="utf-8")
+        ):
+            allowed = {v.strip().strip("'") for v in match.group(1).split(",")}
+    assert allowed is not None
+    assert allowed == {f.format_id for f in FORMATS} | {"unknown"}
