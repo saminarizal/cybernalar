@@ -36,16 +36,18 @@ PY
 out() { mkdir -p "$OUT_ROOT/$1"; echo "$OUT_ROOT/$1"; }
 
 run_gitleaks() {
-  local d v; d="$(out gitleaks)"; v="$(gitleaks version)"
+  # go install tidak menanam versi ke biner, jadi versi diambil dari tag yang dipin di workflow.
+  local d v; d="$(out gitleaks)"; v="${GITLEAKS_VERSION:?} (go install)"
   # --redact: nilai rahasia tidak ditulis ke laporan (fixture tetap memuat lokasi dan aturan).
-  gitleaks dir "$APP" --redact --no-banner --exit-code 0 --report-format json --report-path "$d/gitleaks.json"
-  record gitleaks "$v" gitleaks.json "gitleaks dir tests/sample-apps/vulnlab-portal --redact --report-format json"
-  gitleaks dir "$APP" --redact --no-banner --exit-code 0 --report-format sarif --report-path "$d/gitleaks.sarif"
-  record gitleaks "$v" gitleaks.sarif "gitleaks dir tests/sample-apps/vulnlab-portal --redact --report-format sarif"
+  # Dijalankan dari folder aplikasi agar lokasi temuan relatif.
+  (cd "$APP" && gitleaks dir . --redact --no-banner --exit-code 0 --report-format json --report-path "$d/gitleaks.json")
+  record gitleaks "$v" gitleaks.json "gitleaks dir . --redact --report-format json"
+  (cd "$APP" && gitleaks dir . --redact --no-banner --exit-code 0 --report-format sarif --report-path "$d/gitleaks.sarif")
+  record gitleaks "$v" gitleaks.sarif "gitleaks dir . --redact --report-format sarif"
 }
 
 run_grype() {
-  local d v; d="$(out grype)"; v="$(grype version -o json | python3 -c 'import json,sys; print(json.load(sys.stdin)["version"])')"
+  local d v; d="$(out grype)"; v="${GRYPE_VERSION:?} (go install)"
   (cd "$APP" && grype dir:. -q -o json > "$d/grype.json")
   record grype "$v" grype.json "grype dir:. -o json"
   (cd "$APP" && grype dir:. -q -o sarif > "$d/grype.sarif")
@@ -93,16 +95,16 @@ run_hadolint() {
 run_modelscan() {
   local d v models; d="$(out modelscan)"; v="$(modelscan --version 2>/dev/null | awk '{print $NF}')"
   models="$(mktemp -d)"; python3 "$APP/ml/make_models.py" "$models"
-  modelscan -p "$models" -r json -o "$d/modelscan.json" || true
+  (cd "$models" && modelscan -p . -r json -o "$d/modelscan.json" || true)
   record modelscan "$v" modelscan.json "modelscan -p <models dari ml/make_models.py> -r json"
 }
 
 run_modelaudit() {
   local d v models; d="$(out modelaudit)"; v="$(modelaudit --version 2>/dev/null | awk '{print $NF}')"
   models="$(mktemp -d)"; python3 "$APP/ml/make_models.py" "$models"
-  modelaudit scan "$models" --format json --output "$d/modelaudit.json" || true
+  (cd "$models" && modelaudit scan . --format json --output "$d/modelaudit.json" || true)
   record modelaudit "$v" modelaudit.json "modelaudit scan <models> --format json"
-  modelaudit scan "$models" --format sarif --output "$d/modelaudit.sarif" || true
+  (cd "$models" && modelaudit scan . --format sarif --output "$d/modelaudit.sarif" || true)
   record modelaudit "$v" modelaudit.sarif "modelaudit scan <models> --format sarif"
 }
 

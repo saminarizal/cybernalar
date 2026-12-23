@@ -75,18 +75,23 @@ jobs:
       - name: Probe garak and PyRIT interfaces
         continue-on-error: true
         run: |
-          uv venv -q --python 3.12 /tmp/ai && VIRTUAL_ENV=/tmp/ai uv pip install -q "garak==${GARAK_VERSION}" "pyrit==${PYRIT_VERSION}"
-          /tmp/ai/bin/python -m garak --version || true
-          /tmp/ai/bin/python -m garak --plugin_info generators.openai.OpenAICompatible || true
-          /tmp/ai/bin/python - <<'PY'
+          # garak 0.18 butuh openai 2.x, PyRIT 1.2 butuh openai 3.x: dua lingkungan terpisah.
+          uv venv -q --python 3.12 /tmp/garak && VIRTUAL_ENV=/tmp/garak uv pip install -q "garak==${GARAK_VERSION}"
+          uv venv -q --python 3.12 /tmp/pyrit && VIRTUAL_ENV=/tmp/pyrit uv pip install -q "pyrit==${PYRIT_VERSION}"
+          /tmp/garak/bin/python -m garak --version || true
+          /tmp/garak/bin/python -m garak --plugin_info generators.openai.OpenAICompatible || true
+          /tmp/garak/bin/python -m garak --list_probes 2>/dev/null | grep -iE "promptinject|latentinjection|leak" | head -20 || true
+          /tmp/pyrit/bin/python - <<'PY' || true
           import inspect, pyrit
           print("pyrit", pyrit.__version__)
           from pyrit import memory, prompt_target, score
           print("memory:", [n for n in dir(memory) if not n.startswith("_")])
           print("targets:", [n for n in dir(prompt_target) if "OpenAI" in n])
-          print("scorers:", [n for n in dir(score) if "Substring" in n or "SubString" in n])
+          print("scorers:", [n for n in dir(score) if "ubstring" in n])
           from pyrit.memory import MemoryInterface
           print("export:", inspect.signature(MemoryInterface.export_conversations))
+          from pyrit.prompt_target import OpenAIChatTarget
+          print("OpenAIChatTarget:", inspect.signature(OpenAIChatTarget.__init__))
           PY
       - name: Portal log
         if: always()
