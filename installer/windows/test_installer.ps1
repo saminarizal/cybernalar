@@ -45,9 +45,12 @@ Step 'metadata-versi-exe' ($ver.ProductVersion -like "$env:VERSION*") "ProductVe
 $r = Run $exe @('--smoke-test')
 Step 'smoke-test-terpasang' ($r.Code -eq 0) ("exit=$($r.Code) " + ($r.Out -replace '\s+', ' ').Trim())
 Step 'folder-data-dibuat' (Test-Path (Join-Path $dataDir 'config')) $dataDir
+$before = Get-ChildItem $appDir -Recurse -File | ForEach-Object { "$($_.FullName)|$($_.Length)" } | Sort-Object
 $r = Run $exe @('--check-engine')
 Step 'engine-terpasang-sehat' ($r.Code -eq 0) ("exit=$($r.Code) " + ($r.Out -replace '\s+', ' ').Trim())
-Step 'engine-tidak-menulis-folder-app' (-not (Get-ChildItem $appDir -Recurse -Filter *.pyc -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -gt (Get-Date).AddMinutes(-5) }))
+$after = Get-ChildItem $appDir -Recurse -File | ForEach-Object { "$($_.FullName)|$($_.Length)" } | Sort-Object
+$changed = Compare-Object $before $after
+Step 'folder-app-tidak-berubah-saat-jalan' ($null -eq $changed) ("berubah: " + (($changed | Select-Object -First 5 | ForEach-Object InputObject) -join '; '))
 
 $uninst = Join-Path $appDir 'unins000.exe'
 $r = Run $uninst @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART') 300

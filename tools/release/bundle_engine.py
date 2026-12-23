@@ -35,7 +35,7 @@ POST_STRIP_GLOBS = (
     # Pola berversi saja: sistem berkas Windows tidak peka huruf, "lib/thread*" akan mengenai Lib/threading.py.
     "include", "share", "tcl", "lib/tcl[0-9]*", "lib/tk[0-9]*", "lib/itcl[0-9]*", "lib/thread[0-9]*", "lib/libtcl*", "lib/libtk*",
     "DLLs/_tkinter*", "DLLs/tcl*", "DLLs/tk*", "lib/python3*/pydoc_data", "Lib/pydoc_data",
-    "lib/python3*/config-3*", "**/site-packages/pip", "**/site-packages/pip-*.dist-info",
+    "lib/python3*/config-3*", "**/site-packages/pip", "**/site-packages/pip-*.dist-info", "**/site-packages/bin",
     "bin/pip*", "bin/idle*", "bin/pydoc*", "bin/2to3*", "bin/*-config", "Scripts",
     # Skrip konsol paket memuat shebang absolut ke folder build; engine dijalankan dengan `-m app.main`.
     "bin/cybernalar-engine", "bin/dotenv", "bin/f2py", "bin/fastapi", "bin/httpx", "bin/idna", "bin/numpy-config",
@@ -132,8 +132,12 @@ def main(argv: list[str] | None = None) -> int:
              "--no-header", "-o", str(req)], cwd=ENGINE, env=env)
         run(["uv", "build", "--wheel", "--out-dir", str(tmp / "dist")], cwd=ENGINE, env=env)
         wheel = next((tmp / "dist").glob("cybernalar_engine-*.whl"))
-        common = ["uv", "pip", "install", "--python", str(py), "--break-system-packages", "--no-deps",
-                  "--no-cache"]
+        # --target ke site-packages interpreter bundel: tidak bergantung pada deteksi lingkungan uv
+        # (di macOS, uv melaporkan paket "sudah terpasang" tanpa memasangnya ke bundel).
+        purelib = Path(run([str(py), "-I", "-c", "import sysconfig; print(sysconfig.get_paths()['purelib'])"]).strip())
+        if not purelib.resolve().is_relative_to((out / "python").resolve()):
+            raise SystemExit(f"site-packages di luar bundel: {purelib}")
+        common = ["uv", "pip", "install", "--python", str(py), "--target", str(purelib), "--no-deps", "--no-cache"]
         run([*common, "--require-hashes", "-r", str(req)], env=env)
         run([*common, str(wheel)], env=env)
         req_sha, wheel_sha, wheel_name = sha256(req), sha256(wheel), wheel.name

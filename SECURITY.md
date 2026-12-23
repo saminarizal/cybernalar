@@ -4,7 +4,12 @@
 Jangan membuka issue publik untuk kerentanan. Gunakan **GitHub Security Advisories** (tab *Security → Report a vulnerability*) pada repositori ini.
 
 ## Versi yang didukung
-Belum ada rilis publik. Kebijakan ini berlaku untuk branch `main`.
+| Versi | Didukung |
+|---|---|
+| 0.1.0-rc.1 (pra-rilis) | Ya, untuk pengujian; perbaikan masuk ke kandidat berikutnya |
+| Lebih lama | Tidak ada |
+
+Paket rilis belum ditandatangani dengan sertifikat penerbit. Verifikasi checksum dan atestasi sesuai [docs/release/verify.md](docs/release/verify.md).
 
 ## Prinsip keamanan CyberNalar
 - CyberNalar **tidak memindai** target; ia hanya membaca berkas hasil alat yang Anda jalankan sendiri dengan izin (ADR-0002).

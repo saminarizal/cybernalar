@@ -7,12 +7,11 @@ Avalonia UI dan .NET 10. CyberNalar membantu analis mengelola proyek asesmen yan
 cakupannya, mengimpor hasil pemindaian yang sah, mengorelasikan bukti, mengajukan hipotesis AI yang dapat
 dijelaskan (SHAP/LIME, model XAI-VD), dan menyerahkan keputusan akhir kepada manusia.
 
-> **Status: fase aplikasi desktop (cabang `feat/avalonia-desktop`).** Shell, workspace lokal, proyek, aset,
-> otorisasi, cakupan, riwayat asesmen, navigasi temuan, bukti, pencarian global, preferensi, basis data lokal,
-> serta cadangan dan pemulihan sudah berfungsi. Importer hasil alat, analisis AI, validasi, remediasi, dan laporan
-> **belum dibangun**; aplikasi menampilkannya sebagai fase berikutnya dan tidak membuat data contoh.
-> Kompatibilitas OS: build dan uji otomatis berjalan di CI Linux, Windows, dan macOS; aplikasi belum diuji
-> manual di Windows maupun macOS, jadi belum ada klaim dukungan untuk keduanya. Belum ada rilis.
+> **Status: kandidat rilis 0.1.0-rc.1 (pra-rilis).** Workspace, proyek, otorisasi, cakupan, impor hasil alat,
+> bukti, analisis AI lokal dengan RAG, validasi manusia, prioritas, remediasi, dan laporan sudah berfungsi.
+> Evaluasi QA memutuskan aplikasi **belum siap untuk produksi** (6 cacat Mayor terbuka,
+> [docs/qa](docs/qa/README.md)). Paket Windows dan macOS dibangun dan diuji otomatis di CI tetapi belum
+> ditandatangani dan belum diuji manual di perangkat pengguna. Rilis dan instalasi: [docs/release](docs/release/README.md).
 
 ## Prinsip
 Berbasis bukti · validasi manusia · AI yang dapat dijelaskan · modular · local-first dan privacy-first ·
@@ -34,7 +33,9 @@ temuan terverifikasi dipisahkan dari hipotesis AI · tidak ada hasil atau metrik
 | `design-system/` | Token desain dari variabel Figma dan ikon SVG |
 | `assets/brand/` | Logo resmi (`original/`, tidak diubah) dan turunannya (`derived/`) |
 | `scripts/` | Generator token, ikon, dan aset merek |
-| `docs/` | Perencanaan, arsitektur, ADR, dan laporan per fase |
+| `docs/` | Perencanaan, arsitektur, ADR, laporan per fase, QA (`docs/qa`), rilis (`docs/release`) |
+| `installer/`, `tools/release/` | Installer Windows (Inno Setup), bundle dan DMG macOS, bundel engine, notices/SBOM, manifest rilis |
+| `website/` | Website resmi statis (`python website/build.py`) |
 
 ## Pengembangan lokal
 Kebutuhan: .NET SDK 10.0.100+ (lihat `global.json`), Python 3.12, [uv](https://docs.astral.sh/uv/).
@@ -48,7 +49,7 @@ cd engines/security && uv sync --locked && uv run pytest    # engine lokal
 ```
 
 Opsi peluncuran: `--data-root <folder>` memakai folder data lain (mis. untuk uji), `--smoke-test` keluar
-setelah layar pertama tampil. Konfigurasi juga dibaca dari `appsettings.json` dan variabel lingkungan
+setelah layar pertama tampil, `--check-engine` menjalankan engine lokal, memeriksa kesehatannya, lalu keluar. Konfigurasi juga dibaca dari `appsettings.json` dan variabel lingkungan
 berawalan `CYBERNALAR_` (mis. `CYBERNALAR_DATA_ROOT`). Agar aplikasi menjalankan engine dari source, set
 `CYBERNALAR_ENGINE_PYTHON` dan `CYBERNALAR_ENGINE_DIR` (lihat [engines/security/README.md](engines/security/README.md)).
 
