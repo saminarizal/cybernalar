@@ -410,7 +410,7 @@ public sealed class ReportBuilder
                     blocks.Add(P($"{EvidenceType(e.Type)}: isi tidak disertakan (bukti bertanda sensitif)."));
                     continue;
                 }
-                if (string.IsNullOrWhiteSpace(e.TextContent))
+                if (string.IsNullOrWhiteSpace(e.TextContent) || string.Equals(e.TextContent.Trim(), e.Summary?.Trim(), StringComparison.Ordinal))
                 {
                     continue;
                 }
