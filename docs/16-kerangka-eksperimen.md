@@ -64,5 +64,62 @@ Di CI, mengubah `research/experiments/request.json` pada branch `feat/**` menjal
 - Kekritisan aset konstan di benchmark, sehingga manfaat C3 tidak dapat diuji di sini; dibutuhkan proyek nyata dengan peringkat ahli (dua anotator, kesepakatan dilaporkan).
 - Penilaian manusia (pakar) belum dilakukan; kerangka menyediakan tempat untuk label tambahan di `units.jsonl`.
 
-## 7. Hasil
-Belum ada eksekusi lengkap yang tercatat pada saat dokumen ini ditulis. Hasil akan ditambahkan dari `research/results/2026-12-20-qwen3-4b/` setelah workflow selesai.
+## 7. Hasil — eksekusi 2026-12-20-qwen3-4b
+Sumber: `research/results/2026-12-20-qwen3-4b/` (workflow 50628690331, commit `17349d12`, Ollama 0.40.25, `qwen3:4b`, engine 0.3.0, prompt `cn-ai-2026.12.1`). 309 unit berlabel primer (191 TP, 118 FP), semuanya dianalisis pada B dan C; tidak ada analisis gagal dan tidak ada perbaikan JSON yang diperlukan. Angka di bawah disalin dari `results-qwen3_4b.json`; CI 95% bootstrap.
+
+### 7.1 Triase
+| Kondisi | TP dipertahankan | FP disaring | Precision dipertahankan [CI] | Retensi TP [CI] | FP tersaring [CI] | MCC [CI] |
+|---|---|---|---|---|---|---|
+| A alat apa adanya | 191/191 | 0/118 | 0,618 [0,560; 0,673] | 1,000 | 0,000 | 0,000 |
+| B LLM | 178/191 | 29/118 | 0,667 [0,607; 0,722] | 0,932 [0,896; 0,964] | 0,246 [0,173; 0,324] | 0,252 [0,147; 0,356] |
+| C LLM + RAG | 189/191 | 7/118 | 0,630 [0,573; 0,685] | 0,990 [0,973; 1,000] | 0,059 [0,019; 0,104] | 0,141 [0,027; 0,236] |
+
+McNemar eksak: A vs B p = 0,0195 (B benar sendiri 29, A benar sendiri 13); A vs C p = 0,180; B vs C p = 0,126. Cakupan keputusan tegas: B 98,1% (6 `insufficient_evidence`), C 100%. Hipotesis C: 300 positif benar, 9 positif palsu; B: 261, 42, 6.
+
+Bacaan: pada benchmark ini, LLM tanpa rujukan (B) menyaring seperempat FP dengan kehilangan 13 TP, dan selisihnya terhadap A signifikan pada α = 0,05. Menambah RAG (C) membuat model jauh lebih jarang menyatakan positif palsu; selisih C terhadap A dan terhadap B tidak signifikan. Data ini **tidak mendukung** klaim bahwa RAG memperbaiki triase.
+
+### 7.2 Grounding dan rujukan
+| | B | C |
+|---|---|---|
+| Validitas kutipan rata-rata | 0,829 | 0,976 |
+| Dukungan teks bukti teramati rata-rata | 0,726 | 0,738 |
+| Inferensi berdasar bukti | 1,000 | 1,000 |
+| Remediasi berujukan | 0,000 (tanpa rujukan) | 0,972 |
+| Analisis yang mengutip rujukan | 0 | 305 dari 309 (1.110 kutipan) |
+| Rujukan dikutip yang memetakan CWE kasus | — | 0,618 |
+
+RAG menaikkan validitas kutipan dan membuat remediasi dapat ditelusuri ke sumber, tetapi 38% rujukan yang dikutip tidak memetakan CWE kasus (ukuran proksi, bukan penilaian manusia).
+
+### 7.3 Peringkat (D)
+| Varian | AP | nDCG@10 | P@10 | P@50 |
+|---|---|---|---|---|
+| A severity saja | 0,501 | 0,249 | 0,20 | 0,38 |
+| `prio-v1` tanpa AI | 0,541 | 0,497 | 0,60 | 0,62 |
+| TOPSIS tanpa AI (bobot sama / entropi) | 0,541 | 0,497 | 0,60 | 0,62 |
+| TOPSIS + hipotesis B | 0,549 | 0,497 | 0,60 | 0,62 |
+| D: TOPSIS + hipotesis C (bobot sama / entropi) | 0,542 | 0,497 | 0,60 | 0,62 |
+
+Selisih AP berpasangan (300 sampel): D − A = +0,040 [0,011; 0,077]; TOPSIS tanpa AI − A = +0,040 [0,010; 0,076]; `prio-v1` − A sama; D − TOPSIS tanpa AI = +0,001 [−0,000; 0,002]; D − TOPSIS+B = −0,010 [−0,032; −0,003].
+
+Bacaan: keuntungan atas severity saja berasal dari kriteria keyakinan bukti (korelasi lintas alat dan keyakinan alat), bukan dari AI, dan TOPSIS tidak berbeda dari `prio-v1` pada data ini (kekritisan aset konstan, bukti eksploitasi kosong). Hipotesis C tidak menambah AP; hipotesis B sedikit lebih baik daripada C.
+
+### 7.4 Retrieval
+Relevansi proksi: potongan memetakan CWE kategori kasus. 309 kueri, snapshot `701dee2c04762151`.
+| Mode | hit@1 | hit@3 | hit@5 | hit@10 | MRR@10 |
+|---|---|---|---|---|---|
+| BM25 | 0,495 | 0,722 | 0,832 | 1,000 | 0,645 |
+| Dense | 0,718 | 0,922 | 0,922 | 0,935 | 0,822 |
+| Hibrida (RRF) | 0,654 | 0,922 | 0,935 | 0,997 | 0,764 |
+
+Pada proksi ini dense lebih baik di peringkat atas, hibrida paling baik pada hit@10; bobot RRF belum disetel.
+
+### 7.5 Sumber daya (runner GitHub `ubuntu-latest`, 4 vCPU, 15,6 GB RAM, tanpa GPU)
+| Model | Ukuran termuat | Latensi median B / C | Token prompt median B / C | Prompt token/s | Keluaran token/s |
+|---|---|---|---|---|---|
+| qwen3:4b | 3,89 GB, 0 di VRAM | 195 s / 287 s | 1.866 / 3.000 | 21,4 | 5,1 |
+| qwen2.5:7b | 5,47 GB, 0 di VRAM | 223 s / 356 s | 1.864 / 3.012 | 14,2 | 3,9 |
+
+Latensi median eksperimen penuh (309 unit): B 152 s, C 227 s. Nilai `ollama_peak_rss_gb` (0,05) di berkas sumber daya **tidak valid**: skrip mengukur proses klien, bukan server Ollama; ukuran model termuat dari `/api/ps` dipakai sebagai gantinya. Pengukuran laptop Anda belum dilakukan.
+
+### 7.6 Batas penafsiran
+Satu model, satu benchmark sintetis, satu seed, tanpa penilaian pakar. Hasil ini tidak menunjukkan bahwa model yang diusulkan meningkatkan kinerja secara umum.

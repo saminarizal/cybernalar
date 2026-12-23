@@ -39,4 +39,8 @@ Tata letak, komponen, dan teks layar 15/16/17/22 mengikuti frame yang disetujui,
 - Benchmark sintetis, GPL, dan mungkin pernah dilihat model; kekritisan aset konstan sehingga manfaat kriteria itu belum teruji.
 
 ## 6. Hasil eksperimen
-Lihat [16](16-kerangka-eksperimen.md) §7.
+Eksekusi 2026-12-20 (`qwen3:4b`, OWASP Benchmark Python, 309 unit berlabel; rincian dan CI di [16](16-kerangka-eksperimen.md) §7):
+- **B (LLM)** menyaring 29 dari 118 FP dan kehilangan 13 dari 191 TP; berbeda signifikan dari A (McNemar p = 0,0195).
+- **C (LLM + RAG)** hanya menyaring 7 FP dan kehilangan 2 TP; tidak berbeda signifikan dari A (p = 0,180) maupun B (p = 0,126). RAG menaikkan validitas kutipan (0,83 → 0,98) dan membuat 97% remediasi berujukan, tetapi tidak memperbaiki triase.
+- **D (prioritas)**: TOPSIS dan `prio-v1` sama-sama menaikkan AP atas severity saja (+0,040, CI [0,010; 0,076]); hipotesis AI tidak menambah AP.
+- Latensi CPU median 2,5–4 menit per analisis; ukur ulang di laptop sebelum dipakai interaktif.
