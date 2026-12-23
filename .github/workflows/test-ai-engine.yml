@@ -34,6 +34,12 @@ jobs:
       - run: uv run ruff format --check .
       - run: uv run mypy
       - run: uv run pytest
+        env:
+          CYBERNALAR_QA_DIR: ${{ runner.temp }}/qa
+      - name: Print engine benchmark
+        if: always()
+        shell: bash
+        run: for f in "$RUNNER_TEMP"/qa/perf-engine-*.json; do [ -f "$f" ] && echo "=====QA-FILE $(basename "$f")" && cat "$f" && echo && echo "=====END"; done; true
       - name: Dependency audit
         run: uv run pip-audit --strict --progress-spinner off
         continue-on-error: true
