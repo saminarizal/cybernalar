@@ -35,7 +35,7 @@ public sealed record WorkspaceProfile
         }
         if (retentionDays is < MinimumRetentionDays)
         {
-            throw new DomainRuleException($"Retention must be at least {MinimumRetentionDays} days.");
+            throw new DomainRuleException($"Retention must be at least {Counted.Of(MinimumRetentionDays, "day")}.");
         }
         return new WorkspaceProfile(id, cleanName, cleanPath, offlineMode, retentionDays);
     }

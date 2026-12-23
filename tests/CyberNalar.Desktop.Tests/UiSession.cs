@@ -79,7 +79,7 @@ public sealed class UiSession : IAsyncDisposable
     {
         Root.ShowWorkspaceSetup();
         var setup = Assert.IsType<WorkspaceSetupViewModel>(Root.Content);
-        setup.Name = "Uji";
+        setup.Name = "Demo";
         setup.Location = WorkspaceRoot;
         setup.Confirmed = true;
         await setup.CreateCommand.ExecuteAsync(null);

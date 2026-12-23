@@ -226,7 +226,7 @@ public class ScreenshotTests
                 await using var cmd = c.CreateCommand();
                 cmd.CommandText = """
                     INSERT INTO findings (id, project_id, first_assessment_id, display_key, fingerprint, finding_type, title, description, primary_location, reported_severity, first_seen_at, last_seen_at)
-                    VALUES ($id, $p, $a, $k, $fp, 'code', $t, 'Fixture uji tangkapan layar.', $l, $s, $now, $now)
+                    VALUES ($id, $p, $a, $k, $fp, 'code', $t, 'Screenshot test fixture.', $l, $s, $now, $now)
                     """;
                 cmd.Parameters.AddWithValue("$id", Guid.CreateVersion7().ToString());
                 cmd.Parameters.AddWithValue("$p", project.Id);

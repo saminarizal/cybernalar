@@ -6,6 +6,7 @@ using CyberNalar.Application.Persistence;
 using CyberNalar.Application.Services;
 using CyberNalar.Desktop.Services;
 using CyberNalar.Desktop.ViewModels.Dialogs;
+using CyberNalar.Domain;
 using CyberNalar.Domain.Assessments;
 using CyberNalar.Domain.Authorizations;
 using CyberNalar.Domain.Projects;
@@ -32,7 +33,7 @@ public sealed record AuthorizationItemViewModel(AssessmentAuthorization Authoriz
     public string Document => Authorization.DocumentSha256 is null ? "No document" : $"Document · sha256 {Labels.ShortHash(Authorization.DocumentSha256)}";
     public bool CanRevoke => !Authorization.IsRevoked && Authorization.ValidUntil >= Today;
     public (string Text, string Tone) Status => Authorization.IsRevoked ? ("Revoked", "neutral")
-        : Authorization.IsActiveOn(Today) ? (Authorization.DaysRemaining(Today) <= 7 ? ($"Expires in {Authorization.DaysRemaining(Today)} days", "warning") : ("Valid", "success"))
+        : Authorization.IsActiveOn(Today) ? (Authorization.DaysRemaining(Today) <= 7 ? ($"Expires in {Counted.Of(Authorization.DaysRemaining(Today), "day")}", "warning") : ("Valid", "success"))
         : Authorization.ValidFrom > Today ? ("Not yet in effect", "info") : ("Expired", "error");
     public string StatusText => Status.Text;
     public string StatusTone => Status.Tone;
@@ -64,7 +65,7 @@ public sealed partial class ProjectDetailViewModel(
 {
     private string _projectId = string.Empty;
 
-    public override string Title => Project?.Name ?? "Projects";
+    public override string Title => Project?.Name ?? "Project";
     public override string NavKey => "projects";
 
     [ObservableProperty]

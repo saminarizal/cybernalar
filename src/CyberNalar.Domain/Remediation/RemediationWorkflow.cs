@@ -142,7 +142,7 @@ public static class RemediationWorkflow
         var missing = linkedFindingIds.Where(f => !evidenceByFinding.TryGetValue(f, out var ev) || ev.Count == 0).ToList();
         if (missing.Count > 0)
         {
-            throw new DomainRuleException($"Every linked finding must have verification evidence ({missing.Count} findings do not yet).");
+            throw new DomainRuleException($"Every linked finding must have verification evidence ({Counted.Of(missing.Count, "finding")} {(missing.Count == 1 ? "does" : "do")} not yet).");
         }
     }
 

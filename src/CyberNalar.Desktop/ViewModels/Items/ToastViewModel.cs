@@ -7,7 +7,7 @@ public sealed partial class ToastViewModel(ToastTone tone, string message, DateT
 {
     public ToastTone Tone { get; } = tone;
     public string Message { get; } = message;
-    public string Time { get; } = at.ToString("HH.mm", System.Globalization.CultureInfo.InvariantCulture);
+    public string Time { get; } = at.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture);
     public bool IsSuccess => Tone == ToastTone.Success;
     public bool IsError => Tone == ToastTone.Error;
     public bool IsWarning => Tone == ToastTone.Warning;

@@ -9,6 +9,7 @@ using CyberNalar.Application.ReadModels;
 using CyberNalar.Application.Reports;
 using CyberNalar.Desktop.Services;
 using CyberNalar.Desktop.ViewModels.Ai;
+using CyberNalar.Domain;
 using CyberNalar.Domain.Findings;
 using CyberNalar.Domain.Reports;
 
@@ -146,7 +147,7 @@ public sealed partial class ReportBuilderViewModel(
         {
             foreach (var r in await reports.ListAsync(projectId).ConfigureAwait(true))
             {
-                ReportOptions.Add(new ChoiceOption<string?>(r.Id, $"{r.Title} · {ReportCatalog.Label(r.Template)} · {r.Versions} versions"));
+                ReportOptions.Add(new ChoiceOption<string?>(r.Id, $"{r.Title} · {ReportCatalog.Label(r.Template)} · {Counted.Of(r.Versions, "version")}"));
             }
             foreach (var a in await assessments.ListAsync(projectId).ConfigureAwait(true))
             {
@@ -179,7 +180,7 @@ public sealed partial class ReportBuilderViewModel(
             if (versions.FirstOrDefault() is { } last)
             {
                 Apply(last.Customization);
-                FrozenInfo = $"Version {last.VersionNo} frozen {last.GeneratedAt.ToLocalTime().ToString("d MMM yyyy HH.mm", CultureInfo.GetCultureInfo("en-US"))} · {last.FindingCount} findings";
+                FrozenInfo = $"Version {last.VersionNo} frozen {last.GeneratedAt.ToLocalTime().ToString("d MMM yyyy HH:mm", CultureInfo.GetCultureInfo("en-US"))} · {Counted.Of(last.FindingCount, "finding")}";
             }
         }
         UpdateContent();
@@ -247,7 +248,7 @@ public sealed partial class ReportBuilderViewModel(
             var detail = s.Section switch
             {
                 ReportSection.DetailedFindings => $"{validated} validated · {unverified} not verified · {rejected} rejected",
-                ReportSection.FindingsSummary or ReportSection.SeverityDistribution => $"{validated + unverified + rejected} findings",
+                ReportSection.FindingsSummary or ReportSection.SeverityDistribution => $"{Counted.Of(validated + unverified + rejected, "finding")}",
                 ReportSection.AiDisclosure => IncludeAiHypotheses ? "with hypothesis details" : "summary only",
                 _ => string.Empty,
             };
@@ -358,7 +359,7 @@ public sealed record PreviewSection(string Title, IReadOnlyList<PreviewBlock> Bl
 public sealed record ExportRowViewModel(ReportExportView Export, string AbsolutePath)
 {
     public string FormatText => ReportCatalog.Label(Export.Format);
-    public string When => Export.ExportedAt.ToLocalTime().ToString("d MMM yyyy HH.mm", CultureInfo.GetCultureInfo("en-US"));
+    public string When => Export.ExportedAt.ToLocalTime().ToString("d MMM yyyy HH:mm", CultureInfo.GetCultureInfo("en-US"));
     public string Detail => $"Version {Export.VersionNo} · {Size(Export.SizeBytes)} · SHA-256 {Export.FileSha256?[..12]}… · {Export.ExportedBy}";
     public string FileName => Path.GetFileName(AbsolutePath);
 
@@ -417,7 +418,7 @@ public sealed partial class ReportPreviewViewModel(ReportService reports, FilePi
         var versions = await reports.VersionsAsync(_target.ReportId).ConfigureAwait(true);
         foreach (var v in versions)
         {
-            VersionOptions.Add(new ChoiceOption<string?>(v.Id, $"Version {v.VersionNo} · {v.GeneratedAt.ToLocalTime().ToString("d MMM yyyy HH.mm", CultureInfo.GetCultureInfo("en-US"))}"));
+            VersionOptions.Add(new ChoiceOption<string?>(v.Id, $"Version {v.VersionNo} · {v.GeneratedAt.ToLocalTime().ToString("d MMM yyyy HH:mm", CultureInfo.GetCultureInfo("en-US"))}"));
         }
         SelectedVersion = VersionOptions.FirstOrDefault(o => o.Value == select) ?? VersionOptions.FirstOrDefault();
         _loading = false;

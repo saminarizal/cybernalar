@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using CyberNalar.Application.Imports;
 using CyberNalar.Application.Persistence;
 using CyberNalar.Desktop.Services;
+using CyberNalar.Domain;
 
 namespace CyberNalar.Desktop.ViewModels.Pages;
 
@@ -24,7 +25,7 @@ public sealed partial class AssessmentHistoryViewModel(IAssessmentRepository ass
 
     public bool IsEmpty => !IsLoading && Items.Count == 0;
     public bool HasNoAssessments => _all.Count == 0;
-    public string Summary => $"{Items.Count} of {_all.Count} assessments";
+    public string Summary => $"{Items.Count} of {Counted.Of(_all.Count, "assessment")}";
 
     protected override async Task OnLoadAsync(object? parameter)
     {

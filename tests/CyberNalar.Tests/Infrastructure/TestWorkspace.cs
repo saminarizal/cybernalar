@@ -43,7 +43,7 @@ public sealed class TestWorkspace : IAsyncDisposable
         var ws = new TestWorkspace(dataRoot, Build(dataRoot, configure), configure);
         if (createWorkspace)
         {
-            await ws.Get<WorkspaceSetupService>().CreateAsync(new CreateWorkspaceCommand("Uji", ws.WorkspaceRoot, true, 365, true));
+            await ws.Get<WorkspaceSetupService>().CreateAsync(new CreateWorkspaceCommand("Demo", ws.WorkspaceRoot, true, 365, true));
         }
         return ws;
     }

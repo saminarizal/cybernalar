@@ -14,7 +14,7 @@ public sealed record SearchItemViewModel(SearchResult Result)
     public string Subtitle => Result.Subtitle;
     public string Kind => Result.Kind switch
     {
-        SearchResultKind.Project => "Projects",
+        SearchResultKind.Project => "Project",
         SearchResultKind.Asset => "Asset",
         SearchResultKind.Assessment => "Assessment",
         _ => "Findings",

@@ -14,7 +14,7 @@
             <StackPanel Spacing="10">
               <TextBlock Classes="h3" Text="Settings" />
               <Grid ColumnDefinitions="*,12,*">
-                <c:FormField Label="Reports">
+                <c:FormField Label="Report">
                   <ComboBox ItemsSource="{Binding ReportOptions}" SelectedItem="{Binding SelectedReport}" HorizontalAlignment="Stretch" AutomationProperties.Name="Reports" />
                 </c:FormField>
                 <c:FormField Grid.Column="2" Label="Template" Hint="A template is chosen only when creating a new report">

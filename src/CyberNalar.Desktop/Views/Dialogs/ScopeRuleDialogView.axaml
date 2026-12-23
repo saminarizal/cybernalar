@@ -2,7 +2,7 @@
   <StackPanel>
     <c:NotificationBar Tone="warning" Title="No active authorization" IsVisible="{Binding !HasAuthorization}"
                        Message="Scope rules must fall under a valid authorization. Record the authorization on the Authorizations tab." />
-    <c:FormField Label="Authorizations" IsRequired="True">
+    <c:FormField Label="Authorization" IsRequired="True">
       <ComboBox ItemsSource="{Binding Authorizations}" SelectedItem="{Binding SelectedAuthorization}" AutomationProperties.Name="Authorizations" />
     </c:FormField>
     <c:FormField Label="Asset">

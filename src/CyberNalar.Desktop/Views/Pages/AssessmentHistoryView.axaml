@@ -64,7 +64,7 @@
                   <StackPanel Grid.Column="1" Spacing="8" HorizontalAlignment="Right">
                     <c:StatusBadge Tone="{Binding StatusTone}" Text="{Binding StatusText}" HorizontalAlignment="Right" />
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                      <Button Classes="ghost" Content="Projects" CommandParameter="{Binding}"
+                      <Button Classes="ghost" Content="Project" CommandParameter="{Binding}"
                               Command="{Binding $parent[UserControl].((p:AssessmentHistoryViewModel)DataContext).OpenProjectCommand}" />
                       <Button Content="Findings" CommandParameter="{Binding}"
                               Command="{Binding $parent[UserControl].((p:AssessmentHistoryViewModel)DataContext).OpenFindingsCommand}" />

@@ -1,6 +1,7 @@
 using System.Globalization;
 using CyberNalar.Application.Imports;
 using CyberNalar.Application.ReadModels;
+using CyberNalar.Domain;
 using CyberNalar.Domain.Assessments;
 
 namespace CyberNalar.Desktop.ViewModels;
@@ -17,7 +18,7 @@ public sealed record AssessmentItemViewModel(AssessmentSummary Summary)
     public string Kind => Summary.Assessment.IsVerification ? "Verify again" : "Assessment";
     public string Created => Summary.Assessment.CreatedAt.ToLocalTime().ToString("d MMM yyyy HH:mm", English);
     public string LastImport => Summary.LastImportAt?.ToLocalTime().ToString("d MMM yyyy HH:mm", English) ?? "No imports yet";
-    public string Counts => $"{Summary.SourceCount} sources · {Summary.FindingCount} findings";
+    public string Counts => $"{Counted.Of(Summary.SourceCount, "source")} · {Counted.Of(Summary.FindingCount, "finding")}";
     public (string Text, string Tone) Status => Summary.Assessment.Status switch
     {
         AssessmentStatus.Draft => ("Draft", "neutral"),
@@ -44,7 +45,7 @@ public sealed record ImportSourceItemViewModel(ImportSourceSummary Source)
     public string Format => Source.DetectedFormat == "unknown" ? "Format not detected yet" : $"{ViewModels.Imports.ImportFileViewModel.FormatLabel(Source.DetectedFormat)} · Level {Source.SupportLevel ?? "—"}";
     public string When => Source.ImportedAt.ToLocalTime().ToString("d MMM yyyy HH:mm", English) + (Source.AssetName is { } a ? $" · asset {a}" : string.Empty);
     public string Counts => Source.Status == "completed"
-        ? $"{Source.RawCount} results · {Source.NewFindingCount} new findings · {Source.MergedFindingCount} merged · {Source.QuarantinedCount} out of scope"
+        ? $"{Counted.Of(Source.RawCount, "result")} · {Source.NewFindingCount} new findings · {Source.MergedFindingCount} merged · {Source.QuarantinedCount} out of scope"
         : Source.FailureReason ?? string.Empty;
     public string Hash => $"sha256 {Labels.ShortHash(Source.Sha256)} · engine {Source.EngineVersion}" + (Source.ParserVersion is { } pv ? $" · {pv}" : string.Empty);
     public (string Text, string Tone) State => Source.Withdrawn ? ("Withdrawn", "neutral") : Source.Status switch

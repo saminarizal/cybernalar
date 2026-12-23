@@ -48,7 +48,7 @@ public sealed class Asset
         {
             throw new DomainRuleException("An artifact hash is only for desktop artifact assets.");
         }
-        return new Asset(Text.NewId(), Text.Required(projectId, "Projects", 36), type, Text.Required(name, "Asset name", 160), cleanLocator, sha, Text.Optional(description, "Description", 2000), now);
+        return new Asset(Text.NewId(), Text.Required(projectId, "Project", 36), type, Text.Required(name, "Asset name", 160), cleanLocator, sha, Text.Optional(description, "Description", 2000), now);
     }
 
     public static Asset Restore(string id, string projectId, AssetType type, string name, string locator, string? artifactSha256, string? description, DateTimeOffset createdAt) =>

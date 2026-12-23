@@ -5,6 +5,7 @@ using CyberNalar.Application.Abstractions;
 using CyberNalar.Application.Persistence;
 using CyberNalar.Application.ReadModels;
 using CyberNalar.Desktop.Services;
+using CyberNalar.Domain;
 
 namespace CyberNalar.Desktop.ViewModels.Pages;
 
@@ -14,14 +15,14 @@ public sealed record ProjectCardViewModel(ProjectSummary Summary, DateOnly Today
     public string Name => Summary.Project.Name;
     public string Owner => Summary.Project.Purpose is { Length: > 0 } p ? $"{Summary.Project.AssetOwner} · {p}" : Summary.Project.AssetOwner;
     public string StatusText => Summary.Project.IsArchived ? "Archived" : "Active";
-    public string Counts => $"{Summary.AssetCount} assets · {Summary.AssessmentCount} assessments · {Summary.FindingCount} findings";
+    public string Counts => $"{Counted.Of(Summary.AssetCount, "asset")} · {Counted.Of(Summary.AssessmentCount, "assessment")} · {Counted.Of(Summary.FindingCount, "finding")}";
 
     public string AuthorizationText => Summary.AuthorizationValidUntil switch
     {
         null => "No active authorization",
         var until when !Summary.HasActiveAuthorization && until < Today => $"Permission expired {until:d MMM yyyy}",
         var until when !Summary.HasActiveAuthorization => $"Permission takes effect later (until {until:d MMM yyyy})",
-        var until when until.Value.DayNumber - Today.DayNumber <= 7 => $"Permission expires in {until.Value.DayNumber - Today.DayNumber} days",
+        var until when until.Value.DayNumber - Today.DayNumber <= 7 => $"Permission expires in {Counted.Of(until.Value.DayNumber - Today.DayNumber, "day")}",
         var until => $"Permission valid until {until:d MMM yyyy}",
     };
 

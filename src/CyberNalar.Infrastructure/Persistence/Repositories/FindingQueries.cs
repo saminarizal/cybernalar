@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json;
 using CyberNalar.Application.Persistence;
 using CyberNalar.Application.ReadModels;
+using CyberNalar.Domain;
 using CyberNalar.Domain.Findings;
 using Microsoft.Data.Sqlite;
 
@@ -142,7 +143,7 @@ public sealed class FindingQueries(WorkspaceDatabase db) : IFindingQueries
                     var isFirst = entries.Count == 0;
                     entries.Add(new FindingHistoryEntry(first.At, isFirst ? FindingHistoryKind.Detected : FindingHistoryKind.Correlated,
                         isFirst ? $"Detected by {first.Tool ?? "alat"}" : $"Reported again by {first.Tool ?? "alat"}",
-                        $"{first.File} · {first.Assessment} · {group.Count()} results · rule {string.Join(", ", group.Select(g => g.Rule).Distinct())}", first.User));
+                        $"{first.File} · {first.Assessment} · {Counted.Of(group.Count(), "result")} · rule {string.Join(", ", group.Select(g => g.Rule).Distinct())}", first.User));
                 }
             }
             foreach (var d in await DecisionsAsync(findingId, cancellationToken).ConfigureAwait(false))

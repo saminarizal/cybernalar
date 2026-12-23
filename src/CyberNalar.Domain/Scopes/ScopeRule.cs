@@ -45,7 +45,7 @@ public sealed record ScopeRule
     public DateTimeOffset CreatedAt { get; }
 
     public static ScopeRule Create(string projectId, string authorizationId, string? assetId, ScopeRuleType ruleType, ScopePatternKind kind, string pattern, string? note, DateTimeOffset now) =>
-        new(Text.NewId(), Text.Required(projectId, "Projects", 36), Text.Required(authorizationId, "Authorizations", 36), assetId, ruleType, kind, NormalizePattern(kind, pattern), Text.Optional(note, "Notes", 500), now);
+        new(Text.NewId(), Text.Required(projectId, "Project", 36), Text.Required(authorizationId, "Authorization", 36), assetId, ruleType, kind, NormalizePattern(kind, pattern), Text.Optional(note, "Notes", 500), now);
 
     public static ScopeRule Restore(string id, string projectId, string authorizationId, string? assetId, ScopeRuleType ruleType, ScopePatternKind kind, string pattern, string? note, DateTimeOffset createdAt) =>
         new(id, projectId, authorizationId, assetId, ruleType, kind, pattern, note, createdAt);

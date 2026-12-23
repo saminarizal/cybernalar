@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Json.Nodes;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CyberNalar.Application.Ai;
+using CyberNalar.Domain;
 using CyberNalar.Domain.Ai;
 using CyberNalar.Domain.Findings;
 
@@ -176,7 +177,7 @@ public sealed class AiAnalysisDetailViewModel
             var validity = g["citation_validity"]?.GetValue<double?>();
             var flags = (g["flags"] as JsonArray)?.Count ?? 0;
             var rejected = (g["rejected_items"] as JsonArray)?.Count ?? 0;
-            return $"Valid citations {(validity is { } v ? v.ToString("P0", CultureInfo.GetCultureInfo("en-US")) : "—")} · {flags} flags · {rejected} items rejected";
+            return $"Valid citations {(validity is { } v ? v.ToString("P0", CultureInfo.GetCultureInfo("en-US")) : "—")} · {Counted.Of(flags, "flag")} · {Counted.Of(rejected, "item")} rejected";
         }
     }
 
@@ -253,11 +254,11 @@ public sealed record KbSourceCardViewModel(KbSourceView Source, bool Offline)
     public string Title => Source.Title;
     public string Version => Source.ActiveVersion ?? "Not loaded";
     public string License => Source.License;
-    public string Counts => Source.DocCount is { } d ? $"{d} documents · {Source.ChunkCount} chunks" + (Source.SupersededVersions > 0 ? $" · {Source.SupersededVersions} older versions" : string.Empty) : "—";
+    public string Counts => Source.DocCount is { } d ? $"{Counted.Of(d, "document")} · {Counted.Of(Source.ChunkCount, "chunk")}" + (Source.SupersededVersions > 0 ? $" · {Source.SupersededVersions} older versions" : string.Empty) : "—";
     public bool Loaded => Source.ActiveVersion is not null;
 
     public string Age => Source.IngestedAt is { } at
-        ? $"Loaded {(int)Math.Max(0, (DateTimeOffset.UtcNow - at).TotalDays)} days ago"
+        ? $"Loaded {Counted.Of((int)Math.Max(0, (DateTimeOffset.UtcNow - at).TotalDays), "day")} ago"
         : "Age: none";
 
     public string AgeTone => Source.IngestedAt is { } at ? ((DateTimeOffset.UtcNow - at).TotalDays > 30 ? "warning" : "success") : "neutral";

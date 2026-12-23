@@ -6,6 +6,7 @@ using CyberNalar.Application.Ai;
 using CyberNalar.Application.Persistence;
 using CyberNalar.Desktop.Services;
 using CyberNalar.Desktop.ViewModels.Ai;
+using CyberNalar.Domain;
 using CyberNalar.Domain.Ai;
 
 namespace CyberNalar.Desktop.ViewModels.Pages;
@@ -156,7 +157,7 @@ public sealed partial class AiAnalystViewModel(
         RankingInfo = $"{PrioritizationService.Method(ranking.Method)} {ranking.MethodVersion} · {(ranking.Weighting == PriorityWeighting.Entropy ? "bobot entropi" : "bobot sama")}"
             + $" · {(ranking.UseAiHypothesis ? "memakai hipotesis AI sebagai salah satu masukan keyakinan bukti" : "tanpa hipotesis AI")}"
             + (tau is { } t ? $" · stability (minimum Kendall τ, weights ±20%) {t.ToString("0.00", CultureInfo.InvariantCulture)}" : string.Empty)
-            + (excluded > 0 ? $" · {excluded} findings excluded by analyst decision" : string.Empty)
+            + (excluded > 0 ? $" · {Counted.Of(excluded, "finding")} excluded by analyst decision" : string.Empty)
             + $" · {ranking.CreatedAt.ToLocalTime().ToString("d MMM yyyy HH:mm", CultureInfo.GetCultureInfo("en-US"))}";
         OnPropertyChanged(nameof(HasRanking));
     }

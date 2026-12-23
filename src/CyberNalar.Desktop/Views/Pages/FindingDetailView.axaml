@@ -135,7 +135,7 @@
               <SelectableTextBlock Grid.Row="1" Grid.Column="1" FontFamily="{DynamicResource Font.Mono}" FontSize="12" Text="{Binding Item.Location, FallbackValue=''}" TextWrapping="Wrap" />
               <TextBlock Grid.Row="2" Classes="body-small muted" Text="Tool" Margin="0,0,0,8" />
               <TextBlock Grid.Row="2" Grid.Column="1" Classes="body-small" Text="{Binding Item.Tools, FallbackValue=''}" />
-              <TextBlock Grid.Row="3" Classes="body-small muted" Text="Projects" />
+              <TextBlock Grid.Row="3" Classes="body-small muted" Text="Project" />
               <TextBlock Grid.Row="3" Grid.Column="1" Classes="body-small" Text="{Binding ProjectName}" TextWrapping="Wrap" />
             </Grid>
             <Grid ColumnDefinitions="96,*" RowDefinitions="Auto,Auto,Auto" Margin="0,-8,0,0">

@@ -7,6 +7,7 @@ using CyberNalar.Application.Ai;
 using CyberNalar.Application.Persistence;
 using CyberNalar.Desktop.Services;
 using CyberNalar.Desktop.ViewModels.Ai;
+using CyberNalar.Domain;
 using CyberNalar.Domain.Ai;
 
 namespace CyberNalar.Desktop.ViewModels.Pages;
@@ -214,7 +215,7 @@ public sealed partial class AiModelSettingsViewModel(
             }
             TestTone = result is { Reachable: true, ModelAvailable: true } ? "success" : "warning";
             TestResult = !result.Reachable ? $"Unreachable: {result.Error}"
-                : !result.ModelAvailable ? $"Reachable ({result.LatencyMs:0} ms), but model \"{settings.Model}\" is not available. {result.Models.Count} models found."
+                : !result.ModelAvailable ? $"Reachable ({result.LatencyMs:0} ms), but model \"{settings.Model}\" is not available. {Counted.Of(result.Models.Count, "model")} found."
                 : $"Reachable ({result.LatencyMs:0} ms) · model available" + (result.EmbedModelAvailable switch
                 {
                     true => " · embedding model available",

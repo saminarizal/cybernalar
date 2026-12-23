@@ -9,6 +9,7 @@ using CyberNalar.Application.Remediation;
 using CyberNalar.Application.Services;
 using CyberNalar.Desktop.Services;
 using CyberNalar.Desktop.ViewModels.Ai;
+using CyberNalar.Domain;
 using CyberNalar.Domain.Findings;
 using CyberNalar.Domain.Remediation;
 
@@ -31,7 +32,7 @@ public sealed record RemediationCardViewModel(RemediationTaskView Task, DateOnly
     {
         Task.Assignee ?? "Unassigned",
         Task.Status == RemediationStatus.Resolved && Task.ClosedAt is { } c ? $"done {c.ToLocalTime():d MMM}" : Task.DueDate is { } d ? d.ToString("d MMM", CultureInfo.GetCultureInfo("en-US")) : null,
-        $"{Task.Findings.Count} findings",
+        $"{Counted.Of(Task.Findings.Count, "finding")}",
     }.Where(x => x is not null));
 
     public bool IsOverdue => RemediationWorkflow.IsOverdue(Task.Status, Task.DueDate, Today);
@@ -119,7 +120,7 @@ public sealed partial class RemediationBoardViewModel(RemediationService remedia
         }
         IsEmpty = tasks.Count == 0;
         Summary = tasks.Count == 0 ? string.Empty
-            : $"{tasks.Count} items · {tasks.Count(t => t.Status == RemediationStatus.Resolved)} resolved · {tasks.Count(t => RemediationWorkflow.IsOverdue(t.Status, t.DueDate, today))} overdue";
+            : $"{Counted.Of(tasks.Count, "item")} · {tasks.Count(t => t.Status == RemediationStatus.Resolved)} resolved · {tasks.Count(t => RemediationWorkflow.IsOverdue(t.Status, t.DueDate, today))} overdue";
     }
 
     [RelayCommand]
@@ -266,13 +267,13 @@ public sealed partial class RemediationTaskViewModel(
         History.Clear();
         foreach (var h in detail.History.Reverse())
         {
-            History.Add(new HistoryRowViewModel(h.ChangedAt.ToLocalTime().ToString("d MMM yyyy HH.mm", culture),
+            History.Add(new HistoryRowViewModel(h.ChangedAt.ToLocalTime().ToString("d MMM yyyy HH:mm", culture),
                 h.From is { } f ? $"{RemediationWorkflow.Label(f)} → {RemediationWorkflow.Label(h.To)}" : RemediationWorkflow.Label(h.To), h.Reason, h.ChangedBy));
         }
         Notes.Clear();
         foreach (var n in detail.Notes.Reverse())
         {
-            Notes.Add(new HistoryRowViewModel(n.CreatedAt.ToLocalTime().ToString("d MMM yyyy HH.mm", culture), n.ProgressPercent is { } p ? $"Progress {p}%" : "Notes", n.Body, n.Author));
+            Notes.Add(new HistoryRowViewModel(n.CreatedAt.ToLocalTime().ToString("d MMM yyyy HH:mm", culture), n.ProgressPercent is { } p ? $"Progress {p}%" : "Notes", n.Body, n.Author));
         }
         _ = LoadVerificationEvidenceAsync();
         OnPropertyChanged(nameof(CanVerify));

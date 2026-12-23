@@ -81,8 +81,8 @@ public sealed partial class ImportViewModel(
 
     public bool IsReady => ReadinessError is null && SelectedAsset is not null;
     public bool CanImport => IsReady && Files.Count > 0 && !coordinator.IsRunning;
-    public string ImportButtonText => Files.Count == 1 ? "Import 1 file" : $"Import {Files.Count} files";
-    public string FilesSummary => Files.Count == 0 ? "No files yet" : $"{Files.Count} files selected";
+    public string ImportButtonText => Files.Count == 1 ? "Import 1 file" : $"Import {Counted.Of(Files.Count, "file")}";
+    public string FilesSummary => Files.Count == 0 ? "No files yet" : $"{Counted.Of(Files.Count, "file")} selected";
     public bool HasFiles => Files.Count > 0;
     public bool HasReadinessError => ReadinessError is not null;
 
@@ -128,7 +128,7 @@ public sealed partial class ImportViewModel(
         {
             var readiness = await imports.CheckReadinessAsync(Assessment.Id, SelectedAsset.Asset.Id).ConfigureAwait(true);
             ReadinessError = null;
-            ReadinessText = $"Active authorization · {readiness.IncludeRuleCount} include rules, {readiness.ExcludeRuleCount} exclusions apply to this asset. Out-of-scope results are quarantined.";
+            ReadinessText = $"Active authorization · {readiness.IncludeRuleCount} include rules, {Counted.Of(readiness.ExcludeRuleCount, "exclusion")} apply to this asset. Out-of-scope results are quarantined.";
             PathBase = SelectedAsset.Asset.Locator is { } loc && Path.IsPathFullyQualified(loc) ? loc : string.Empty;
         }
         catch (DomainRuleException ex)

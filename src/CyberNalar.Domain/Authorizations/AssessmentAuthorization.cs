@@ -55,7 +55,7 @@ public sealed class AssessmentAuthorization
         {
             throw new DomainRuleException("The permission document hash must be lowercase hexadecimal SHA-256.");
         }
-        return new AssessmentAuthorization(Text.NewId(), Text.Required(projectId, "Projects", 36), Text.Required(grantor, "Permission grantor", 200), documentPath, documentSha256, validFrom, validUntil, set, now, null);
+        return new AssessmentAuthorization(Text.NewId(), Text.Required(projectId, "Project", 36), Text.Required(grantor, "Permission grantor", 200), documentPath, documentSha256, validFrom, validUntil, set, now, null);
     }
 
     public static AssessmentAuthorization Restore(string id, string projectId, string grantor, string? documentPath, string? documentSha256, DateOnly validFrom, DateOnly validUntil, IEnumerable<AssessmentType> types, DateTimeOffset recordedAt, DateTimeOffset? revokedAt) =>

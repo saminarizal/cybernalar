@@ -6,6 +6,7 @@ using CyberNalar.Application.Ai;
 using CyberNalar.Application.Persistence;
 using CyberNalar.Desktop.Services;
 using CyberNalar.Desktop.ViewModels.Ai;
+using CyberNalar.Domain;
 
 namespace CyberNalar.Desktop.ViewModels.Pages;
 
@@ -61,7 +62,7 @@ public sealed partial class KnowledgeBaseViewModel(KnowledgeBaseService kb, IWor
         }
         IndexInfo = catalog.IndexedChunks == 0
             ? "The index is empty. Load at least one source so AI analysis can include references."
-            : $"Snapshot {catalog.SnapshotId} · {catalog.IndexedChunks} chunks indexed · mode {string.Join(" + ", catalog.IndexModes)}"
+            : $"Snapshot {catalog.SnapshotId} · {Counted.Of(catalog.IndexedChunks, "chunk")} indexed · mode {string.Join(" + ", catalog.IndexModes)}"
               + (catalog.EmbedModel is { } m ? $" · embedding {m} (local)" : " · no embedding (BM25 only)")
               + (catalog.IndexedAt is { } at ? $" · {at.ToLocalTime().ToString("d MMM yyyy HH:mm", CultureInfo.GetCultureInfo("en-US"))}" : string.Empty);
         OnPropertyChanged(nameof(Offline));
@@ -81,7 +82,7 @@ public sealed partial class KnowledgeBaseViewModel(KnowledgeBaseService kb, IWor
         {
             Hits.Add(new KbHitViewModel(h));
         }
-        SearchInfo = hits.Count == 0 ? "No matching chunks in the active snapshot." : $"{hits.Count} results from the active snapshot";
+        SearchInfo = hits.Count == 0 ? "No matching chunks in the active snapshot." : $"{Counted.Of(hits.Count, "result")} from the active snapshot";
     }
 
     private bool CanRun() => !IsBusy;

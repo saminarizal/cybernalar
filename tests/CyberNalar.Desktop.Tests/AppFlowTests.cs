@@ -41,7 +41,7 @@ public class AppFlowTests
             var setup = Assert.IsType<WorkspaceSetupViewModel>(session.Root.Content);
 
             // Tanpa pernyataan izin, workspace tidak dibuat.
-            setup.Name = "Uji";
+            setup.Name = "Demo";
             setup.Location = session.WorkspaceRoot;
             await setup.CreateCommand.ExecuteAsync(null);
             Assert.NotNull(setup.ConfirmError);

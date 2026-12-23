@@ -110,7 +110,7 @@ public sealed partial class ImportCoordinator(ImportService imports, Notificatio
             IsRunning = false;
         }
         Summary = string.Create(CultureInfo.InvariantCulture,
-            $"{completed} files imported, {failed} failed · {newFindings} new findings, {merged} merged, {quarantined} out-of-scope results");
+            $"{Counted.Of(completed, "file")} imported, {failed} failed · {newFindings} new findings, {merged} merged, {quarantined} out-of-scope results");
         Write("INFO", Summary);
         if (failed == 0 && completed > 0)
         {
@@ -118,7 +118,7 @@ public sealed partial class ImportCoordinator(ImportService imports, Notificatio
         }
         else if (failed > 0)
         {
-            notifications.Error($"{failed} files failed to import. See the import log.");
+            notifications.Error($"{Counted.Of(failed, "file")} failed to import. See the import log.");
         }
     }
 
@@ -165,7 +165,7 @@ public sealed partial class ImportCoordinator(ImportService imports, Notificatio
         StageText = ImportFileViewModel.StageLabel(p.Stage);
         // Persentase hanya bila engine melaporkan total; tahap tanpa total tidak diberi angka palsu.
         Percent = p.Total is { } t and > 0 ? Math.Clamp(100.0 * p.Done / t, 0, 100) : Percent;
-        ProgressText = p.Total is { } tt and > 0 ? $"{p.Done} of {tt} results" : string.Empty;
+        ProgressText = p.Total is { } tt and > 0 ? $"{p.Done} of {Counted.Of(tt, "result")}" : string.Empty;
         if (p.Stage is "validating" or "normalizing" or "correlating" or "saving" && Log.LastOrDefault()?.Message != $"{file.Name}: {StageText}")
         {
             Write("INFO", $"{file.Name}: {StageText}");
@@ -183,7 +183,7 @@ public sealed partial class ImportCoordinator(ImportService imports, Notificatio
         file.FormatText = ImportFileViewModel.FormatLabel(outcome.DetectedFormat);
         file.LevelText = $"Level {outcome.SupportLevel}";
         file.State = ImportFileState.Completed;
-        file.Detail = $"{outcome.RawCount} results · {outcome.NewFindingCount} new findings · {outcome.MergedFindingCount} merged · {outcome.QuarantinedCount} out of scope";
+        file.Detail = $"{Counted.Of(outcome.RawCount, "result")} · {outcome.NewFindingCount} new findings · {outcome.MergedFindingCount} merged · {outcome.QuarantinedCount} out of scope";
         Write("INFO", $"Tool: {outcome.ToolName ?? "?"} {outcome.ToolVersion ?? ""} · format {file.FormatText} · {file.LevelText}".Trim());
         if (outcome.QuarantinedCount > 0)
         {

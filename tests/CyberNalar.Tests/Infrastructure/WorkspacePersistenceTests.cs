@@ -35,7 +35,7 @@ public class WorkspacePersistenceTests
         await ws.RestartAsync();
         var reopened = await ws.Get<WorkspaceSetupService>().TryOpenLastAsync();
         Assert.NotNull(reopened);
-        Assert.Equal("Uji", reopened.Name);
+        Assert.Equal("Demo", reopened.Name);
         var list = await ws.Get<IProjectRepository>().ListAsync(ProjectFilter.All);
         var summary = Assert.Single(list);
         Assert.Equal(project.Id, summary.Project.Id);

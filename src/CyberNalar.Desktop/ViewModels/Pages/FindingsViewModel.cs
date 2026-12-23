@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using CyberNalar.Domain;
 // Beberapa nilai awal ditulis langsung ke field agar handler perubahan (kueri ulang) tidak terpicu saat pemuatan.
 #pragma warning disable MVVMTK0034
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -64,7 +65,7 @@ public sealed partial class FindingsViewModel(IFindingQueries findings, IProject
     public bool HasFilters => SelectedProject?.Id is not null || SelectedSeverity.Value is not null || SelectedValidation.Value is not null
         || SelectedType.Value is not null || SelectedOrigin.Value != FindingOrigin.All || SelectedTool != AllTools || AssessmentId is not null || Search.Trim().Length > 0;
     private int RowCount => Items.OfType<FindingItemViewModel>().Count();
-    public string RangeText => Total == 0 ? "0 findings" : $"{Offset + 1}–{Offset + RowCount} of {Total} findings";
+    public string RangeText => Total == 0 ? "0 findings" : $"{Offset + 1}–{Offset + RowCount} of {Counted.Of(Total, "finding")}";
     public bool CanPrevious => Offset > 0;
     public bool CanNext => Offset + RowCount < Total;
     public bool HasGroups => Groups.Count > 0;

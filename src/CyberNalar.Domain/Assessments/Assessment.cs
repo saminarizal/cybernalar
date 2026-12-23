@@ -36,7 +36,7 @@ public sealed class Assessment
     public DateTimeOffset CreatedAt { get; }
 
     public static Assessment Create(string projectId, string name, AssessmentDomain domain, string? purpose, bool isVerification, DateTimeOffset now) =>
-        new(Text.NewId(), Text.Required(projectId, "Projects", 36), Text.Required(name, "Assessment name", 160), domain, Text.Optional(purpose, "Purpose", 2000), isVerification, AssessmentStatus.Draft, now);
+        new(Text.NewId(), Text.Required(projectId, "Project", 36), Text.Required(name, "Assessment name", 160), domain, Text.Optional(purpose, "Purpose", 2000), isVerification, AssessmentStatus.Draft, now);
 
     public static Assessment Restore(string id, string projectId, string name, AssessmentDomain domain, string? purpose, bool isVerification, AssessmentStatus status, DateTimeOffset createdAt) =>
         new(id, projectId, name, domain, purpose, isVerification, status, createdAt);

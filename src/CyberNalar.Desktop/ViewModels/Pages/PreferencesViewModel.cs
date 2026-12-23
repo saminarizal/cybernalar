@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
+using CyberNalar.Domain;
 // Beberapa nilai awal ditulis langsung ke field agar handler perubahan (kueri ulang) tidak terpicu saat pemuatan.
 #pragma warning disable MVVMTK0034
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -80,7 +81,7 @@ public sealed partial class PreferencesViewModel(
 
     public string WorkspaceName => workspaces.Current?.Name ?? "—";
     public string WorkspacePath => workspaces.Current?.RootPath ?? "—";
-    public string Retention => workspaces.Current?.RetentionDays is { } d ? $"{d} days after the project is archived" : "Kept until deleted manually";
+    public string Retention => workspaces.Current?.RetentionDays is { } d ? $"{Counted.Of(d, "day")} after the project is archived" : "Kept until deleted manually";
     public string NetworkMode => workspaces.Current?.OfflineMode == false ? "Online allowed" : "Offline";
     public string DatabaseSize => Labels.Bytes(Database?.SizeBytes);
     public string Integrity => Database is null ? "—" : Database.IntegrityOk ? "PRAGMA integrity_check: ok" : "PRAGMA integrity_check failed";
@@ -243,7 +244,7 @@ public sealed partial class PreferencesViewModel(
             {
                 var result = await maintenance.VerifyAuditChainAsync().ConfigureAwait(true);
                 (AuditResult, AuditTone) = result.IsIntact
-                    ? ($"Hash chain intact: {result.EntryCount} entries checked.", "success")
+                    ? ($"Hash chain intact: {Counted.Of(result.EntryCount, "entry", "entries")} checked.", "success")
                     : ($"The hash chain breaks at entry #{result.FirstBrokenSeq}. The audit log was modified outside the app.", "error");
             }).ConfigureAwait(true);
         }

@@ -9,7 +9,7 @@
         <Border Classes="card" VerticalAlignment="Top">
           <StackPanel>
             <TextBlock Classes="h3" Text="Assessment details" Margin="0,0,0,16" />
-            <c:FormField Label="Projects" IsRequired="True" Error="{Binding ProjectError}">
+            <c:FormField Label="Project" IsRequired="True" Error="{Binding ProjectError}">
               <ComboBox ItemsSource="{Binding ProjectOptions}" SelectedItem="{Binding SelectedProject}" PlaceholderText="Choose an active project" AutomationProperties.Name="Projects" />
             </c:FormField>
             <c:FormField Label="Assessment name" IsRequired="True" Hint="Shown in reports and history." Error="{Binding NameError}">

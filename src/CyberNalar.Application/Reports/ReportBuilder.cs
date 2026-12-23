@@ -1,4 +1,5 @@
 using System.Globalization;
+using CyberNalar.Domain;
 using CyberNalar.Domain.Findings;
 using CyberNalar.Domain.Remediation;
 using CyberNalar.Domain.Reports;
@@ -115,7 +116,7 @@ public sealed class ReportBuilder
     {
         var pairs = new List<ReportPair>
         {
-            new("Projects", meta.ProjectName),
+            new("Project", meta.ProjectName),
         };
         Add(pairs, "Asset owner", meta.AssetOwner);
         Add(pairs, "Organization", meta.Organization);
@@ -142,19 +143,19 @@ public sealed class ReportBuilder
             blocks.Add(P(R(note)));
         }
         var bySeverity = string.Join(", ", Severities.Select(s => (s, n: open.Count(f => f.Severity == s))).Where(x => x.n > 0).Select(x => $"{x.n} {SeverityLabel(x.s).ToLowerInvariant()}"));
-        blocks.Add(P($"The {_data.Project.Name} project assessment produced {_included.Count} findings included in this report. "
-            + $"{validated.Count} findings were validated by analysts as real issues"
+        blocks.Add(P($"The {_data.Project.Name} project assessment produced {Counted.Of(_included.Count, "finding")} included in this report. "
+            + $"{Counted.Of(validated.Count, "finding")} {(validated.Count == 1 ? "was" : "were")} validated by analysts as real issues"
             + (open.Count > 0 ? $"; {open.Count} of them are still open ({bySeverity})." : "; none are still open.")));
         var fixedCount = validated.Count(f => f.Validation == ValidationStatus.FixedVerified);
         var accepted = validated.Count(f => f.Validation == ValidationStatus.RiskAccepted);
         if (fixedCount + accepted > 0)
         {
-            blocks.Add(P($"{fixedCount} findings were fixed and verified with evidence; the risk of {accepted} findings was accepted by the owner with a review date."));
+            blocks.Add(P($"{Counted.Of(fixedCount, "finding")} {(fixedCount == 1 ? "was" : "were")} fixed and verified with evidence; the risk of {Counted.Of(accepted, "finding")} was accepted by the owner with a review date."));
         }
         var unverified = Of(ReportFindingGroup.Unverified).Count;
         if (unverified > 0)
         {
-            blocks.Add(Callout("unverified", $"{unverified} findings have not been validated by a human. These are tool results and must not be read as confirmed vulnerabilities."));
+            blocks.Add(Callout("unverified", $"{Counted.Of(unverified, "finding")} {(unverified == 1 ? "has" : "have")} not been validated by a human. These are tool results and must not be read as confirmed vulnerabilities."));
         }
         var top = open.Select(f => (f, p: _data.Ranking?.ByFinding.GetValueOrDefault(f.Id))).Where(x => x.p is not null).OrderBy(x => x.p!.Rank).Take(5).ToList();
         if (top.Count > 0)
@@ -165,7 +166,7 @@ public sealed class ReportBuilder
         var tasks = _data.Remediation;
         if (tasks.Count > 0)
         {
-            blocks.Add(P($"Remediation: {tasks.Count(t => t.Status == RemediationStatus.Resolved)} of {tasks.Count} items resolved with verification, "
+            blocks.Add(P($"Remediation: {tasks.Count(t => t.Status == RemediationStatus.Resolved)} of {Counted.Of(tasks.Count, "item")} resolved with verification, "
                 + $"{tasks.Count(t => !RemediationWorkflow.IsClosed(t.Status))} still in progress."));
         }
         return blocks;
@@ -444,9 +445,9 @@ public sealed class ReportBuilder
         [
             new("Findings with AI analysis", $"{analyses.Count} of {_included.Count}"),
             new("Model", string.Join(", ", analyses.Select(x => $"{x.ai.ModelName} ({(x.ai.Remote ? "jarak jauh" : "lokal")})").Distinct())),
-            new("Data leaving the device", remote == 0 ? "No; all analysis runs locally" : $"Yes, in {remote} analyses with project consent and redaction"),
-            new("Reviewed by analyst", $"{analyses.Count(x => x.ai.ReviewVerdict is not null)} analyses"),
-            new("Hypothesis without a valid evidence basis", $"{analyses.Count(x => x.ai.Label is null)} analyses (not labeled)"),
+            new("Data leaving the device", remote == 0 ? "No; all analysis runs locally" : $"Yes, in {Counted.Of(remote, "analysis", "analyses")} with project consent and redaction"),
+            new("Reviewed by analyst", $"{Counted.Of(analyses.Count(x => x.ai.ReviewVerdict is not null), "analysis", "analyses")}"),
+            new("Hypothesis without a valid evidence basis", $"{Counted.Of(analyses.Count(x => x.ai.Label is null), "analysis", "analyses")} (not labeled)"),
         ]));
         if (_custom.IncludeAiHypotheses)
         {
@@ -473,7 +474,7 @@ public sealed class ReportBuilder
             Table(["Findings", "Status", "Time", "Analyst", "Reason", "AI viewed"],
                 decided.Select(f => (f, d: f.Decisions[^1])).Select(x => (IReadOnlyList<string>)[x.f.Key, ValidationPolicy.Label(x.d.Status), Time(x.d.DecidedAt), x.d.DecidedBy,
                     R(x.d.Reason), x.d.AiSeen ? "Ya" : "No"]).ToList(), [0.12, 0.14, 0.16, 0.12, 0.36, 0.1]),
-            P($"The table shows the latest decision; the full history ({decided.Sum(f => f.Decisions.Count)} decisions) is stored append-only in the workspace. "
+            P($"The table shows the latest decision; the full history ({Counted.Of(decided.Sum(f => f.Decisions.Count), "decision")}) is stored append-only in the workspace. "
                 + "The AI viewed column marks decisions made while an AI hypothesis was shown."),
         ];
     }
@@ -552,7 +553,7 @@ public sealed class ReportBuilder
         var unverified = Of(ReportFindingGroup.Unverified).Count;
         if (unverified > 0)
         {
-            items.Add($"{unverified} findings have not been validated by a human and may be false positives.");
+            items.Add($"{Counted.Of(unverified, "finding")} {(unverified == 1 ? "has" : "have")} not been validated by a human and may be false positives.");
         }
         var notInReport = _data.Findings.Count(f => Group(f.Validation) == ReportFindingGroup.Unverified) - unverified;
         if (notInReport > 0)
@@ -747,5 +748,5 @@ public sealed class ReportBuilder
 
     private static string Date(DateOnly d) => d.ToString("d MMM yyyy", Id);
 
-    private static string Time(DateTimeOffset t) => t.ToUniversalTime().ToString("d MMM yyyy HH.mm", Id) + " UTC";
+    private static string Time(DateTimeOffset t) => t.ToUniversalTime().ToString("d MMM yyyy HH:mm", Id) + " UTC";
 }

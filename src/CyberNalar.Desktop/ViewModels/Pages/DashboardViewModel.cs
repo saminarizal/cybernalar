@@ -5,9 +5,10 @@ using CommunityToolkit.Mvvm.Input;
 using CyberNalar.Application.Abstractions;
 using CyberNalar.Application.Persistence;
 using CyberNalar.Application.ReadModels;
+using CyberNalar.Desktop.Services;
+using CyberNalar.Domain;
 using CyberNalar.Domain.Findings;
 using CyberNalar.Domain.Remediation;
-using CyberNalar.Desktop.Services;
 
 namespace CyberNalar.Desktop.ViewModels.Pages;
 
@@ -29,7 +30,7 @@ public sealed record PriorityItemViewModel(DashboardPriority Item)
 
 public sealed record ActivityViewModel(DashboardActivity Item)
 {
-    public string When => Item.At.ToLocalTime().ToString("d MMM HH.mm", CultureInfo.GetCultureInfo("en-US"));
+    public string When => Item.At.ToLocalTime().ToString("d MMM HH:mm", CultureInfo.GetCultureInfo("en-US"));
     public string Text => DashboardViewModel.ActionLabel(Item.Action) + (Item.ProjectName is { } p ? $" · {p}" : string.Empty);
 }
 
@@ -103,10 +104,10 @@ public sealed partial class DashboardViewModel(IDashboardQueries dashboard, IPro
         var resolved = s.RemediationByStatus.GetValueOrDefault(RemediationStatus.Resolved);
 
         Metrics.Clear();
-        Metrics.Add(new("Open findings", Format(s.Unresolved), $"of {Format(s.FindingCount)} findings · {Format(s.AssessmentCount)} assessments"));
+        Metrics.Add(new("Open findings", Format(s.Unresolved), $"of {Counted.Of(s.FindingCount, "finding")} · {Counted.Of(s.AssessmentCount, "assessment")}"));
         Metrics.Add(new("Confirmed", Format(confirmed), "human decision, not yet fixed"));
         Metrics.Add(new("Not validated", Format(notValidated), "awaiting analyst review"));
-        Metrics.Add(new("Remediation resolved", Format(resolved), tasks == 0 ? "no remediation items yet" : $"of {Format(tasks)} items · {Format(s.RemediationOverdue)} overdue"));
+        Metrics.Add(new("Remediation resolved", Format(resolved), tasks == 0 ? "no remediation items yet" : $"of {Counted.Of(tasks, "item")} · {Format(s.RemediationOverdue)} overdue"));
 
         SeverityBars.Clear();
         var sevMax = Math.Max(1, s.UnresolvedBySeverity.Values.DefaultIfEmpty(0).Max());
@@ -143,7 +144,7 @@ public sealed partial class DashboardViewModel(IDashboardQueries dashboard, IPro
         Coverage.Add(new("Findings decided", $"{Format(s.Coverage.FindingsDecided)}/{Format(s.Coverage.Findings)}", Percent(s.Coverage.FindingsDecided, s.Coverage.Findings)));
 
         AiStatus.Clear();
-        AiStatus.Add(new("Findings analyzed by AI", $"{Format(s.Ai.FindingsAnalyzed)}/{Format(s.FindingCount)}", $"{Format(s.Ai.Analyses)} analyses saved"));
+        AiStatus.Add(new("Findings analyzed by AI", $"{Format(s.Ai.FindingsAnalyzed)}/{Format(s.FindingCount)}", $"{Counted.Of(s.Ai.Analyses, "analysis", "analyses")} saved"));
         AiStatus.Add(new("Reviewed by analyst", Format(s.Ai.Reviewed), "analysis with human review"));
         AiStatus.Add(new("Latest hypothesis", Hypotheses(s.Ai.LatestLabels), "hypothesis, not evidence"));
         AiStatus.Add(new("Data leaving the device", Format(s.Ai.DataLeftDevice), s.Ai.DataLeftDevice == 0 ? "all analysis local" : "with project consent"));
@@ -165,7 +166,7 @@ public sealed partial class DashboardViewModel(IDashboardQueries dashboard, IPro
         AuthorizationWarning = s.ExpiringAuthorizations.Count switch
         {
             0 => null,
-            1 => $"The {s.ExpiringAuthorizations[0].ProjectName} authorization expires in {s.ExpiringAuthorizations[0].DaysRemaining} days. Imports are rejected after {s.ExpiringAuthorizations[0].ValidUntil:d MMM yyyy}.",
+            1 => $"The {s.ExpiringAuthorizations[0].ProjectName} authorization expires in {Counted.Of(s.ExpiringAuthorizations[0].DaysRemaining, "day")}. Imports are rejected after {s.ExpiringAuthorizations[0].ValidUntil:d MMM yyyy}.",
             var n => $"{n} project authorizations expire within 14 days. Renew them on each project's page.",
         };
         OnPropertyChanged(nameof(Subtitle));
