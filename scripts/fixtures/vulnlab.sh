@@ -107,10 +107,15 @@ run_modelaudit() {
 }
 
 run_nuclei() {
-  local d v; d="$(out nuclei)"; v="$(nuclei -version 2>&1 | grep -oE 'v[0-9]+\.[0-9]+\.[0-9]+' | head -1)"
-  nuclei -u "$TARGET" -silent -disable-update-check -no-interactsh -omit-raw \
+  local d v tpl; d="$(out nuclei)"; v="$(nuclei -version 2>&1 | grep -oE 'v[0-9]+\.[0-9]+\.[0-9]+' | head -1)"
+  # Template resmi dipin ke tag; tidak ada unduhan template saat pemindaian.
+  tpl="$(mktemp -d)/nuclei-templates"
+  git clone -q --depth 1 --branch "$NUCLEI_TEMPLATES_VERSION" https://github.com/projectdiscovery/nuclei-templates "$tpl"
+  : > "$d/nuclei.jsonl"
+  nuclei -u "$TARGET" -t "$tpl/http" -silent -disable-update-check -no-interactsh -omit-raw \
     -etags intrusive,dos,fuzz,bruteforce -rate-limit 20 -jsonl-export "$d/nuclei.jsonl" >/dev/null || true
-  record nuclei "$v" nuclei.jsonl "nuclei -u http://127.0.0.1:5000 -etags intrusive,dos,fuzz,bruteforce -omit-raw -jsonl-export"
+  record nuclei "$v (templates $NUCLEI_TEMPLATES_VERSION)" nuclei.jsonl \
+    "nuclei -u http://127.0.0.1:5000 -t nuclei-templates/http -etags intrusive,dos,fuzz,bruteforce -omit-raw -jsonl-export"
 }
 
 run_promptfoo() {
