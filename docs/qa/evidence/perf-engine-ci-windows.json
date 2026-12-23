@@ -1,0 +1,1 @@
+{"platform": "win32", "python": "3.12.10", "cpus": 4, "sarif_mb": 4.3, "parse_sarif_20k_ms": 5517.6, "parse_sarif_20k_py_peak_mb": 50.4, "topsis_5000_ms": 2320.5, "topsis_5000_py_peak_mb": 15.0, "topsis_sensitivity_100_ms": 1301.0, "topsis_sensitivity_200_ms": 4951.0, "topsis_sensitivity_400_ms": 19674.8}

@@ -1,0 +1,851 @@
+{
+ "pairs": [
+  {
+   "kind": "text (deklarasi tokens.json)",
+   "theme": "dark",
+   "fg": "text/primary",
+   "bg": "bg/canvas",
+   "ratio": 16.99,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (deklarasi tokens.json)",
+   "theme": "light",
+   "fg": "text/primary",
+   "bg": "bg/canvas",
+   "ratio": 16.88,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (deklarasi tokens.json)",
+   "theme": "dark",
+   "fg": "text/primary",
+   "bg": "bg/surface",
+   "ratio": 14.79,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (deklarasi tokens.json)",
+   "theme": "light",
+   "fg": "text/primary",
+   "bg": "bg/surface",
+   "ratio": 18.15,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (deklarasi tokens.json)",
+   "theme": "dark",
+   "fg": "text/primary",
+   "bg": "bg/raised",
+   "ratio": 13.01,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (deklarasi tokens.json)",
+   "theme": "light",
+   "fg": "text/primary",
+   "bg": "bg/raised",
+   "ratio": 16.67,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (deklarasi tokens.json)",
+   "theme": "dark",
+   "fg": "text/secondary",
+   "bg": "bg/canvas",
+   "ratio": 10.43,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (deklarasi tokens.json)",
+   "theme": "light",
+   "fg": "text/secondary",
+   "bg": "bg/canvas",
+   "ratio": 6.39,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (deklarasi tokens.json)",
+   "theme": "dark",
+   "fg": "text/secondary",
+   "bg": "bg/surface",
+   "ratio": 9.07,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (deklarasi tokens.json)",
+   "theme": "light",
+   "fg": "text/secondary",
+   "bg": "bg/surface",
+   "ratio": 6.87,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (deklarasi tokens.json)",
+   "theme": "dark",
+   "fg": "text/secondary",
+   "bg": "bg/raised",
+   "ratio": 7.99,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (deklarasi tokens.json)",
+   "theme": "light",
+   "fg": "text/secondary",
+   "bg": "bg/raised",
+   "ratio": 6.31,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (deklarasi tokens.json)",
+   "theme": "dark",
+   "fg": "text/muted",
+   "bg": "bg/canvas",
+   "ratio": 7.0,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (deklarasi tokens.json)",
+   "theme": "light",
+   "fg": "text/muted",
+   "bg": "bg/canvas",
+   "ratio": 5.47,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (deklarasi tokens.json)",
+   "theme": "dark",
+   "fg": "text/muted",
+   "bg": "bg/surface",
+   "ratio": 6.09,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (deklarasi tokens.json)",
+   "theme": "light",
+   "fg": "text/muted",
+   "bg": "bg/surface",
+   "ratio": 5.89,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (deklarasi tokens.json)",
+   "theme": "dark",
+   "fg": "accent/text",
+   "bg": "bg/canvas",
+   "ratio": 10.27,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (deklarasi tokens.json)",
+   "theme": "light",
+   "fg": "accent/text",
+   "bg": "bg/canvas",
+   "ratio": 4.69,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (deklarasi tokens.json)",
+   "theme": "dark",
+   "fg": "accent/text",
+   "bg": "bg/surface",
+   "ratio": 8.94,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (deklarasi tokens.json)",
+   "theme": "light",
+   "fg": "accent/text",
+   "bg": "bg/surface",
+   "ratio": 5.05,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (deklarasi tokens.json)",
+   "theme": "dark",
+   "fg": "text/on-accent",
+   "bg": "accent/default",
+   "ratio": 10.27,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (deklarasi tokens.json)",
+   "theme": "light",
+   "fg": "text/on-accent",
+   "bg": "accent/default",
+   "ratio": 5.05,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (deklarasi tokens.json)",
+   "theme": "dark",
+   "fg": "ai/text",
+   "bg": "ai/soft",
+   "ratio": 7.72,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (deklarasi tokens.json)",
+   "theme": "light",
+   "fg": "ai/text",
+   "bg": "ai/soft",
+   "ratio": 6.15,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (deklarasi tokens.json)",
+   "theme": "dark",
+   "fg": "ai/text",
+   "bg": "bg/surface",
+   "ratio": 8.56,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (deklarasi tokens.json)",
+   "theme": "light",
+   "fg": "ai/text",
+   "bg": "bg/surface",
+   "ratio": 7.1,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (deklarasi tokens.json)",
+   "theme": "dark",
+   "fg": "risk/critical",
+   "bg": "risk/critical-bg",
+   "ratio": 6.59,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (deklarasi tokens.json)",
+   "theme": "light",
+   "fg": "risk/critical",
+   "bg": "risk/critical-bg",
+   "ratio": 5.75,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (deklarasi tokens.json)",
+   "theme": "dark",
+   "fg": "risk/high",
+   "bg": "risk/high-bg",
+   "ratio": 8.15,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (deklarasi tokens.json)",
+   "theme": "light",
+   "fg": "risk/high",
+   "bg": "risk/high-bg",
+   "ratio": 4.86,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (deklarasi tokens.json)",
+   "theme": "dark",
+   "fg": "risk/medium",
+   "bg": "risk/medium-bg",
+   "ratio": 8.83,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (deklarasi tokens.json)",
+   "theme": "light",
+   "fg": "risk/medium",
+   "bg": "risk/medium-bg",
+   "ratio": 5.34,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (deklarasi tokens.json)",
+   "theme": "dark",
+   "fg": "risk/low",
+   "bg": "risk/low-bg",
+   "ratio": 7.73,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (deklarasi tokens.json)",
+   "theme": "light",
+   "fg": "risk/low",
+   "bg": "risk/low-bg",
+   "ratio": 5.81,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (deklarasi tokens.json)",
+   "theme": "dark",
+   "fg": "risk/info",
+   "bg": "risk/info-bg",
+   "ratio": 4.79,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (deklarasi tokens.json)",
+   "theme": "light",
+   "fg": "risk/info",
+   "bg": "risk/info-bg",
+   "ratio": 6.11,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (deklarasi tokens.json)",
+   "theme": "dark",
+   "fg": "status/success",
+   "bg": "status/success-bg",
+   "ratio": 7.16,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (deklarasi tokens.json)",
+   "theme": "light",
+   "fg": "status/success",
+   "bg": "status/success-bg",
+   "ratio": 4.52,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (deklarasi tokens.json)",
+   "theme": "dark",
+   "fg": "status/warning",
+   "bg": "status/warning-bg",
+   "ratio": 8.83,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (deklarasi tokens.json)",
+   "theme": "light",
+   "fg": "status/warning",
+   "bg": "status/warning-bg",
+   "ratio": 5.34,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (deklarasi tokens.json)",
+   "theme": "dark",
+   "fg": "status/error",
+   "bg": "status/error-bg",
+   "ratio": 6.59,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (deklarasi tokens.json)",
+   "theme": "light",
+   "fg": "status/error",
+   "bg": "status/error-bg",
+   "ratio": 5.75,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (deklarasi tokens.json)",
+   "theme": "dark",
+   "fg": "status/info",
+   "bg": "status/info-bg",
+   "ratio": 7.73,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (deklarasi tokens.json)",
+   "theme": "light",
+   "fg": "status/info",
+   "bg": "status/info-bg",
+   "ratio": 5.81,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (tambahan QA)",
+   "theme": "dark",
+   "fg": "text/muted",
+   "bg": "bg/raised",
+   "ratio": 5.36,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (tambahan QA)",
+   "theme": "light",
+   "fg": "text/muted",
+   "bg": "bg/raised",
+   "ratio": 5.41,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (tambahan QA)",
+   "theme": "dark",
+   "fg": "text/muted",
+   "bg": "bg/subtle",
+   "ratio": 6.54,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (tambahan QA)",
+   "theme": "light",
+   "fg": "text/muted",
+   "bg": "bg/subtle",
+   "ratio": 5.23,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (tambahan QA)",
+   "theme": "dark",
+   "fg": "text/secondary",
+   "bg": "bg/subtle",
+   "ratio": 9.74,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (tambahan QA)",
+   "theme": "light",
+   "fg": "text/secondary",
+   "bg": "bg/subtle",
+   "ratio": 6.11,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (tambahan QA)",
+   "theme": "dark",
+   "fg": "text/primary",
+   "bg": "bg/hover",
+   "ratio": 11.63,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (tambahan QA)",
+   "theme": "light",
+   "fg": "text/primary",
+   "bg": "bg/hover",
+   "ratio": 15.53,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (tambahan QA)",
+   "theme": "dark",
+   "fg": "accent/text",
+   "bg": "bg/raised",
+   "ratio": 7.87,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (tambahan QA)",
+   "theme": "light",
+   "fg": "accent/text",
+   "bg": "bg/raised",
+   "ratio": 4.64,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (tambahan QA)",
+   "theme": "dark",
+   "fg": "ai/text",
+   "bg": "bg/raised",
+   "ratio": 7.53,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (tambahan QA)",
+   "theme": "light",
+   "fg": "ai/text",
+   "bg": "bg/raised",
+   "ratio": 6.53,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (tambahan QA)",
+   "theme": "dark",
+   "fg": "status/success",
+   "bg": "bg/surface",
+   "ratio": 8.94,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (tambahan QA)",
+   "theme": "light",
+   "fg": "status/success",
+   "bg": "bg/surface",
+   "ratio": 5.05,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (tambahan QA)",
+   "theme": "dark",
+   "fg": "status/warning",
+   "bg": "bg/surface",
+   "ratio": 10.32,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (tambahan QA)",
+   "theme": "light",
+   "fg": "status/warning",
+   "bg": "bg/surface",
+   "ratio": 5.93,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (tambahan QA)",
+   "theme": "dark",
+   "fg": "status/error",
+   "bg": "bg/surface",
+   "ratio": 6.92,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (tambahan QA)",
+   "theme": "light",
+   "fg": "status/error",
+   "bg": "bg/surface",
+   "ratio": 6.57,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (tambahan QA)",
+   "theme": "dark",
+   "fg": "status/info",
+   "bg": "bg/surface",
+   "ratio": 8.76,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (tambahan QA)",
+   "theme": "light",
+   "fg": "status/info",
+   "bg": "bg/surface",
+   "ratio": 6.7,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (tambahan QA)",
+   "theme": "dark",
+   "fg": "risk/critical",
+   "bg": "bg/surface",
+   "ratio": 6.92,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (tambahan QA)",
+   "theme": "light",
+   "fg": "risk/critical",
+   "bg": "bg/surface",
+   "ratio": 6.57,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (tambahan QA)",
+   "theme": "dark",
+   "fg": "risk/high",
+   "bg": "bg/surface",
+   "ratio": 9.37,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (tambahan QA)",
+   "theme": "light",
+   "fg": "risk/high",
+   "bg": "bg/surface",
+   "ratio": 5.43,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (tambahan QA)",
+   "theme": "dark",
+   "fg": "risk/medium",
+   "bg": "bg/surface",
+   "ratio": 10.32,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (tambahan QA)",
+   "theme": "light",
+   "fg": "risk/medium",
+   "bg": "bg/surface",
+   "ratio": 5.93,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (tambahan QA)",
+   "theme": "dark",
+   "fg": "risk/low",
+   "bg": "bg/surface",
+   "ratio": 8.76,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "text (tambahan QA)",
+   "theme": "light",
+   "fg": "risk/low",
+   "bg": "bg/surface",
+   "ratio": 6.7,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "non-text",
+   "theme": "dark",
+   "fg": "border/focus",
+   "bg": "bg/canvas",
+   "ratio": 10.27,
+   "threshold": 3.0,
+   "pass": true
+  },
+  {
+   "kind": "non-text",
+   "theme": "light",
+   "fg": "border/focus",
+   "bg": "bg/canvas",
+   "ratio": 4.69,
+   "threshold": 3.0,
+   "pass": true
+  },
+  {
+   "kind": "non-text",
+   "theme": "dark",
+   "fg": "border/focus",
+   "bg": "bg/surface",
+   "ratio": 8.94,
+   "threshold": 3.0,
+   "pass": true
+  },
+  {
+   "kind": "non-text",
+   "theme": "light",
+   "fg": "border/focus",
+   "bg": "bg/surface",
+   "ratio": 5.05,
+   "threshold": 3.0,
+   "pass": true
+  },
+  {
+   "kind": "non-text",
+   "theme": "dark",
+   "fg": "border/strong",
+   "bg": "bg/surface",
+   "ratio": 4.2,
+   "threshold": 3.0,
+   "pass": true
+  },
+  {
+   "kind": "non-text",
+   "theme": "light",
+   "fg": "border/strong",
+   "bg": "bg/surface",
+   "ratio": 3.77,
+   "threshold": 3.0,
+   "pass": true
+  },
+  {
+   "kind": "non-text",
+   "theme": "dark",
+   "fg": "accent/default",
+   "bg": "bg/surface",
+   "ratio": 8.94,
+   "threshold": 3.0,
+   "pass": true
+  },
+  {
+   "kind": "non-text",
+   "theme": "light",
+   "fg": "accent/default",
+   "bg": "bg/surface",
+   "ratio": 5.05,
+   "threshold": 3.0,
+   "pass": true
+  },
+  {
+   "kind": "info (dekoratif)",
+   "theme": "dark",
+   "fg": "border/default",
+   "bg": "bg/surface",
+   "ratio": 1.49,
+   "threshold": null,
+   "pass": null
+  },
+  {
+   "kind": "info (dekoratif)",
+   "theme": "light",
+   "fg": "border/default",
+   "bg": "bg/surface",
+   "ratio": 1.36,
+   "threshold": null,
+   "pass": null
+  },
+  {
+   "kind": "info (dekoratif)",
+   "theme": "dark",
+   "fg": "border/default",
+   "bg": "bg/canvas",
+   "ratio": 1.71,
+   "threshold": null,
+   "pass": null
+  },
+  {
+   "kind": "info (dekoratif)",
+   "theme": "light",
+   "fg": "border/default",
+   "bg": "bg/canvas",
+   "ratio": 1.27,
+   "threshold": null,
+   "pass": null
+  },
+  {
+   "kind": "report paper",
+   "theme": "paper",
+   "fg": "#111827 (judul/isi)",
+   "bg": "#FFFFFF",
+   "ratio": 17.74,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "report paper",
+   "theme": "paper",
+   "fg": "#1F2937 (paragraf)",
+   "bg": "#FFFFFF",
+   "ratio": 14.68,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "report paper",
+   "theme": "paper",
+   "fg": "#6B7280 (label kunci)",
+   "bg": "#FFFFFF",
+   "ratio": 4.83,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "report paper",
+   "theme": "paper",
+   "fg": "#047857 (judul bagian)",
+   "bg": "#FFFFFF",
+   "ratio": 5.48,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "report paper",
+   "theme": "paper",
+   "fg": "#6D28D9 (label callout AI)",
+   "bg": "#F5F3FF",
+   "ratio": 6.48,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "report paper",
+   "theme": "paper",
+   "fg": "#B45309 (label callout belum diverifikasi)",
+   "bg": "#FFFBEB",
+   "ratio": 4.84,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "report paper",
+   "theme": "paper",
+   "fg": "#1D4ED8 (label callout info)",
+   "bg": "#EFF6FF",
+   "ratio": 6.16,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "report paper",
+   "theme": "paper",
+   "fg": "#1F2937 (isi callout AI)",
+   "bg": "#F5F3FF",
+   "ratio": 13.38,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "report paper",
+   "theme": "paper",
+   "fg": "#1F2937 (isi callout peringatan)",
+   "bg": "#FFFBEB",
+   "ratio": 14.16,
+   "threshold": 4.5,
+   "pass": true
+  },
+  {
+   "kind": "report paper",
+   "theme": "paper",
+   "fg": "#111827 (kode dan kepala tabel)",
+   "bg": "#F3F4F6",
+   "ratio": 16.12,
+   "threshold": 4.5,
+   "pass": true
+  }
+ ],
+ "failed": 0
+}

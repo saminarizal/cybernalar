@@ -103,6 +103,8 @@ Selisih AP berpasangan (300 sampel): D − A = +0,040 [0,011; 0,077]; TOPSIS tan
 
 Bacaan: keuntungan atas severity saja berasal dari kriteria keyakinan bukti (korelasi lintas alat dan keyakinan alat), bukan dari AI, dan TOPSIS tidak berbeda dari `prio-v1` pada data ini (kekritisan aset konstan, bukti eksploitasi kosong). Hipotesis C tidak menambah AP; hipotesis B sedikit lebih baik daripada C.
 
+Evaluasi lanjutan (2026-12-23, [QA §6](qa/experimental-evaluation-report.md#6-peringkat-d)): urutan acak memberi AP rata-rata 0,625 [0,574; 0,679] (prevalensi TP 0,618), sehingga **semua varian di atas berada di bawah urutan acak** terhadap label kerentanan nyata; severity alat berkorelasi terbalik dengan label pada dataset ini (*high* 53 TP/60 FP, *low* 103 TP/14 FP). Keuntungan atas severity saja tetap ada, tetapi tidak menunjukkan bahwa peringkat menempatkan kerentanan nyata lebih dulu.
+
 ### 7.4 Retrieval
 Relevansi proksi: potongan memetakan CWE kategori kasus. 309 kueri, snapshot `701dee2c04762151`.
 | Mode | hit@1 | hit@3 | hit@5 | hit@10 | MRR@10 |

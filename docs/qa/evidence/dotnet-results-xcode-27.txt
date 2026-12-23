@@ -1,0 +1,352 @@
+=====QA-TEST Failed 0.0 CyberNalar.Desktop.Tests.UsabilityRegressionTests.Finding_list_shows_a_label_not_a_database_code_for_every_remediation_status(code: "resolved")
+=====QA-TEST Passed 0.1 CyberNalar.Desktop.Tests.UsabilityRegressionTests.Finding_list_shows_a_label_not_a_database_code_for_every_remediation_status(code: "reopened")
+=====QA-TEST NotExecuted 1.0 CyberNalar.Desktop.Tests.ScreenshotTests.Main_screens_render_at_viewport(width: 1920, height: 1080, theme: "dark")
+=====QA-TEST NotExecuted 1.0 CyberNalar.Desktop.Tests.ScreenshotTests.Main_screens_render_at_viewport(width: 1440, height: 900, theme: "light")
+=====QA-TEST NotExecuted 1.0 CyberNalar.Desktop.Tests.ScreenshotTests.Main_screens_render_at_viewport(width: 1440, height: 900, theme: "dark")
+=====QA-TEST Passed 0.4 CyberNalar.Desktop.Tests.UsabilityRegressionTests.Finding_list_shows_a_label_not_a_database_code_for_every_remediation_status(code: "open")
+=====QA-TEST NotExecuted 1.0 CyberNalar.Desktop.Tests.AppFlowTests.Theme_toggle_switches_variant_and_is_remembered
+=====QA-TEST NotExecuted 1.0 CyberNalar.Desktop.Tests.AppFlowTests.Backup_and_restore_from_preferences
+=====QA-TEST NotExecuted 1.0 CyberNalar.Desktop.Tests.ScreenshotTests.Main_screens_render_at_viewport(width: 1280, height: 800, theme: "dark")
+=====QA-TEST Failed 1190.3 CyberNalar.Desktop.Tests.UsabilityRegressionTests.Report_builder_keeps_settings_and_report_after_returning_from_preview
+=====QA-TEST NotExecuted 1.0 CyberNalar.Desktop.Tests.ScreenshotTests.Main_screens_render_at_viewport(width: 1280, height: 800, theme: "light")
+=====QA-TEST NotExecuted 1.0 CyberNalar.Desktop.Tests.AppFlowTests.First_run_creates_workspace_project_and_survives_restart
+=====QA-TEST NotExecuted 1.0 CyberNalar.Desktop.Tests.AppFlowTests.Navigation_reaches_every_module
+=====QA-TEST NotExecuted 1.0 CyberNalar.Desktop.Tests.AppFlowTests.Every_screen_and_dialog_view_model_has_a_view
+=====QA-TEST NotExecuted 1.0 CyberNalar.Desktop.Tests.AppFlowTests.Expected_errors_become_notifications_not_crashes
+=====QA-TEST NotExecuted 1.0 CyberNalar.Desktop.Tests.AppFlowTests.Bundled_fonts_resolve_with_their_weights
+=====QA-TEST Failed 0.0 CyberNalar.Desktop.Tests.UsabilityRegressionTests.Finding_list_shows_a_label_not_a_database_code_for_every_remediation_status(code: "accepted_risk")
+=====QA-TEST Passed 0.0 CyberNalar.Desktop.Tests.UsabilityRegressionTests.Finding_list_shows_a_label_not_a_database_code_for_every_remediation_status(code: "in_progress")
+=====QA-TEST NotExecuted 1.0 CyberNalar.Desktop.Tests.AppFlowTests.Global_search_finds_projects_and_assets
+=====QA-TEST Failed 0.3 CyberNalar.Desktop.Tests.UsabilityRegressionTests.Finding_list_shows_a_label_not_a_database_code_for_every_remediation_status(code: "pending_verification")
+=====QA-TEST Failed 6256.8 CyberNalar.Desktop.Tests.AccessibilityTests.Every_visible_control_on_every_screen_has_an_accessible_name_and_is_focusable
+=====QA-TEST NotExecuted 1.0 CyberNalar.Desktop.Tests.ScreenshotTests.Main_screens_render_at_viewport(width: 1920, height: 1080, theme: "light")
+=====QA-TOTAL {"file": "known-ui.trx", "Failed": 5, "Passed": 3, "NotExecuted": 14}
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Infrastructure.RealEngineAiTests.Analysis_knowledge_base_and_prioritization_through_the_python_engine
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Qa.SecurityTests.Secrets_in_findings_and_evidence_do_not_reach_exports_or_audit_log
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Infrastructure.AiServiceTests.Review_is_audited_needs_notes_for_rejection_and_keeps_validation
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Domain.RemediationAndReportDomainTests.Reopen_and_accepted_risk_need_long_reasons_and_risk_fields
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Domain.RemediationAndReportDomainTests.Redactor_hides_local_paths_and_limits_excerpts
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Infrastructure.FindingAndEvidenceTests.Finding_queries_filter_sort_and_count
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Qa.FailureScenarioTests.Failed_export_records_nothing_and_succeeds_on_retry
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.EngineHandshakeTests.Parse_rejects_invalid(line: "INFO: Started server process")
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.ValidationTests.Risk_acceptance_needs_owner_and_future_review_date
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Qa.FailureScenarioTests.Import_interrupted_by_app_exit_can_be_imported_again_after_restart
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Domain.ScopeTests.Glob_matching(pattern: "src/*/user.py", path: "src/api/user.py", expected: True)
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Domain.ScopeTests.Glob_matching(pattern: "config/?.yaml", path: "config/a.yaml", expected: True)
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Domain.ScopeTests.Glob_matching(pattern: "src/*.py", path: "src/api/user.py", expected: False)
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Domain.ProjectTests.Name_and_owner_are_required(name: "Portal", owner: "  ")
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Domain.AssetTests.Web_assets_need_full_http_url(locator: "staging.portal.example.ac.id")
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Infrastructure.FindingAndEvidenceTests.Workspace_paths_cannot_escape_the_root
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Domain.RemediationAndReportDomainTests.Only_human_validated_findings_can_be_remediated(status: FalsePositive, linkable: False)
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Application.ImportPlannerTests.Purl_mapping(ecosystem: "PyPI", name: "Django", expected: "pkg:pypi/django")
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Infrastructure.ProjectPersistenceTests.Invalid_first_asset_leaves_no_partial_project
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Domain.RemediationAndReportDomainTests.Redactor_removes_secrets_and_keeps_report_context(input: "password = \"hunter2abc\"", expected: "password = \"***\"")
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Domain.RemediationAndReportDomainTests.Manual_transitions_follow_the_workflow(from: PendingVerification, to: Resolved, allowed: False)
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Application.ImportPlannerTests.Package_rules_match_purl_and_url_rules_match_web_results
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Domain.RemediationAndReportDomainTests.Redactor_removes_secrets_and_keeps_report_context(input: "Authorization: ***"···, expected: "Authorization: ***")
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.HypothesisTests.Score_must_be_a_probability(score: -0.01)
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Infrastructure.ProjectPersistenceTests.Audit_rows_cannot_be_updated
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Domain.RemediationAndReportDomainTests.Manual_transitions_follow_the_workflow(from: AcceptedRisk, to: Reopened, allowed: True)
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Domain.ScopeTests.Glob_matching(pattern: "src/**", path: "src/api/user.py", expected: True)
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Infrastructure.ReportingRemediationTests.Dashboard_metrics_come_from_persisted_data
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Infrastructure.FindingAndEvidenceTests.Dashboard_and_search_read_real_rows
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Application.ImportPlannerTests.Purl_mapping(ecosystem: "npm", name: "@babel/core", expected: "pkg:npm/@babel/core")
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Application.ImportPlannerTests.Rules_bound_to_another_asset_do_not_apply
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Application.ImportPlannerTests.Purl_mapping(ecosystem: "PyPI", name: "Ruamel_Yaml.clib", expected: "pkg:pypi/ruamel-yaml-clib")
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Domain.RemediationAndReportDomainTests.Only_human_validated_findings_can_be_remediated(status: RiskAccepted, linkable: True)
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Qa.SecurityTests.Hostile_search_text_is_data_not_sql(text: "\" OR 1=1 --")
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Qa.FailureScenarioTests.Corrupted_evidence_is_labelled_in_the_report
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Infrastructure.ReportingRemediationTests.Report_separates_validated_unverified_and_ai_redacts_and_exports_all_formats
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Infrastructure.ReportingRemediationTests.Accepted_risk_needs_owner_and_future_review_and_marks_findings
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Infrastructure.BackupRestoreTests.Encrypted_backup_needs_the_right_passphrase
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Infrastructure.FindingAndEvidenceTests.Evidence_note_attachment_and_integrity
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Infrastructure.ProjectPersistenceTests.Audit_tampering_outside_the_app_is_detected
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Domain.RemediationAndReportDomainTests.Manual_transitions_follow_the_workflow(from: Open, to: Resolved, allowed: False)
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.EngineHandshakeTests.Parse_rejects_invalid(line: "{\"cybernalar_engine\":\"ready\",\"port\":53127,\""···)
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Domain.RemediationAndReportDomainTests.Manual_transitions_follow_the_workflow(from: Resolved, to: Reopened, allowed: True)
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.HypothesisTests.Score_must_be_a_probability(score: 1.01)
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Domain.RemediationAndReportDomainTests.Templates_always_keep_mandatory_sections_in_order
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Infrastructure.ImportPipelineTests.The_same_report_cannot_be_imported_twice_into_one_assessment
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Application.ImportPlannerTests.Purl_mapping(ecosystem: null, name: "x", expected: null)
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Qa.SecurityTests.Report_title_cannot_steer_the_export_path_outside_the_workspace
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Infrastructure.ImportPipelineTests.Unsupported_report_is_recorded_as_failed_and_can_be_retried
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Domain.RemediationAndReportDomainTests.Manual_transitions_follow_the_workflow(from: Reopened, to: InProgress, allowed: True)
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Domain.RemediationAndReportDomainTests.Redactor_removes_secrets_and_keeps_report_context(input: "***db.example.com/app", expected: "***db.example.com/app")
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Domain.RemediationAndReportDomainTests.Manual_transitions_follow_the_workflow(from: Open, to: InProgress, allowed: True)
+=====QA-TEST Failed 1045.2 CyberNalar.Tests.Qa.FailureScenarioTests.Evidence_with_failed_integrity_cannot_back_a_confirmation
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Infrastructure.ScopeAndAssessmentTests.Assessment_requires_authorization_for_its_domain
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Infrastructure.ImportPipelineTests.Validation_requires_justification_evidence_and_keeps_scanner_results_distinct
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Qa.SecurityTests.Hostile_search_text_is_data_not_sql(text: "_")
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Application.ImportPlannerTests.No_matching_include_rule_quarantines_everything
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Infrastructure.PreferencesStoreTests.Preferences_round_trip_and_survive_corruption
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Domain.RemediationAndReportDomainTests.Redactor_removes_secrets_and_keeps_report_context(input: "src/api/user.py:42", expected: "src/api/user.py:42")
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Infrastructure.ImportPipelineTests.Two_sast_tools_are_deduplicated_into_shared_findings
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.EngineHandshakeTests.ToString_never_reveals_token
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Infrastructure.ImportPipelineTests.Cancellation_is_tracked_in_assessment_history
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Infrastructure.ProjectPersistenceTests.Every_change_is_audited_in_an_intact_chain
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.EngineHandshakeTests.Parse_rejects_invalid(line: "")
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Infrastructure.WorkspacePersistenceTests.Pending_migration_check_rejects_tampered_history
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Qa.FailureScenarioTests.Missing_evidence_file_is_reported_as_failed_integrity_not_a_crash
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Domain.AuthorizationTests.Active_only_inside_window_and_only_for_granted_types
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.HypothesisTests.Abstain_labels_need_no_attribution(label: InsufficientEvidence)
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.ValidationTests.Important_statuses_require_a_justification_of_twenty_characters(status: Confirmed)
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Application.ImportPlannerTests.Desktop_artifact_assets_type_findings_as_artifact_findings
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Qa.FailureScenarioTests.Knowledge_base_update_from_internet_is_blocked_in_offline_workspace
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Infrastructure.WorkspacePersistenceTests.New_workspace_is_migrated_and_intact
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Domain.ScopeTests.Url_prefix_requires_http_url
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Infrastructure.ImportPipelineTests.Two_sca_tools_merge_by_package_and_vulnerability_id
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Domain.ProjectTests.Name_and_owner_are_required(name: "", owner: "Biro TI")
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.ValidationTests.Ai_hypothesis_never_changes_human_status
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Qa.FailureScenarioTests.Locked_database_write_fails_cleanly_and_works_after_release
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.ValidationTests.Every_status_has_an_indonesian_label
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Infrastructure.ScopeAndAssessmentTests.Revoked_authorization_blocks_new_scope_and_assessments
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.ValidationTests.Important_statuses_require_a_justification_of_twenty_characters(status: FalsePositive)
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.EngineProcessIntegrationTests.Request_without_token_is_rejected
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Domain.AuthorizationTests.Document_path_and_hash_come_together
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.EngineHandshakeTests.Parse_rejects_invalid(line: "{\"cybernalar_engine\":\"starting\",\"port\":53127"···)
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Infrastructure.AiServiceTests.Queue_orders_by_latest_priority_ranking
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Domain.RemediationAndReportDomainTests.Redactor_removes_secrets_and_keeps_report_context(input: "hubungi budi@example.ac.id", expected: "hubungi [email]")
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Domain.AssetTests.Credentials_in_urls_are_rejected
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Qa.SecurityTests.Hostile_search_text_is_data_not_sql(text: "'; DROP TABLE findings; --")
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Domain.ProjectTests.Archived_project_rejects_changes
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Domain.WorkspaceProfileTests.Requires_absolute_path_and_minimum_retention
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Infrastructure.AiServiceTests.Ungrounded_hypothesis_is_stored_without_label
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.ValidationTests.Not_validated_is_not_a_decision
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.HypothesisTests.Decisive_hypothesis_without_score_is_rejected
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Infrastructure.ProjectPersistenceTests.Project_names_are_unique_per_workspace
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Domain.ScopeTests.Exclusion_always_wins
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Application.ImportPlannerTests.Fingerprints_are_scoped_to_the_asset
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.EngineProcessIntegrationTests.Unconfigured_engine_reports_not_configured
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.EngineProcessIntegrationTests.Start_handshake_health_and_stop
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Qa.FailureScenarioTests.Model_unavailable_job_failure_is_surfaced_and_saves_nothing
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Domain.RemediationAndReportDomainTests.Manual_transitions_follow_the_workflow(from: Resolved, to: InProgress, allowed: False)
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Infrastructure.WorkspacePersistenceTests.Data_survives_application_restart
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Domain.AuthorizationTests.Requires_types_and_ordered_dates
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.EngineHandshakeTests.Parse_valid_line
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Infrastructure.ScopeAndAssessmentTests.Scope_pattern_must_fit_asset_type
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Domain.AssetTests.Artifact_hash_only_for_desktop_artifacts
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.ValidationTests.Validation_history_cannot_go_back_in_time
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.EngineHandshakeTests.Parse_rejects_invalid(line: "{\"cybernalar_engine\":\"ready\",\"port\":80,\"tok"···)
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Domain.AssetTests.Every_asset_type_lists_its_capabilities_honestly
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Infrastructure.ImportPipelineTests.Filtering_sorting_grouping_and_search
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Infrastructure.ReportingRemediationTests.Remediation_requires_validated_findings_evidence_and_human_approval_to_resolve
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Domain.RemediationAndReportDomainTests.Redactor_removes_secrets_and_keeps_report_context(input: "Server=x;***;User=sa", expected: "Server=x;***;User=sa")
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Infrastructure.ImportPipelineTests.Import_requires_scope_rules_and_active_authorization
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Domain.AssetTests.Web_assets_need_full_http_url(locator: "ftp://staging.portal.example.ac.id/")
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Infrastructure.AiServiceTests.Locality_rule_matches_engine
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.EngineHandshakeTests.Parse_rejects_invalid(line: "{\"cybernalar_engine\":\"ready\",\"port\":53127,\""···)
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Application.ImportPlannerTests.Purl_mapping(ecosystem: "NuGet", name: "Newtonsoft.Json", expected: "pkg:nuget/Newtonsoft.Json")
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Infrastructure.AiServiceTests.Finding_analysis_is_versioned_with_references_and_never_changes_validation
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Infrastructure.BackupRestoreTests.Plain_backup_restores_previous_state
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.ValidationTests.Review_fields_are_only_for_risk_acceptance
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Qa.PerformanceTests.Large_workspace_queries_reports_and_exports
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Domain.RemediationAndReportDomainTests.Approval_needs_pending_status_statement_and_evidence_for_every_finding
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Domain.RemediationAndReportDomainTests.Only_human_validated_findings_can_be_remediated(status: NotValidated, linkable: False)
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.ValidationTests.Needs_more_evidence_is_not_verified
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Domain.AuthorizationTests.Revoked_authorization_allows_nothing
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Application.ImportPlannerTests.Scope_decision_per_result_and_candidates_keep_only_in_scope_members
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Infrastructure.AiServiceTests.Remote_provider_needs_online_workspace_consent_and_gets_credential_only_as_header
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Domain.AuditChainTests.Chain_detects_modified_entry
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Domain.RemediationAndReportDomainTests.Redactor_removes_secrets_and_keeps_report_context(input: "api_key: 'sk-abcdefghijklmnopqrstu'", expected: "api_key: '***'")
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Qa.FailureScenarioTests.Engine_connection_lost_during_ai_analysis_saves_nothing
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.ValidationTests.Human_confirmation_requires_reason_and_evidence
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Qa.SecurityTests.Hostile_search_text_is_data_not_sql(text: "%")
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Qa.SecurityTests.Hostile_search_text_is_data_not_sql(text: "\\")
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.ValidationTests.Important_statuses_require_a_justification_of_twenty_characters(status: NotApplicable)
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Infrastructure.BackupRestoreTests.Backup_from_another_workspace_is_rejected
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Infrastructure.RealEngineImportTests.Imports_real_reports_through_the_python_engine
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.EngineHandshakeProtocolTests.Handshake_from_a_different_product_is_rejected
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Infrastructure.WorkspacePersistenceTests.Opening_a_folder_without_workspace_fails_clearly
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.ValidationTests.Fixed_verified_needs_prior_confirmation_and_same_decision_is_not_repeated
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Domain.RemediationAndReportDomainTests.Redactor_removes_secrets_and_keeps_report_context(input: "kunci AKIAABCDEFGHIJKLMNOP di log", expected: "kunci *** di log")
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Domain.RemediationAndReportDomainTests.Only_human_validated_findings_can_be_remediated(status: Confirmed, linkable: True)
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Application.ImportPlannerTests.Recorded_engine_output_deserialises_with_contract_fields
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Infrastructure.ProjectPersistenceTests.Archived_project_accepts_no_new_assets
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Infrastructure.ProjectPersistenceTests.Project_requires_authorization_statement
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.EngineHandshakeTests.Parse_rejects_invalid(line: null)
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Qa.FailureScenarioTests.Corrupted_database_file_is_refused_and_left_untouched_for_recovery
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.HypothesisTests.Abstain_labels_need_no_attribution(label: OutOfModelScope)
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.ValidationTests.Open_statuses_accept_a_short_note
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.ValidationTests.Duplicate_requires_another_primary_finding
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Infrastructure.ImportPipelineTests.Results_outside_authorized_scope_are_quarantined_or_excluded
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Qa.FailureScenarioTests.Import_interrupted_by_app_exit_leaves_no_findings
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.HypothesisTests.Decisive_hypothesis_without_attribution_is_rejected
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Domain.RemediationAndReportDomainTests.Only_human_validated_findings_can_be_remediated(status: NeedsMoreEvidence, linkable: False)
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Infrastructure.ImportPipelineTests.Dast_findings_group_instances_and_mask_cookie_values
+=====QA-TOTAL {"file": "known-unit.trx", "NotExecuted": 151, "Failed": 1}
+=====QA-TEST Passed 5919.8 CyberNalar.Desktop.Tests.ScreenshotTests.Main_screens_render_at_viewport(width: 1440, height: 900, theme: "light")
+=====QA-TEST NotExecuted 1.0 CyberNalar.Desktop.Tests.AccessibilityTests.Every_visible_control_on_every_screen_has_an_accessible_name_and_is_focusable
+=====QA-TEST NotExecuted 1.0 CyberNalar.Desktop.Tests.UsabilityRegressionTests.Finding_list_shows_a_label_not_a_database_code_for_every_remediation_status(code: "resolved")
+=====QA-TEST Passed 7132.5 CyberNalar.Desktop.Tests.ScreenshotTests.Main_screens_render_at_viewport(width: 1280, height: 800, theme: "light")
+=====QA-TEST Passed 2915.7 CyberNalar.Desktop.Tests.AppFlowTests.Backup_and_restore_from_preferences
+=====QA-TEST NotExecuted 1.0 CyberNalar.Desktop.Tests.UsabilityRegressionTests.Report_builder_keeps_settings_and_report_after_returning_from_preview
+=====QA-TEST Passed 3301.9 CyberNalar.Desktop.Tests.ScreenshotTests.Main_screens_render_at_viewport(width: 1280, height: 800, theme: "dark")
+=====QA-TEST Passed 4246.7 CyberNalar.Desktop.Tests.ScreenshotTests.Main_screens_render_at_viewport(width: 1920, height: 1080, theme: "dark")
+=====QA-TEST NotExecuted 1.0 CyberNalar.Desktop.Tests.UsabilityRegressionTests.Finding_list_shows_a_label_not_a_database_code_for_every_remediation_status(code: "reopened")
+=====QA-TEST Passed 2.2 CyberNalar.Desktop.Tests.AppFlowTests.Every_screen_and_dialog_view_model_has_a_view
+=====QA-TEST Passed 1408.7 CyberNalar.Desktop.Tests.AppFlowTests.Navigation_reaches_every_module
+=====QA-TEST Passed 67.6 CyberNalar.Desktop.Tests.AppFlowTests.Bundled_fonts_resolve_with_their_weights
+=====QA-TEST NotExecuted 1.0 CyberNalar.Desktop.Tests.UsabilityRegressionTests.Finding_list_shows_a_label_not_a_database_code_for_every_remediation_status(code: "in_progress")
+=====QA-TEST Passed 6536.7 CyberNalar.Desktop.Tests.ScreenshotTests.Main_screens_render_at_viewport(width: 1440, height: 900, theme: "dark")
+=====QA-TEST NotExecuted 1.0 CyberNalar.Desktop.Tests.UsabilityRegressionTests.Finding_list_shows_a_label_not_a_database_code_for_every_remediation_status(code: "accepted_risk")
+=====QA-TEST Passed 4608.7 CyberNalar.Desktop.Tests.ScreenshotTests.Main_screens_render_at_viewport(width: 1920, height: 1080, theme: "light")
+=====QA-TEST Passed 1200.0 CyberNalar.Desktop.Tests.AppFlowTests.Expected_errors_become_notifications_not_crashes
+=====QA-TEST NotExecuted 1.0 CyberNalar.Desktop.Tests.UsabilityRegressionTests.Finding_list_shows_a_label_not_a_database_code_for_every_remediation_status(code: "pending_verification")
+=====QA-TEST Passed 2277.4 CyberNalar.Desktop.Tests.AppFlowTests.First_run_creates_workspace_project_and_survives_restart
+=====QA-TEST Passed 1209.9 CyberNalar.Desktop.Tests.AppFlowTests.Theme_toggle_switches_variant_and_is_remembered
+=====QA-TEST Passed 1214.0 CyberNalar.Desktop.Tests.AppFlowTests.Global_search_finds_projects_and_assets
+=====QA-TEST NotExecuted 1.0 CyberNalar.Desktop.Tests.UsabilityRegressionTests.Finding_list_shows_a_label_not_a_database_code_for_every_remediation_status(code: "open")
+=====QA-TOTAL {"file": "ui.trx", "Passed": 14, "NotExecuted": 8}
+=====QA-TEST Passed 1.0 CyberNalar.Tests.Domain.AuthorizationTests.Active_only_inside_window_and_only_for_granted_types
+=====QA-TEST Passed 3.1 CyberNalar.Tests.HypothesisTests.Decisive_hypothesis_without_attribution_is_rejected
+=====QA-TEST Passed 1041.8 CyberNalar.Tests.Infrastructure.ImportPipelineTests.Two_sast_tools_are_deduplicated_into_shared_findings
+=====QA-TEST Passed 0.3 CyberNalar.Tests.Domain.AssetTests.Artifact_hash_only_for_desktop_artifacts
+=====QA-TEST Passed 0.1 CyberNalar.Tests.EngineHandshakeTests.Parse_rejects_invalid(line: null)
+=====QA-TEST Passed 92.7 CyberNalar.Tests.Qa.FailureScenarioTests.Knowledge_base_update_from_internet_is_blocked_in_offline_workspace
+=====QA-TEST Passed 0.0 CyberNalar.Tests.Application.ImportPlannerTests.Purl_mapping(ecosystem: "npm", name: "@babel/core", expected: "pkg:npm/@babel/core")
+=====QA-TEST Passed 4.6 CyberNalar.Tests.ValidationTests.Validation_history_cannot_go_back_in_time
+=====QA-TEST Passed 0.2 CyberNalar.Tests.ValidationTests.Not_validated_is_not_a_decision
+=====QA-TEST Passed 4.0 CyberNalar.Tests.Application.ImportPlannerTests.Purl_mapping(ecosystem: "PyPI", name: "Django", expected: "pkg:pypi/django")
+=====QA-TEST Passed 1081.1 CyberNalar.Tests.Infrastructure.ImportPipelineTests.Validation_requires_justification_evidence_and_keeps_scanner_results_distinct
+=====QA-TEST Passed 2.6 CyberNalar.Tests.Domain.RemediationAndReportDomainTests.Only_human_validated_findings_can_be_remediated(status: RiskAccepted, linkable: True)
+=====QA-TEST Passed 24.0 CyberNalar.Tests.Domain.AuditChainTests.Chain_detects_modified_entry
+=====QA-TEST Passed 8.1 CyberNalar.Tests.Infrastructure.PreferencesStoreTests.Preferences_round_trip_and_survive_corruption
+=====QA-TEST Passed 0.4 CyberNalar.Tests.ValidationTests.Human_confirmation_requires_reason_and_evidence
+=====QA-TEST Passed 207.5 CyberNalar.Tests.Infrastructure.BackupRestoreTests.Backup_from_another_workspace_is_rejected
+=====QA-TEST Passed 149.1 CyberNalar.Tests.Infrastructure.BackupRestoreTests.Plain_backup_restores_previous_state
+=====QA-TEST Passed 516.0 CyberNalar.Tests.Infrastructure.AiServiceTests.Queue_orders_by_latest_priority_ranking
+=====QA-TEST Passed 1.6 CyberNalar.Tests.ValidationTests.Every_status_has_an_indonesian_label
+=====QA-TEST Passed 748.5 CyberNalar.Tests.Infrastructure.ReportingRemediationTests.Remediation_requires_validated_findings_evidence_and_human_approval_to_resolve
+=====QA-TEST Passed 0.1 CyberNalar.Tests.Domain.RemediationAndReportDomainTests.Redactor_removes_secrets_and_keeps_report_context(input: "kunci AKIAABCDEFGHIJKLMNOP di log", expected: "kunci *** di log")
+=====QA-TEST Passed 1.1 CyberNalar.Tests.ValidationTests.Fixed_verified_needs_prior_confirmation_and_same_decision_is_not_repeated
+=====QA-TEST Passed 4.2 CyberNalar.Tests.Domain.AuthorizationTests.Requires_types_and_ordered_dates
+=====QA-TEST Passed 0.5 CyberNalar.Tests.Application.ImportPlannerTests.Rules_bound_to_another_asset_do_not_apply
+=====QA-TEST Passed 9.1 CyberNalar.Tests.Application.ImportPlannerTests.Scope_decision_per_result_and_candidates_keep_only_in_scope_members
+=====QA-TEST Passed 0.1 CyberNalar.Tests.EngineHandshakeTests.Parse_rejects_invalid(line: "{\"cybernalar_engine\":\"ready\",\"port\":80,\"tok"···)
+=====QA-TEST Passed 0.0 CyberNalar.Tests.EngineHandshakeTests.Parse_rejects_invalid(line: "")
+=====QA-TEST Passed 1100.0 CyberNalar.Tests.Qa.FailureScenarioTests.Failed_export_records_nothing_and_succeeds_on_retry
+=====QA-TEST Passed 1148.7 CyberNalar.Tests.EngineProcessIntegrationTests.Request_without_token_is_rejected
+=====QA-TEST Passed 1.5 CyberNalar.Tests.Domain.AuthorizationTests.Document_path_and_hash_come_together
+=====QA-TEST Passed 632.2 CyberNalar.Tests.Infrastructure.ImportPipelineTests.Dast_findings_group_instances_and_mask_cookie_values
+=====QA-TEST Passed 1.4 CyberNalar.Tests.Domain.RemediationAndReportDomainTests.Reopen_and_accepted_risk_need_long_reasons_and_risk_fields
+=====QA-TEST Passed 0.3 CyberNalar.Tests.Domain.ProjectTests.Archived_project_rejects_changes
+=====QA-TEST Passed 0.3 CyberNalar.Tests.Domain.ScopeTests.Exclusion_always_wins
+=====QA-TEST Passed 715.3 CyberNalar.Tests.Infrastructure.AiServiceTests.Remote_provider_needs_online_workspace_consent_and_gets_credential_only_as_header
+=====QA-TEST Passed 624.2 CyberNalar.Tests.Qa.FailureScenarioTests.Missing_evidence_file_is_reported_as_failed_integrity_not_a_crash
+=====QA-TEST Passed 0.3 CyberNalar.Tests.EngineHandshakeTests.Parse_rejects_invalid(line: "{\"cybernalar_engine\":\"ready\",\"port\":53127,\""···)
+=====QA-TEST Passed 0.5 CyberNalar.Tests.Domain.AssetTests.Web_assets_need_full_http_url(locator: "ftp://staging.portal.example.ac.id/")
+=====QA-TEST Passed 0.0 CyberNalar.Tests.Application.ImportPlannerTests.Purl_mapping(ecosystem: null, name: "x", expected: null)
+=====QA-TEST Passed 1080.3 CyberNalar.Tests.Qa.FailureScenarioTests.Import_interrupted_by_app_exit_leaves_no_findings
+=====QA-TEST Passed 853.8 CyberNalar.Tests.Infrastructure.ImportPipelineTests.The_same_report_cannot_be_imported_twice_into_one_assessment
+=====QA-TEST Passed 7.7 CyberNalar.Tests.EngineProcessIntegrationTests.Unconfigured_engine_reports_not_configured
+=====QA-TEST Passed 0.0 CyberNalar.Tests.Domain.ScopeTests.Glob_matching(pattern: "src/*.py", path: "src/api/user.py", expected: False)
+=====QA-TEST Passed 0.3 CyberNalar.Tests.HypothesisTests.Score_must_be_a_probability(score: 1.01)
+=====QA-TEST Passed 0.2 CyberNalar.Tests.Domain.ScopeTests.Glob_matching(pattern: "config/?.yaml", path: "config/a.yaml", expected: True)
+=====QA-TEST Passed 33.8 CyberNalar.Tests.EngineHandshakeProtocolTests.Handshake_from_a_different_product_is_rejected
+=====QA-TEST Passed 642.9 CyberNalar.Tests.Infrastructure.ScopeAndAssessmentTests.Assessment_requires_authorization_for_its_domain
+=====QA-TEST NotExecuted 1.0 CyberNalar.Tests.Qa.FailureScenarioTests.Evidence_with_failed_integrity_cannot_back_a_confirmation
+=====QA-TEST Passed 8.6 CyberNalar.Tests.Application.ImportPlannerTests.Desktop_artifact_assets_type_findings_as_artifact_findings
+=====QA-TEST Passed 3.4 CyberNalar.Tests.Domain.RemediationAndReportDomainTests.Templates_always_keep_mandatory_sections_in_order
+=====QA-TEST Passed 0.2 CyberNalar.Tests.ValidationTests.Open_statuses_accept_a_short_note
+=====QA-TEST Passed 621.7 CyberNalar.Tests.Infrastructure.AiServiceTests.Locality_rule_matches_engine
+=====QA-TEST Passed 178.2 CyberNalar.Tests.Infrastructure.ProjectPersistenceTests.Project_requires_authorization_statement
+=====QA-TEST Passed 1266.5 CyberNalar.Tests.Infrastructure.ImportPipelineTests.Unsupported_report_is_recorded_as_failed_and_can_be_retried
+=====QA-TEST Passed 68.7 CyberNalar.Tests.Qa.SecurityTests.Hostile_search_text_is_data_not_sql(text: "\" OR 1=1 --")
+=====QA-TEST Passed 11.0 CyberNalar.Tests.Application.ImportPlannerTests.Package_rules_match_purl_and_url_rules_match_web_results
+=====QA-TEST Passed 0.1 CyberNalar.Tests.Domain.RemediationAndReportDomainTests.Redactor_removes_secrets_and_keeps_report_context(input: "api_key: 'sk-abcdefghijklmnopqrstu'", expected: "api_key: '***'")
+=====QA-TEST Passed 0.4 CyberNalar.Tests.Domain.RemediationAndReportDomainTests.Redactor_removes_secrets_and_keeps_report_context(input: "Server=x;***;User=sa", expected: "Server=x;***;User=sa")
+=====QA-TEST Passed 71.6 CyberNalar.Tests.Qa.SecurityTests.Hostile_search_text_is_data_not_sql(text: "%")
+=====QA-TEST Passed 0.3 CyberNalar.Tests.Domain.ProjectTests.Name_and_owner_are_required(name: "", owner: "Biro TI")
+=====QA-TEST Passed 0.1 CyberNalar.Tests.Domain.AssetTests.Credentials_in_urls_are_rejected
+=====QA-TEST Passed 883.0 CyberNalar.Tests.Qa.FailureScenarioTests.Corrupted_database_file_is_refused_and_left_untouched_for_recovery
+=====QA-TEST Passed 547.2 CyberNalar.Tests.Qa.FailureScenarioTests.Engine_connection_lost_during_ai_analysis_saves_nothing
+=====QA-TEST Passed 0.2 CyberNalar.Tests.Domain.RemediationAndReportDomainTests.Redactor_removes_secrets_and_keeps_report_context(input: "password = \"hunter2abc\"", expected: "password = \"***\"")
+=====QA-TEST Passed 0.3 CyberNalar.Tests.Application.ImportPlannerTests.Purl_mapping(ecosystem: "PyPI", name: "Ruamel_Yaml.clib", expected: "pkg:pypi/ruamel-yaml-clib")
+=====QA-TEST Passed 706.0 CyberNalar.Tests.Qa.FailureScenarioTests.Model_unavailable_job_failure_is_surfaced_and_saves_nothing
+=====QA-TEST Passed 440.6 CyberNalar.Tests.Infrastructure.FindingAndEvidenceTests.Evidence_note_attachment_and_integrity
+=====QA-TEST Passed 106.4 CyberNalar.Tests.Infrastructure.WorkspacePersistenceTests.Data_survives_application_restart
+=====QA-TEST Passed 0.1 CyberNalar.Tests.Domain.AuthorizationTests.Revoked_authorization_allows_nothing
+=====QA-TEST Passed 0.7 CyberNalar.Tests.Domain.RemediationAndReportDomainTests.Manual_transitions_follow_the_workflow(from: Open, to: InProgress, allowed: True)
+=====QA-TEST Passed 0.3 CyberNalar.Tests.Domain.ProjectTests.Name_and_owner_are_required(name: "Portal", owner: "  ")
+=====QA-TEST Passed 0.1 CyberNalar.Tests.Domain.ScopeTests.Glob_matching(pattern: "src/**", path: "src/api/user.py", expected: True)
+=====QA-TEST Passed 0.5 CyberNalar.Tests.Domain.RemediationAndReportDomainTests.Approval_needs_pending_status_statement_and_evidence_for_every_finding
+=====QA-TEST Passed 0.1 CyberNalar.Tests.Domain.RemediationAndReportDomainTests.Manual_transitions_follow_the_workflow(from: Resolved, to: InProgress, allowed: False)
+=====QA-TEST Passed 55.3 CyberNalar.Tests.Application.ImportPlannerTests.Fingerprints_are_scoped_to_the_asset
+=====QA-TEST Passed 0.4 CyberNalar.Tests.ValidationTests.Review_fields_are_only_for_risk_acceptance
+=====QA-TEST Passed 171.3 CyberNalar.Tests.Qa.SecurityTests.Hostile_search_text_is_data_not_sql(text: "'; DROP TABLE findings; --")
+=====QA-TEST Passed 0.1 CyberNalar.Tests.HypothesisTests.Score_must_be_a_probability(score: -0.01)
+=====QA-TEST Passed 74.0 CyberNalar.Tests.Qa.SecurityTests.Report_title_cannot_steer_the_export_path_outside_the_workspace
+=====QA-TEST Passed 1078.9 CyberNalar.Tests.Infrastructure.ReportingRemediationTests.Dashboard_metrics_come_from_persisted_data
+=====QA-TEST Passed 287.9 CyberNalar.Tests.Infrastructure.ScopeAndAssessmentTests.Scope_pattern_must_fit_asset_type
+=====QA-TEST Passed 0.3 CyberNalar.Tests.ValidationTests.Risk_acceptance_needs_owner_and_future_review_date
+=====QA-TEST Passed 554.4 CyberNalar.Tests.Infrastructure.AiServiceTests.Review_is_audited_needs_notes_for_rejection_and_keeps_validation
+=====QA-TEST Passed 664.4 CyberNalar.Tests.Infrastructure.ReportingRemediationTests.Accepted_risk_needs_owner_and_future_review_and_marks_findings
+=====QA-TEST Passed 283.4 CyberNalar.Tests.Infrastructure.ProjectPersistenceTests.Archived_project_accepts_no_new_assets
+=====QA-TEST Passed 6062.0 CyberNalar.Tests.Infrastructure.RealEngineAiTests.Analysis_knowledge_base_and_prioritization_through_the_python_engine
+=====QA-TEST Passed 0.1 CyberNalar.Tests.Domain.RemediationAndReportDomainTests.Redactor_removes_secrets_and_keeps_report_context(input: "src/api/user.py:42", expected: "src/api/user.py:42")
+=====QA-TEST Passed 0.2 CyberNalar.Tests.Domain.ScopeTests.Url_prefix_requires_http_url
+=====QA-TEST Passed 0.5 CyberNalar.Tests.ValidationTests.Important_statuses_require_a_justification_of_twenty_characters(status: Confirmed)
+=====QA-TEST Passed 0.2 CyberNalar.Tests.Domain.RemediationAndReportDomainTests.Redactor_removes_secrets_and_keeps_report_context(input: "Authorization: ***"···, expected: "Authorization: ***")
+=====QA-TEST Passed 0.3 CyberNalar.Tests.ValidationTests.Duplicate_requires_another_primary_finding
+=====QA-TEST Passed 0.5 CyberNalar.Tests.Domain.WorkspaceProfileTests.Requires_absolute_path_and_minimum_retention
+=====QA-TEST Passed 894.6 CyberNalar.Tests.Infrastructure.ImportPipelineTests.Results_outside_authorized_scope_are_quarantined_or_excluded
+=====QA-TEST Passed 81.5 CyberNalar.Tests.Infrastructure.ProjectPersistenceTests.Invalid_first_asset_leaves_no_partial_project
+=====QA-TEST Passed 0.1 CyberNalar.Tests.Domain.RemediationAndReportDomainTests.Redactor_removes_secrets_and_keeps_report_context(input: "***db.example.com/app", expected: "***db.example.com/app")
+=====QA-TEST Passed 0.0 CyberNalar.Tests.Domain.RemediationAndReportDomainTests.Manual_transitions_follow_the_workflow(from: AcceptedRisk, to: Reopened, allowed: True)
+=====QA-TEST Passed 0.5 CyberNalar.Tests.ValidationTests.Important_statuses_require_a_justification_of_twenty_characters(status: NotApplicable)
+=====QA-TEST Passed 0.3 CyberNalar.Tests.Domain.RemediationAndReportDomainTests.Only_human_validated_findings_can_be_remediated(status: NeedsMoreEvidence, linkable: False)
+=====QA-TEST Passed 0.9 CyberNalar.Tests.Application.ImportPlannerTests.No_matching_include_rule_quarantines_everything
+=====QA-TEST Passed 856.9 CyberNalar.Tests.Infrastructure.ImportPipelineTests.Cancellation_is_tracked_in_assessment_history
+=====QA-TEST Passed 20.0 CyberNalar.Tests.EngineHandshakeTests.ToString_never_reveals_token
+=====QA-TEST Passed 563.7 CyberNalar.Tests.Qa.FailureScenarioTests.Corrupted_evidence_is_labelled_in_the_report
+=====QA-TEST Passed 1882.4 CyberNalar.Tests.Qa.FailureScenarioTests.Import_interrupted_by_app_exit_can_be_imported_again_after_restart
+=====QA-TEST Passed 0.2 CyberNalar.Tests.HypothesisTests.Abstain_labels_need_no_attribution(label: OutOfModelScope)
+=====QA-TEST Passed 87.6 CyberNalar.Tests.Qa.SecurityTests.Hostile_search_text_is_data_not_sql(text: "\\")
+=====QA-TEST Passed 330.4 CyberNalar.Tests.Infrastructure.ProjectPersistenceTests.Audit_rows_cannot_be_updated
+=====QA-TEST Passed 405.6 CyberNalar.Tests.Infrastructure.ScopeAndAssessmentTests.Revoked_authorization_blocks_new_scope_and_assessments
+=====QA-TEST Passed 0.0 CyberNalar.Tests.Application.ImportPlannerTests.Purl_mapping(ecosystem: "NuGet", name: "Newtonsoft.Json", expected: "pkg:nuget/Newtonsoft.Json")
+=====QA-TEST Passed 0.1 CyberNalar.Tests.Domain.RemediationAndReportDomainTests.Manual_transitions_follow_the_workflow(from: Resolved, to: Reopened, allowed: True)
+=====QA-TEST Passed 721.7 CyberNalar.Tests.Infrastructure.ProjectPersistenceTests.Project_names_are_unique_per_workspace
+=====QA-TEST Passed 5500.0 CyberNalar.Tests.Qa.PerformanceTests.Large_workspace_queries_reports_and_exports
+=====QA-TEST Passed 0.0 CyberNalar.Tests.Domain.ScopeTests.Glob_matching(pattern: "src/*/user.py", path: "src/api/user.py", expected: True)
+=====QA-TEST Passed 608.1 CyberNalar.Tests.Infrastructure.AiServiceTests.Finding_analysis_is_versioned_with_references_and_never_changes_validation
+=====QA-TEST Passed 3.8 CyberNalar.Tests.Infrastructure.WorkspacePersistenceTests.Opening_a_folder_without_workspace_fails_clearly
+=====QA-TEST Passed 0.0 CyberNalar.Tests.EngineHandshakeTests.Parse_rejects_invalid(line: "{\"cybernalar_engine\":\"starting\",\"port\":53127"···)
+=====QA-TEST Passed 788.9 CyberNalar.Tests.Infrastructure.BackupRestoreTests.Encrypted_backup_needs_the_right_passphrase
+=====QA-TEST Passed 0.1 CyberNalar.Tests.Domain.RemediationAndReportDomainTests.Only_human_validated_findings_can_be_remediated(status: FalsePositive, linkable: False)
+=====QA-TEST Passed 0.4 CyberNalar.Tests.EngineHandshakeTests.Parse_rejects_invalid(line: "{\"cybernalar_engine\":\"ready\",\"port\":53127,\""···)
+=====QA-TEST Passed 5.4 CyberNalar.Tests.Infrastructure.FindingAndEvidenceTests.Workspace_paths_cannot_escape_the_root
+=====QA-TEST Passed 103.2 CyberNalar.Tests.Infrastructure.ProjectPersistenceTests.Audit_tampering_outside_the_app_is_detected
+=====QA-TEST Passed 37251.5 CyberNalar.Tests.Qa.FailureScenarioTests.Locked_database_write_fails_cleanly_and_works_after_release
+=====QA-TEST Passed 0.2 CyberNalar.Tests.Domain.RemediationAndReportDomainTests.Redactor_removes_secrets_and_keeps_report_context(input: "hubungi budi@example.ac.id", expected: "hubungi [email]")
+=====QA-TEST Passed 77.6 CyberNalar.Tests.Qa.SecurityTests.Secrets_in_findings_and_evidence_do_not_reach_exports_or_audit_log
+=====QA-TEST Passed 2437.8 CyberNalar.Tests.EngineProcessIntegrationTests.Start_handshake_health_and_stop
+=====QA-TEST Passed 0.6 CyberNalar.Tests.Domain.RemediationAndReportDomainTests.Redactor_hides_local_paths_and_limits_excerpts
+=====QA-TEST Passed 0.1 CyberNalar.Tests.Domain.RemediationAndReportDomainTests.Only_human_validated_findings_can_be_remediated(status: NotValidated, linkable: False)
+=====QA-TEST Passed 1.5 CyberNalar.Tests.ValidationTests.Needs_more_evidence_is_not_verified
+=====QA-TEST Passed 3.1 CyberNalar.Tests.HypothesisTests.Abstain_labels_need_no_attribution(label: InsufficientEvidence)
+=====QA-TEST Passed 2004.6 CyberNalar.Tests.Infrastructure.RealEngineImportTests.Imports_real_reports_through_the_python_engine
+=====QA-TEST Passed 5.0 CyberNalar.Tests.ValidationTests.Ai_hypothesis_never_changes_human_status
+=====QA-TEST Passed 0.2 CyberNalar.Tests.HypothesisTests.Decisive_hypothesis_without_score_is_rejected
+=====QA-TEST Passed 75.3 CyberNalar.Tests.Infrastructure.ImportPipelineTests.Import_requires_scope_rules_and_active_authorization
+=====QA-TEST Passed 3164.2 CyberNalar.Tests.Infrastructure.ReportingRemediationTests.Report_separates_validated_unverified_and_ai_redacts_and_exports_all_formats
+=====QA-TEST Passed 0.6 CyberNalar.Tests.Domain.AssetTests.Web_assets_need_full_http_url(locator: "staging.portal.example.ac.id")
+=====QA-TEST Passed 2.7 CyberNalar.Tests.EngineHandshakeTests.Parse_rejects_invalid(line: "INFO: Started server process")
+=====QA-TEST Passed 83.6 CyberNalar.Tests.Qa.SecurityTests.Hostile_search_text_is_data_not_sql(text: "_")
+=====QA-TEST Passed 4.9 CyberNalar.Tests.Domain.AssetTests.Every_asset_type_lists_its_capabilities_honestly
+=====QA-TEST Passed 0.1 CyberNalar.Tests.Domain.RemediationAndReportDomainTests.Manual_transitions_follow_the_workflow(from: Open, to: Resolved, allowed: False)
+=====QA-TEST Passed 1780.2 CyberNalar.Tests.Infrastructure.ImportPipelineTests.Two_sca_tools_merge_by_package_and_vulnerability_id
+=====QA-TEST Passed 0.3 CyberNalar.Tests.Domain.RemediationAndReportDomainTests.Manual_transitions_follow_the_workflow(from: Reopened, to: InProgress, allowed: True)
+=====QA-TEST Passed 112.5 CyberNalar.Tests.Infrastructure.WorkspacePersistenceTests.Pending_migration_check_rejects_tampered_history
+=====QA-TEST Passed 0.1 CyberNalar.Tests.Domain.RemediationAndReportDomainTests.Manual_transitions_follow_the_workflow(from: PendingVerification, to: Resolved, allowed: False)
+=====QA-TEST Passed 6.5 CyberNalar.Tests.Application.ImportPlannerTests.Recorded_engine_output_deserialises_with_contract_fields
+=====QA-TEST Passed 10.5 CyberNalar.Tests.EngineHandshakeTests.Parse_valid_line
+=====QA-TEST Passed 575.6 CyberNalar.Tests.Infrastructure.AiServiceTests.Ungrounded_hypothesis_is_stored_without_label
+=====QA-TEST Passed 0.0 CyberNalar.Tests.ValidationTests.Important_statuses_require_a_justification_of_twenty_characters(status: FalsePositive)
+=====QA-TEST Passed 1125.7 CyberNalar.Tests.Infrastructure.ImportPipelineTests.Filtering_sorting_grouping_and_search
+=====QA-TEST Passed 350.9 CyberNalar.Tests.Infrastructure.ProjectPersistenceTests.Every_change_is_audited_in_an_intact_chain
+=====QA-TEST Passed 814.0 CyberNalar.Tests.Infrastructure.FindingAndEvidenceTests.Finding_queries_filter_sort_and_count
+=====QA-TEST Passed 0.0 CyberNalar.Tests.Domain.RemediationAndReportDomainTests.Only_human_validated_findings_can_be_remediated(status: Confirmed, linkable: True)
+=====QA-TEST Passed 351.7 CyberNalar.Tests.Infrastructure.WorkspacePersistenceTests.New_workspace_is_migrated_and_intact
+=====QA-TEST Passed 267.6 CyberNalar.Tests.Infrastructure.FindingAndEvidenceTests.Dashboard_and_search_read_real_rows
+=====QA-TOTAL {"file": "unit.trx", "Passed": 151, "NotExecuted": 1}

@@ -1,0 +1,1 @@
+{"platform": "linux", "python": "3.12.16", "cpus": 4, "sarif_mb": 4.3, "parse_sarif_20k_ms": 4277.2, "parse_sarif_20k_py_peak_mb": 50.4, "topsis_5000_ms": 2217.0, "topsis_5000_py_peak_mb": 15.0, "topsis_sensitivity_100_ms": 1114.0, "topsis_sensitivity_200_ms": 4372.2, "topsis_sensitivity_400_ms": 17525.7, "process_max_rss_mb": 299.6}
