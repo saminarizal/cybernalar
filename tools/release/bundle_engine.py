@@ -32,7 +32,8 @@ STRIP_DIRS = {"test", "tests", "idlelib", "tkinter", "turtledemo", "__pycache__"
 STRIP_SUFFIX = (".pdb", ".a")
 # Dihapus setelah dependensi terpasang: alat pemasangan, header C, Tcl/Tk, dan dokumentasi runtime.
 POST_STRIP_GLOBS = (
-    "include", "share", "tcl", "lib/tcl*", "lib/tk*", "lib/itcl*", "lib/thread*", "lib/libtcl*", "lib/libtk*",
+    # Pola berversi saja: sistem berkas Windows tidak peka huruf, "lib/thread*" akan mengenai Lib/threading.py.
+    "include", "share", "tcl", "lib/tcl[0-9]*", "lib/tk[0-9]*", "lib/itcl[0-9]*", "lib/thread[0-9]*", "lib/libtcl*", "lib/libtk*",
     "DLLs/_tkinter*", "DLLs/tcl*", "DLLs/tk*", "lib/python3*/pydoc_data", "Lib/pydoc_data",
     "lib/python3*/config-3*", "**/site-packages/pip", "**/site-packages/pip-*.dist-info",
     "bin/pip*", "bin/idle*", "bin/pydoc*", "bin/2to3*", "bin/*-config", "Scripts",
