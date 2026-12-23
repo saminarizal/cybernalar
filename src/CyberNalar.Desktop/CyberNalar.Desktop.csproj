@@ -5,6 +5,9 @@
     <RootNamespace>CyberNalar.Desktop</RootNamespace>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\Brand\cybernalar.ico</ApplicationIcon>
+    <!-- Target distribusi (docs/release): lock file memuat aset per RID agar publish berjalan dalam locked mode. -->
+    <RuntimeIdentifiers>win-x64;osx-arm64;osx-x64</RuntimeIdentifiers>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <!-- CA1822: properti daftar pilihan di ViewModel harus anggota instans agar bisa di-binding dari XAML. -->
     <NoWarn>$(NoWarn);CA1822</NoWarn>

@@ -68,10 +68,13 @@ public static class AppHost
     {
         var python = string.IsNullOrWhiteSpace(options.Engine.PythonPath) ? Environment.GetEnvironmentVariable("CYBERNALAR_ENGINE_PYTHON") : options.Engine.PythonPath;
         var dir = string.IsNullOrWhiteSpace(options.Engine.EngineDirectory) ? Environment.GetEnvironmentVariable("CYBERNALAR_ENGINE_DIR") : options.Engine.EngineDirectory;
-        if (string.IsNullOrWhiteSpace(python) || string.IsNullOrWhiteSpace(dir) || !File.Exists(python) || !Directory.Exists(dir))
+        if (!string.IsNullOrWhiteSpace(python) && !string.IsNullOrWhiteSpace(dir) && File.Exists(python) && Directory.Exists(dir))
         {
-            return null;
+            return new EngineLaunchOptions(python, ["-m", "app.main", "--log-level", "info"], dir, Path.Combine(paths.DataRoot, "engine"));
         }
-        return new EngineLaunchOptions(python, ["-m", "app.main", "--log-level", "info"], dir, Path.Combine(paths.DataRoot, "engine"));
+        // Paket rilis: engine dibundel di samping aplikasi. Konfigurasi eksplisit (di atas) tetap didahulukan.
+        return BundledEngine.Locate(AppContext.BaseDirectory) is { } bundled
+            ? new EngineLaunchOptions(bundled.Python, BundledEngine.Arguments, bundled.Directory, Path.Combine(paths.DataRoot, "engine"))
+            : null;
     }
 }

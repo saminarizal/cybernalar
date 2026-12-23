@@ -10,6 +10,10 @@ internal static class Program
     {
         App.Launch = LaunchOptions.Parse(args);
         App.UseIndonesianCulture();
+        if (App.Launch.CheckEngine)
+        {
+            return EngineCheck.RunAsync(App.Launch).GetAwaiter().GetResult();
+        }
         return BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
     }
 

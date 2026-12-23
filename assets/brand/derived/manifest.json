@@ -7,9 +7,12 @@
   },
   "derived": [
     "assets/brand/derived/app-icon-1024.png",
+    "assets/brand/derived/cybernalar.icns",
+    "assets/brand/derived/cybernalar.ico",
     "assets/brand/derived/logo-horizontal-dark.png",
     "assets/brand/derived/logo-horizontal-light.png",
     "src/CyberNalar.Desktop/Assets/Brand/app-icon-256.png",
+    "src/CyberNalar.Desktop/Assets/Brand/cybernalar.ico",
     "src/CyberNalar.Desktop/Assets/Brand/logo-horizontal-dark.png",
     "src/CyberNalar.Desktop/Assets/Brand/logo-horizontal-light.png"
   ]

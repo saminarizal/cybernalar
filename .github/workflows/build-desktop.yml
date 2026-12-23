@@ -23,6 +23,8 @@ jobs:
     env:
       DOTNET_NOLOGO: "1"
       DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      # SEMENTARA: lock file belum memuat RID distribusi; dihapus setelah lock file baru di-commit.
+      CYBERNALAR_LOCK_BOOTSTRAP: "true"
     steps:
       # Semua Action dipin ke commit SHA (ADR-0009).
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

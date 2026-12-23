@@ -94,11 +94,23 @@ def build(target_root: Path) -> dict[str, str]:
     }
     for path, image in outputs.items():
         image.save(path, format="PNG")
+    # Ikon paket distribusi dari ikon resmi yang sama: .ico (Windows: exe, installer, pintasan) dan
+    # .icns (bundle macOS). Hanya resampling, tanpa perubahan bentuk.
+    big = icon.resize((1024, 1024), Image.Resampling.LANCZOS)
+    ico, icns = derived / "cybernalar.ico", derived / "cybernalar.icns"
+    big.save(ico, format="ICO", sizes=[(s, s) for s in (16, 20, 24, 32, 40, 48, 64, 128, 256)])
+    big.save(icns, format="ICNS")
+    app_ico = brand / "cybernalar.ico"
+    app_ico.write_bytes(ico.read_bytes())
+    outputs.update({ico: big, icns: big, app_ico: big})
     return {str(p.relative_to(target_root)).replace("\\", "/"): _sha256(p) for p in outputs}
 
 
 def _pixels(path: Path) -> np.ndarray:
-    return np.asarray(Image.open(path).convert("RGBA"))
+    img = Image.open(path)
+    if path.suffix == ".ico":
+        img.size = (256, 256)  # bandingkan resolusi terbesar
+    return np.asarray(img.convert("RGBA"))
 
 
 def main(argv: list[str] | None = None) -> int:

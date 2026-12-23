@@ -8,6 +8,7 @@ using CyberNalar.Desktop.Services;
 using CyberNalar.Desktop.Theming;
 using CyberNalar.Desktop.ViewModels;
 using CyberNalar.Desktop.Views;
+using CyberNalar.Infrastructure.Paths;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace CyberNalar.Desktop;
@@ -43,6 +44,14 @@ public sealed partial class App : Avalonia.Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             _services = AppHost.Build(Launch.ConfigurationOverrides);
+            var paths = _services.GetRequiredService<AppPaths>();
+            AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+            {
+                if (e.ExceptionObject is Exception ex)
+                {
+                    CrashReporter.Write(ex, paths.LogsDirectory, paths.DataRoot);
+                }
+            };
             var errors = _services.GetRequiredService<UiErrorHandler>();
             var notifications = _services.GetRequiredService<NotificationService>();
             Dispatcher.UIThread.UnhandledException += (_, e) =>

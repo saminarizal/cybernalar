@@ -1,0 +1,192 @@
+name: release
+
+# Paket distribusi CyberNalar (docs/release/README.md).
+# - push ke feat/release atau release/**: bangun dan uji semua paket (instal, jalankan, cek engine, uninstal), tanpa menerbitkan.
+# - workflow_dispatch dengan draft_release=true: sama, lalu atestasi provenance dan DRAFT pre-release di GitHub.
+#   Draft hanya terlihat oleh kolaborator; menerbitkannya adalah keputusan manusia di halaman Releases.
+# Paket TIDAK ditandatangani dengan sertifikat (Authenticode / Developer ID) dan TIDAK dinotarisasi.
+on:
+  push:
+    branches: ["feat/release", "release/**"]
+  workflow_dispatch:
+    inputs:
+      draft_release:
+        description: "Buat draft pre-release dengan berkas terverifikasi (tidak diterbitkan otomatis)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  PYTHON_RUNTIME: "3.12.13"
+  # SEMENTARA: lock file belum memuat RID distribusi; dihapus setelah lock file baru di-commit.
+  CYBERNALAR_LOCK_BOOTSTRAP: "true"
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      numeric: ${{ steps.v.outputs.numeric }}
+      epoch: ${{ steps.v.outputs.epoch }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: v
+        run: python3 tools/release/version.py --github-output "$GITHUB_OUTPUT"
+
+  package:
+    needs: version
+    name: package (${{ matrix.rid }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { rid: win-x64, os: windows-2025, arch: x64 }
+          - { rid: osx-arm64, os: macos-26, arch: arm64 }
+          - { rid: osx-x64, os: macos-15-intel, arch: x64 }
+    runs-on: ${{ matrix.os }}
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      NUMERIC: ${{ needs.version.outputs.numeric }}
+      SOURCE_DATE_EPOCH: ${{ needs.version.outputs.epoch }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+
+      - name: Bundle engine (CPython ${{ env.PYTHON_RUNTIME }}, dependensi dengan hash)
+        run: uv run --no-project python tools/release/bundle_engine.py --out "$RUNNER_TEMP/engine" --python "$PYTHON_RUNTIME" --verify
+
+      - name: Publish self-contained ${{ matrix.rid }}
+        run: |
+          dotnet publish src/CyberNalar.Desktop/CyberNalar.Desktop.csproj -c Release -r ${{ matrix.rid }} --self-contained true \
+            -p:PublishSingleFile=false -p:DebugType=none -o "$RUNNER_TEMP/publish"
+          cp LICENSE NOTICE "$RUNNER_TEMP/publish/"
+          mkdir -p "$RUNNER_TEMP/dist"
+          uv run --no-project python tools/release/third_party_notices.py \
+            --assets src/CyberNalar.Desktop/obj/project.assets.json --rid ${{ matrix.rid }} \
+            --python-runtime "$RUNNER_TEMP/engine/python" --version "$VERSION" \
+            --notices "$RUNNER_TEMP/publish/THIRD-PARTY-NOTICES.txt" \
+            --sbom "$RUNNER_TEMP/dist/CyberNalar-$VERSION-${{ matrix.rid }}.cdx.json"
+          cp "$RUNNER_TEMP/engine/engine-manifest.json" "$RUNNER_TEMP/dist/CyberNalar-$VERSION-${{ matrix.rid }}-engine-manifest.json"
+
+      - name: Lock files changed by RID restore (bootstrap)
+        if: always()
+        run: |
+          for f in $(git ls-files --modified -- '*packages.lock.json'); do echo "=====LOCK $f"; cat "$f"; echo; echo "=====END"; done
+
+      # ---------------- Windows ----------------
+      - name: Install Inno Setup
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          choco install innosetup --no-progress -y
+          $iscc = Get-ChildItem "C:\Program Files*\Inno Setup*\ISCC.exe" | Select-Object -First 1
+          if (-not $iscc) { throw "ISCC.exe tidak ditemukan" }
+          "ISCC=$($iscc.FullName)" >> $env:GITHUB_ENV
+          (Get-Item $iscc.FullName).VersionInfo | Format-List ProductVersion
+      - name: Build Windows installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Copy-Item -Recurse "$env:RUNNER_TEMP\engine" "$env:RUNNER_TEMP\publish\engine"
+          & $env:ISCC /Qp "/DAppVersion=$env:VERSION" "/DNumericVersion=$env:NUMERIC" "/DPublishDir=$env:RUNNER_TEMP\publish" "/DOutputDir=$env:RUNNER_TEMP\dist" installer\windows\CyberNalar.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC gagal" }
+      - name: Test install, run, engine, uninstall (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./installer/windows/test_installer.ps1 -Setup "$env:RUNNER_TEMP\dist\CyberNalar-$env:VERSION-win-x64-setup.exe"
+
+      # ---------------- macOS ----------------
+      - name: Build app bundle and DMG
+        if: runner.os == 'macOS'
+        run: bash installer/macos/build_app.sh "$RUNNER_TEMP/publish" "$RUNNER_TEMP/engine" "$VERSION" ${{ matrix.arch }} "$RUNNER_TEMP/dist"
+      - name: Test install, run, engine, uninstall (macOS)
+        if: runner.os == 'macOS'
+        run: bash installer/macos/test_dmg.sh "$RUNNER_TEMP/dist/CyberNalar-$VERSION-macos-${{ matrix.arch }}.dmg" ${{ matrix.arch }}
+
+      - name: Package checksums
+        run: |
+          cd "$RUNNER_TEMP/dist" && rm -rf CyberNalar.app
+          for f in *; do echo "=====SHA256 $(shasum -a 256 "$f" | cut -d' ' -f1) $(wc -c < "$f" | tr -d ' ') $f"; done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist-${{ matrix.rid }}
+          path: ${{ runner.temp }}/dist
+          if-no-files-found: error
+          retention-days: 30
+
+  reproducibility:
+    needs: version
+    runs-on: ubuntu-latest
+    env:
+      SOURCE_DATE_EPOCH: ${{ needs.version.outputs.epoch }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+      - name: Two independent builds, compare every file
+        run: |
+          for n in 1 2; do
+            dotnet publish src/CyberNalar.Desktop/CyberNalar.Desktop.csproj -c Release -r win-x64 --self-contained true \
+              -p:DebugType=none -o "$RUNNER_TEMP/pub$n" > /dev/null
+            dotnet clean src/CyberNalar.Desktop/CyberNalar.Desktop.csproj -c Release -r win-x64 > /dev/null
+            uv run --no-project python tools/release/bundle_engine.py --out "$RUNNER_TEMP/eng$n" --python "$PYTHON_RUNTIME" > /dev/null
+          done
+          python3 tools/release/compare_trees.py "$RUNNER_TEMP/pub1" "$RUNNER_TEMP/pub2" --label ".NET publish win-x64"
+          python3 tools/release/compare_trees.py "$RUNNER_TEMP/eng1" "$RUNNER_TEMP/eng2" --label "engine linux-x64"
+
+  release:
+    needs: [version, package]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write      # draft release (hanya bila draft_release=true)
+      id-token: write      # atestasi Sigstore
+      attestations: write
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: dist-*
+          merge-multiple: true
+          path: dist
+      - name: SHA256SUMS and release manifest
+        run: |
+          cd dist
+          sha256sum -- * | sort -k2 > SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+          cd ..
+          python3 tools/release/release_manifest.py dist --version "$VERSION" --commit "$GITHUB_SHA" --run "$GITHUB_RUN_ID" > dist/release-manifest.json
+          echo "=====MANIFEST"; cat dist/release-manifest.json; echo "=====END"
+          echo "=====SUMS"; cat dist/SHA256SUMS.txt; echo "=====END"
+      - name: Build provenance attestation
+        if: github.event_name == 'workflow_dispatch' && inputs.draft_release
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-checksums: dist/SHA256SUMS.txt
+      - name: Draft pre-release
+        if: github.event_name == 'workflow_dispatch' && inputs.draft_release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes="docs/release/notes/v$VERSION.md"
+          test -f "$notes"
+          prerelease=$([[ "$VERSION" == *-* ]] && echo --prerelease || true)
+          gh release create "v$VERSION" dist/* --draft $prerelease --target "$GITHUB_SHA" \
+            --title "CyberNalar $VERSION" --notes-file "$notes"
