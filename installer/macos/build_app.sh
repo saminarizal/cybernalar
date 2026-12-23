@@ -41,14 +41,20 @@ while IFS= read -r -d '' f; do
     *) if file -b "$f" | grep -q "Mach-O"; then files+=("$f"); fi ;;
   esac
 done < <(find "$app/Contents" -type f -print0)
-failed=0
+# Berkas yang sudah bertanda tangan valid (pustaka runtime .NET bertanda tangan Microsoft) dipertahankan.
+# Yang lain diberi tanda tangan ad-hoc; bila tanda tangan lama menolak diganti, dicabut dulu.
+failed=0 kept=0 signed=0
 for f in "${files[@]}"; do
-  if ! out=$(codesign --force --sign - --timestamp=none "$f" 2>&1); then
-    echo "codesign gagal: $f: $out" >&2
+  if codesign --verify --strict "$f" 2>/dev/null; then kept=$((kept + 1)); continue; fi
+  if codesign --force --sign - --timestamp=none "$f" 2>/dev/null \
+     || { codesign --remove-signature "$f" 2>/dev/null; codesign --sign - --timestamp=none "$f"; }; then
+    signed=$((signed + 1))
+  else
+    echo "codesign gagal: $f" >&2
     failed=$((failed + 1))
   fi
 done
-echo "ditandatangani ad-hoc: $((${#files[@]} - failed)) dari ${#files[@]} berkas"
+echo "tanda tangan: $kept dipertahankan, $signed ad-hoc baru, $failed gagal (dari ${#files[@]})"
 [ "$failed" -eq 0 ]
 codesign --force --sign - --timestamp=none "$app"
 codesign --verify --deep --strict --verbose=2 "$app"
