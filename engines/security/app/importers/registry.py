@@ -17,7 +17,10 @@ from app.importers.base import (
 )
 from app.importers.correlate import Candidate, correlate
 from app.importers.gitleaks_json import GitleaksJsonImporter
+from app.importers.grype_json import GrypeJsonImporter
+from app.importers.npm_audit_json import NpmAuditJsonImporter
 from app.importers.osv_json import OsvJsonImporter
+from app.importers.pip_audit_json import PipAuditJsonImporter
 from app.importers.sarif import SarifImporter
 from app.importers.semgrep_json import SemgrepJsonImporter
 from app.importers.trivy_json import TrivyJsonImporter
@@ -31,6 +34,9 @@ IMPORTERS: tuple[Importer, ...] = (
     OsvJsonImporter(),
     ZapJsonImporter(),
     GitleaksJsonImporter(),
+    GrypeJsonImporter(),
+    PipAuditJsonImporter(),
+    NpmAuditJsonImporter(),
 )
 FORMAT_IDS: tuple[str, ...] = tuple(i.format_id for i in IMPORTERS)
 MIN_CONFIDENCE = 0.5
@@ -58,6 +64,9 @@ FORMATS: tuple[FormatInfo, ...] = (
     FormatInfo("osv-json", "OSV-Scanner v2", "L3", "osv-scanner scan --format json"),
     FormatInfo("zap-json", "ZAP by Checkmarx", "L3", "traditional-json report"),
     FormatInfo("gitleaks-json", "Gitleaks", "L3", "gitleaks dir|git --redact --report-format json"),
+    FormatInfo("grype-json", "Grype", "L3", "grype <source> -o json"),
+    FormatInfo("pip-audit-json", "pip-audit", "L3", "pip-audit -f json"),
+    FormatInfo("npm-audit-json", "npm audit", "L3", "npm audit --json (auditReportVersion 2)"),
 )
 
 

@@ -24,15 +24,15 @@ CyberNalar tetap hanya **mengimpor** hasil. Semua alat di bawah dijalankan pengg
 | Format umum | CycloneDX SBOM/VEX | JSON 1.4 sampai 1.6, `vulnerabilities[].analysis.state` | Spesifikasi CycloneDX (Ecma-424), use case VEX | Didukung. Status VEX (misalnya `not_affected`) disimpan sebagai **pernyataan pemasok/alat**, tidak mengubah status validasi analis. |
 | AI/LLM | garak | `*.hitlog.jsonl` (dan `report.jsonl`) | reference.garak.ai, Reporting | Didukung dengan versi garak yang dipin. Dokumentasi garak menyatakan format laporan dapat berubah pada kenaikan versi minor. |
 | AI/LLM | promptfoo | `results.json` (`version: 3`) dari `eval -o` atau `redteam eval -o` | promptfoo.dev, Output Formats | Didukung untuk skema versi 3. |
-| AI/LLM | PyRIT | Ekspor JSON dari memori PyRIT (`export_conversations(..., export_type="json")`), berisi percakapan dan skor | Dokumentasi PyRIT, Exporting data; parser DefectDojo untuk ekspor JSON PyRIT | Didukung lewat berkas ekspor itu. PyRIT tidak menulis laporan sendiri, jadi pengguna menjalankan satu langkah ekspor; skema diuji dengan ekspor nyata dari versi PyRIT yang dipin. |
+| AI/LLM | PyRIT | Tidak ada berkas ekspor di PyRIT 1.2.1 | Diperiksa langsung di CI (run generate-fixtures-vulnlab 51423273123): `MemoryInterface` PyRIT 1.2.1 tidak punya method ekspor apa pun, termasuk `export_conversations` yang dicatat sebelumnya. | **Tidak didukung di 0.2.0.** Rencana awal mengandalkan ekspor memori JSON; API itu tidak ada di versi yang diuji. Memori PyRIT hanya tersimpan di basis data SQLite/Azure SQL internalnya, yang skemanya bukan format laporan dan tidak dijadikan format impor. |
 | AI/ML | ModelScan | JSON (`-r json -o berkas.json`) | README ModelScan | Didukung. |
 | AI/ML | ModelAudit (pengganti picklescan) | JSON, SARIF (`--format json/sarif`) | Pengumuman open-source ModelAudit (promptfoo) dan dokumentasi `promptfoo scan-model` | Didukung. picklescan diganti karena hanya menghasilkan keluaran teks dan kode keluar, tanpa format yang dapat dibaca mesin (README picklescan). |
 
-Jumlah: 18 alat direncanakan untuk 0.2.0, semuanya dengan format laporan terdokumentasi. 15 dapat langsung dibuat dengan berkas uji dari CI; 3 (Burp, Nessus, OpenVAS) dibuat setelah tersedia berkas ekspor asli karena memerlukan lisensi atau server sendiri. Bersama 5 alat yang sudah didukung di 0.1.0, totalnya 23 alat. SARIF generik dan CycloneDX SBOM/VEX dihitung terpisah sebagai format umum.
+Jumlah: 17 alat direncanakan untuk 0.2.0, semuanya dengan format laporan terdokumentasi. 14 dapat langsung dibuat dengan berkas uji dari CI; 3 (Burp, Nessus, OpenVAS) dibuat setelah tersedia berkas ekspor asli karena memerlukan lisensi atau server sendiri. Bersama 5 alat yang sudah didukung di 0.1.0, totalnya 22 alat. PyRIT dikeluarkan karena tidak memiliki format ekspor (lihat tabel). SARIF generik dan CycloneDX SBOM/VEX dihitung terpisah sebagai format umum.
 
 ## Sumber berkas uji
 
-- **Dapat dibuat di CI** terhadap aplikasi contoh di `tests/sample-apps` (dalam runner, tanpa target luar): Gitleaks, Grype, pip-audit, npm audit, Dependency-Check, Checkov, KICS, Hadolint, CodeQL (riset akademik), ModelScan (berkas model contoh), promptfoo (penyedia `echo`), garak (generator uji bawaan), PyRIT (target uji lokal, lalu ekspor memori), ModelAudit (berkas model contoh), Nuclei (terhadap layanan lokal di runner).
+- **Dapat dibuat di CI** terhadap aplikasi contoh `tests/sample-apps/vulnlab-portal` (dalam runner, tanpa target luar): Gitleaks, Grype, pip-audit, npm audit, Dependency-Check, Checkov, KICS, Hadolint, CodeQL (riset akademik), ModelScan (berkas model contoh), promptfoo (penyedia OpenAI-kompatibel ke asisten portal lokal), garak (generator OpenAICompatible ke portal lokal), ModelAudit (berkas model contoh), Nuclei (terhadap layanan lokal di runner).
 - **Perlu berkas dari pengguna** karena lisensi atau infrastruktur: Burp Suite Professional, Nessus, OpenVAS.
 
 ## Urutan kerja
@@ -41,3 +41,28 @@ Jumlah: 18 alat direncanakan untuk 0.2.0, semuanya dengan format laporan terdoku
 2. Importer per alat, masing-masing dengan berkas nyata, tes, dan catatan versi alat yang diuji.
 3. Katalog alat (`app/tools/catalog.py`) dan layar Import diperbarui.
 4. Dokumentasi `docs/04-importer-dan-format.md` dan `docs/14-integrasi-alat-keamanan.md` diperbarui.
+
+
+## Status implementasi (diperbarui 24 Desember 2026)
+
+Fixture nyata dibuat oleh `.github/workflows/generate-fixtures-vulnlab.yml` terhadap `tests/sample-apps/vulnlab-portal`
+(berkas di repo dan portal di 127.0.0.1 dalam runner). Versi alat dan perintah tercatat di `manifest.json` tiap fixture.
+
+| Alat | Fixture | Importer | Catatan |
+|---|---|---|---|
+| Gitleaks v8.30.1 | JSON, SARIF | `gitleaks-json` (L3); SARIF lewat importer SARIF generik | Rahasia selalu disamarkan, juga tanpa `--redact`. |
+| Grype v0.124.0 | JSON, SARIF | `grype-json` (L3) | Severity asli disimpan; KEV, EPSS, CVSS tetap di data mentah. |
+| pip-audit 2.10.1 | JSON | `pip-audit-json` (L3) | |
+| npm audit (npm 10) | JSON v2 | `npm-audit-json` (L3) | Versi terpasang tidak dilaporkan npm audit. |
+| Checkov, KICS, Hadolint, ModelScan, ModelAudit, Nuclei, promptfoo | ada | belum | Berikutnya. |
+| garak 0.18.0 | belum | belum | garak dan PyRIT tidak dapat dipasang di satu lingkungan (versi `openai` berbeda); garak dijalankan di lingkungan sendiri. |
+| Dependency-Check, CodeQL | belum | belum | Dependency-Check perlu data NVD; CodeQL hanya untuk riset akademik. |
+| Burp, Nessus, OpenVAS | menunggu berkas pengguna | belum | |
+
+**Kebijakan severity untuk alat tanpa severity** (Gitleaks, pip-audit): field severity asli dibiarkan kosong dan hasil
+diberi `medium`, setara level bawaan SARIF (`warning`). Prioritas akhir tetap dari analis dan TOPSIS; severity dari alat
+lain yang melaporkan kerentanan yang sama tetap terlihat lewat korelasi.
+
+**Batas impor baru:** JSON Lines dibaca per baris (batas ukuran per baris, nomor baris di pesan galat); XML diparse
+dengan defusedxml, deklarasi entitas, referensi eksternal, dan DTD eksternal ditolak, DTD internal berisi deklarasi
+elemen saja (ekspor Burp) diterima.
