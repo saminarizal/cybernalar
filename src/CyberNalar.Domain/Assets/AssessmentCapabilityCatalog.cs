@@ -32,7 +32,8 @@ public static class AssessmentCapabilityCatalog
     private static readonly string[] ScaFormats = ["Trivy JSON", "OSV-Scanner JSON", "Grype JSON", "pip-audit JSON", "npm audit JSON (v2)", "CycloneDX JSON (SBOM/VDR/VEX)", "SARIF 2.1.0 (Trivy, OSV-Scanner, Grype)"];
     private static readonly string[] ConfigFormats = ["Trivy JSON (misconfig, secret)", "Checkov SARIF", "KICS JSON", "Hadolint JSON", "Gitleaks JSON (secrets)", "SARIF 2.1.0"];
     private static readonly string[] ModelFormats = ["ModelScan JSON", "ModelAudit JSON", "ModelAudit SARIF"];
-    private static readonly string[] ZapFormats = ["ZAP traditional-json", "ZAP sarif-json", "Nuclei JSONL"];
+    private static readonly string[] ZapFormats = ["ZAP traditional-json", "ZAP sarif-json", "Nuclei JSONL", "Burp Suite XML"];
+    private static readonly string[] HostFormats = ["Nessus (.nessus)", "OpenVAS XML"];
     private static readonly string[] LlmFormats = ["promptfoo JSON", "garak hitlog (JSONL)"];
 
     public static IReadOnlyList<AssessmentCapability> For(AssetType type) => type switch
@@ -46,7 +47,8 @@ public static class AssessmentCapabilityCatalog
         ],
         AssetType.WebApplication =>
         [
-            new(AssessmentType.Dast, ZapFormats, ImporterStatus.Available, "ZAP or Nuclei report you ran yourself on an authorized application in a test environment.") { FindingCategory = "Dynamic security findings" },
+            new(AssessmentType.Dast, ZapFormats, ImporterStatus.Available, "ZAP, Nuclei, or Burp report you ran yourself on an authorized application in a test environment.") { FindingCategory = "Dynamic security findings" },
+            new(AssessmentType.Dast, HostFormats, ImporterStatus.Available, "Nessus or OpenVAS scan of the authorized host that serves the application.") { FindingCategory = "Host and service findings" },
         ],
         AssetType.Api =>
         [

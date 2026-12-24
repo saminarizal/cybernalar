@@ -15,6 +15,7 @@ from app.importers.base import (
     ParsedReport,
     load_document,
 )
+from app.importers.burp_xml import BurpXmlImporter
 from app.importers.correlate import Candidate, correlate
 from app.importers.cyclonedx_json import CycloneDxJsonImporter
 from app.importers.garak_hitlog import GarakHitlogImporter
@@ -24,8 +25,10 @@ from app.importers.hadolint_json import HadolintJsonImporter
 from app.importers.kics_json import KicsJsonImporter
 from app.importers.modelaudit_json import ModelAuditJsonImporter
 from app.importers.modelscan_json import ModelScanJsonImporter
+from app.importers.nessus_xml import NessusXmlImporter
 from app.importers.npm_audit_json import NpmAuditJsonImporter
 from app.importers.nuclei_jsonl import NucleiJsonlImporter
+from app.importers.openvas_xml import OpenvasXmlImporter
 from app.importers.osv_json import OsvJsonImporter
 from app.importers.pip_audit_json import PipAuditJsonImporter
 from app.importers.promptfoo_json import PromptfooJsonImporter
@@ -53,6 +56,9 @@ IMPORTERS: tuple[Importer, ...] = (
     PromptfooJsonImporter(),
     CycloneDxJsonImporter(),
     GarakHitlogImporter(),
+    BurpXmlImporter(),
+    NessusXmlImporter(),
+    OpenvasXmlImporter(),
 )
 FORMAT_IDS: tuple[str, ...] = tuple(i.format_id for i in IMPORTERS)
 MIN_CONFIDENCE = 0.5
@@ -91,6 +97,11 @@ FORMATS: tuple[FormatInfo, ...] = (
     FormatInfo("promptfoo-json", "promptfoo", "L3", "promptfoo eval -o results.json (results version 3)"),
     FormatInfo("cyclonedx-json", "CycloneDX (SBOM/VDR/VEX)", "L2", "CycloneDX 1.4-1.7 JSON, vulnerabilities"),
     FormatInfo("garak-hitlog", "garak", "L2", "garak --report_prefix <name>; import <name>.hitlog.jsonl"),
+    FormatInfo(
+        "burp-xml", "Burp Suite Professional", "L2", "Report issues > XML (requests/responses base64)"
+    ),
+    FormatInfo("nessus-xml", "Nessus", "L2", "Export > Nessus (.nessus, NessusClientData_v2)"),
+    FormatInfo("openvas-xml", "OpenVAS / Greenbone", "L2", "Report download, XML format"),
 )
 
 

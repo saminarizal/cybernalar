@@ -65,7 +65,9 @@ Fixture nyata dibuat oleh `.github/workflows/generate-fixtures-vulnlab.yml` terh
 | CodeQL 2.27.7 (bundle dipin) | SARIF | SARIF generik (L1) | Suite `python-security-extended` pada `app/` portal: 9 hasil (path injection, open redirect, SSRF, ...), CWE dari tag. Dipakai di bawah ketentuan riset akademik dan kode open source. |
 | CycloneDX 1.4–1.7 | SBOM+kerentanan dari Grype (`-o cyclonedx-json`, spec 1.7) | `cyclonedx-json` (L2) | 42 hasil, sama dengan JSON Grype. Pernyataan VEX (`analysis`) dicatat sebagai pernyataan dokumen, tidak mengubah validasi analis; diuji dengan dokumen VEX sintetis berlabel karena belum ada alat di CI yang menulis VEX. |
 | Dependency-Check | belum | belum | Butuh unduhan data NVD (tanpa kunci API sangat lambat, di luar batas waktu CI); ditunda. |
-| Burp, Nessus, OpenVAS | menunggu berkas pengguna | belum | |
+| Burp Suite (1.6.05, 2020.12.1) | contoh publik XML | `burp-xml` (L2) | Contoh ekspor dari suite uji DefectDojo (BSD-3-Clause, `LICENSE-DefectDojo.md`), bukan pemindaian CyberNalar: pemindai Burp hanya di edisi Professional. Request/response base64 didekode; header cookie/otorisasi disamarkan. |
+| Nessus | contoh publik `.nessus` | `nessus-xml` (L2) | Contoh DefectDojo (pemindaian testphp.vulnweb.com, 2022). Nessus Essentials butuh kode aktivasi akun Tenable, jadi tidak dijalankan di CI. Lokasi `proto://host:port`, severity 0–4 apa adanya. |
+| OpenVAS / Greenbone | contoh publik XML | `openvas-xml` (L2) | Contoh DefectDojo; alamat host di contoh sudah disamarkan oleh DefectDojo (mis. `192.168.1.1001`, bukan IPv4 sah), jadi berkas ini data uji yang disunting. Percobaan pemindaian OpenVAS sungguhan di CI terhadap vulnlab-portal: lihat di bawah. |
 
 **Snippet konfigurasi disamarkan.** Checkov menaruh seluruh manifest Kubernetes, termasuk nilai env `ADMIN_API_KEY`,
 di snippet setiap hasil. Untuk semua temuan `configuration` (SARIF, KICS, Hadolint), nilai kunci sensitif (password,
@@ -76,6 +78,11 @@ sebelum disimpan; rujukan seperti `var.x`, `${...}`, `{{ ... }}` tidak diubah.
 `0005_import_formats_0_2` memperluas CHECK `assessment_sources.detected_format`; migrasi ini dibuat oleh `scripts/db/gen_0005_import_formats.py` dan dibuat ulang setiap format bertambah sampai 0.2.0 dirilis. Satu katalog format di .NET
 (`CyberNalar.Domain.Imports.ImportFormats`) dipakai validasi impor, label, dan layar Import; tes memastikan katalog,
 skema kontrak, CHECK basis data, dan registri engine sama.
+
+**Contoh publik.** Fixture Burp, Nessus, dan OpenVAS berasal dari `unittests/scans` DefectDojo (commit
+`83ed1197`), tercatat di `manifest.json` masing-masing dengan URL asal dan sha256. Contoh ini menguji format, bukan
+kemampuan deteksi, dan tidak dibandingkan dengan fixture vulnlab-portal. Status naik bila tersedia ekspor dari
+pemindaian sendiri pada target yang berwenang.
 
 **Kebijakan severity untuk alat tanpa severity** (Gitleaks, pip-audit): field severity asli dibiarkan kosong dan hasil
 diberi `medium`, setara level bawaan SARIF (`warning`). Prioritas akhir tetap dari analis dan TOPSIS; severity dari alat

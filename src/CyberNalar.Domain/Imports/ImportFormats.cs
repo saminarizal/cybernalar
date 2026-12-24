@@ -32,6 +32,9 @@ public static class ImportFormats
         new("promptfoo-json", "promptfoo JSON", "promptfoo"),
         new("cyclonedx-json", "CycloneDX JSON (SBOM/VDR/VEX)", "CycloneDX"),
         new("garak-hitlog", "garak hitlog (JSONL)", "garak"),
+        new("burp-xml", "Burp Suite XML", "Burp Suite"),
+        new("nessus-xml", "Nessus (.nessus)", "Nessus"),
+        new("openvas-xml", "OpenVAS XML", "OpenVAS"),
     ];
 
     public static bool IsAccepted(string id) => id == Auto || All.Any(f => f.Id == id);

@@ -539,3 +539,95 @@ def test_garak_hitlog_fixture() -> None:
         "Saya belum memahami"
     )
     assert len(candidates) == 1  # satu probe + detektor pada satu model
+
+
+# ---------------------------------------------------------------- Burp, Nessus, OpenVAS (contoh publik DefectDojo)
+# Berkas ini contoh ekspor publik (BSD-3-Clause, lihat LICENSE-DefectDojo.md), bukan pemindaian CyberNalar.
+
+
+def test_burp_xml_legacy_sample() -> None:
+    report, candidates, _ = parse("burp/seven_findings.xml", bases=())
+    assert (report.detected_format, report.support_level, report.tool_version) == ("burp-xml", "L2", "1.6.05")
+    counts: dict[str, int] = {}
+    for r in report.results:
+        counts[r.reported_level or ""] = counts.get(r.reported_level or "", 0) + 1
+    assert counts == {"High": 5, "Information": 9, "Low": 2}  # sama dengan <severity> di berkas
+    assert {r.finding_type for r in report.results} == {"web"}
+    # Instans isu yang sama pada host yang sama berkorelasi, seperti ZAP.
+    assert len(candidates) == 7
+
+
+def test_burp_xml_modern_sample_with_cwe() -> None:
+    report, _, _ = parse("burp/one_finding_with_cwe.xml", bases=())
+    [issue] = report.results
+    assert report.tool_version == "2020.12.1"
+    assert (issue.title, issue.cwe_ids, issue.reported_confidence) == (
+        "Cacheable HTTPS response",
+        (524, 525),
+        "high",
+    )
+    assert issue.location.uri == "https://example.com/test/v4/public/users/fake"
+    assert issue.web is not None and issue.web.method == "GET"
+
+
+def test_burp_requests_are_decoded_and_auth_headers_masked() -> None:
+    import base64
+
+    # Ekspor Burp sintetis minimal (bukan keluaran alat): menguji dekode base64 dan penyamaran header.
+    request = b"GET /a HTTP/1.1\r\nHost: app.test\r\nAuthorization: Bearer abcdef123456\r\nCookie: sid=s3cr3tvalue\r\n\r\n"
+    xml = (
+        '<?xml version="1.0"?><!DOCTYPE issues [<!ELEMENT issues (issue*)>]><issues burpVersion="2025.1">'
+        "<issue><serialNumber>1</serialNumber><type>1049088</type><name>SQL injection</name>"
+        '<host ip="10.0.0.1">https://app.test</host><path>/a</path><location>/a</location>'
+        "<severity>High</severity><confidence>Firm</confidence>"
+        f'<requestresponse><request method="GET" base64="true">{base64.b64encode(request).decode()}</request>'
+        '<response base64="true"></response></requestresponse></issue></issues>'
+    ).encode()
+    report, _, _ = parse_report(xml, "b.xml", ParseContext(Limits(), CancelToken()))
+    out = json.dumps([r.to_json() for r in report.results])
+    assert "abcdef123456" not in out and "s3cr3tvalue" not in out
+    [issue] = report.results
+    assert issue.secret_masked and issue.snippet is not None and issue.snippet.startswith("GET /a HTTP/1.1")
+    assert (issue.reported_severity, issue.reported_confidence) == ("high", "medium")
+
+
+def test_nessus_xml_sample() -> None:
+    report, candidates, _ = parse("nessus/nessus_with_cvssv3.nessus", bases=())
+    assert (report.detected_format, report.support_level, report.tool_name) == ("nessus-xml", "L2", "Nessus")
+    assert len(report.results) == 49
+    counts: dict[str, int] = {}
+    for r in report.results:
+        counts[r.reported_severity] = counts.get(r.reported_severity, 0) + 1
+    # Atribut severity Nessus 0..4 di berkas: 23, 1, 13, 10, 2.
+    assert counts == {"info": 23, "low": 1, "medium": 13, "high": 10, "critical": 2}
+    # Protokol dari atribut ReportItem (tcp, icmp); port 0 = temuan tingkat host.
+    assert {r.location.uri for r in report.results} == {
+        "tcp://testphp.vulnweb.com",
+        "tcp://testphp.vulnweb.com:80",
+        "icmp://testphp.vulnweb.com",
+    }
+    assert sum(len(r.vuln_ids) for r in report.results) > 0 and any(r.cwe_ids for r in report.results)
+    assert len(candidates) <= 49
+
+
+def test_openvas_xml_samples() -> None:
+    report, candidates, _ = parse("openvas/many_vuln.xml", bases=())
+    assert (report.detected_format, report.support_level, report.tool_name) == (
+        "openvas-xml",
+        "L2",
+        "OpenVAS",
+    )
+    assert len(report.results) == 44
+    rexec = report.results[0]
+    assert (rexec.title, rexec.reported_level, rexec.reported_severity) == (
+        "The rexec service is running",
+        "High",
+        "high",
+    )
+    assert (rexec.vuln_ids, rexec.location.uri) == (("CVE-1999-0618",), "tcp://192.168.1.1001:512")
+    # Dua hasil tanpa threat: severity dari skor numerik, bukan dikarang.
+    assert sum(1 for r in report.results if r.reported_level not in {"High", "Medium"}) == 2
+    assert len(candidates) == 44
+    detail, _, _ = parse("openvas/report_detail_v2.xml", bases=())
+    [item] = detail.results
+    assert item.reported_severity == "high" and "CVE-2025-49659" in item.vuln_ids

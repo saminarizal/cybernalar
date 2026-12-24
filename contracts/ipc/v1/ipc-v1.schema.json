@@ -285,7 +285,10 @@
             "nuclei-jsonl",
             "promptfoo-json",
             "cyclonedx-json",
-            "garak-hitlog"
+            "garak-hitlog",
+            "burp-xml",
+            "nessus-xml",
+            "openvas-xml"
           ]
         },
         "limits": {
@@ -365,6 +368,9 @@
                 "promptfoo-json",
                 "cyclonedx-json",
                 "garak-hitlog",
+                "burp-xml",
+                "nessus-xml",
+                "openvas-xml",
                 "unknown"
               ]
             },
