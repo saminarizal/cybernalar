@@ -126,8 +126,10 @@ public sealed class RemediationRepository(WorkspaceDatabase db, IClock clock) : 
         {
             await using var cmd = c.Command("""
                 SELECT ve.evidence_id FROM validation_evidence ve
+                JOIN finding_evidence e ON e.id = ve.evidence_id
                 WHERE ve.decision_id = (SELECT d.id FROM validation_decisions d WHERE d.finding_id = $f AND d.status = 'confirmed'
                                         ORDER BY d.decided_at DESC, d.rowid DESC LIMIT 1)
+                  AND e.integrity_status <> 'failed'
                 """).With("$f", findingId);
             return await cmd.ReadAllAsync(r => r.GetString(0), cancellationToken).ConfigureAwait(false);
         }, cancellationToken);

@@ -111,7 +111,8 @@ public sealed record ValidationState(
     Domain.Findings.ValidationStatus Current,
     string? CurrentDecisionId,
     DateTimeOffset? CurrentDecidedAt,
-    IReadOnlySet<string> EvidenceIds);
+    IReadOnlySet<string> EvidenceIds,
+    IReadOnlySet<string> FailedIntegrityEvidenceIds);
 
 public interface IValidationRepository
 {

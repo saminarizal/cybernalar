@@ -22,12 +22,16 @@ public sealed class FindingQueries(WorkspaceDatabase db) : IFindingQueries
           (SELECT group_concat('CWE-' || cwe_id, ', ') FROM (SELECT DISTINCT cwe_id FROM cwe_mappings m WHERE m.finding_id = f.id ORDER BY is_primary DESC, cwe_id)),
           (SELECT group_concat(t, ', ') FROM (SELECT DISTINCT COALESCE(p.result_tool, p.tool_name) AS t FROM v_finding_provenance p WHERE p.finding_id = f.id AND COALESCE(p.result_tool, p.tool_name) IS NOT NULL)),
           v.status, h.label,
-          (SELECT score FROM risk_scores rs WHERE rs.finding_id = f.id ORDER BY rs.computed_at DESC LIMIT 1),
+          -- DEF-QA-05: skor dan peringkat dari peringkat prioritas terakhir yang memuat temuan ini (bukan risk_scores lama).
+          (SELECT i.score FROM priority_ranking_items i JOIN priority_rankings pr ON pr.id = i.ranking_id WHERE i.finding_id = f.id ORDER BY pr.created_at DESC, pr.id DESC LIMIT 1),
           ast.name, f.reported_confidence, f.first_seen_at,
           (SELECT count(DISTINCT p.source_id) FROM v_finding_provenance p WHERE p.finding_id = f.id),
           (SELECT d.display_key FROM findings d WHERE d.id = v.duplicate_of_finding_id),
           {GROUP},
-          (SELECT t.status FROM remediation_task_findings rtf JOIN remediation_tasks t ON t.id = rtf.task_id WHERE rtf.finding_id = f.id ORDER BY t.updated_at DESC LIMIT 1)
+          (SELECT t.status FROM remediation_task_findings rtf JOIN remediation_tasks t ON t.id = rtf.task_id WHERE rtf.finding_id = f.id ORDER BY t.updated_at DESC LIMIT 1),
+          (SELECT i.rank FROM priority_ranking_items i JOIN priority_rankings pr ON pr.id = i.ranking_id WHERE i.finding_id = f.id ORDER BY pr.created_at DESC, pr.id DESC LIMIT 1),
+          (SELECT pr.method FROM priority_ranking_items i JOIN priority_rankings pr ON pr.id = i.ranking_id WHERE i.finding_id = f.id ORDER BY pr.created_at DESC, pr.id DESC LIMIT 1),
+          (SELECT pr.created_at FROM priority_ranking_items i JOIN priority_rankings pr ON pr.id = i.ranking_id WHERE i.finding_id = f.id ORDER BY pr.created_at DESC, pr.id DESC LIMIT 1)
         FROM findings f
         JOIN v_finding_current_validation v ON v.finding_id = f.id
         JOIN v_finding_latest_hypothesis h ON h.finding_id = f.id
@@ -339,7 +343,7 @@ public sealed class FindingQueries(WorkspaceDatabase db) : IFindingQueries
     private static FindingListItem MapItem(SqliteDataReader r) => new(
         r.GetString(0), r.GetString(1), r.GetString(2), r.GetString(3), DbValues.ParseEnum<Severity>(r.GetString(4)), DbValues.ParseEnum<FindingType>(r.GetString(5)),
         r.GetNullableString(6), r.GetNullableString(7) ?? "—", r.GetNullableString(8) ?? "—", DbValues.ParseEnum<ValidationStatus>(r.GetString(9)),
-        r.IsDBNull(10) ? null : DbValues.ParseEnum<HypothesisLabel>(r.GetString(10)), r.IsDBNull(11) ? null : (int)Math.Round(r.GetDouble(11)))
+        r.IsDBNull(10) ? null : DbValues.ParseEnum<HypothesisLabel>(r.GetString(10)), r.IsDBNull(11) ? null : r.GetDouble(11))
     {
         AssetName = r.GetNullableString(12),
         ReportedConfidence = r.GetNullableString(13),
@@ -348,6 +352,9 @@ public sealed class FindingQueries(WorkspaceDatabase db) : IFindingQueries
         DuplicateOfKey = r.GetNullableString(16),
         GroupKey = r.IsDBNull(17) ? "" : r.GetString(17),
         RemediationStatus = r.GetNullableString(18),
+        PriorityRank = r.IsDBNull(19) ? null : r.GetInt32(19),
+        PriorityMethod = r.GetNullableString(20),
+        PriorityAt = r.IsDBNull(21) ? null : DbValues.ParseTime(r.GetString(21)),
     };
 
     private static RawResultView MapRaw(SqliteDataReader r)

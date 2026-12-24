@@ -13,8 +13,8 @@ namespace CyberNalar.Desktop.Tests;
 /// </summary>
 public class UsabilityRegressionTests
 {
-    // DEF-QA-04 (gagal di CI 2026-12-23 untuk pending_verification, resolved, accepted_risk).
-    [Theory(Explicit = true)]
+    // DEF-QA-04 (diperbaiki di 0.2.0).
+    [Theory]
     // Kode status remediation_tasks sesudah migrasi 0004.
     [InlineData("open")]
     [InlineData("in_progress")]
@@ -29,10 +29,11 @@ public class UsabilityRegressionTests
             RemediationStatus = code,
         });
         Assert.DoesNotContain(code, item.Remediation, StringComparison.Ordinal);
+        Assert.DoesNotContain("not recognized", item.Remediation, StringComparison.Ordinal);
     }
 
-    // DEF-QA-06 (gagal di CI 2026-12-23: judul dan proyek hilang setelah kembali dari pratinjau).
-    [AvaloniaFact(Explicit = true)]
+    // DEF-QA-06 (diperbaiki di 0.2.0).
+    [AvaloniaFact]
     public async Task Report_builder_keeps_settings_and_report_after_returning_from_preview()
     {
         var session = await UiSession.StartAsync();

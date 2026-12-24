@@ -1,5 +1,6 @@
 using CyberNalar.Application.ReadModels;
 using CyberNalar.Domain.Findings;
+using CyberNalar.Domain.Remediation;
 
 namespace CyberNalar.Desktop.ViewModels;
 
@@ -19,7 +20,7 @@ public sealed record FindingItemViewModel(FindingListItem Item)
     public string ValidationIcon => Labels.ForValidation(Item.Validation).Icon;
     public string HypothesisText => Labels.ForHypothesis(Item.Hypothesis);
     public bool HasHypothesis => Item.Hypothesis is not null;
-    public string Risk => Item.RiskScore?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "—";
+    public string Risk => Item.PriorityScore?.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) ?? "—";
 
     /// <summary>Pembeda hasil alat dan keputusan analis (ADR-0019 §6).</summary>
     public string OriginText => Item.IsHumanValidated
@@ -34,21 +35,24 @@ public sealed record FindingItemViewModel(FindingListItem Item)
         _ => "Tool confidence: —",
     };
 
-    public string Priority => Item.RiskScore is { } score
-        ? $"priority score {score}"
-        : "priority score not calculated";
+    public string Priority => Item.PriorityScore is { } score
+        ? $"priority rank {Item.PriorityRank} (score {score.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)}, {MethodLabel(Item.PriorityMethod)})"
+        : "priority not calculated yet";
 
-    public string Remediation => Item.RemediationStatus switch
+    private static string MethodLabel(string? method) => method switch
     {
-        null => "No remediation tasks yet",
-        "open" => "Remediation: open",
-        "in_progress" => "Remediation: in progress",
-        "ready_for_verification" => "Remediation: ready for verification",
-        "verified" => "Remediation: verified",
-        "risk_accepted" => "Remediation: accepted risk",
-        "reopened" => "Remediation: reopened",
-        _ => Item.RemediationStatus,
+        "topsis" => "TOPSIS",
+        "prio_v1" => "prio-v1",
+        "severity_only" => "severity only",
+        _ => "unknown method",
     };
+
+    // DEF-QA-04: label dari status domain, bukan kode basis data (kode 0.1 lama tidak lagi dipakai sejak migrasi 0004).
+    public string Remediation => Item.RemediationStatus is null
+        ? "No remediation tasks yet"
+        : RemediationWorkflow.FromCode(Item.RemediationStatus) is { } status
+            ? $"Remediation: {RemediationWorkflow.Label(status).ToLowerInvariant()}"
+            : "Remediation: status not recognized";
 
     public string Context => string.Join(" · ", new[] { Item.DisplayKey, Item.AssetName, Item.SourceCount > 1 ? $"{Item.SourceCount} reports" : null }.Where(x => !string.IsNullOrEmpty(x)));
 }

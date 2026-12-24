@@ -41,7 +41,10 @@ public sealed partial class FindingChoiceViewModel(FindingListItem item) : Obser
 public sealed record ContentLineViewModel(string Title, string Detail);
 
 /// <summary>Sasaran pratinjau: draf dari kustomisasi (belum disimpan) atau versi tersimpan.</summary>
-public sealed record ReportPreviewTarget(string ReportId, ReportCustomization? Draft, string? VersionId);
+public sealed record ReportPreviewTarget(string ReportId, ReportCustomization? Draft, string? VersionId, string? ProjectId = null);
+
+/// <summary>Kembali dari pratinjau ke penyusun: proyek, laporan, dan pengaturan yang sedang disusun (DEF-QA-06).</summary>
+public sealed record ReportBuilderReturn(string ProjectId, string ReportId, ReportCustomization? Draft);
 
 /// <summary>19 · Penyusun laporan: proyek, laporan, templat, bagian, pilihan temuan, redaksi, dan teks analis.</summary>
 public sealed partial class ReportBuilderViewModel(
@@ -105,10 +108,23 @@ public sealed partial class ReportBuilderViewModel(
         {
             ProjectOptions.Add(new ProjectFilterOption(p.Project.Id, p.Project.Name));
         }
-        SelectedProject = ProjectOptions.FirstOrDefault(o => o.Id == parameter as string) ?? ProjectOptions.FirstOrDefault();
+        var back = parameter as ReportBuilderReturn;
+        var projectId = back?.ProjectId ?? parameter as string;
+        SelectedProject = ProjectOptions.FirstOrDefault(o => o.Id == projectId) ?? ProjectOptions.FirstOrDefault();
         ApplyTemplate();
         _loading = false;
         await LoadProjectAsync().ConfigureAwait(true);
+        if (back is not null && SelectedProject?.Id == back.ProjectId && ReportOptions.FirstOrDefault(r => r.Value == back.ReportId) is { } report)
+        {
+            _loading = true;
+            SelectedReport = report;
+            _loading = false;
+            await LoadReportAsync().ConfigureAwait(true);
+            if (back.Draft is not null)
+            {
+                Apply(back.Draft);
+            }
+        }
     }
 
     partial void OnSelectedProjectChanged(ProjectFilterOption? value)
@@ -307,11 +323,11 @@ public sealed partial class ReportBuilderViewModel(
             }
             reportId = created!.Id;
         }
-        await navigation.NavigateAsync<ReportPreviewViewModel>(new ReportPreviewTarget(reportId, custom, null)).ConfigureAwait(true);
+        await navigation.NavigateAsync<ReportPreviewViewModel>(new ReportPreviewTarget(reportId, custom, null, projectId)).ConfigureAwait(true);
     }
 
     [RelayCommand]
-    private Task OpenLatestAsync() => SelectedReport?.Value is { } id ? navigation.NavigateAsync<ReportPreviewViewModel>(new ReportPreviewTarget(id, null, null)) : Task.CompletedTask;
+    private Task OpenLatestAsync() => SelectedReport?.Value is { } id ? navigation.NavigateAsync<ReportPreviewViewModel>(new ReportPreviewTarget(id, null, null, SelectedProject?.Id)) : Task.CompletedTask;
 }
 
 // ------------------------------------------------------------------ blok pratinjau
@@ -543,7 +559,9 @@ public sealed partial class ReportPreviewViewModel(ReportService reports, FilePi
     }
 
     [RelayCommand]
-    private Task BackAsync() => navigation.NavigateAsync<ReportBuilderViewModel>();
+    private Task BackAsync() => _target?.ProjectId is { } projectId
+        ? navigation.NavigateAsync<ReportBuilderViewModel>(new ReportBuilderReturn(projectId, _target.ReportId, _target.Draft))
+        : navigation.NavigateAsync<ReportBuilderViewModel>();
 
     private static PreviewBlock Map(ReportBlock b) => b.Kind switch
     {

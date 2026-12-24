@@ -217,6 +217,12 @@ public sealed class AiServiceTests : IAsyncLifetime
         Assert.Equal(12, ranking.Items.Count);
         var queue = await _ws.Get<AiAnalysisService>().QueueAsync(_project.Id);
         Assert.Equal((last, 1), (queue[0].FindingId, queue[0].PriorityRank));
+
+        // DEF-QA-05: daftar temuan menampilkan skor dan peringkat dari peringkat prioritas terakhir.
+        var page = await _ws.Get<IFindingQueries>().ListAsync(new FindingQuery { ProjectId = _project.Id, Limit = 100 });
+        var top = page.Items.Single(i => i.Id == last);
+        Assert.Equal((1.0, 1, "topsis"), (top.PriorityScore, top.PriorityRank, top.PriorityMethod));
+        Assert.All(page.Items, i => Assert.NotNull(i.PriorityScore));
         await Assert.ThrowsAsync<DomainRuleException>(() => _ws.Get<PrioritizationService>().RankAsync(_project.Id, weighting: PriorityWeighting.Ahp));
     }
 

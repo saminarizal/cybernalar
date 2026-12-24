@@ -23,9 +23,11 @@ public sealed class ValidationRepository(WorkspaceDatabase db, IClock clock) : I
             {
                 return null;
             }
-            await using var ev = c.Command("SELECT id FROM finding_evidence WHERE finding_id = $id").With("$id", findingId);
-            var evidence = (await ev.ReadAllAsync(r => r.GetString(0), cancellationToken).ConfigureAwait(false)).ToHashSet(StringComparer.Ordinal);
-            return new ValidationState(row.Id, row.Project, row.Active, row.Status, row.Decision, row.At, evidence);
+            await using var ev = c.Command("SELECT id, integrity_status FROM finding_evidence WHERE finding_id = $id").With("$id", findingId);
+            var rows = await ev.ReadAllAsync(r => (Id: r.GetString(0), Failed: r.GetString(1) == "failed"), cancellationToken).ConfigureAwait(false);
+            var evidence = rows.Select(e => e.Id).ToHashSet(StringComparer.Ordinal);
+            var failed = rows.Where(e => e.Failed).Select(e => e.Id).ToHashSet(StringComparer.Ordinal);
+            return new ValidationState(row.Id, row.Project, row.Active, row.Status, row.Decision, row.At, evidence, failed);
         }, cancellationToken);
 
     public Task AddAsync(NewValidationDecision decision, CancellationToken cancellationToken = default)

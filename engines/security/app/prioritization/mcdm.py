@@ -124,11 +124,60 @@ def weighted_sum(matrix: np.ndarray, weights: np.ndarray, criteria: list[str]) -
 def ranks(scores: np.ndarray, ids: list[str], tiebreak: np.ndarray | None = None) -> np.ndarray:
     """Peringkat 1 = prioritas tertinggi. Seri dipecah oleh `tiebreak` (menurun) lalu ID (stabil)."""
     tb = tiebreak if tiebreak is not None else np.zeros(len(ids))
-    order = sorted(range(len(ids)), key=lambda i: (-round(float(scores[i]), 9), -float(tb[i]), ids[i]))
+    rounded = np.array([round(float(x), 9) for x in scores], dtype=float)
+    # lexsort: kunci terakhir = kunci utama. Sama dengan sorted(key=(-skor, -tiebreak, id)).
+    order = np.lexsort((np.array(ids, dtype=object), -np.asarray(tb, dtype=float), -rounded))
     r = np.empty(len(ids), dtype=int)
-    for pos, i in enumerate(order, start=1):
-        r[i] = pos
+    r[order] = np.arange(1, len(ids) + 1)
     return r
+
+
+def _strict_inversions(values: np.ndarray) -> int:
+    """Pasangan i < j dengan values[i] > values[j] (seri tidak dihitung).
+
+    O(n log² n): merge sort bottom-up, tiap tingkat dihitung sekaligus dengan numpy.
+    """
+    x = np.unique(np.asarray(values), return_inverse=True)[1].astype(np.int64)
+    n = len(x)
+    span = n + 1
+    total = 0
+    width = 1
+    while width < n:
+        idx = np.arange(n)
+        pair = idx // (2 * width)
+        right = (idx // width) % 2 == 1
+        keys = pair * span + x
+        left_keys = np.sort(keys[~right])  # tiap blok kiri sudah terurut dan blok berurutan menurut pasangan
+        r_keys, r_pair = keys[right], pair[right]
+        # Elemen kiri pada pasangan yang sama yang lebih besar dari elemen kanan.
+        end = np.searchsorted(left_keys, r_pair * span + n, side="right")
+        le = np.searchsorted(left_keys, r_keys, side="right")
+        total += int((end - le).sum())
+        x = (np.sort(keys) - np.repeat(np.arange(pair[-1] + 1) * span, np.bincount(pair))).astype(np.int64)
+        width *= 2
+    return total
+
+
+def _discordant(a: np.ndarray, b: np.ndarray) -> int:
+    """Pasangan dengan urutan a dan b berlawanan secara tegas (seri di a atau b tidak dihitung)."""
+    order = np.lexsort((np.asarray(b), np.asarray(a)))
+    return _strict_inversions(np.asarray(b)[order])
+
+
+def _pair_signs(a: np.ndarray, b: np.ndarray, block: int = 1024) -> tuple[int, int]:
+    """Pasangan (i < j) searah dan berlawanan antara a dan b; O(n²), per blok agar memori kecil."""
+    a = np.asarray(a, dtype=float)
+    b = np.asarray(b, dtype=float)
+    conc = disc = 0
+    for start in range(0, len(a), block):
+        rows = slice(start, start + block)
+        s = np.sign(a[rows, None] - a[None, :]) * np.sign(b[rows, None] - b[None, :])
+        # Hanya j > i: buang segitiga bawah dan diagonal blok ini.
+        idx = np.arange(start, min(start + block, len(a)))
+        s[np.arange(s.shape[1])[None, :] <= idx[:, None]] = 0
+        conc += int((s > 0).sum())
+        disc += int((s < 0).sum())
+    return conc, disc
 
 
 # ------------------------------------------------------------------ sensitivitas
@@ -138,13 +187,12 @@ def kendall_tau(a: np.ndarray, b: np.ndarray) -> float:
     n = len(a)
     if n < 2:
         return 1.0
-    conc = disc = 0
-    for i in range(n):
-        for j in range(i + 1, n):
-            s = np.sign(a[i] - a[j]) * np.sign(b[i] - b[j])
-            conc += s > 0
-            disc += s < 0
     pairs = n * (n - 1) / 2
+    if len(np.unique(a)) == n and len(np.unique(b)) == n:
+        disc = _discordant(a, b)  # tanpa seri: semua pasangan searah atau berlawanan
+        conc = int(pairs) - disc
+    else:
+        conc, disc = _pair_signs(a, b)
     return round(float((conc - disc) / pairs), 4)
 
 
@@ -227,11 +275,7 @@ def rank_reversal(
     for k in range(min(n, max_removals)):
         keep = [i for i in range(n) if i != k]
         cc = topsis(matrix[keep], weights).closeness
-        flips = 0
-        for a in range(len(keep)):
-            for b in range(a + 1, len(keep)):
-                if np.sign(base[keep[a]] - base[keep[b]]) * np.sign(cc[a] - cc[b]) < 0:
-                    flips += 1
+        flips = _discordant(base[keep], cc)
         events += flips > 0
         worst = max(worst, flips)
     return {

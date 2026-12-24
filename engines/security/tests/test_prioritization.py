@@ -131,3 +131,16 @@ def test_rank_reversal_and_kendall() -> None:
     m = np.array([[1.0, 9.0], [9.0, 1.0], [5.0, 5.2]])
     res = rank_reversal(m, np.array([0.5, 0.5]), ["x", "y", "z"])
     assert res["removals_tested"] == 3
+
+
+def test_fast_pair_counts_match_brute_force() -> None:
+    # DEF-QA-07: hitungan pasangan cepat (merge sort) harus sama persis dengan perbandingan semua pasangan.
+    from app.prioritization import mcdm
+
+    rng = np.random.default_rng(7)
+    for n in [*range(2, 40), 257]:
+        a, b = np.round(rng.random(n), 1), np.round(rng.random(n), 1)  # dengan seri
+        assert mcdm._discordant(a, b) == mcdm._pair_signs(a, b)[1]
+        p, q = rng.permutation(n) + 1, rng.permutation(n) + 1  # tanpa seri
+        conc, disc = mcdm._pair_signs(p, q)
+        assert mcdm.kendall_tau(p, q) == round((conc - disc) / (n * (n - 1) / 2), 4)

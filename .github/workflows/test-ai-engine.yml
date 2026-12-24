@@ -40,6 +40,17 @@ jobs:
         if: always()
         shell: bash
         run: for f in "$RUNNER_TEMP"/qa/perf-engine-*.json; do [ -f "$f" ] && echo "=====QA-FILE $(basename "$f")" && cat "$f" && echo && echo "=====END"; done; true
-      - name: Dependency audit
-        run: uv run pip-audit --strict --progress-spinner off
-        continue-on-error: true
+      # DEF-QA-12: audit dari ekspor uv.lock tanpa paket proyek (yang tidak ada di PyPI). Kerentanan menggagalkan job.
+      - name: Dependency audit (runtime, shipped in the engine bundle)
+        shell: bash
+        run: |
+          uv export --frozen --no-emit-project --no-dev -o "$RUNNER_TEMP/req-runtime.txt"
+          uv run pip-audit -r "$RUNNER_TEMP/req-runtime.txt" --no-deps --disable-pip --strict --progress-spinner off
+      # Grup dev tidak ikut paket. CVE-2026-137940 (Pillow, lewat pymcdm -> matplotlib, oracle uji TOPSIS) belum punya
+      # versi perbaikan dan diterima sementara (DEF-QA-13, docs/qa/defect-register.md); kerentanan dev lain tetap gagal.
+      - name: Dependency audit (dev and test tools)
+        shell: bash
+        run: |
+          uv export --frozen --no-emit-project --only-group dev -o "$RUNNER_TEMP/req-dev.txt"
+          uv run pip-audit -r "$RUNNER_TEMP/req-dev.txt" --no-deps --disable-pip --strict --progress-spinner off \
+            --ignore-vuln CVE-2026-137940

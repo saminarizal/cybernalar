@@ -74,8 +74,13 @@ public sealed record FindingListItem(
     string Tools,
     ValidationStatus Validation,
     HypothesisLabel? Hypothesis,
-    int? RiskScore)
+    double? PriorityScore)
 {
+    /// <summary>Peringkat (1 = tertinggi), metode (topsis, prio_v1, severity_only), dan waktu dari peringkat prioritas terakhir.</summary>
+    public int? PriorityRank { get; init; }
+    public string? PriorityMethod { get; init; }
+    public DateTimeOffset? PriorityAt { get; init; }
+
     public string? AssetName { get; init; }
     public string? ReportedConfidence { get; init; }
     public DateTimeOffset FirstSeenAt { get; init; }

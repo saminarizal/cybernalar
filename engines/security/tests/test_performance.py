@@ -96,7 +96,7 @@ def test_engine_benchmarks() -> None:
     )
     assert len(res["items"]) == 5000
     # Sensitivitas (OAT, Monte Carlo, rank reversal) diukur pada beberapa ukuran untuk melihat skalanya.
-    for n in (100, 200, 400):
+    for n in (100, 200, 400, 1000, 2000):
         res = measure(
             f"topsis_sensitivity_{n}",
             out,
@@ -118,3 +118,5 @@ def test_engine_benchmarks() -> None:
         Path(qa).mkdir(parents=True, exist_ok=True)
         (Path(qa) / f"perf-engine-{sys.platform}.json").write_text(json.dumps(out))
     assert all(v < 300_000 for k, v in out.items() if k.endswith("_ms"))
+    # DEF-QA-07: sensitivitas tidak lagi kuadratik (sebelumnya 400 temuan = 10,6 s, 2000 tidak diukur).
+    assert out["topsis_sensitivity_2000_ms"] < 60_000

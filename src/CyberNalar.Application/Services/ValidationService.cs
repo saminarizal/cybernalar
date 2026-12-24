@@ -41,6 +41,11 @@ public sealed class ValidationService(IValidationRepository validations, IFindin
         {
             throw new DomainRuleException("The referenced evidence does not belong to this finding.");
         }
+        // DEF-QA-02: bukti yang verifikasi hash terakhirnya gagal tidak boleh menjadi dasar keputusan apa pun.
+        if (command.EvidenceIds.Any(state.FailedIntegrityEvidenceIds.Contains))
+        {
+            throw new DomainRuleException("Evidence that failed its integrity check cannot back a decision. Attach the original file again and verify it, or choose other evidence.");
+        }
         // Waktu disimpan dengan presisi milidetik dan keputusan terakhir dipilih menurut waktu. Dua keputusan dalam
         // milidetik yang sama akan seri dan urutannya bergantung pada bagian acak UUIDv7, sehingga keputusan baru
         // selalu diberi waktu minimal 1 ms setelah keputusan sebelumnya.

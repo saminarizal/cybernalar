@@ -102,8 +102,8 @@ public sealed class FailureScenarioTests : IAsyncLifetime
         Assert.Contains("Failed", cells);
     }
 
-    // DEF-QA-02 (gagal di CI 2026-12-23, Linux dan Windows): dijalankan di langkah CI "Known defects".
-    [Fact(Timeout = 120_000, Explicit = true)]
+    // DEF-QA-02 (diperbaiki di 0.2.0): bukti yang gagal verifikasi hash ditolak sebagai dasar keputusan.
+    [Fact(Timeout = 120_000)]
     public async Task Evidence_with_failed_integrity_cannot_back_a_confirmation()
     {
         await ImportAsync();

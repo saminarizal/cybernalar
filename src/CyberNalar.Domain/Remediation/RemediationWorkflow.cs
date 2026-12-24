@@ -37,6 +37,18 @@ public static class RemediationWorkflow
     public const int ImportantReasonLength = 20;
     public const int MaxTitleLength = 200;
 
+    /// <summary>Kode basis data <c>remediation_tasks.status</c> (snake_case, migrasi 0004) ke status domain.</summary>
+    public static RemediationStatus? FromCode(string? code) => code switch
+    {
+        "open" => RemediationStatus.Open,
+        "in_progress" => RemediationStatus.InProgress,
+        "pending_verification" => RemediationStatus.PendingVerification,
+        "resolved" => RemediationStatus.Resolved,
+        "reopened" => RemediationStatus.Reopened,
+        "accepted_risk" => RemediationStatus.AcceptedRisk,
+        _ => null,
+    };
+
     public static string Label(RemediationStatus status) => status switch
     {
         RemediationStatus.Open => "Open",

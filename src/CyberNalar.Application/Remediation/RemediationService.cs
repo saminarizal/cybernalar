@@ -130,6 +130,7 @@ public sealed class RemediationService(IRemediationRepository repository, Valida
             // Perbaikan/risiko yang dibatalkan: temuan kembali terkonfirmasi dengan bukti konfirmasi sebelumnya.
             foreach (var f in state.Findings.Where(f => f.Validation is ValidationStatus.FixedVerified or ValidationStatus.RiskAccepted))
             {
+                // Bukti yang kini gagal verifikasi hash tidak dipakai lagi (DEF-QA-02); tanpa bukti tersisa, temuan kembali ditinjau.
                 var evidence = await repository.LastConfirmationEvidenceAsync(f.FindingId, cancellationToken).ConfigureAwait(false);
                 var command = evidence.Count > 0
                     ? new ValidationCommand(f.FindingId, ValidationStatus.Confirmed, $"Remediation item \"{state.Title}\" reopened: {reason}", evidence)
