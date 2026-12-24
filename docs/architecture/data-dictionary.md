@@ -107,6 +107,7 @@ Target yang diases: repo, aplikasi web, API, manifest, artefak desktop, konfigur
 | `artifact_sha256` | TEXT | tidak |  | Hash artefak desktop bila ada |
 | `description` | TEXT | tidak |  | Keterangan |
 | `created_at` | TEXT | ya |  | Waktu dibuat |
+| `criticality` | INTEGER | tidak |  |  |
 
 ## assessment_scopes
 
@@ -152,32 +153,6 @@ Aturan cakupan yang berlaku untuk tiap asesmen.
 | `assessment_id` | TEXT | ya | PK, FK → assessments.id | Asesmen |
 | `scope_id` | TEXT | ya | PK, FK → assessment_scopes.id | Aturan cakupan yang berlaku |
 
-## assessment_sources
-
-Berkas hasil alat yang diimpor, disimpan apa adanya dengan hash.
-
-| Kolom | Tipe | Wajib | Kunci | Deskripsi |
-| --- | --- | --- | --- | --- |
-| `id` | TEXT | ya | PK | UUIDv7 |
-| `assessment_id` | TEXT | ya | FK → assessments.id | Asesmen tujuan impor |
-| `original_filename` | TEXT | ya |  | Nama berkas asli (hanya tampilan; tidak dipakai sebagai path) |
-| `stored_path` | TEXT | ya |  | Path relatif berbasis isi: imports/<sha256[0:2]>/<sha256> |
-| `sha256` | TEXT | ya |  | Hash berkas asli |
-| `size_bytes` | INTEGER | ya |  | Ukuran berkas |
-| `detected_format` | TEXT | ya |  | Format terdeteksi |
-| `support_level` | TEXT | ya |  | Level dukungan importer |
-| `tool_name` | TEXT | tidak |  | tool.driver.name dari SARIF |
-| `tool_version` | TEXT | tidak |  | tool.driver.version / semanticVersion |
-| `parser_version` | TEXT | ya |  | Versi importer di engine |
-| `engine_version` | TEXT | ya |  | Versi engine Python |
-| `processing_status` | TEXT | ya |  | Tahap pemrosesan |
-| `failure_reason` | TEXT | tidak |  | Sebab gagal (mis. JSON path yang tidak valid) |
-| `imported_by` | TEXT | ya | FK → users.id | Pengimpor |
-| `imported_at` | TEXT | ya |  | Waktu impor |
-| `withdrawn_at` | TEXT | tidak |  | Ditarik (tetap tercatat); bukan penghapusan |
-
-Indeks: `ix_assessment_sources_sha`
-
 ## raw_results
 
 Satu hasil mentah per entri di berkas impor; append-only.
@@ -200,6 +175,12 @@ Satu hasil mentah per entri di berkas impor; append-only.
 | `raw_sha256` | TEXT | ya |  | Hash raw_json kanonis |
 | `scope_decision` | TEXT | ya |  | Keputusan cakupan saat impor |
 | `created_at` | TEXT | ya |  | Waktu disimpan |
+| `tool_name` | TEXT | tidak |  |  |
+| `finding_type` | TEXT | tidak |  |  |
+| `reported_confidence` | TEXT | tidak |  |  |
+| `tool_status` | TEXT | tidak |  |  |
+| `secret_masked` | INTEGER | ya |  |  |
+| `details_json` | TEXT | tidak |  |  |
 
 Indeks: `ix_raw_results_rule`
 
@@ -221,24 +202,10 @@ Temuan ternormalisasi hasil korelasi satu atau lebih hasil mentah.
 | `reported_severity` | TEXT | ya |  | Severity tertinggi dari hasil mentah aktif |
 | `first_seen_at` | TEXT | ya |  | Pertama terlihat |
 | `last_seen_at` | TEXT | ya |  | Terakhir terlihat pada impor |
+| `asset_id` | TEXT | tidak | FK → assets.id |  |
+| `reported_confidence` | TEXT | tidak |  |  |
 
-Indeks: `ix_findings_project_sev`
-
-## finding_raw_results
-
-Korelasi temuan ↔ hasil mentah dengan riwayat penautan dan pemisahan.
-
-| Kolom | Tipe | Wajib | Kunci | Deskripsi |
-| --- | --- | --- | --- | --- |
-| `finding_id` | TEXT | ya | PK, FK → findings.id | Temuan |
-| `raw_result_id` | TEXT | ya | PK, FK → raw_results.id | Hasil mentah pembentuk |
-| `correlation_rule` | TEXT | ya |  | Alasan penggabungan |
-| `linked_at` | TEXT | ya | PK | Waktu ditautkan |
-| `linked_by` | TEXT | tidak | FK → users.id | NULL = otomatis oleh normalizer |
-| `unlinked_at` | TEXT | tidak |  | Diisi saat korelasi dipisahkan (riwayat tetap) |
-| `unlinked_by` | TEXT | tidak | FK → users.id | Pemisah korelasi |
-
-Indeks: `ux_raw_result_active_link`
+Indeks: `ix_findings_project_seen`, `ix_findings_project_asset`, `ix_findings_project_sev`
 
 ## finding_evidence
 
@@ -313,20 +280,6 @@ Nilai KEV dan EPSS per referensi per snapshot.
 | `epss_score` | REAL | tidak |  | Probabilitas EPSS |
 | `epss_percentile` | REAL | tidak |  | Persentil EPSS |
 
-## cwe_mappings
-
-Pemetaan temuan ↔ CWE beserta sumbernya.
-
-| Kolom | Tipe | Wajib | Kunci | Deskripsi |
-| --- | --- | --- | --- | --- |
-| `finding_id` | TEXT | ya | PK, FK → findings.id | Temuan |
-| `cwe_id` | INTEGER | ya | PK, FK → cwe_entries.cwe_id | CWE |
-| `source` | TEXT | ya | PK | Siapa yang memetakan |
-| `is_primary` | INTEGER | ya |  | CWE utama untuk tampilan dan fingerprint |
-| `mapped_at` | TEXT | ya |  | Waktu dipetakan |
-
-Indeks: `ix_cwe_mappings_cwe`
-
 ## cve_mappings
 
 Pemetaan temuan ↔ CVE/GHSA/OSV.
@@ -340,68 +293,6 @@ Pemetaan temuan ↔ CVE/GHSA/OSV.
 
 Indeks: `ix_cve_mappings_vuln`
 
-## ai_models
-
-Model yang terdaftar beserta lokasi eksekusi (lokal/jarak jauh).
-
-| Kolom | Tipe | Wajib | Kunci | Deskripsi |
-| --- | --- | --- | --- | --- |
-| `id` | TEXT | ya | PK | UUIDv7 |
-| `name` | TEXT | ya |  | Nama model, mis. xai-vd atau llama3.2 |
-| `version` | TEXT | ya |  | Versi/tag |
-| `kind` | TEXT | ya |  | Peran model |
-| `provider` | TEXT | ya |  | Penyedia |
-| `locality` | TEXT | ya |  | remote = data dapat keluar perangkat |
-| `endpoint_host` | TEXT | tidak |  | Host endpoint (tanpa kredensial) |
-| `credential_ref` | TEXT | tidak |  | Nama entri di penyimpan kredensial OS; BUKAN kunci API |
-| `artifact_sha256` | TEXT | tidak |  | Hash berkas model lokal |
-| `enabled` | INTEGER | ya |  | Model aktif |
-| `registered_at` | TEXT | ya |  | Waktu didaftarkan |
-
-## cloud_consents
-
-Persetujuan eksplisit per proyek untuk mengirim data ke penyedia jarak jauh.
-
-| Kolom | Tipe | Wajib | Kunci | Deskripsi |
-| --- | --- | --- | --- | --- |
-| `id` | TEXT | ya | PK | UUIDv7 |
-| `project_id` | TEXT | ya | FK → projects.id | Proyek yang mengizinkan |
-| `model_id` | TEXT | ya | FK → ai_models.id | Model jarak jauh yang diizinkan |
-| `purpose` | TEXT | ya |  | Tujuan pemakaian |
-| `data_categories` | TEXT | ya |  | Larik JSON kategori data yang boleh dikirim |
-| `redaction_profile` | TEXT | ya |  | Profil redaksi sebelum dikirim |
-| `granted_by` | TEXT | ya | FK → users.id | Pemberi persetujuan |
-| `granted_at` | TEXT | ya |  | Waktu persetujuan |
-| `expires_at` | TEXT | ya |  | Kedaluwarsa (wajib) |
-| `revoked_at` | TEXT | tidak |  | Dicabut |
-
-## ai_analyses
-
-Hipotesis, narasi, dan baseline AI; append-only.
-
-| Kolom | Tipe | Wajib | Kunci | Deskripsi |
-| --- | --- | --- | --- | --- |
-| `id` | TEXT | ya | PK | UUIDv7 |
-| `finding_id` | TEXT | ya | FK → findings.id | Temuan yang dianalisis |
-| `model_id` | TEXT | ya | FK → ai_models.id | Model yang dipakai |
-| `analysis_kind` | TEXT | ya |  | Jenis analisis |
-| `status` | TEXT | ya |  | Hasil eksekusi |
-| `label` | TEXT | tidak |  | Label hipotesis |
-| `score` | REAL | tidak |  | Skor terkalibrasi |
-| `calibrated` | INTEGER | ya |  | 1 = skor terkalibrasi |
-| `abstained` | INTEGER | ya |  | 1 = model menolak memutuskan |
-| `explanation_method` | TEXT | ya |  | Metode atribusi |
-| `narration_text` | TEXT | tidak |  | Narasi LLM (bukan bukti) |
-| `input_fingerprint` | TEXT | ya |  | Hash fitur/masukan untuk reproduksi |
-| `seed` | INTEGER | tidak |  | Seed acak |
-| `engine_version` | TEXT | ya |  | Versi engine |
-| `data_left_device` | INTEGER | ya |  | 1 bila dikirim ke penyedia jarak jauh |
-| `consent_id` | TEXT | tidak | FK → cloud_consents.id | Persetujuan yang dipakai |
-| `error_code` | TEXT | tidak |  | Kode galat bila gagal |
-| `created_at` | TEXT | ya |  | Waktu dibuat |
-
-Indeks: `ix_ai_analyses_finding`
-
 ## ai_attributions
 
 Atribusi SHAP/LIME per hipotesis.
@@ -414,25 +305,6 @@ Atribusi SHAP/LIME per hipotesis.
 | `feature` | TEXT | ya |  | Nama fitur atau token |
 | `weight` | REAL | ya |  | Nilai kontribusi bertanda |
 | `token_span` | TEXT | tidak |  | Rentang token LIME "awal:akhir" bila ada |
-
-## validation_decisions
-
-Keputusan validasi manusia; append-only, status terkini = keputusan terakhir.
-
-| Kolom | Tipe | Wajib | Kunci | Deskripsi |
-| --- | --- | --- | --- | --- |
-| `id` | TEXT | ya | PK | UUIDv7 |
-| `finding_id` | TEXT | ya | FK → findings.id | Temuan |
-| `status` | TEXT | ya |  | Keputusan |
-| `reason` | TEXT | ya |  | Alasan wajib |
-| `decided_by` | TEXT | ya | FK → users.id | Pengambil keputusan (selalu manusia) |
-| `decided_at` | TEXT | ya |  | Waktu keputusan |
-| `ai_analysis_seen_id` | TEXT | tidak | FK → ai_analyses.id | Hipotesis yang terlihat saat memutuskan (untuk studi bias otomasi) |
-| `bulk_batch_id` | TEXT | tidak |  | ID batch bila validasi massal |
-| `supersedes_id` | TEXT | tidak | FK → validation_decisions.id | Keputusan sebelumnya yang digantikan |
-| `review_due_at` | TEXT | tidak |  | Wajib untuk risk_accepted |
-
-Indeks: `ix_validation_finding_time`
 
 ## validation_evidence
 
@@ -460,30 +332,6 @@ Riwayat skor prioritas untuk temuan terkonfirmasi.
 
 Indeks: `ix_risk_scores_finding`
 
-## remediation_tasks
-
-Pekerjaan perbaikan dan buktinya.
-
-| Kolom | Tipe | Wajib | Kunci | Deskripsi |
-| --- | --- | --- | --- | --- |
-| `id` | TEXT | ya | PK | UUIDv7 |
-| `project_id` | TEXT | ya | FK → projects.id | Proyek |
-| `title` | TEXT | ya |  | Judul pekerjaan |
-| `guidance` | TEXT | tidak |  | Panduan perbaikan |
-| `owner_name` | TEXT | tidak |  | Pemilik (teks; tanpa akun) |
-| `due_date` | TEXT | tidak |  | Tenggat |
-| `status` | TEXT | ya |  | Status |
-| `risk_score_id` | TEXT | tidak | FK → risk_scores.id | Skor yang menentukan urutan saat dibuat |
-| `verification_source_id` | TEXT | tidak | FK → assessment_sources.id | Impor ulang yang membuktikan perbaikan |
-| `verification_evidence_id` | TEXT | tidak | FK → finding_evidence.id | Bukti verifikasi manual |
-| `review_due_at` | TEXT | tidak |  | Wajib untuk risk_accepted |
-| `created_by` | TEXT | ya | FK → users.id | Pembuat |
-| `created_at` | TEXT | ya |  | Waktu dibuat |
-| `updated_at` | TEXT | ya |  | Waktu diubah |
-| `closed_at` | TEXT | tidak |  | Waktu ditutup |
-
-Indeks: `ix_remediation_project_status`
-
 ## remediation_task_findings
 
 Temuan yang dicakup item remediasi.
@@ -494,38 +342,6 @@ Temuan yang dicakup item remediasi.
 | `finding_id` | TEXT | ya | PK, FK → findings.id | Temuan terkonfirmasi |
 
 Indeks: `ix_rtf_finding`
-
-## reports
-
-Laporan yang diekspor beserta hash isinya.
-
-| Kolom | Tipe | Wajib | Kunci | Deskripsi |
-| --- | --- | --- | --- | --- |
-| `id` | TEXT | ya | PK | UUIDv7 |
-| `project_id` | TEXT | ya | FK → projects.id | Proyek |
-| `assessment_id` | TEXT | tidak | FK → assessments.id | Asesmen (opsional) |
-| `template` | TEXT | ya |  | Templat |
-| `format` | TEXT | ya |  | Format ekspor |
-| `title` | TEXT | ya |  | Judul laporan |
-| `output_path` | TEXT | tidak |  | Lokasi berkas ekspor |
-| `content_sha256` | TEXT | tidak |  | Hash isi yang diekspor |
-| `metadata_json` | TEXT | ya |  | Versi alat, model, snapshot intel, jumlah per status |
-| `status` | TEXT | ya |  | Hasil |
-| `generated_by` | TEXT | ya | FK → users.id | Pembuat |
-| `generated_at` | TEXT | ya |  | Waktu dibuat (= waktu snapshot) |
-
-## report_items
-
-Temuan beku di dalam laporan beserta keputusan dan skor yang dikutip.
-
-| Kolom | Tipe | Wajib | Kunci | Deskripsi |
-| --- | --- | --- | --- | --- |
-| `report_id` | TEXT | ya | PK, FK → reports.id | Laporan |
-| `finding_id` | TEXT | ya | PK, FK → findings.id | Temuan |
-| `section` | TEXT | ya |  | Bagian laporan |
-| `decision_id` | TEXT | tidak | FK → validation_decisions.id | Keputusan yang dibekukan |
-| `risk_score_id` | TEXT | tidak | FK → risk_scores.id | Skor yang dibekukan |
-| `ai_analysis_id` | TEXT | tidak | FK → ai_analyses.id | Hipotesis yang dikutip (hanya bagian ai_hypotheses) |
 
 ## engine_jobs
 
@@ -579,6 +395,394 @@ Pengaturan aplikasi; rahasia hanya sebagai referensi kredensial OS.
 | `updated_by` | TEXT | tidak | FK → users.id | Pengubah |
 | `updated_at` | TEXT | ya |  | Waktu diubah |
 
+## finding_raw_results
+
+Korelasi temuan ↔ hasil mentah dengan riwayat penautan dan pemisahan.
+
+| Kolom | Tipe | Wajib | Kunci | Deskripsi |
+| --- | --- | --- | --- | --- |
+| `finding_id` | TEXT | ya | PK, FK → findings.id | Temuan |
+| `raw_result_id` | TEXT | ya | PK, FK → raw_results.id | Hasil mentah pembentuk |
+| `correlation_rule` | TEXT | ya |  | Alasan penggabungan |
+| `linked_at` | TEXT | ya | PK | Waktu ditautkan |
+| `linked_by` | TEXT | tidak | FK → users.id | NULL = otomatis oleh normalizer |
+| `unlinked_at` | TEXT | tidak |  | Diisi saat korelasi dipisahkan (riwayat tetap) |
+| `unlinked_by` | TEXT | tidak | FK → users.id | Pemisah korelasi |
+
+Indeks: `ux_raw_result_active_link`
+
+## cwe_mappings
+
+Pemetaan temuan ↔ CWE beserta sumbernya.
+
+| Kolom | Tipe | Wajib | Kunci | Deskripsi |
+| --- | --- | --- | --- | --- |
+| `finding_id` | TEXT | ya | PK, FK → findings.id | Temuan |
+| `cwe_id` | INTEGER | ya | PK | CWE |
+| `source` | TEXT | ya | PK | Siapa yang memetakan |
+| `is_primary` | INTEGER | ya |  | CWE utama untuk tampilan dan fingerprint |
+| `mapped_at` | TEXT | ya |  | Waktu dipetakan |
+
+Indeks: `ix_cwe_mappings_cwe`
+
+## validation_decisions
+
+Keputusan validasi manusia; append-only, status terkini = keputusan terakhir.
+
+| Kolom | Tipe | Wajib | Kunci | Deskripsi |
+| --- | --- | --- | --- | --- |
+| `id` | TEXT | ya | PK | UUIDv7 |
+| `finding_id` | TEXT | ya | FK → findings.id | Temuan |
+| `status` | TEXT | ya |  | Keputusan |
+| `reason` | TEXT | ya |  | Alasan wajib |
+| `decided_by` | TEXT | ya | FK → users.id | Pengambil keputusan (selalu manusia) |
+| `decided_at` | TEXT | ya |  | Waktu keputusan |
+| `ai_analysis_seen_id` | TEXT | tidak | FK → ai_analyses.id | Hipotesis yang terlihat saat memutuskan (untuk studi bias otomasi) |
+| `bulk_batch_id` | TEXT | tidak |  | ID batch bila validasi massal |
+| `supersedes_id` | TEXT | tidak | FK → validation_decisions.id | Keputusan sebelumnya yang digantikan |
+| `review_due_at` | TEXT | tidak |  | Wajib untuk risk_accepted |
+| `decision_owner` | TEXT | tidak |  |  |
+| `duplicate_of_finding_id` | TEXT | tidak | FK → findings.id |  |
+
+Indeks: `ix_validation_duplicate_of`, `ix_validation_finding_time`
+
+## ai_models
+
+Model yang terdaftar beserta lokasi eksekusi (lokal/jarak jauh).
+
+| Kolom | Tipe | Wajib | Kunci | Deskripsi |
+| --- | --- | --- | --- | --- |
+| `id` | TEXT | ya | PK | UUIDv7 |
+| `name` | TEXT | ya |  | Nama model, mis. xai-vd atau llama3.2 |
+| `version` | TEXT | ya |  | Versi/tag |
+| `kind` | TEXT | ya |  | Peran model |
+| `provider` | TEXT | ya |  | Penyedia |
+| `locality` | TEXT | ya |  | remote = data dapat keluar perangkat |
+| `endpoint_host` | TEXT | tidak |  | Host endpoint (tanpa kredensial) |
+| `credential_ref` | TEXT | tidak |  | Nama entri di penyimpan kredensial OS; BUKAN kunci API |
+| `artifact_sha256` | TEXT | tidak |  | Hash berkas model lokal |
+| `enabled` | INTEGER | ya |  | Model aktif |
+| `registered_at` | TEXT | ya |  | Waktu didaftarkan |
+
+## cloud_consents
+
+Persetujuan eksplisit per proyek untuk mengirim data ke penyedia jarak jauh.
+
+| Kolom | Tipe | Wajib | Kunci | Deskripsi |
+| --- | --- | --- | --- | --- |
+| `id` | TEXT | ya | PK | UUIDv7 |
+| `project_id` | TEXT | ya | FK → projects.id | Proyek yang mengizinkan |
+| `model_id` | TEXT | ya | FK → ai_models.id | Model jarak jauh yang diizinkan |
+| `purpose` | TEXT | ya |  | Tujuan pemakaian |
+| `data_categories` | TEXT | ya |  | Larik JSON kategori data yang boleh dikirim |
+| `redaction_profile` | TEXT | ya |  | Profil redaksi sebelum dikirim |
+| `granted_by` | TEXT | ya | FK → users.id | Pemberi persetujuan |
+| `granted_at` | TEXT | ya |  | Waktu persetujuan |
+| `expires_at` | TEXT | ya |  | Kedaluwarsa (wajib) |
+| `revoked_at` | TEXT | tidak |  | Dicabut |
+
+## ai_analyses
+
+Hipotesis, narasi, dan baseline AI; append-only.
+
+| Kolom | Tipe | Wajib | Kunci | Deskripsi |
+| --- | --- | --- | --- | --- |
+| `id` | TEXT | ya | PK | UUIDv7 |
+| `finding_id` | TEXT | tidak | FK → findings.id | Temuan yang dianalisis |
+| `related_finding_id` | TEXT | tidak | FK → findings.id |  |
+| `assessment_id` | TEXT | tidak | FK → assessments.id |  |
+| `model_id` | TEXT | ya | FK → ai_models.id | Model yang dipakai |
+| `analysis_kind` | TEXT | ya |  | Jenis analisis |
+| `status` | TEXT | ya |  | Hasil eksekusi |
+| `label` | TEXT | tidak |  | Label hipotesis |
+| `score` | REAL | tidak |  | Skor terkalibrasi |
+| `calibrated` | INTEGER | ya |  | 1 = skor terkalibrasi |
+| `abstained` | INTEGER | ya |  | 1 = model menolak memutuskan |
+| `explanation_method` | TEXT | ya |  | Metode atribusi |
+| `narration_text` | TEXT | tidak |  | Narasi LLM (bukan bukti) |
+| `output_json` | TEXT | tidak |  |  |
+| `grounding_json` | TEXT | tidak |  |  |
+| `usage_json` | TEXT | tidak |  |  |
+| `retrieval_json` | TEXT | tidak |  |  |
+| `prompt_version` | TEXT | tidak |  |  |
+| `prompt_sha256` | TEXT | tidak |  |  |
+| `kb_snapshot_id` | TEXT | tidak |  |  |
+| `input_fingerprint` | TEXT | ya |  | Hash fitur/masukan untuk reproduksi |
+| `seed` | INTEGER | tidak |  | Seed acak |
+| `engine_version` | TEXT | ya |  | Versi engine |
+| `data_left_device` | INTEGER | ya |  | 1 bila dikirim ke penyedia jarak jauh |
+| `consent_id` | TEXT | tidak | FK → cloud_consents.id | Persetujuan yang dipakai |
+| `error_code` | TEXT | tidak |  | Kode galat bila gagal |
+| `version_no` | INTEGER | ya |  |  |
+| `supersedes_id` | TEXT | tidak | FK → ai_analyses.id |  |
+| `created_at` | TEXT | ya |  | Waktu dibuat |
+
+Indeks: `ix_ai_analyses_assessment`, `ix_ai_analyses_finding`
+
+## ai_analysis_references
+
+
+
+| Kolom | Tipe | Wajib | Kunci | Deskripsi |
+| --- | --- | --- | --- | --- |
+| `analysis_id` | TEXT | ya | PK, FK → ai_analyses.id | Analisis |
+| `ref_id` | TEXT | ya | PK | ID di prompt (R1..Rn) |
+| `chunk_id` | TEXT | ya |  | ID potongan basis pengetahuan |
+| `source_id` | TEXT | ya |  | Sumber, mis. mitre-cwe |
+| `source_version` | TEXT | ya |  | Versi snapshot sumber |
+| `title` | TEXT | ya |  | Judul dokumen |
+| `section` | TEXT | ya |  | Jalur judul bagian |
+| `uri` | TEXT | ya |  | Tautan publik |
+| `license` | TEXT | ya |  | Lisensi sumber |
+| `score` | REAL | tidak |  | Skor retrieval |
+| `cited` | INTEGER | ya |  | 1 = dikutip model dan lolos grounding |
+
+## ai_analysis_reviews
+
+
+
+| Kolom | Tipe | Wajib | Kunci | Deskripsi |
+| --- | --- | --- | --- | --- |
+| `id` | TEXT | ya | PK | UUIDv7 |
+| `analysis_id` | TEXT | ya | FK → ai_analyses.id | Analisis yang ditinjau |
+| `verdict` | TEXT | ya |  | Putusan peninjau |
+| `note` | TEXT | ya |  | Catatan analis |
+| `reviewed_by` | TEXT | ya | FK → users.id | Peninjau (selalu manusia) |
+| `reviewed_at` | TEXT | ya |  | Waktu tinjauan |
+
+Indeks: `ix_ai_reviews_analysis`
+
+## ai_review_items
+
+
+
+| Kolom | Tipe | Wajib | Kunci | Deskripsi |
+| --- | --- | --- | --- | --- |
+| `review_id` | TEXT | ya | PK, FK → ai_analysis_reviews.id | Tinjauan |
+| `item_path` | TEXT | ya | PK | Butir, mis. observed_evidence[0] |
+| `verdict` | TEXT | ya |  | Konfirmasi butir |
+| `note` | TEXT | tidak |  | Catatan per butir |
+
+## priority_rankings
+
+
+
+| Kolom | Tipe | Wajib | Kunci | Deskripsi |
+| --- | --- | --- | --- | --- |
+| `id` | TEXT | ya | PK | UUIDv7 |
+| `project_id` | TEXT | ya | FK → projects.id | Proyek |
+| `assessment_id` | TEXT | tidak | FK → assessments.id | Asesmen (NULL = seluruh proyek) |
+| `method` | TEXT | ya |  | Metode |
+| `method_version` | TEXT | ya |  | Mis. topsis-v1 |
+| `weighting` | TEXT | ya |  | Skema bobot |
+| `weights_json` | TEXT | ya |  | Bobot per kriteria |
+| `criteria_json` | TEXT | ya |  | Kriteria dipakai, dibuang, variansi |
+| `missing_strategy` | TEXT | ya |  | Penanganan data hilang |
+| `use_ai_hypothesis` | INTEGER | ya |  | Hipotesis AI dipakai di keyakinan bukti |
+| `sensitivity_json` | TEXT | tidak |  | Analisis sensitivitas |
+| `excluded_json` | TEXT | ya |  | Temuan dikecualikan dan alasannya |
+| `item_count` | INTEGER | ya |  | Jumlah temuan diperingkat |
+| `engine_version` | TEXT | ya |  | Versi engine |
+| `created_by` | TEXT | ya | FK → users.id | Pembuat |
+| `created_at` | TEXT | ya |  | Waktu dihitung |
+
+Indeks: `ix_priority_rankings_project`
+
+## priority_ranking_items
+
+
+
+| Kolom | Tipe | Wajib | Kunci | Deskripsi |
+| --- | --- | --- | --- | --- |
+| `ranking_id` | TEXT | ya | PK, FK → priority_rankings.id | Peringkat |
+| `finding_id` | TEXT | ya | PK, FK → findings.id | Temuan |
+| `rank` | INTEGER | ya |  | Posisi (1 = tertinggi) |
+| `score` | REAL | ya |  | Closeness TOPSIS / skor prio-v1 / severity |
+| `technical_severity` | REAL | tidak |  | Severity teknis, ditampilkan terpisah |
+| `components_json` | TEXT | ya |  | Nilai, bobot, imputasi per kriteria |
+| `why_json` | TEXT | ya |  | Kriteria yang menaikkan/menahan |
+
+## remediation_tasks
+
+Pekerjaan perbaikan dan buktinya.
+
+| Kolom | Tipe | Wajib | Kunci | Deskripsi |
+| --- | --- | --- | --- | --- |
+| `id` | TEXT | ya | PK | UUIDv7 |
+| `project_id` | TEXT | ya | FK → projects.id | Proyek |
+| `title` | TEXT | ya |  | Judul pekerjaan |
+| `description` | TEXT | tidak |  |  |
+| `assignee` | TEXT | tidak |  |  |
+| `priority` | TEXT | ya |  |  |
+| `due_date` | TEXT | tidak |  | Tenggat |
+| `status` | TEXT | ya |  | Status |
+| `progress_percent` | INTEGER | ya |  |  |
+| `risk_review_due` | TEXT | tidak |  |  |
+| `resolved_verification_id` | TEXT | tidak | FK → remediation_verifications.id |  |
+| `created_by` | TEXT | ya | FK → users.id | Pembuat |
+| `created_at` | TEXT | ya |  | Waktu dibuat |
+| `updated_at` | TEXT | ya |  | Waktu diubah |
+| `closed_at` | TEXT | tidak |  | Waktu ditutup |
+
+Indeks: `ix_remediation_project_status`
+
+## remediation_status_history
+
+
+
+| Kolom | Tipe | Wajib | Kunci | Deskripsi |
+| --- | --- | --- | --- | --- |
+| `id` | TEXT | ya | PK | UUIDv7 |
+| `task_id` | TEXT | ya | FK → remediation_tasks.id | Item remediasi |
+| `from_status` | TEXT | tidak |  | NULL = dibuat |
+| `to_status` | TEXT | ya |  |  |
+| `reason` | TEXT | ya |  | Alasan perubahan |
+| `verification_id` | TEXT | tidak | FK → remediation_verifications.id | Verifikasi terkait (resolved/ditolak) |
+| `changed_by` | TEXT | ya | FK → users.id |  |
+| `changed_at` | TEXT | ya |  |  |
+
+Indeks: `ix_remediation_history_task`
+
+## remediation_notes
+
+
+
+| Kolom | Tipe | Wajib | Kunci | Deskripsi |
+| --- | --- | --- | --- | --- |
+| `id` | TEXT | ya | PK | UUIDv7 |
+| `task_id` | TEXT | ya | FK → remediation_tasks.id |  |
+| `kind` | TEXT | ya |  | Catatan bebas atau pembaruan progres |
+| `body` | TEXT | ya |  |  |
+| `progress_percent` | INTEGER | tidak |  |  |
+| `author` | TEXT | ya | FK → users.id |  |
+| `created_at` | TEXT | ya |  |  |
+
+Indeks: `ix_remediation_notes_task`
+
+## remediation_verifications
+
+
+
+| Kolom | Tipe | Wajib | Kunci | Deskripsi |
+| --- | --- | --- | --- | --- |
+| `id` | TEXT | ya | PK | UUIDv7 |
+| `task_id` | TEXT | ya | FK → remediation_tasks.id |  |
+| `outcome` | TEXT | ya |  | Persetujuan manusia atas bukti verifikasi |
+| `statement` | TEXT | ya |  | Pernyataan penyetuju (apa yang diperiksa) |
+| `approved_by` | TEXT | ya | FK → users.id |  |
+| `approved_at` | TEXT | ya |  |  |
+
+Indeks: `ix_remediation_verifications_task`
+
+## remediation_verification_evidence
+
+
+
+| Kolom | Tipe | Wajib | Kunci | Deskripsi |
+| --- | --- | --- | --- | --- |
+| `verification_id` | TEXT | ya | PK, FK → remediation_verifications.id |  |
+| `finding_id` | TEXT | ya | FK → findings.id | Temuan yang diverifikasi |
+| `evidence_id` | TEXT | ya | PK, FK → finding_evidence.id | Bukti setelah perbaikan |
+
+## reports
+
+Laporan yang diekspor beserta hash isinya.
+
+| Kolom | Tipe | Wajib | Kunci | Deskripsi |
+| --- | --- | --- | --- | --- |
+| `id` | TEXT | ya | PK | UUIDv7 |
+| `project_id` | TEXT | ya | FK → projects.id | Proyek |
+| `assessment_id` | TEXT | tidak | FK → assessments.id | Asesmen (opsional) |
+| `template` | TEXT | ya |  | Templat |
+| `title` | TEXT | ya |  | Judul laporan |
+| `created_by` | TEXT | ya | FK → users.id |  |
+| `created_at` | TEXT | ya |  |  |
+
+Indeks: `ix_reports_project`
+
+## report_versions
+
+
+
+| Kolom | Tipe | Wajib | Kunci | Deskripsi |
+| --- | --- | --- | --- | --- |
+| `id` | TEXT | ya | PK | UUIDv7 |
+| `report_id` | TEXT | ya | FK → reports.id |  |
+| `version_no` | INTEGER | ya |  |  |
+| `customization_json` | TEXT | ya |  | Bagian, teks analis, pilihan redaksi |
+| `content_json` | TEXT | ya |  | Isi beku (sumber semua format ekspor) |
+| `content_sha256` | TEXT | ya |  | SHA-256 content_json |
+| `finding_count` | INTEGER | ya |  |  |
+| `generated_by` | TEXT | ya | FK → users.id |  |
+| `generated_at` | TEXT | ya |  | Waktu pembekuan data |
+
+Indeks: `ix_report_versions_report`
+
+## report_version_items
+
+
+
+| Kolom | Tipe | Wajib | Kunci | Deskripsi |
+| --- | --- | --- | --- | --- |
+| `version_id` | TEXT | ya | PK, FK → report_versions.id |  |
+| `finding_id` | TEXT | ya | PK, FK → findings.id |  |
+| `section` | TEXT | ya |  | Kelompok di laporan |
+| `decision_id` | TEXT | tidak | FK → validation_decisions.id | Keputusan manusia yang dibekukan |
+| `ai_analysis_id` | TEXT | tidak | FK → ai_analyses.id | Analisis AI yang diungkap (bila ada) |
+
+## report_exports
+
+
+
+| Kolom | Tipe | Wajib | Kunci | Deskripsi |
+| --- | --- | --- | --- | --- |
+| `id` | TEXT | ya | PK | UUIDv7 |
+| `version_id` | TEXT | ya | FK → report_versions.id |  |
+| `format` | TEXT | ya |  | html/markdown: baris lama saja |
+| `file_path` | TEXT | tidak |  | Relatif terhadap workspace |
+| `file_sha256` | TEXT | tidak |  |  |
+| `size_bytes` | INTEGER | tidak |  |  |
+| `redaction_json` | TEXT | ya |  | Aturan redaksi yang diterapkan |
+| `exported_by` | TEXT | ya | FK → users.id |  |
+| `exported_at` | TEXT | ya |  |  |
+
+Indeks: `ix_report_exports_version`
+
+## assessment_sources
+
+Berkas hasil alat yang diimpor, disimpan apa adanya dengan hash.
+
+| Kolom | Tipe | Wajib | Kunci | Deskripsi |
+| --- | --- | --- | --- | --- |
+| `id` | TEXT | ya | PK | UUIDv7 |
+| `assessment_id` | TEXT | ya | FK → assessments.id | Asesmen tujuan impor |
+| `asset_id` | TEXT | tidak | FK → assets.id |  |
+| `original_filename` | TEXT | ya |  | Nama berkas asli (hanya tampilan; tidak dipakai sebagai path) |
+| `stored_path` | TEXT | ya |  | Path relatif berbasis isi: imports/<sha256[0:2]>/<sha256> |
+| `sha256` | TEXT | ya |  | Hash berkas asli |
+| `size_bytes` | INTEGER | ya |  | Ukuran berkas |
+| `detected_format` | TEXT | ya |  | Format terdeteksi |
+| `support_level` | TEXT | tidak |  | Level dukungan importer |
+| `tool_name` | TEXT | tidak |  | tool.driver.name dari SARIF |
+| `tool_version` | TEXT | tidak |  | tool.driver.version / semanticVersion |
+| `parser_version` | TEXT | tidak |  | Versi importer di engine |
+| `engine_version` | TEXT | ya |  | Versi engine Python |
+| `engine_job_id` | TEXT | tidak | FK → engine_jobs.id |  |
+| `processing_status` | TEXT | ya |  | Tahap pemrosesan |
+| `failure_reason` | TEXT | tidak |  | Sebab gagal (mis. JSON path yang tidak valid) |
+| `raw_count` | INTEGER | tidak |  |  |
+| `in_scope_count` | INTEGER | tidak |  |  |
+| `quarantined_count` | INTEGER | tidak |  |  |
+| `new_finding_count` | INTEGER | tidak |  |  |
+| `merged_finding_count` | INTEGER | tidak |  |  |
+| `warnings_json` | TEXT | tidak |  |  |
+| `imported_by` | TEXT | ya | FK → users.id | Pengimpor |
+| `imported_at` | TEXT | ya |  | Waktu impor |
+| `finished_at` | TEXT | tidak |  |  |
+| `withdrawn_at` | TEXT | tidak |  | Ditarik (tetap tercatat); bukan penghapusan |
+
+Indeks: `ix_assessment_sources_assessment`, `ux_sources_active_file`, `ix_assessment_sources_sha`
+
 ## View
 
 - `v_finding_current_validation`
@@ -590,20 +794,38 @@ Pengaturan aplikasi; rahasia hanya sebagai referensi kredensial OS.
 - `trg_ai_analyses_no_update`
 - `trg_ai_attr_kind`
 - `trg_ai_attr_no_update`
+- `trg_ai_refs_no_update`
+- `trg_ai_review_items_no_update`
+- `trg_ai_reviews_no_update`
 - `trg_audit_no_delete`
 - `trg_audit_no_update`
 - `trg_consent_valid`
 - `trg_findings_active_project`
 - `trg_frr_only_unlink`
+- `trg_priority_items_no_update`
+- `trg_priority_rankings_no_update`
 - `trg_purge_ai`
 - `trg_purge_projects`
 - `trg_purge_raw_results`
+- `trg_purge_remediation_history`
+- `trg_purge_remediation_verifications`
 - `trg_purge_risk`
 - `trg_purge_sources`
 - `trg_purge_validation`
 - `trg_raw_results_no_update`
+- `trg_remediation_evidence_matches`
+- `trg_remediation_history_no_update`
+- `trg_remediation_new_is_open`
+- `trg_remediation_notes_no_update`
+- `trg_remediation_resolved_needs_approval`
+- `trg_remediation_verifications_no_update`
 - `trg_remote_model_needs_consent`
+- `trg_report_exports_no_update`
+- `trg_report_items_no_update`
+- `trg_report_versions_no_update`
 - `trg_risk_no_update`
 - `trg_risk_requires_confirmed`
 - `trg_sources_immutable`
+- `trg_sources_terminal`
+- `trg_validation_duplicate_same_project`
 - `trg_validation_no_update`

@@ -20,8 +20,8 @@ Hasil pemindaian (memetakan kelemahan sistem klien), potongan kode sumber, rahas
 | Prompt injection | Komentar kode berisi instruksi untuk LLM | LLM hanya untuk narasi; label diputuskan model deterministik + manusia |
 
 ## 3. Data at rest
-- `app.db` dan `engine.db` di folder profil pengguna; enkripsi basis data (SQLCipher atau setara) dievaluasi Phase 1 ❓ (lisensi dan dukungan MAUI).
-- Kunci di OS secure storage (Windows Credential Manager / macOS Keychain).
+- Status 0.2.0: satu basis data per workspace (`<workspace>/workspace.db`, SQLite WAL) beserta salinan berkas ber-hash di folder workspace. Engine tidak punya basis data sendiri. Basis data **tidak dienkripsi**; folder dibuat dengan izin akses untuk akun pengguna, dan cadangan dapat dienkripsi AES-256-GCM. Keputusan enkripsi saat disimpan masih terbuka (AUD-07).
+- Status 0.2.0: kunci API penyedia jarak jauh hanya di memori proses selama aplikasi terbuka (`SessionSecretStore`), tidak pernah ditulis ke disk. Penyimpanan di Windows Credential Manager atau macOS Keychain (ADR-0015) belum diimplementasikan.
 
 ## 4. Penggunaan yang diotorisasi
 - Setiap impor wajib memilih Engagement yang aktif (tanggal berlaku) dengan catatan otorisasi.

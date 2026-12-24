@@ -30,3 +30,21 @@
 | REQ-22 | Riset dapat direproduksi (seed, versi, hash dataset) | 01 §5.8 | TC-RES-01 (rekonstruksi dataset), TC-RES-02 | Lulus |
 | REQ-23 | Tidak memalsukan hasil; fitur belum dibangun diberi label | 01 §5.10 | Heuristik UX-01, UX-06 | Sebagian (DEF-QA-05, DEF-QA-08 teks basi) |
 | REQ-24 | Antarmuka dapat dipakai untuk 9 alur utama | QA | Uji usabilitas T1–T9, SUS | Belum (tidak ada peserta) |
+
+## Status 0.2.0 (24 Des 2026)
+Bukti: CI build-desktop run 51547448740 dan test-ai-engine run 51547448879 (commit `3641bd0`), register cacat §Status 0.2.0, dan laporan audit [../audit/final-audit-0.2.0.md](../audit/final-audit-0.2.0.md). Kolom status di tabel atas tetap sebagai catatan 23 Desember.
+
+| REQ | Status 0.2.0 | Dasar perubahan |
+|---|---|---|
+| REQ-06 | Lulus | DEF-QA-02 diperbaiki; `Evidence_with_failed_integrity_cannot_back_a_confirmation` |
+| REQ-10b | Sebagian | Runtime bersih (DEF-QA-12 diperbaiki); DEF-QA-13 diterima sementara |
+| REQ-12 | Lulus | DEF-QA-05 dan DEF-QA-07 diperbaiki |
+| REQ-13 | Lulus | DEF-QA-02, 04, 11 diperbaiki |
+| REQ-14 | Lulus | DEF-QA-06 diperbaiki |
+| REQ-18 | Lulus | DEF-QA-10 diperbaiki; uji berjalan juga di Windows |
+| REQ-19 | Sebagian | DEF-QA-09 diperbaiki; uji pembaca layar oleh manusia belum ada (AUD-10) |
+| REQ-20 | Lulus untuk volume yang diuji | DEF-QA-07 diperbaiki; analisis AI lambat di CPU (AUD-12) |
+| REQ-21 | Gagal | Dokumen menyebut Windows 10/11, padahal uji hanya di Windows Server 2025 (AUD-02) |
+| REQ-23 | Gagal | Layar sambutan menyebut SHAP/LIME (AUD-04); DEF-QA-05 dan 08 diperbaiki |
+| REQ-24 | Belum | Tanpa peserta (AUD-03) |
+| Lainnya | Tidak berubah | REQ-01…05, 07…11, 15…17, 22 tetap Lulus; REQ-02 tetap Sebagian |
