@@ -37,14 +37,21 @@ jobs:
           path: ${{ runner.temp }}/dc-data
           key: dc-data-${{ env.DC_VERSION }}-${{ github.run_id }}
           restore-keys: dc-data-${{ env.DC_VERSION }}-
+      # Tanpa kunci API NVD, API NVD membalas 429 dan pembaruan data gagal (run 51480607335).
+      # Kunci NVD gratis diminta sendiri oleh pemilik repo di nvd.nist.gov dan disimpan sebagai secret NVD_API_KEY.
       - name: Scan vulnlab-portal files (JSON and SARIF)
         timeout-minutes: 200
         working-directory: tests/sample-apps/vulnlab-portal
+        env:
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
         run: |
+          if [ -z "$NVD_API_KEY" ]; then
+            echo "::error::Secret NVD_API_KEY belum diisi; tanpa kunci, API NVD menolak dengan 429."; exit 1
+          fi
           out="$GITHUB_WORKSPACE/engines/security/tests/fixtures/dependency-check"; mkdir -p "$out"
           # OSS Index butuh akun sejak 2025, jadi dimatikan; analyzer Python (requirements.txt) bersifat eksperimental.
           dependency-check.sh --project vulnlab-portal --scan . --exclude "**/node_modules/**" \
-            --data "$RUNNER_TEMP/dc-data" --disableOssIndex --enableExperimental \
+            --data "$RUNNER_TEMP/dc-data" --nvdApiKey "$NVD_API_KEY" --disableOssIndex --enableExperimental \
             --format JSON --format SARIF --out "$out" --prettyPrint
           mv "$out/dependency-check-report.json" "$out/dependency-check.json"
           mv "$out/dependency-check-report.sarif" "$out/dependency-check.sarif"

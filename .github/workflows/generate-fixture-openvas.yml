@@ -52,6 +52,15 @@ jobs:
             sh -c "pip install -q -r requirements.txt && python -m app.portal"
           ip="$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' vulnlab)"
           echo "VULNLAB_IP=$ip" >> "$GITHUB_ENV"; echo "target $ip"
+      # Bukti bahwa portal benar-benar melayani port 5000 di jaringan internal sebelum dipindai.
+      - name: Check vulnlab-portal is reachable inside the network
+        run: |
+          for i in $(seq 1 60); do
+            docker run --rm --network greenbone_default python:3.12-slim python -c "import sys,urllib.request; print('portal', urllib.request.urlopen(sys.argv[1], timeout=10).status)" "http://$VULNLAB_IP:5000/" && break
+            sleep 5
+          done
+          docker logs --tail 20 vulnlab
+          docker run --rm --network greenbone_default python:3.12-slim python -c "import sys,urllib.request; print('portal', urllib.request.urlopen(sys.argv[1], timeout=10).status)" "http://$VULNLAB_IP:5000/"
       - name: Wait for feed (NVTs loaded)
         working-directory: ${{ runner.temp }}/gb
         timeout-minutes: 160
@@ -87,6 +96,9 @@ jobs:
             [ -f "$f" ] || continue
             echo "=====FIXTURE-GZ $f"; gzip -9 -c "$f" | base64 -w 4000; echo "=====END"
           done
+      - name: Portal log after scan
+        if: always()
+        run: docker logs --tail 40 vulnlab || true
       - name: Container logs (tail)
         if: failure()
         working-directory: ${{ runner.temp }}/gb

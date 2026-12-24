@@ -631,3 +631,19 @@ def test_openvas_xml_samples() -> None:
     detail, _, _ = parse("openvas/report_detail_v2.xml", bases=())
     [item] = detail.results
     assert item.reported_severity == "high" and "CVE-2025-49659" in item.vuln_ids
+
+
+def test_openvas_real_scan_of_vulnlab_portal() -> None:
+    # Pemindaian OpenVAS sungguhan (Greenbone Community, gvmd 26.48.0, Full and fast) terhadap kontainer
+    # vulnlab-portal di jaringan Docker internal CI. Hasilnya hanya temuan tingkat host; lihat docs/18.
+    report, candidates, _ = parse("openvas-ci/openvas.vulnlab.xml", bases=())
+    assert (report.detected_format, report.tool_name) == ("openvas-xml", "OpenVAS")
+    got = sorted((r.reported_level or "", r.title or "") for r in report.results)
+    assert len(got) == 6
+    assert ("Low", "ICMP Timestamp Reply Information Disclosure") in got
+    assert sum(1 for level, _ in got if level == "Log") == 5
+    timestamp = next(r for r in report.results if r.reported_level == "Low")
+    assert (timestamp.reported_severity, timestamp.vuln_ids) == ("low", ("CVE-1999-0524",))
+    # Port semu "general/CPE-T" menjadi lokasi tingkat host, bukan skema URL "CPE-T://".
+    assert {r.location.uri for r in report.results} == {"tcp://172.18.0.18", "icmp://172.18.0.18"}
+    assert len(candidates) == 6

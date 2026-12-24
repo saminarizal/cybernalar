@@ -1,0 +1,12 @@
+{
+  "files": {
+    "openvas.vulnlab.xml": {
+      "command": "gvm-script openvas_scan.gmp.py <vulnlab-ip> scan (Full and fast, All IANA assigned TCP)",
+      "generated_at": "2026-12-24T01:25:39Z",
+      "sha256": "b413f749f10caf1b2e473d04b29dcb146d10aec2e84ee2f4073d8a27b1c4f4fc",
+      "source": "tests/sample-apps/vulnlab-portal (container on the internal Docker network)",
+      "tool_version": "Greenbone Vulnerability Manager 26.48.0"
+    }
+  },
+  "tool": "openvas"
+}

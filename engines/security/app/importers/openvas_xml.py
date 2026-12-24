@@ -26,6 +26,7 @@ from app.importers.base import (
 )
 from app.importers.xml_util import host_url, text
 
+TRANSPORTS = frozenset({"tcp", "udp", "icmp", "sctp"})
 THREAT: dict[str, Severity] = {
     "high": "high",
     "medium": "medium",
@@ -73,7 +74,9 @@ class OpenvasXmlImporter:
             host = text(item, "host")
             port_text = text(item, "port") or ""
             port, _, proto = port_text.partition("/")
-            url = host_url(host, port or None, proto or "tcp")
+            # "general/CPE-T", "general/HOST-T": port semu OpenVAS untuk temuan tingkat host.
+            transport = proto.lower() if proto.lower() in TRANSPORTS else "tcp"
+            url = host_url(host, port or None, transport)
             threat = text(item, "threat")
             score = parse_score(text(item, "severity"))
             if threat and threat.lower() in THREAT:
