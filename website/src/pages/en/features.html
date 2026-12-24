@@ -1,4 +1,4 @@
-<!-- {"title": "Features", "description": "CyberNalar 0.1 features: projects and authorization, tool result import, evidence, local AI analysis with RAG, analyst validation, contextual priority, evidence-backed remediation, and versioned reports."} -->
+<!-- {"title": "Features", "description": "CyberNalar features: projects and authorization, tool result import, evidence, local AI analysis with RAG, analyst validation, contextual priority, evidence-backed remediation, and versioned reports."} -->
 <section class="page-head"><div class="wrap"><h1>Features</h1><p>What is in {{version}}, and its limits. All screenshots come from the automated UI tests with test data.</p></div></section>
 
 <div class="wrap">
@@ -25,14 +25,14 @@
         <tr><td>ZAP by Checkmarx</td><td>Traditional JSON, SARIF</td></tr>
       </tbody>
     </table></div>
-    <p class="meta-line">Other tools are not supported in {{version}}. Support for 17 more tools is in progress; see <a href="#import-020">In progress</a>.</p>
+    <p class="meta-line">Since 0.2.0, 17 more tools are supported too; see <a href="#import-020">0.2.0 importers</a>.</p>
   </div>
   {{shot:import|Import screen with assessment, asset, and format choices and the list of supported tools|}}
 </section>
 
 <section class="feature" id="import-020">
-  <h2>In progress: 0.2.0 importers</h2>
-  <p>Importers for the tools below are built and tested on the <code>feat/importers-0.2</code> branch, but <strong>are not in the downloadable version yet</strong>. Together with the five tools above, that makes 22 tools. Test reports were produced by each tool itself in CI against a deliberately vulnerable test app, except Burp Suite and Nessus, which use public export samples from the DefectDojo project. OpenVAS is tested with both: public samples and its own scan in CI.</p>
+  <h2>0.2.0 importers</h2>
+  <p>Added in version 0.2.0. Together with the five tools above, that makes 22 tools. Test reports were produced by each tool itself in CI against a deliberately vulnerable test app, except Burp Suite and Nessus, which use public export samples from the DefectDojo project. OpenVAS is tested with both: public samples and its own scan in CI.</p>
   <div class="scroll"><table>
     <thead><tr><th>Category</th><th>Tool</th><th>Format</th><th>Level</th><th>Tested with</th></tr></thead>
     <tbody>
@@ -57,21 +57,21 @@
     </tbody>
   </table></div>
   <h3 id="levels">What the support levels mean</h3>
-  <p>Every import gets a level from L0 to L3. The level says how completely and how well tested CyberNalar reads that report format, not how good the tool is or whether its findings are right. Every finding still needs an analyst's validation. In the app, the level appears on the Import screen. From 0.2.0, hover over the level label to see what it means.</p>
+  <p>Every import gets a level from L0 to L3. The level says how completely and how well tested CyberNalar reads that report format, not how good the tool is or whether its findings are right. Every finding still needs an analyst's validation. In the app, the level appears on the Import screen; hover over the level label to see what it means.</p>
   <dl class="levels">
     <div><dt><span class="lvl l3">L3</span>Full</dt><dd>The tool's native format. Every field CyberNalar uses is tested with reports the tool itself produced against a test application.</dd></div>
     <div><dt><span class="lvl l2">L2</span>Partial or profiled</dt><dd>SARIF from a tool with a profile (severity, CWE, and package mapping tested), or the tool's native format tested only with public export samples or covering only some fields.</dd></div>
     <div><dt><span class="lvl l1">L1</span>Generic SARIF</dt><dd>SARIF 2.1.0 from a tool without a profile. Rule, location, and message are read; severity comes from the SARIF level, and CWE only when the file states it.</dd></div>
     <div><dt><span class="lvl l0">L0</span>Not recognized</dt><dd>The file is kept as an import record, but its format was not recognized, so no findings are created. The failure is recorded.</dd></div>
   </dl>
-  <p class="meta-line">The OpenVAS CI scan of the test app produced 19 results (3 Medium, 2 Low, 14 Log), 9 of them on the app's web port. CycloneDX is a general format and is not counted as a tool. PyRIT is not supported because version 1.2.1 has no file export. Per-tool status: <a href="https://github.com/saminarizal/cybernalar/blob/feat/importers-0.2/docs/18-rencana-importer-0.2.0.md">0.2.0 importer plan</a> (Indonesian).</p>
+  <p class="meta-line">The OpenVAS CI scan of the test app produced 19 results (3 Medium, 2 Low, 14 Log), 9 of them on the app's web port. CycloneDX is a general format and is not counted as a tool. PyRIT is not supported because version 1.2.1 has no file export. Per-tool status: <a href="{{repo}}/blob/{{ref}}/docs/18-rencana-importer-0.2.0.md">0.2.0 importer plan</a> (Indonesian).</p>
 </section>
 
 <section class="feature split" id="evidence">
   <div>
     <h2>Verifiable evidence</h2>
     <p>Evidence is read-only. Every attachment is copied into the workspace with a SHA-256 hash, and you can re-verify all hashes at any time. Evidence that fails its integrity check is flagged on screen and in reports.</p>
-    <p class="note">Known defect (DEF-QA-02): evidence that failed its integrity check can currently still be selected as the basis of a <em>Confirmed</em> decision.</p>
+    <p>Evidence whose last hash check failed cannot back any decision.</p>
   </div>
   {{shot:evidence|Evidence screen with the verify-all-hashes button and the failed-integrity filter|}}
 </section>
@@ -96,7 +96,7 @@
 <section class="feature" id="priority">
   <h2>Contextual priority</h2>
   <p>Confirmed findings are ordered with criteria that can be explained: tool severity, evidence confidence, cross-tool correlation, and asset criticality. A rule model <code>prio-v1</code> and a TOPSIS candidate are available, with weight sensitivity analysis. On the research dataset, this ranking is not yet better than random order; see <a href="research.html">Research</a>.</p>
-  <p class="note">Known defects: the Score column in the findings list is always empty (DEF-QA-05), and sensitivity analysis is slow on large projects (DEF-QA-07).</p>
+  <p>The findings list shows the score from the latest ranking, and the finding detail shows the rank and method.</p>
 </section>
 
 <section class="feature split rev" id="remediation">

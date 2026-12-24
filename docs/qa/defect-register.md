@@ -1,7 +1,7 @@
 # Register Cacat
 
-> 2026-12-23 · Semua cacat di bawah terbuka dan belum diperbaiki di cabang ini (evaluasi tidak mengubah kode produk). Keparahan: Kritis / Mayor / Minor / Kosmetik. "Bukti" menyebut uji yang dieksekusi atau pemeriksaan kode yang menunjukkannya.
-> Uji yang gagal karena cacat ini tetap dijalankan setiap run CI di langkah "Known defects (explicit tests)" (xUnit `Explicit`) atau sebagai `xfail(strict=True)` (pytest), sehingga perbaikan akan terlihat.
+> 2026-12-23 · Register asli evaluasi QA (cabang `feat/qa-evaluation`). Keparahan: Kritis / Mayor / Minor / Kosmetik. "Bukti" menyebut uji yang dieksekusi atau pemeriksaan kode yang menunjukkannya.
+> **2026-12-24 · 0.2.0:** 11 dari 12 cacat diperbaiki dan 1 diterima sementara; lihat §Status 0.2.0 di bawah tabel. Uji yang dulu `Explicit` atau `xfail(strict=True)` kini dijalankan sebagai uji biasa dan lulus.
 
 | ID | Judul | Area | Keparahan | Bukti | Langkah reproduksi singkat | Hasil diharapkan / aktual |
 |---|---|---|---|---|---|---|
@@ -27,3 +27,22 @@
 | Semgrep `use-defused-xml` di `tools/qa/trx_summary.py` | Membaca TRX yang dihasilkan run CI yang sama; bukan masukan tidak tepercaya |
 | Bandit B404/B603 `app/tools/catalog.py` | `subprocess.run` dengan daftar argumen tetap, tanpa shell, untuk `--version` alat yang ditemukan di PATH |
 | Bandit B101 `assert` di `app/jobs/ai_jobs.py:129,159` | Dipakai untuk penyempitan tipe setelah validasi skema; dengan `python -O` pemeriksaan hilang tetapi payload sudah divalidasi Pydantic. Catatan kualitas, bukan cacat keamanan |
+
+## Status 0.2.0
+Branch `release/v0.2.0`. Bukti: CI build-desktop run [51546358448](https://github.com/saminarizal/cybernalar/actions/runs/51546358448) (Ubuntu dan Windows: 157/157 uji unit dan integrasi, 28/28 uji UI headless, 0 uji cacat tersisa) dan test-ai-engine run [51544159618](https://github.com/saminarizal/cybernalar/actions/runs/51544159618) (Ubuntu dan Windows: engine 208 lulus, audit dependensi runtime dan dev lulus).
+
+| ID | Status | Perbaikan | Uji |
+|---|---|---|---|
+| DEF-QA-01 | Diperbaiki | `ProblemError.retriable` per penyebab: koneksi gagal, 429, 5xx = dapat dicoba ulang; 401/403/404 tidak | `test_job_error_marks_transient_model_failures_as_retriable`, `test_connection_lists_models_and_reports_availability` |
+| DEF-QA-02 | Diperbaiki | `ValidationService` menolak bukti dengan `integrity_status = failed`; pembukaan ulang remediasi melewatkannya | `Evidence_with_failed_integrity_cannot_back_a_confirmation` |
+| DEF-QA-04 | Diperbaiki | `RemediationWorkflow.FromCode` + label domain | `Finding_list_shows_a_label_not_a_database_code_for_every_remediation_status` (6 kasus; asersi diubah ke label domain karena kode seperti `open` juga kata biasa) |
+| DEF-QA-05 | Diperbaiki | Skor, peringkat, metode, dan waktu dari `priority_ranking_items` peringkat terakhir; teks "prio-v1 direncanakan" dihapus | `Queue_orders_by_latest_priority_ranking` |
+| DEF-QA-06 | Diperbaiki | Pratinjau membawa `ReportBuilderReturn` (proyek, laporan, pengaturan) saat kembali | `Report_builder_keeps_settings_and_report_after_returning_from_preview` |
+| DEF-QA-07 | Diperbaiki | Pasangan Kendall tau dan rank reversal dihitung dengan merge sort (O(n log² n)); keluaran identik dengan implementasi lama pada 100, 200, 400 temuan | `test_fast_pair_counts_match_brute_force`, `test_engine_benchmarks` (sampai 2.000 temuan) |
+| DEF-QA-08 | Diperbaiki | Tooltip Export SARIF menyebut alternatif yang ada; daftar alat basi di layar Temuan diperbarui | Tinjauan kode |
+| DEF-QA-09 | Diperbaiki | `AutomationProperties.Name` untuk TextBox catatan tinjauan dan ToggleSwitch | `Every_visible_control_on_every_screen_has_an_accessible_name_and_is_focusable` |
+| DEF-QA-10 | Diperbaiki | Koneksi yang gagal saat dibuka ditutup dan pool-nya dibersihkan | `Corrupted_database_file_is_refused_and_left_untouched_for_recovery` (kini juga di Windows, tanpa `ClearAllPools` di uji) |
+| DEF-QA-11 | Diperbaiki | "Fix verified" ditolak di tinjauan validasi selama item remediasi terkait terbuka; verifikasi item tetap bisa | `Remediation_requires_validated_findings_evidence_and_human_approval_to_resolve` |
+| DEF-QA-12 | Diperbaiki | Audit dari `uv export --no-emit-project`; langkah runtime tanpa `continue-on-error` | Langkah CI "Dependency audit (runtime…)" |
+| DEF-QA-13 | Diterima sementara | Pillow hanya di grup dev (pymcdm → matplotlib), tidak ikut paket; belum ada versi perbaikan. Audit dev mengabaikan CVE-2026-137940 saja | Langkah CI "Dependency audit (dev…)" |
+

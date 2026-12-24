@@ -3,8 +3,8 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/), versi mengikuti [SemVer 2.0](https://semver.org/lang/id/).
 Versi produk ditulis di `Directory.Build.props`; proses rilis di [docs/release](docs/release/README.md).
 
-## [Belum dirilis]
-Pekerjaan importer 0.2.0 di branch `feat/importers-0.2` (rencana dan status: [docs/18](docs/18-rencana-importer-0.2.0.md)).
+## [0.2.0] - 2026-12-24
+Rilis kedua: importer untuk 17 alat baru dan perbaikan 12 cacat QA; lihat [catatan rilis](docs/release/notes/v0.2.0.md) ([English](docs/release/notes/en/v0.2.0.md)). Rencana dan status importer: [docs/18](docs/18-rencana-importer-0.2.0.md).
 
 ### Ditambahkan
 - Importer baru: Gitleaks, Grype, pip-audit, npm audit (v2), KICS, Hadolint, ModelScan, ModelAudit, Nuclei (JSON Lines), promptfoo (hasil eval), garak (hitlog), CycloneDX 1.4–1.7 (SBOM/VDR/VEX), OWASP Dependency-Check, Burp Suite XML, Nessus `.nessus`, OpenVAS XML. SARIF dari Checkov, KICS, Hadolint, Gitleaks, CodeQL, dan Dependency-Check diuji dengan fixture nyata. OpenVAS juga diuji dengan pemindaian sungguhan di CI.
@@ -16,6 +16,21 @@ Pekerjaan importer 0.2.0 di branch `feat/importers-0.2` (rencana dan status: [do
 - Kontrak IPC 1.3 (aditif): format impor baru dan kategori alat `ai_ml`; format baru hanya dapat dipaksa dengan kontrak 1.3.
 - Migrasi basis data `0005_import_formats_0_2`: `assessment_sources.detected_format` menerima format baru.
 - Satu katalog format di aplikasi desktop (`ImportFormats`) untuk validasi impor, label, dan pilihan format di layar Import.
+- Engine 0.4.0. Tingkat dukungan L0–L3 dijelaskan di docs/04 §2 dan sebagai tooltip label tingkat di layar Import.
+- `THIRD-PARTY-NOTICES.txt` memuat teks lisensi lengkap setiap komponen (teks standar SPDX untuk paket NuGet yang hanya menyatakan ID); komponen tanpa teks menggagalkan build rilis.
+
+### Diperbaiki
+- DEF-QA-02: bukti yang verifikasi hash terakhirnya gagal ditolak sebagai dasar keputusan; tidak dipakai lagi saat item remediasi dibuka kembali.
+- DEF-QA-04: status remediasi tampil sebagai label, bukan kode basis data.
+- DEF-QA-05: kolom Score dan detail temuan memakai peringkat prioritas terakhir (skor, peringkat, metode).
+- DEF-QA-06: kembali dari pratinjau laporan mempertahankan proyek, laporan, dan pengaturan.
+- DEF-QA-07: analisis sensitivitas hampir linear (merge sort untuk pasangan Kendall dan rank reversal); hasil identik.
+- DEF-QA-12: audit dependensi engine di CI dari ekspor `uv.lock`; kerentanan runtime menggagalkan build.
+- DEF-QA-01: kegagalan koneksi model, HTTP 429, dan 5xx dapat dicoba ulang.
+- DEF-QA-08: tooltip Export SARIF yang jujur; daftar alat di layar Temuan tidak lagi basi.
+- DEF-QA-09: nama aksesibel untuk catatan tinjauan Analis AI dan sakelar editor asesmen.
+- DEF-QA-10: basis data rusak tidak terkunci di Windows setelah gagal dibuka.
+- DEF-QA-11: "Fix verified" untuk temuan dengan item remediasi terbuka hanya lewat verifikasi item itu.
 
 ### Keamanan
 - Nilai sensitif di snippet IaC (password, token, api_key, env Kubernetes) disamarkan saat impor; Checkov menaruh seluruh manifest, termasuk nilai env, di snippet.
@@ -24,6 +39,8 @@ Pekerjaan importer 0.2.0 di branch `feat/importers-0.2` (rencana dan status: [do
 ### Catatan
 - Burp dan Nessus diuji dengan contoh ekspor publik DefectDojo (BSD-3-Clause), bukan pemindaian sendiri; dukungan L2. OpenVAS L3: juga diuji dengan pemindaian sendiri di CI terhadap vulnlab-portal (19 hasil).
 - PyRIT tidak didukung: PyRIT 1.2.1 tidak punya ekspor berkas.
+- DEF-QA-13 (Pillow, hanya grup dev) belum punya versi perbaikan; audit CI mengabaikan ID itu saja.
+- Belum ditandatangani kode, belum diuji manual di perangkat pengguna, belum ada uji usabilitas dengan peserta.
 
 ## [0.1.0-rc.2] - 2026-12-23
 Kandidat rilis kedua, pra-rilis. Fitur dan cacat yang diketahui sama dengan rc.1; lihat [catatan rilis](docs/release/notes/v0.1.0-rc.2.md) ([English](docs/release/notes/en/v0.1.0-rc.2.md)).

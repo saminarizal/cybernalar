@@ -2,7 +2,7 @@
 
 **Requirements:** Windows 11 x64 (recommended) or a Windows 10 x64 edition that .NET 10 still supports. No administrator rights needed.
 
-> **Important:** the CyberNalar 0.1.0-rc.2 installer **is not signed with an Authenticode certificate**. Windows SmartScreen shows "Windows protected your PC". On Windows 11 with **Smart App Control** turned on, unsigned files can be blocked entirely; in that case this installer cannot be used. Install only after you have verified the checksum.
+> **Important:** the CyberNalar 0.2.0 installer **is not signed with an Authenticode certificate**. Windows SmartScreen shows "Windows protected your PC". On Windows 11 with **Smart App Control** turned on, unsigned files can be blocked entirely; in that case this installer cannot be used. Install only after you have verified the checksum.
 
 ## Installing
 1. Verify the downloaded file in PowerShell: `Get-FileHash .\CyberNalar-<version>-win-x64-setup.exe -Algorithm SHA256`, then compare it with `SHA256SUMS.txt` from the release page.

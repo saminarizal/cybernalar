@@ -16,7 +16,7 @@
     <h2>Three kinds of information that are never mixed</h2>
     <p>On every screen, report, and export, CyberNalar keeps apart what a tool reported, what the AI suspects, and what the analyst decided.</p>
     <div class="lanes">
-      <div class="lane tool"><span class="tag">Tool result</span><h3>Reported by a scanner</h3><p>Findings from Semgrep, Bandit, Trivy, OSV-Scanner, ZAP, or generic SARIF. The original severity is kept as reported and labeled unverified.</p></div>
+      <div class="lane tool"><span class="tag">Tool result</span><h3>Reported by a scanner</h3><p>Findings from the 22 supported tools, such as Semgrep, Trivy, ZAP, Gitleaks, or OpenVAS, and generic SARIF. The original severity is kept as reported and labeled unverified.</p></div>
       <div class="lane ai"><span class="tag">AI hypothesis</span><h3>Suspected by a model</h3><p>Structured analysis from a local model, with references to evidence and the knowledge base. Always labeled a hypothesis, and it cannot change the validation status.</p></div>
       <div class="lane human"><span class="tag">Analyst decision</span><h3>Decided by a person</h3><p>The validation status changes only through your decision, with a required reason and an audit trail. Remediation is only done once there is verification evidence and approval.</p></div>
     </div>

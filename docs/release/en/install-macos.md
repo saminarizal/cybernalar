@@ -2,7 +2,7 @@
 
 **Requirements:** macOS 15 (Sequoia) or later on a Mac with Apple Silicon (M-series chip). Intel Macs are not supported yet. Check in Apple menu > About This Mac: the Chip line must say Apple M.
 
-> **Important:** CyberNalar 0.1.0-rc.2 **is not signed with a Developer ID and is not notarized by Apple**. The package has only an ad-hoc signature. macOS refuses to open it the first time. Install only after you have verified the checksum (see `verify.md` / the Downloads page).
+> **Important:** CyberNalar 0.2.0 **is not signed with a Developer ID and is not notarized by Apple**. The package has only an ad-hoc signature. macOS refuses to open it the first time. Install only after you have verified the checksum (see `verify.md` / the Downloads page).
 
 ## Installing
 1. Verify the downloaded file: `shasum -a 256 CyberNalar-<version>-macos-arm64.dmg`, then compare it with `SHA256SUMS.txt` from the release page.

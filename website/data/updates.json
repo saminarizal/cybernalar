@@ -4,6 +4,17 @@
     {
       "date": "2026-12-24",
       "id": {
+        "text": "Versi 0.2.0 terbit: importer untuk 22 alat dan perbaikan semua cacat Mayor dari 0.1.",
+        "href": "release-notes.html#v0.2.0"
+      },
+      "en": {
+        "text": "Version 0.2.0 is out: importers for 22 tools and fixes for all Major defects from 0.1.",
+        "href": "release-notes.html#v0.2.0"
+      }
+    },
+    {
+      "date": "2026-12-24",
+      "id": {
         "text": "Importer OpenVAS 0.2.0 naik ke tingkat L3, dan halaman Fitur kini menjelaskan arti tingkat L0 sampai L3.",
         "href": "features.html#tingkat"
       },

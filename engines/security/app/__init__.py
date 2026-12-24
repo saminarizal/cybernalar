@@ -1,6 +1,6 @@
 """CyberNalar AI Engine — proses lokal yang hanya dapat dipanggil oleh aplikasi desktop (ADR-0010)."""
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 
 # Versi kontrak IPC yang dilayani (contracts/ipc/v1). 1.1 dan 1.2 aditif terhadap 1.0.
 CONTRACT_VERSIONS = ("1.0", "1.1", "1.2", "1.3")

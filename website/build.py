@@ -58,15 +58,16 @@ LANGS: dict[str, dict] = {
         "dl": {
             "none": "Belum ada berkas rilis yang dibangun dan diverifikasi CI.",
             "sbom": "SBOM CycloneDX ({p})", "manifest": "Manifest engine ({p})", "sums": "Checksum SHA-256",
-            "published": 'Diterbitkan sebagai pra-rilis di <a href="{url}">GitHub Releases</a>.',
+            "published": 'Diterbitkan sebagai {ch} di <a href="{url}">GitHub Releases</a>.',
+            "ch_pre": "pra-rilis", "ch_stable": "rilis stabil",
             "up_label": "Informasi versi dan pembaruan",
-            "up_now": "Versi sekarang: <strong>{v}</strong>, <span class=\"nw\">pra-rilis</span><span class=\"up-date\">, terbit <span class=\"nw\">{date}</span></span>",
+            "up_now": "Versi sekarang: <strong>{v}</strong>, <span class=\"nw\">{ch}</span><span class=\"up-date\">, terbit <span class=\"nw\">{date}</span></span>",
             "up_now_wait": "Versi sekarang: <strong>{v}</strong>, belum terbit.",
             "up_last": "Pembaruan {date}:", "up_all": "Semua pembaruan",
             "up_head": "Pembaruan sejak rilis", "up_none": "Belum ada pembaruan sejak rilis terakhir.",
             "get_win": "Unduh untuk Windows", "get_mac": "Unduh untuk macOS",
             "get_all": "Lihat unduhan", "get_wait": "Versi {v} sudah dibangun dan diuji CI tetapi belum terbit.",
-            "get_ver": "Versi {v}, pra-rilis, terbit {date}.",
+            "get_ver": "Versi {v}, {ch}, terbit {date}.",
             "get_count": "Diunduh {total} kali dari GitHub (Windows {win}, macOS {mac}), dibaca {checked}. "
                          "Angka ini termasuk unduhan untuk verifikasi rilis.",
             "get_note": 'Paket belum ditandatangani. Lihat <a href="docs.html">cara memasang</a> dan '
@@ -101,15 +102,16 @@ LANGS: dict[str, dict] = {
         "dl": {
             "none": "No release files have been built and verified by CI yet.",
             "sbom": "CycloneDX SBOM ({p})", "manifest": "Engine manifest ({p})", "sums": "SHA-256 checksums",
-            "published": 'Published as a pre-release on <a href="{url}">GitHub Releases</a>.',
+            "published": 'Published as a {ch} on <a href="{url}">GitHub Releases</a>.',
+            "ch_pre": "pre-release", "ch_stable": "stable release",
             "up_label": "Version and update information",
-            "up_now": "Current version: <strong>{v}</strong>, <span class=\"nw\">pre-release</span><span class=\"up-date\">, published <span class=\"nw\">{date}</span></span>",
+            "up_now": "Current version: <strong>{v}</strong>, <span class=\"nw\">{ch}</span><span class=\"up-date\">, published <span class=\"nw\">{date}</span></span>",
             "up_now_wait": "Current version: <strong>{v}</strong>, not published yet.",
             "up_last": "Update {date}:", "up_all": "All updates",
             "up_head": "Updates since the release", "up_none": "No updates since the last release.",
             "get_win": "Download for Windows", "get_mac": "Download for macOS",
             "get_all": "See downloads", "get_wait": "Version {v} is built and tested by CI but not published yet.",
-            "get_ver": "Version {v}, pre-release, published {date}.",
+            "get_ver": "Version {v}, {ch}, published {date}.",
             "get_count": "Downloaded {total} times from GitHub (Windows {win}, macOS {mac}), read {checked}. "
                          "This count includes downloads made to verify the release.",
             "get_note": 'The packages are not signed yet. See <a href="docs.html">how to install</a> and '
@@ -169,7 +171,7 @@ def downloads(release: dict | None, t: dict) -> str:
         link = f'<a href="{REPO}/releases/download/{tag}/{name}">{name}</a>' if published else name
         rows.append(f'<tr class="k-{esc(f["kind"])}"><td>{esc(label)}</td><td class="fname">{link}</td>'
                     f'<td>{human_size(f["size"])}</td><td><code class="hash">{esc(f["sha256"])}</code></td></tr>')
-    status = (f'<p class="status ok">{t["published"].format(url=f"{REPO}/releases/tag/{tag}")}</p>' if published
+    status = (f'<p class="status ok">{t["published"].format(url=f"{REPO}/releases/tag/{tag}", ch=channel(release, t))}</p>' if published
               else f'<p class="status wait">{t["waiting"]}</p>')
     commit = f'<a href="{REPO}/commit/{esc(release["commit"])}"><code>{esc(release["commit"][:12])}</code></a>'
     meta = t["meta"].format(v=esc(v), commit=commit, run=esc(release["workflow_run"]),
@@ -181,6 +183,11 @@ def downloads(release: dict | None, t: dict) -> str:
             f'<tbody>{"".join(rows)}</tbody></table></div>'
             f'<details class="sums"><summary>{t["sums_file"]}</summary><pre><code>{sums}</code></pre>'
             f'<button type="button" class="btn copy" data-copy="sums">{t["copy"]}</button></details>')
+
+
+def channel(release: dict | None, t: dict) -> str:
+    """'pra-rilis' untuk versi bersufiks (mis. -rc.2), 'rilis stabil' untuk versi tanpa sufiks."""
+    return t["ch_pre"] if (release or {}).get("prerelease", True) else t["ch_stable"]
 
 
 def long_date(iso: str | None, months: list[str], with_time: bool = False, sep: str = ".") -> str:
@@ -209,7 +216,8 @@ def hero_download(release: dict | None, t: dict) -> str:
             href = f'{REPO}/releases/download/{tag}/{esc(f["name"])}'
             buttons.append(f'<a class="btn primary get" href="{href}"><span>{label}</span>'
                            f'<small>{esc(plat.split(" ", 1)[1])}, {human_size(f["size"])}</small></a>')
-    lines = [t["get_ver"].format(v=esc(release["version"]), date=long_date(release.get("published_at"), t["months"]))]
+    lines = [t["get_ver"].format(v=esc(release["version"]), date=long_date(release.get("published_at"), t["months"]),
+                              ch=channel(release, t))]
     counts = {p: f.get("downloads") for p, f in installers.items()}
     if counts and all(isinstance(c, int) for c in counts.values()):
         lines.append(t["get_count"].format(
@@ -231,7 +239,8 @@ def load_updates() -> list[dict]:
 def update_bar(release: dict | None, version: str, updates: list[dict], code: str, t: dict) -> str:
     """Bilah atas: versi sekarang (dari manifest rilis) dan pembaruan terakhir (dari data/updates.json)."""
     if release and release.get("published"):
-        now = t["up_now"].format(v=esc(version), date=long_date(release.get("published_at"), t["months"]))
+        now = t["up_now"].format(v=esc(version), date=long_date(release.get("published_at"), t["months"]),
+                                 ch=channel(release, t))
     else:
         now = t["up_now_wait"].format(v=esc(version))
     last = ""
@@ -284,6 +293,7 @@ def build_lang(code: str, cfg: dict, out_root: Path, release: dict | None, ref: 
     }
     layout = (SRC / "layout.html").read_text(encoding="utf-8")
     layout = layout.replace("{{update_bar}}", update_bar(release, version, updates, code, cfg["dl"]))
+    layout = layout.replace("{{t:prerelease}}", esc(channel(release, cfg["dl"])))
     for key, val in t.items():
         layout = layout.replace("{{t:" + key + "}}", val if key == "foot_fonts" else esc(val))
     written = []

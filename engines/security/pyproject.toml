@@ -1,6 +1,6 @@
 [project]
 name = "cybernalar-engine"
-version = "0.3.0"
+version = "0.4.0"
 description = "CyberNalar local AI Engine (import, korelasi, pengayaan, XAI-VD, Lab)"
 readme = "README.md"
 license = "Apache-2.0"

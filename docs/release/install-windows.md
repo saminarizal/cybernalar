@@ -2,7 +2,7 @@
 
 **Persyaratan:** Windows 11 x64 (disarankan) atau Windows 10 x64 edisi yang masih didukung .NET 10. Tidak memerlukan hak administrator.
 
-> **Penting:** installer CyberNalar 0.1.0-rc.2 **belum ditandatangani dengan sertifikat Authenticode**. Windows SmartScreen menampilkan "Windows protected your PC". Pada Windows 11 dengan **Smart App Control** aktif, berkas tidak bertanda tangan dapat diblokir sepenuhnya; dalam kasus itu installer ini tidak dapat dipakai. Pasang hanya bila Anda telah memverifikasi checksum.
+> **Penting:** installer CyberNalar 0.2.0 **belum ditandatangani dengan sertifikat Authenticode**. Windows SmartScreen menampilkan "Windows protected your PC". Pada Windows 11 dengan **Smart App Control** aktif, berkas tidak bertanda tangan dapat diblokir sepenuhnya; dalam kasus itu installer ini tidak dapat dipakai. Pasang hanya bila Anda telah memverifikasi checksum.
 
 ## Memasang
 1. Verifikasi berkas unduhan di PowerShell: `Get-FileHash .\CyberNalar-<versi>-win-x64-setup.exe -Algorithm SHA256`, lalu cocokkan dengan `SHA256SUMS.txt` dari halaman rilis.
