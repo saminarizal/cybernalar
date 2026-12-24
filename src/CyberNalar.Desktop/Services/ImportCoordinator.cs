@@ -5,6 +5,7 @@ using CyberNalar.Application.Imports;
 using CyberNalar.Desktop.ViewModels;
 using CyberNalar.Desktop.ViewModels.Imports;
 using CyberNalar.Domain;
+using CyberNalar.Domain.Imports;
 using Microsoft.Extensions.Logging;
 
 namespace CyberNalar.Desktop.Services;
@@ -182,6 +183,7 @@ public sealed partial class ImportCoordinator(ImportService imports, Notificatio
         file.Outcome = outcome;
         file.FormatText = ImportFileViewModel.FormatLabel(outcome.DetectedFormat);
         file.LevelText = $"Level {outcome.SupportLevel}";
+        file.LevelHint = SupportLevels.Describe(outcome.SupportLevel);
         file.State = ImportFileState.Completed;
         file.Detail = $"{Counted.Of(outcome.RawCount, "result")} · {outcome.NewFindingCount} new findings · {outcome.MergedFindingCount} merged · {outcome.QuarantinedCount} out of scope";
         Write("INFO", $"Tool: {outcome.ToolName ?? "?"} {outcome.ToolVersion ?? ""} · format {file.FormatText} · {file.LevelText}".Trim());

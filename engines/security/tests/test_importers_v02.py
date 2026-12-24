@@ -612,9 +612,10 @@ def test_nessus_xml_sample() -> None:
 
 def test_openvas_xml_samples() -> None:
     report, candidates, _ = parse("openvas/many_vuln.xml", bases=())
+    # Tingkat berlaku per format; L3 sejak ada pemindaian sendiri (test_openvas_real_scan_of_vulnlab_portal).
     assert (report.detected_format, report.support_level, report.tool_name) == (
         "openvas-xml",
-        "L2",
+        "L3",
         "OpenVAS",
     )
     assert len(report.results) == 44
@@ -638,7 +639,11 @@ def test_openvas_real_scan_of_vulnlab_portal() -> None:
     # vulnlab-portal di jaringan Docker internal CI (run 51513249168). Portal terbukti melayani port 5000
     # sebelum dipindai. Jumlah di bawah dihitung dari berkas laporan.
     report, candidates, _ = parse("openvas-ci/openvas.vulnlab.xml", bases=())
-    assert (report.detected_format, report.tool_name) == ("openvas-xml", "OpenVAS")
+    assert (report.detected_format, report.tool_name, report.support_level) == (
+        "openvas-xml",
+        "OpenVAS",
+        "L3",
+    )
     assert len(report.results) == 19
     levels: dict[str, int] = {}
     for r in report.results:

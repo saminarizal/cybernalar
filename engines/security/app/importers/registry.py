@@ -103,7 +103,7 @@ FORMATS: tuple[FormatInfo, ...] = (
         "burp-xml", "Burp Suite Professional", "L2", "Report issues > XML (requests/responses base64)"
     ),
     FormatInfo("nessus-xml", "Nessus", "L2", "Export > Nessus (.nessus, NessusClientData_v2)"),
-    FormatInfo("openvas-xml", "OpenVAS / Greenbone", "L2", "Report download, XML format"),
+    FormatInfo("openvas-xml", "OpenVAS / Greenbone", "L3", "Report download, XML format"),
     FormatInfo("dependency-check-json", "OWASP Dependency-Check", "L3", "dependency-check --format JSON"),
 )
 

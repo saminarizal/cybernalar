@@ -22,7 +22,7 @@ Pekerjaan importer 0.2.0 di branch `feat/importers-0.2` (rencana dan status: [do
 - Header cookie dan otorisasi disamarkan di laporan Nuclei dan Burp; nilai rahasia yang dijaga asersi promptfoo disamarkan.
 
 ### Catatan
-- Burp, Nessus, dan OpenVAS diuji dengan contoh ekspor publik DefectDojo (BSD-3-Clause), bukan pemindaian sendiri; dukungan L2.
+- Burp dan Nessus diuji dengan contoh ekspor publik DefectDojo (BSD-3-Clause), bukan pemindaian sendiri; dukungan L2. OpenVAS L3: juga diuji dengan pemindaian sendiri di CI terhadap vulnlab-portal (19 hasil).
 - PyRIT tidak didukung: PyRIT 1.2.1 tidak punya ekspor berkas.
 
 ## [0.1.0-rc.2] - 2026-12-23

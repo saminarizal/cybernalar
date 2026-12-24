@@ -1,4 +1,7 @@
-"""Importer laporan XML OpenVAS/Greenbone (format laporan XML GMP), dukungan L2.
+"""Importer laporan XML OpenVAS/Greenbone (format laporan XML GMP), dukungan L3.
+
+Diuji dengan pemindaian sendiri (gvmd 26.48.0) terhadap vulnlab-portal di CI dan dengan contoh publik
+DefectDojo.
 
 Setiap `results/result` menjadi satu temuan layanan dengan lokasi `proto://host:port`. Severity dari
 `threat` (High/Medium/Low/Log); bila kosong, dari skor `severity`. CVE dari `nvt/refs/ref[@type=cve]`.
@@ -129,7 +132,7 @@ class OpenvasXmlImporter:
             )
         return ParsedReport(
             detected_format=self.format_id,
-            support_level="L2",
+            support_level="L3",
             tool_name="OpenVAS",
             tool_version=None,
             results=results,

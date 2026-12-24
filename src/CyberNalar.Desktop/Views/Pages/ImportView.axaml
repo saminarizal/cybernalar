@@ -234,7 +234,8 @@
                       </Grid>
                       <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding HasFormat}">
                         <c:StatusBadge Tone="neutral" Text="{Binding FormatText}" />
-                        <c:StatusBadge Tone="success" Text="{Binding LevelText}" />
+                        <c:StatusBadge Tone="success" Text="{Binding LevelText}" ToolTip.Tip="{Binding LevelHint}"
+                                       AutomationProperties.HelpText="{Binding LevelHint}" />
                       </StackPanel>
                       <TextBlock Classes="body-small muted" Text="{Binding Detail}" TextWrapping="Wrap" />
                     </StackPanel>

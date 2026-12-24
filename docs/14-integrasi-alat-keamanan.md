@@ -33,7 +33,7 @@ jenis aplikasi, dan mencatat batasannya.
 | CycloneDX | SBOM/VEX | JSON 1.4–1.7 (L2) | (format) | — | spec 1.7 dari Grype |
 | Burp Suite Professional | DAST | XML isu (L2) | Komersial (PortSwigger) | Windows, macOS, Linux | contoh publik 1.6.05 dan 2020.12.1 |
 | Nessus | Host/layanan | `.nessus` (L2) | Komersial (Tenable) | Windows, macOS, Linux | contoh publik (2022) |
-| OpenVAS / Greenbone | Host/layanan | XML (L2) | GPL-2.0-only (openvas-scanner) | Linux (kontainer) | contoh publik; percobaan CI terpisah |
+| OpenVAS / Greenbone | Host/layanan | XML (L3) | GPL-2.0-only (openvas-scanner) | Linux (kontainer) | gvmd 26.48.0 di CI; contoh publik |
 
 Catatan yang memengaruhi desain:
 
@@ -52,14 +52,14 @@ Catatan yang memengaruhi desain:
 - **SARIF generik (L1)**: SARIF dari alat lain (CodeQL, Checkov, KICS, ...) diterima; CWE hanya dibaca dari
   `taxa`, `relationships`, atau `tags`, tidak ditebak dari pesan.
 
-Tingkat dukungan (support level):
+Tingkat dukungan (support level; penjelasan untuk pengguna di docs/04 §2):
 
 | Level | Arti |
 |---|---|
 | L0 | Berkas disimpan tetapi formatnya tidak dikenali; impor gagal dan tercatat. |
 | L1 | SARIF 2.1.0 generik dari alat tanpa profil. |
 | L2 | SARIF dari alat berprofil, atau format asli yang diuji dengan contoh publik atau dengan cakupan field sebagian (garak, CycloneDX); pemetaan severity, keyakinan, CWE, paket diuji. |
-| L3 | Format asli alat; semua field yang dipakai diuji dengan fixture nyata. |
+| L3 | Format asli alat; semua field yang dipakai diuji dengan laporan yang dibuat sendiri oleh alat itu (fixture nyata). |
 
 ## 2. Kemampuan per jenis aplikasi
 
@@ -154,7 +154,7 @@ yang mungkin sudah ditandai di ZAP.
 - **Orkestrasi pemindaian tidak tersedia** (ADR-0002). `/v1/tools` hanya memeriksa keberadaan berkas dan, atas
   permintaan, menjalankan `--version`; ZAP tidak dijalankan sama sekali.
 - Belum didukung: ZAP traditional-xml, laporan red-team promptfoo, `report.jsonl` garak, Checkov JSON, PyRIT (tidak punya ekspor).
-- Burp, Nessus, dan OpenVAS diuji dengan contoh publik DefectDojo, bukan pemindaian sendiri (docs/04 §1).
+- Burp dan Nessus diuji dengan contoh publik DefectDojo, bukan pemindaian sendiri (docs/04 §1). OpenVAS juga diuji dengan pemindaian sendiri di CI.
 - Fingerprint kode berbasis nomor baris: perubahan baris membuat temuan baru; analis dapat menandai temuan lama
   sebagai duplikat atau perbaikan terverifikasi.
 - Pengelompokan ZAP per (origin, plugin): satu alert di banyak URL menjadi satu temuan dengan banyak instance.

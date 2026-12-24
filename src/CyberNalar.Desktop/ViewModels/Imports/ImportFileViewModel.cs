@@ -41,6 +41,7 @@ public sealed partial class ImportFileViewModel : ViewModelBase
     [ObservableProperty] private string? _stage;
     [ObservableProperty] private string? _formatText;
     [ObservableProperty] private string? _levelText;
+    [ObservableProperty] private string? _levelHint;
     [ObservableProperty] private string? _detail;
     [ObservableProperty] private ImportOutcome? _outcome;
 
