@@ -52,11 +52,11 @@
       <tr><td>Web and infrastructure</td><td>Nuclei</td><td>JSON Lines</td><td>L3</td><td>Tool report against the test app</td></tr>
       <tr><td>Web and infrastructure</td><td>Burp Suite Professional</td><td>XML</td><td>L2</td><td>Public export samples</td></tr>
       <tr><td>Web and infrastructure</td><td>Nessus</td><td>.nessus (XML)</td><td>L2</td><td>Public export samples</td></tr>
-      <tr><td>Web and infrastructure</td><td>OpenVAS / Greenbone</td><td>XML</td><td>L2</td><td>Public export samples; one host-level CI scan</td></tr>
+      <tr><td>Web and infrastructure</td><td>OpenVAS / Greenbone</td><td>XML</td><td>L2</td><td>Public export samples and a real CI scan</td></tr>
       <tr><td>SBOM and VEX</td><td>CycloneDX 1.4–1.7</td><td>JSON (SBOM, VDR, VEX)</td><td>L2</td><td>Tool report against the test app</td></tr>
     </tbody>
   </table></div>
-  <p class="meta-line">Level L3: the tool's native format with a real test report. L2: SARIF with a tool profile, a native format tested with public samples, or partial field coverage. The OpenVAS CI scan produced only host-level results because the test app was not running at the time. CycloneDX is a general format and is not counted as a tool. PyRIT is not supported because version 1.2.1 has no file export. Per-tool status: <a href="https://github.com/saminarizal/cybernalar/blob/feat/importers-0.2/docs/18-rencana-importer-0.2.0.md">0.2.0 importer plan</a> (Indonesian).</p>
+  <p class="meta-line">Level L3: the tool's native format with a real test report. L2: SARIF with a tool profile, a native format tested with public samples, or partial field coverage. The OpenVAS CI scan of the test app produced 19 results (3 Medium, 2 Low, 14 Log), 9 of them on the app's web port. CycloneDX is a general format and is not counted as a tool. PyRIT is not supported because version 1.2.1 has no file export. Per-tool status: <a href="https://github.com/saminarizal/cybernalar/blob/feat/importers-0.2/docs/18-rencana-importer-0.2.0.md">0.2.0 importer plan</a> (Indonesian).</p>
 </section>
 
 <section class="feature split" id="evidence">

@@ -52,11 +52,11 @@
       <tr><td>Web dan infrastruktur</td><td>Nuclei</td><td>JSON Lines</td><td>L3</td><td>Laporan alat terhadap aplikasi uji</td></tr>
       <tr><td>Web dan infrastruktur</td><td>Burp Suite Professional</td><td>XML</td><td>L2</td><td>Contoh ekspor publik</td></tr>
       <tr><td>Web dan infrastruktur</td><td>Nessus</td><td>.nessus (XML)</td><td>L2</td><td>Contoh ekspor publik</td></tr>
-      <tr><td>Web dan infrastruktur</td><td>OpenVAS / Greenbone</td><td>XML</td><td>L2</td><td>Contoh ekspor publik; satu pemindaian CI tingkat host</td></tr>
+      <tr><td>Web dan infrastruktur</td><td>OpenVAS / Greenbone</td><td>XML</td><td>L2</td><td>Contoh ekspor publik dan pemindaian sungguhan di CI</td></tr>
       <tr><td>SBOM dan VEX</td><td>CycloneDX 1.4–1.7</td><td>JSON (SBOM, VDR, VEX)</td><td>L2</td><td>Laporan alat terhadap aplikasi uji</td></tr>
     </tbody>
   </table></div>
-  <p class="meta-line">Tingkat L3: format asli alat dengan laporan uji sungguhan. L2: SARIF dengan profil alat, format asli yang diuji dengan contoh publik, atau sebagian kolom saja. Pemindaian OpenVAS di CI hanya menghasilkan temuan tingkat host karena aplikasi uji tidak berjalan saat itu. CycloneDX adalah format umum dan tidak dihitung sebagai alat. PyRIT tidak didukung karena versi 1.2.1 tidak punya ekspor ke berkas. Status per alat: <a href="https://github.com/saminarizal/cybernalar/blob/feat/importers-0.2/docs/18-rencana-importer-0.2.0.md">rencana importer 0.2.0</a>.</p>
+  <p class="meta-line">Tingkat L3: format asli alat dengan laporan uji sungguhan. L2: SARIF dengan profil alat, format asli yang diuji dengan contoh publik, atau sebagian kolom saja. Pemindaian OpenVAS di CI terhadap aplikasi uji menghasilkan 19 temuan (3 Medium, 2 Low, 14 Log), 9 di antaranya di port web aplikasi. CycloneDX adalah format umum dan tidak dihitung sebagai alat. PyRIT tidak didukung karena versi 1.2.1 tidak punya ekspor ke berkas. Status per alat: <a href="https://github.com/saminarizal/cybernalar/blob/feat/importers-0.2/docs/18-rencana-importer-0.2.0.md">rencana importer 0.2.0</a>.</p>
 </section>
 
 <section class="feature split" id="bukti">

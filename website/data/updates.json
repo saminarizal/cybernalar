@@ -4,6 +4,17 @@
     {
       "date": "2026-12-24",
       "id": {
+        "text": "Importer OpenVAS 0.2.0 kini juga diuji dengan pemindaian sungguhan terhadap aplikasi uji: 19 temuan, termasuk 3 Medium di port web.",
+        "href": "features.html#impor-020"
+      },
+      "en": {
+        "text": "The 0.2.0 OpenVAS importer is now also tested with a real scan of the test app: 19 results, including 3 Medium on the web port.",
+        "href": "features.html#import-020"
+      }
+    },
+    {
+      "date": "2026-12-24",
+      "id": {
         "text": "Kepala halaman baru: navigasi lengkap dalam satu baris, tombol Unduh, serta ikon bahasa dan tema.",
         "href": "index.html"
       },
