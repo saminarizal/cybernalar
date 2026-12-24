@@ -32,7 +32,7 @@
 
 <section class="feature" id="impor-020">
   <h2>Dalam pengerjaan: importer 0.2.0</h2>
-  <p>Importer untuk alat di bawah sudah dibuat dan diuji di branch <code>feat/importers-0.2</code>, tetapi <strong>belum ada di versi yang dapat diunduh</strong>. Bersama lima alat di atas, totalnya menjadi 22 alat. Laporan uji dibuat oleh alatnya sendiri di CI terhadap aplikasi uji yang sengaja rentan, kecuali Burp Suite, Nessus, dan OpenVAS yang memakai contoh ekspor publik dari proyek DefectDojo.</p>
+  <p>Importer untuk alat di bawah sudah dibuat dan diuji di branch <code>feat/importers-0.2</code>, tetapi <strong>belum ada di versi yang dapat diunduh</strong>. Bersama lima alat di atas, totalnya menjadi 22 alat. Laporan uji dibuat oleh alatnya sendiri di CI terhadap aplikasi uji yang sengaja rentan, kecuali Burp Suite dan Nessus yang memakai contoh ekspor publik dari proyek DefectDojo. OpenVAS diuji dengan keduanya: contoh publik dan pemindaian sendiri di CI.</p>
   <div class="scroll"><table>
     <thead><tr><th>Kategori</th><th>Alat</th><th>Format</th><th>Tingkat</th><th>Diuji dengan</th></tr></thead>
     <tbody>
@@ -52,11 +52,19 @@
       <tr><td>Web dan infrastruktur</td><td>Nuclei</td><td>JSON Lines</td><td>L3</td><td>Laporan alat terhadap aplikasi uji</td></tr>
       <tr><td>Web dan infrastruktur</td><td>Burp Suite Professional</td><td>XML</td><td>L2</td><td>Contoh ekspor publik</td></tr>
       <tr><td>Web dan infrastruktur</td><td>Nessus</td><td>.nessus (XML)</td><td>L2</td><td>Contoh ekspor publik</td></tr>
-      <tr><td>Web dan infrastruktur</td><td>OpenVAS / Greenbone</td><td>XML</td><td>L2</td><td>Contoh ekspor publik dan pemindaian sungguhan di CI</td></tr>
+      <tr><td>Web dan infrastruktur</td><td>OpenVAS / Greenbone</td><td>XML</td><td>L3</td><td>Contoh ekspor publik dan pemindaian sungguhan di CI</td></tr>
       <tr><td>SBOM dan VEX</td><td>CycloneDX 1.4–1.7</td><td>JSON (SBOM, VDR, VEX)</td><td>L2</td><td>Laporan alat terhadap aplikasi uji</td></tr>
     </tbody>
   </table></div>
-  <p class="meta-line">Tingkat L3: format asli alat dengan laporan uji sungguhan. L2: SARIF dengan profil alat, format asli yang diuji dengan contoh publik, atau sebagian kolom saja. Pemindaian OpenVAS di CI terhadap aplikasi uji menghasilkan 19 temuan (3 Medium, 2 Low, 14 Log), 9 di antaranya di port web aplikasi. CycloneDX adalah format umum dan tidak dihitung sebagai alat. PyRIT tidak didukung karena versi 1.2.1 tidak punya ekspor ke berkas. Status per alat: <a href="https://github.com/saminarizal/cybernalar/blob/feat/importers-0.2/docs/18-rencana-importer-0.2.0.md">rencana importer 0.2.0</a>.</p>
+  <h3 id="tingkat">Arti tingkat dukungan</h3>
+  <p>Setiap impor diberi tingkat L0 sampai L3. Tingkat ini menyatakan seberapa lengkap dan teruji CyberNalar membaca format laporan itu, bukan mutu alatnya atau kebenaran temuannya. Setiap temuan tetap perlu divalidasi analis. Di aplikasi, tingkat tampil di layar Import. Mulai 0.2.0, arahkan kursor ke label tingkat untuk melihat artinya.</p>
+  <dl class="levels">
+    <div><dt><span class="lvl l3">L3</span>Penuh</dt><dd>Format asli alat. Semua kolom yang dipakai CyberNalar diuji dengan laporan yang dibuat sendiri oleh alat itu terhadap aplikasi uji.</dd></div>
+    <div><dt><span class="lvl l2">L2</span>Sebagian atau berprofil</dt><dd>SARIF dari alat yang punya profil (pemetaan severity, CWE, dan paket diuji), atau format asli alat yang baru diuji dengan contoh ekspor publik atau baru membaca sebagian kolom.</dd></div>
+    <div><dt><span class="lvl l1">L1</span>SARIF generik</dt><dd>SARIF 2.1.0 dari alat yang belum punya profil. Aturan, lokasi, dan pesan terbaca; severity diambil dari level SARIF, dan CWE hanya bila tertulis di berkas.</dd></div>
+    <div><dt><span class="lvl l0">L0</span>Tidak dikenali</dt><dd>Berkas disimpan sebagai catatan impor, tetapi formatnya tidak dikenali, jadi tidak ada temuan yang dibuat. Kegagalannya tercatat.</dd></div>
+  </dl>
+  <p class="meta-line">Pemindaian OpenVAS di CI terhadap aplikasi uji menghasilkan 19 temuan (3 Medium, 2 Low, 14 Log), 9 di antaranya di port web aplikasi. CycloneDX adalah format umum dan tidak dihitung sebagai alat. PyRIT tidak didukung karena versi 1.2.1 tidak punya ekspor ke berkas. Status per alat: <a href="https://github.com/saminarizal/cybernalar/blob/feat/importers-0.2/docs/18-rencana-importer-0.2.0.md">rencana importer 0.2.0</a>.</p>
 </section>
 
 <section class="feature split" id="bukti">

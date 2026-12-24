@@ -4,6 +4,17 @@
     {
       "date": "2026-12-24",
       "id": {
+        "text": "Importer OpenVAS 0.2.0 naik ke tingkat L3, dan halaman Fitur kini menjelaskan arti tingkat L0 sampai L3.",
+        "href": "features.html#tingkat"
+      },
+      "en": {
+        "text": "The 0.2.0 OpenVAS importer is now level L3, and the Features page explains what levels L0 to L3 mean.",
+        "href": "features.html#levels"
+      }
+    },
+    {
+      "date": "2026-12-24",
+      "id": {
         "text": "Importer OpenVAS 0.2.0 kini juga diuji dengan pemindaian sungguhan terhadap aplikasi uji: 19 temuan, termasuk 3 Medium di port web.",
         "href": "features.html#impor-020"
       },
