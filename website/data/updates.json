@@ -4,6 +4,17 @@
     {
       "date": "2026-12-24",
       "id": {
+        "text": "Kepala halaman baru: navigasi lengkap dalam satu baris, tombol Unduh, serta ikon bahasa dan tema.",
+        "href": "index.html"
+      },
+      "en": {
+        "text": "New page header: full navigation on one line, a Download button, and compact language and theme controls.",
+        "href": "index.html"
+      }
+    },
+    {
+      "date": "2026-12-24",
+      "id": {
         "text": "Bilah di atas setiap halaman menampilkan versi sekarang dan pembaruan terakhir; daftar lengkapnya ada di Catatan rilis.",
         "href": "release-notes.html#pembaruan"
       },

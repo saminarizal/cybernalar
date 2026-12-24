@@ -39,7 +39,7 @@ LANGS: dict[str, dict] = {
     "id": {
         "dir": "", "base": "", "docs": ROOT / "docs/release", "notes": ROOT / "docs/release/notes",
         "nav": ["Beranda", "Fitur", "Cara kerja", "Riset", "Unduhan", "Dokumentasi", "Catatan rilis",
-                "Keamanan & privasi", "Tentang"],
+                "Keamanan", "Tentang"],
         "t": {
             "search": "Website resmi CyberNalar, aplikasi desktop asesmen keamanan aplikasi berbantuan AI yang "
                       "memisahkan hasil alat, hipotesis AI, dan keputusan analis. Tersedia dalam bahasa Indonesia "
@@ -48,6 +48,7 @@ LANGS: dict[str, dict] = {
             "skip": "Langsung ke isi", "home_label": "CyberNalar, beranda", "nav_label": "Navigasi utama",
             "lang_label": "English version of this page", "lang_short": "EN",
             "theme_label": "Ganti tema", "theme_auto": "Tema: otomatis",
+            "menu": "Menu", "menu_label": "Buka menu navigasi", "cta": "Unduh",
             "foot_license": "Kode berlisensi Apache-2.0. Nama dan logo CyberNalar tidak termasuk dalam lisensi kode.",
             "foot_version": "Versi saat ini:", "prerelease": "pra-rilis",
             "foot_source": "Kode sumber di GitHub", "foot_report": "Laporkan kerentanan",
@@ -59,9 +60,9 @@ LANGS: dict[str, dict] = {
             "sbom": "SBOM CycloneDX ({p})", "manifest": "Manifest engine ({p})", "sums": "Checksum SHA-256",
             "published": 'Diterbitkan sebagai pra-rilis di <a href="{url}">GitHub Releases</a>.',
             "up_label": "Informasi versi dan pembaruan",
-            "up_now": "Versi sekarang: <strong>{v}</strong>, pra-rilis, terbit {date}.",
+            "up_now": "Versi sekarang: <strong>{v}</strong>, <span class=\"nw\">pra-rilis</span><span class=\"up-date\">, terbit <span class=\"nw\">{date}</span></span>",
             "up_now_wait": "Versi sekarang: <strong>{v}</strong>, belum terbit.",
-            "up_last": "Pembaruan terakhir ({date}):", "up_all": "Semua pembaruan",
+            "up_last": "Pembaruan {date}:", "up_all": "Semua pembaruan",
             "up_head": "Pembaruan sejak rilis", "up_none": "Belum ada pembaruan sejak rilis terakhir.",
             "get_win": "Unduh untuk Windows", "get_mac": "Unduh untuk macOS",
             "get_all": "Lihat unduhan", "get_wait": "Versi {v} sudah dibangun dan diuji CI tetapi belum terbit.",
@@ -80,8 +81,8 @@ LANGS: dict[str, dict] = {
     },
     "en": {
         "dir": "en", "base": "../", "docs": ROOT / "docs/release/en", "notes": ROOT / "docs/release/notes/en",
-        "nav": ["Home", "Features", "How it works", "Research", "Downloads", "Documentation", "Release notes",
-                "Security & privacy", "About"],
+        "nav": ["Home", "Features", "How it works", "Research", "Downloads", "Docs", "Release notes",
+                "Security", "About"],
         "t": {
             "search": "Official website of CyberNalar, an AI-assisted application security assessment desktop app "
                       "that keeps tool results, AI hypotheses, and analyst decisions apart. Available in Indonesian "
@@ -90,6 +91,7 @@ LANGS: dict[str, dict] = {
             "skip": "Skip to content", "home_label": "CyberNalar, home", "nav_label": "Main navigation",
             "lang_label": "Versi bahasa Indonesia halaman ini", "lang_short": "ID",
             "theme_label": "Change theme", "theme_auto": "Theme: auto",
+            "menu": "Menu", "menu_label": "Open the navigation menu", "cta": "Download",
             "foot_license": "Code licensed under Apache-2.0. The CyberNalar name and logo are not covered by the code license.",
             "foot_version": "Current version:", "prerelease": "pre-release",
             "foot_source": "Source code on GitHub", "foot_report": "Report a vulnerability",
@@ -101,9 +103,9 @@ LANGS: dict[str, dict] = {
             "sbom": "CycloneDX SBOM ({p})", "manifest": "Engine manifest ({p})", "sums": "SHA-256 checksums",
             "published": 'Published as a pre-release on <a href="{url}">GitHub Releases</a>.',
             "up_label": "Version and update information",
-            "up_now": "Current version: <strong>{v}</strong>, pre-release, published {date}.",
+            "up_now": "Current version: <strong>{v}</strong>, <span class=\"nw\">pre-release</span><span class=\"up-date\">, published <span class=\"nw\">{date}</span></span>",
             "up_now_wait": "Current version: <strong>{v}</strong>, not published yet.",
-            "up_last": "Latest update ({date}):", "up_all": "All updates",
+            "up_last": "Update {date}:", "up_all": "All updates",
             "up_head": "Updates since the release", "up_none": "No updates since the last release.",
             "get_win": "Download for Windows", "get_mac": "Download for macOS",
             "get_all": "See downloads", "get_wait": "Version {v} is built and tested by CI but not published yet.",
@@ -235,11 +237,12 @@ def update_bar(release: dict | None, version: str, updates: list[dict], code: st
     last = ""
     if updates:
         e = updates[0]
-        last = (f' <span class="up-last">{t["up_last"].format(date=long_date(e["date"] + "T00:00", t["months"]))} '
+        last = (f' <span class="up-last"><span>{t["up_last"].format(date=long_date(e["date"] + "T00:00", t["months"]))}</span> '
                 f'<a href="{esc(e[code]["href"])}">{esc(e[code]["text"])}</a></span>')
     anchor = "pembaruan" if code == "id" else "updates"
     return (f'<div class="update-bar" role="region" aria-label="{t["up_label"]}"><div class="wrap">'
-            f'<p>{now}{last} <a class="up-all" href="release-notes.html#{anchor}">{t["up_all"]}</a></p></div></div>')
+            f'<p><span class="up-ver"><span class="up-dot" aria-hidden="true"></span><span>{now}</span></span>{last} '
+            f'<a class="up-all" href="release-notes.html#{anchor}">{t["up_all"]}</a></p></div></div>')
 
 
 def update_list(updates: list[dict], code: str, t: dict) -> str:
@@ -297,8 +300,12 @@ def build_lang(code: str, cfg: dict, out_root: Path, release: dict | None, ref: 
         body = re.sub(r"\{\{shot:(\w+)\|([^|}]*)\|?([^}]*)\}\}", expand, body)
         for k, v in blocks.items():
             body = body.replace(k, v)
+        # Beranda lewat logo dan Unduhan lewat tombol di kepala halaman; sisanya tautan navigasi.
         nav = "".join(f'<a href="{p}.html"{" aria-current=page" if p == page else ""}>{esc(lab)}</a>'
-                      for p, lab in zip(PAGES, cfg["nav"], strict=True))
+                      for p, lab in zip(PAGES, cfg["nav"], strict=True) if p not in ("index", "downloads"))
+        dl_label = dict(zip(PAGES, cfg["nav"], strict=True))["downloads"]
+        nav += f'<a class="nav-dl" href="downloads.html"{" aria-current=page" if page == "downloads" else ""}>{esc(dl_label)}</a>'
+
         alt_href = f"en/{page}.html" if code == "id" else f"../{page}.html"
         html_out = (layout.replace("{{lang}}", code)
                     .replace("{{title}}", esc(meta.get("title", label)))
