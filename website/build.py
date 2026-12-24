@@ -58,6 +58,15 @@ LANGS: dict[str, dict] = {
             "none": "Belum ada berkas rilis yang dibangun dan diverifikasi CI.",
             "sbom": "SBOM CycloneDX ({p})", "manifest": "Manifest engine ({p})", "sums": "Checksum SHA-256",
             "published": 'Diterbitkan sebagai pra-rilis di <a href="{url}">GitHub Releases</a>.',
+            "get_win": "Unduh untuk Windows", "get_mac": "Unduh untuk macOS",
+            "get_all": "Lihat unduhan", "get_wait": "Versi {v} sudah dibangun dan diuji CI tetapi belum terbit.",
+            "get_ver": "Versi {v}, pra-rilis, terbit {date}.",
+            "get_count": "Diunduh {total} kali dari GitHub (Windows {win}, macOS {mac}), dibaca {checked}. "
+                         "Angka ini termasuk unduhan untuk verifikasi rilis.",
+            "get_note": 'Paket belum ditandatangani. Lihat <a href="docs.html">cara memasang</a> dan '
+                        '<a href="downloads.html">semua berkas dengan checksum</a>.',
+            "time_sep": ".", "months": ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September",
+                       "Oktober", "November", "Desember"],
             "waiting": "Berkas di bawah sudah dibangun dan diuji oleh CI, tetapi rilis <strong>belum diterbitkan</strong>. "
                        "Tautan unduhan muncul di sini setelah rilis disetujui dan diterbitkan.",
             "meta": 'Versi {v}, commit {commit}, dibangun oleh <a href="{run_url}">workflow run {run}</a>.',
@@ -86,6 +95,15 @@ LANGS: dict[str, dict] = {
             "none": "No release files have been built and verified by CI yet.",
             "sbom": "CycloneDX SBOM ({p})", "manifest": "Engine manifest ({p})", "sums": "SHA-256 checksums",
             "published": 'Published as a pre-release on <a href="{url}">GitHub Releases</a>.',
+            "get_win": "Download for Windows", "get_mac": "Download for macOS",
+            "get_all": "See downloads", "get_wait": "Version {v} is built and tested by CI but not published yet.",
+            "get_ver": "Version {v}, pre-release, published {date}.",
+            "get_count": "Downloaded {total} times from GitHub (Windows {win}, macOS {mac}), read {checked}. "
+                         "This count includes downloads made to verify the release.",
+            "get_note": 'The packages are not signed yet. See <a href="docs.html">how to install</a> and '
+                        '<a href="downloads.html">all files with checksums</a>.',
+            "time_sep": ":", "months": ["January", "February", "March", "April", "May", "June", "July", "August", "September",
+                       "October", "November", "December"],
             "waiting": "The files below have been built and tested by CI, but the release <strong>is not published yet</strong>. "
                        "Download links appear here once the release is approved and published.",
             "meta": 'Version {v}, commit {commit}, built by <a href="{run_url}">workflow run {run}</a>.',
@@ -153,6 +171,43 @@ def downloads(release: dict | None, t: dict) -> str:
             f'<button type="button" class="btn copy" data-copy="sums">{t["copy"]}</button></details>')
 
 
+def long_date(iso: str | None, months: list[str], with_time: bool = False, sep: str = ".") -> str:
+    if not iso:
+        return ""
+    m = re.match(r"(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})", iso)
+    if not m:
+        return esc(iso)
+    y, mo, d, hh, mm = m.groups()
+    out = f"{int(d)} {months[int(mo) - 1]} {y}"
+    return f"{out}, {hh}{sep}{mm} UTC" if with_time else out
+
+
+def hero_download(release: dict | None, t: dict) -> str:
+    """Tombol unduh beranda. Tautan langsung hanya untuk rilis yang terbit; hitungan dari manifest CI."""
+    fallback = f'<div class="actions"><a class="btn primary" href="downloads.html">{t["get_all"]}</a>'
+    if not release or not release.get("published"):
+        wait = f'<p class="get-meta">{t["get_wait"].format(v=esc(release["version"]))}</p>' if release else ""
+        return fallback + "</div>" + wait
+    tag = f'v{release["version"]}'
+    installers = {f["platform"]: f for f in release["files"] if f["kind"] == "installer"}
+    buttons = []
+    for plat, label in (("Windows x64", t["get_win"]), ("macOS Apple Silicon", t["get_mac"])):
+        f = installers.get(plat)
+        if f:
+            href = f'{REPO}/releases/download/{tag}/{esc(f["name"])}'
+            buttons.append(f'<a class="btn primary get" href="{href}"><span>{label}</span>'
+                           f'<small>{esc(plat.split(" ", 1)[1])}, {human_size(f["size"])}</small></a>')
+    lines = [t["get_ver"].format(v=esc(release["version"]), date=long_date(release.get("published_at"), t["months"]))]
+    counts = {p: f.get("downloads") for p, f in installers.items()}
+    if counts and all(isinstance(c, int) for c in counts.values()):
+        lines.append(t["get_count"].format(
+            total=sum(counts.values()), win=counts.get("Windows x64", 0), mac=counts.get("macOS Apple Silicon", 0),
+            checked=long_date(release.get("downloads_checked_at"), t["months"], with_time=True, sep=t["time_sep"])))
+    lines.append(t["get_note"])
+    return (f'<div class="actions">{"".join(buttons)}</div>'
+            f'<p class="get-meta">{" ".join(lines)}</p>')
+
+
 def version_key(p: Path) -> tuple:
     # v0.1.0-rc.2 > v0.1.0-rc.1; rilis final (tanpa sufiks) di atas kandidatnya.
     m = re.match(r"v(\d+)\.(\d+)\.(\d+)(?:-rc\.(\d+))?$", p.stem)
@@ -170,6 +225,7 @@ def build_lang(code: str, cfg: dict, out_root: Path, release: dict | None, ref: 
     notes = sorted(cfg["notes"].glob("v*.md"), key=version_key, reverse=True)
     blocks = {
         "{{downloads}}": downloads(release, cfg["dl"]),
+        "{{hero_download}}": hero_download(release, cfg["dl"]),
         "{{version}}": esc(version),
         "{{doc:install-windows}}": md(cfg["docs"] / "install-windows.md", ref),
         "{{doc:install-macos}}": md(cfg["docs"] / "install-macos.md", ref),

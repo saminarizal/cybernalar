@@ -60,7 +60,12 @@ pre{overflow-x:auto;background:var(--raised);border:1px solid var(--line);border
 .hero{background:var(--navy);color:var(--on-navy);overflow:hidden}
 .hero-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px;align-items:center;padding-block:56px 64px}
 .hero p.lead{color:var(--on-navy-2);font-size:19px}
-.hero .actions{display:flex;flex-wrap:wrap;gap:12px;margin:28px 0 20px}
+.hero .actions{display:flex;flex-wrap:wrap;gap:12px;margin:28px 0 12px}
+.btn.get{flex-direction:column;align-items:flex-start;gap:2px;padding:10px 20px}
+.btn.get small{font-weight:500;font-size:13px;opacity:.8}
+.get-meta{color:var(--on-navy-2);font-size:15px;max-width:52ch;margin:0 0 16px}
+.get-meta a,.hero .more a{color:var(--on-navy)}
+.hero .more{margin:0 0 20px}
 .hero .shot{margin-right:calc(-1 * clamp(16px,4vw,40px) - 120px)}
 .hero .shot img{border-radius:12px 0 0 12px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
 .pill{display:inline-block;font-size:14px;font-weight:500;padding:6px 12px;border-radius:999px;background:#352E14;color:#FACC15;border:1px solid #6b5a1a}
