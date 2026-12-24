@@ -44,7 +44,13 @@ jobs:
             docker compose -p greenbone -f compose.yaml exec -T -u gvmd gvmd gvmd --get-users 2>/dev/null | grep -q admin && break
             sleep 20
           done
-          docker compose -p greenbone -f compose.yaml exec -T -u gvmd gvmd gvmd --user=admin --new-password="$pw"
+          # gvmd bisa masih mengisi data bawaan (port list) saat perintah ini jalan dan gagal dengan
+          # "duplicate key ... port_lists_uuid_key" (run 51486039822); coba lagi setelah jeda.
+          for i in $(seq 1 10); do
+            docker compose -p greenbone -f compose.yaml exec -T -u gvmd gvmd gvmd --user=admin --new-password="$pw" && exit 0
+            echo "ganti sandi gagal (percobaan $i), coba lagi dalam 30 detik"; sleep 30
+          done
+          exit 1
       - name: Start vulnlab-portal on the internal network (no published port)
         run: |
           docker run -d --name vulnlab --network greenbone_default \
