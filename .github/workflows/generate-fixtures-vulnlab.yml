@@ -111,7 +111,12 @@ jobs:
           for t in gitleaks grype pip-audit npm-audit checkov kics hadolint modelscan modelaudit codeql cyclonedx nuclei promptfoo garak; do
             for f in engines/security/tests/fixtures/$t/*; do
               [ -f "$f" ] || continue
-              echo "=====FIXTURE $f"; base64 -w 4000 "$f"; echo "=====END"
+              # Berkas besar dikompresi agar baris log tidak terpotong; manifest tetap memuat sha256 berkas asli.
+              if [ "$(stat -c%s "$f")" -gt 200000 ]; then
+                echo "=====FIXTURE-GZ $f"; gzip -9 -c "$f" | base64 -w 4000; echo "=====END"
+              else
+                echo "=====FIXTURE $f"; base64 -w 4000 "$f"; echo "=====END"
+              fi
             done
           done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
