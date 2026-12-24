@@ -16,6 +16,8 @@ from app.importers.base import (
     load_document,
 )
 from app.importers.correlate import Candidate, correlate
+from app.importers.cyclonedx_json import CycloneDxJsonImporter
+from app.importers.garak_hitlog import GarakHitlogImporter
 from app.importers.gitleaks_json import GitleaksJsonImporter
 from app.importers.grype_json import GrypeJsonImporter
 from app.importers.hadolint_json import HadolintJsonImporter
@@ -49,6 +51,8 @@ IMPORTERS: tuple[Importer, ...] = (
     ModelAuditJsonImporter(),
     NucleiJsonlImporter(),
     PromptfooJsonImporter(),
+    CycloneDxJsonImporter(),
+    GarakHitlogImporter(),
 )
 FORMAT_IDS: tuple[str, ...] = tuple(i.format_id for i in IMPORTERS)
 MIN_CONFIDENCE = 0.5
@@ -85,6 +89,8 @@ FORMATS: tuple[FormatInfo, ...] = (
     FormatInfo("modelaudit-json", "ModelAudit", "L3", "modelaudit scan <path> --format json"),
     FormatInfo("nuclei-jsonl", "Nuclei", "L3", "nuclei -u <url> -omit-raw -jsonl-export results.jsonl"),
     FormatInfo("promptfoo-json", "promptfoo", "L3", "promptfoo eval -o results.json (results version 3)"),
+    FormatInfo("cyclonedx-json", "CycloneDX (SBOM/VDR/VEX)", "L2", "CycloneDX 1.4-1.7 JSON, vulnerabilities"),
+    FormatInfo("garak-hitlog", "garak", "L2", "garak --report_prefix <name>; import <name>.hitlog.jsonl"),
 )
 
 

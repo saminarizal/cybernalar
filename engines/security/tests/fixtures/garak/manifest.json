@@ -1,0 +1,13 @@
+{
+  "files": {
+    "garak.hitlog.jsonl": {
+      "command": "garak (hitlog dari run yang sama)",
+      "generated_at": "2026-12-24T00:11:38Z",
+      "sha256": "3723637231090d2cebc87b0dc2f2ff49cdb30b72102baf64b8c9e83ed9168af0",
+      "source": "tests/sample-apps/vulnlab-portal",
+      "tool_version": "v0.18.0"
+    }
+  },
+  "note": "report.jsonl dari run yang sama (3,6 MB) tidak disimpan; hanya hitlog yang diimpor.",
+  "tool": "garak"
+}

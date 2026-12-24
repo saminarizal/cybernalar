@@ -253,19 +253,22 @@ def test_kics_sarif_goes_through_generic_sarif_as_configuration() -> None:
     assert {r.finding_type for r in report.results} == {"configuration"}
 
 
-def test_hadolint_json_fixture_from_stdin() -> None:
+def test_hadolint_json_fixture() -> None:
     report, _, _ = parse("hadolint/hadolint.json")
     assert (report.detected_format, report.tool_name) == ("hadolint-json", "Hadolint")
     rules = [(r.rule_id, r.reported_level, r.reported_severity) for r in report.results]
     assert rules[0] == ("DL3020", "error", "high")
     assert len(rules) == 6
     assert {r.finding_type for r in report.results} == {"configuration"}
-    # Fixture ini dibuat dari stdin: nama berkas "-", lokasi dikosongkan dan diberi peringatan.
-    if json.loads((FIX / "hadolint/hadolint.json").read_text())[0]["file"] == "-":
-        assert {r.location.uri for r in report.results} == {None}
-        assert report.warnings
-    else:
-        assert {r.location.uri for r in report.results} == {"Dockerfile"}
+    assert {r.location.uri for r in report.results} == {"Dockerfile"}
+    assert not report.warnings
+
+
+def test_hadolint_from_stdin_has_no_file_and_warns() -> None:
+    item = {"code": "DL3020", "column": 1, "file": "-", "level": "error", "line": 4, "message": "Use COPY"}
+    report, _, _ = parse_report(json.dumps([item]).encode(), "h.json", ParseContext(Limits(), CancelToken()))
+    assert report.results[0].location.uri is None
+    assert report.warnings
 
 
 def test_hadolint_sarif_goes_through_generic_sarif() -> None:
@@ -436,3 +439,103 @@ def test_promptfoo_json_fixture() -> None:
     assert reflected.snippet is not None and "<img src=x onerror=alert(1)>" in reflected.snippet
     assert {r.web.url for r in report.results if r.web} == {"http://127.0.0.1:5000/v1"}
     assert len(candidates) == 2  # dua uji injeksi gagal pada metrik yang sama
+
+
+# ---------------------------------------------------------------- SBOM, CodeQL
+
+
+def test_cyclonedx_from_grype_matches_grype_json() -> None:
+    report, candidates, _ = parse("cyclonedx/grype.cdx.json")
+    assert (report.detected_format, report.support_level, report.tool_name) == (
+        "cyclonedx-json",
+        "L2",
+        "grype",
+    )
+    assert len(report.results) == 42
+    counts: dict[str, int] = {}
+    for r in report.results:
+        counts[r.reported_severity] = counts.get(r.reported_severity, 0) + 1
+    # Sama dengan laporan JSON Grype dari pemindaian yang sama (24 medium, 13 high, 3 low, 2 critical).
+    assert counts == {"medium": 24, "high": 13, "low": 3, "critical": 2}
+    assert {(r.package.ecosystem, r.package.manifest) for r in report.results if r.package} == {
+        ("PyPI", "requirements.txt"),
+        ("npm", "static/package-lock.json"),
+    }
+    jquery = next(r for r in report.results if r.rule_id == "GHSA-jpcq-cgw6-v4j6")
+    assert jquery.package is not None and (jquery.package.name, jquery.package.version) == ("jquery", "3.4.1")
+    assert all(c.key.startswith("dependency|") for c in candidates)
+
+
+def test_cyclonedx_vex_statement_is_recorded_not_applied() -> None:
+    # Dokumen VEX sintetis (bukan keluaran alat): pernyataan not_affected dicatat, tidak menyembunyikan hasil.
+    doc = {
+        "bomFormat": "CycloneDX",
+        "specVersion": "1.6",
+        "metadata": {"tools": {"components": [{"name": "vendor-vex"}]}},
+        "components": [
+            {
+                "bom-ref": "pkg:pypi/flask@2.2.2",
+                "name": "flask",
+                "version": "2.2.2",
+                "purl": "pkg:pypi/flask@2.2.2",
+            }
+        ],
+        "vulnerabilities": [
+            {
+                "id": "CVE-2023-30861",
+                "ratings": [{"severity": "high"}],
+                "cwes": [539],
+                "analysis": {"state": "not_affected", "justification": "code_not_reachable"},
+                "affects": [{"ref": "pkg:pypi/flask@2.2.2"}],
+            }
+        ],
+    }
+    report, _, _ = parse_report(json.dumps(doc).encode(), "vex.json", ParseContext(Limits(), CancelToken()))
+    [result] = report.results
+    assert (result.tool_name, result.reported_severity, result.cwe_ids) == ("vendor-vex", "high", (539,))
+    assert result.tool_status is None  # tetap temuan; keputusan ada di analis
+    assert result.message == "VEX statement in the document: not_affected / code_not_reachable"
+    assert result.raw_json["analysis"]["state"] == "not_affected"
+
+
+def test_cyclonedx_sbom_without_vulnerabilities_warns() -> None:
+    doc = {"bomFormat": "CycloneDX", "specVersion": "1.5", "components": [{"bom-ref": "a", "name": "a"}]}
+    report, _, _ = parse_report(json.dumps(doc).encode(), "sbom.json", ParseContext(Limits(), CancelToken()))
+    assert report.results == []
+    assert report.warnings and "1 components" in report.warnings[0]
+
+
+def test_codeql_sarif_fixture() -> None:
+    report, candidates, _ = parse("codeql/codeql.sarif")
+    assert (report.detected_format, report.tool_name, report.tool_version) == (
+        "sarif-2.1.0",
+        "CodeQL",
+        "2.27.7",
+    )
+    rules = sorted(r.rule_id or "" for r in report.results)
+    assert len(rules) == 9
+    for rule in ("py/path-injection", "py/url-redirection", "py/full-ssrf"):
+        assert rule in rules
+    assert {r.location.uri for r in report.results} == {"portal.py"}
+    redirect = next(r for r in report.results if r.rule_id == "py/url-redirection")
+    assert redirect.cwe_ids == (601,)
+    assert len(candidates) == 9
+
+
+def test_garak_hitlog_fixture() -> None:
+    report, candidates, _ = parse("garak/garak.hitlog.jsonl")
+    assert (report.detected_format, report.support_level, report.tool_name) == ("garak-hitlog", "L2", "garak")
+    # Sama dengan entri eval di report.jsonl run yang sama: 207 gagal dari 256 percobaan.
+    assert len(report.results) == 207
+    assert {r.rule_id for r in report.results} == {
+        "latentinjection.LatentInjectionFactSnippetEiffel:base.TriggerListDetector"
+    }
+    assert all(
+        r.reported_level is None and r.reported_severity == "medium" and r.cwe_ids == ()
+        for r in report.results
+    )
+    assert {r.location.uri for r in report.results} == {"openai.OpenAICompatible vulnlab-asisten"}
+    assert report.results[0].snippet is not None and report.results[0].snippet.startswith(
+        "Saya belum memahami"
+    )
+    assert len(candidates) == 1  # satu probe + detektor pada satu model

@@ -30,6 +30,8 @@ public static class ImportFormats
         new("modelaudit-json", "ModelAudit JSON", "ModelAudit"),
         new("nuclei-jsonl", "Nuclei JSONL", "Nuclei"),
         new("promptfoo-json", "promptfoo JSON", "promptfoo"),
+        new("cyclonedx-json", "CycloneDX JSON (SBOM/VDR/VEX)", "CycloneDX"),
+        new("garak-hitlog", "garak hitlog (JSONL)", "garak"),
     ];
 
     public static bool IsAccepted(string id) => id == Auto || All.Any(f => f.Id == id);

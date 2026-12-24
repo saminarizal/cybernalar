@@ -283,7 +283,9 @@
             "modelscan-json",
             "modelaudit-json",
             "nuclei-jsonl",
-            "promptfoo-json"
+            "promptfoo-json",
+            "cyclonedx-json",
+            "garak-hitlog"
           ]
         },
         "limits": {
@@ -361,6 +363,8 @@
                 "modelaudit-json",
                 "nuclei-jsonl",
                 "promptfoo-json",
+                "cyclonedx-json",
+                "garak-hitlog",
                 "unknown"
               ]
             },

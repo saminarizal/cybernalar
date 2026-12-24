@@ -228,6 +228,32 @@ TOOLS: tuple[ToolSpec, ...] = (
         probe_version=False,
         note="Eval results only; red-team reports and shared evals are not imported.",
     ),
+    ToolSpec(
+        tool_id="codeql",
+        name="CodeQL CLI",
+        categories=("sast",),
+        license="GitHub CodeQL Terms and Conditions (free for academic research and OSI-licensed code)",
+        import_formats=("sarif-2.1.0",),
+        export_flags="codeql database analyze <db> <suite> --format=sarif-latest --output=results.sarif",
+        platforms="Linux, macOS, Windows",
+        executables=("codeql",),
+        probe_version=False,
+        note="Private code requires a GitHub Code Security license.",
+    ),
+    ToolSpec(
+        tool_id="garak",
+        name="garak",
+        categories=("ai_ml",),
+        license="Apache-2.0",
+        import_formats=("garak-hitlog",),
+        export_flags=(
+            "python -m garak --target_type <type> --target_name <model> --probes <probes> --report_prefix run"
+        ),
+        platforms="Linux, macOS, Windows (Python)",
+        executables=("garak",),
+        probe_version=False,
+        note="Import <prefix>.hitlog.jsonl; pin the garak version (the report format can change).",
+    ),
 )
 
 _VERSION = re.compile(r"(\d+\.\d+(?:\.\d+)?(?:[-+][0-9A-Za-z.]+)?)")

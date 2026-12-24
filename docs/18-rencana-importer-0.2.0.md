@@ -61,8 +61,10 @@ Fixture nyata dibuat oleh `.github/workflows/generate-fixtures-vulnlab.yml` terh
 | ModelAudit 0.3.3 | JSON, SARIF | `modelaudit-json` (L3); SARIF generik | |
 | Nuclei v3.11.1 (templates v10.5.4) | JSONL | `nuclei-jsonl` (L3) | `rule_id` = template:matcher; header otorisasi/cookie di `curl-command`, `request`, `response` disamarkan. |
 | promptfoo 0.128.0 | JSON (results v3) | `promptfoo-json` (L3) | Uji gagal = temuan, uji lulus = status `pass`. Nilai yang dijaga asersi `not-contains` disamarkan bila tidak ada di masukan uji. Tanpa severity/CWE dari alat. |
-| garak 0.18.0 | belum | belum | garak dan PyRIT tidak dapat dipasang di satu lingkungan (versi `openai` berbeda); garak dijalankan di lingkungan sendiri. |
-| Dependency-Check, CodeQL | belum | belum | Dependency-Check perlu data NVD; CodeQL hanya untuk riset akademik. |
+| garak 0.18.0 | hitlog JSONL | `garak-hitlog` (L2) | Probe `latentinjection.LatentInjectionFactSnippetEiffel` ke asisten portal: 207 gagal dari 256 (sama dengan entri `eval`). Hit berkorelasi ke satu temuan per probe+detektor. `report.jsonl` (3,6 MB) tidak disimpan dan tidak diimpor. garak dipasang di lingkungan sendiri (tidak dapat bersama PyRIT). |
+| CodeQL 2.27.7 (bundle dipin) | SARIF | SARIF generik (L1) | Suite `python-security-extended` pada `app/` portal: 9 hasil (path injection, open redirect, SSRF, ...), CWE dari tag. Dipakai di bawah ketentuan riset akademik dan kode open source. |
+| CycloneDX 1.4–1.7 | SBOM+kerentanan dari Grype (`-o cyclonedx-json`, spec 1.7) | `cyclonedx-json` (L2) | 42 hasil, sama dengan JSON Grype. Pernyataan VEX (`analysis`) dicatat sebagai pernyataan dokumen, tidak mengubah validasi analis; diuji dengan dokumen VEX sintetis berlabel karena belum ada alat di CI yang menulis VEX. |
+| Dependency-Check | belum | belum | Butuh unduhan data NVD (tanpa kunci API sangat lambat, di luar batas waktu CI); ditunda. |
 | Burp, Nessus, OpenVAS | menunggu berkas pengguna | belum | |
 
 **Snippet konfigurasi disamarkan.** Checkov menaruh seluruh manifest Kubernetes, termasuk nilai env `ADMIN_API_KEY`,

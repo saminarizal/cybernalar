@@ -1,0 +1,12 @@
+{
+  "files": {
+    "codeql.sarif": {
+      "command": "codeql database analyze <db app/> python-security-extended.qls --format=sarif-latest",
+      "generated_at": "2026-12-23T23:50:19Z",
+      "sha256": "3c8a349d2e67f5c5120de6d84195fa2066285bb8d4073497eb24e4be628e615c",
+      "source": "tests/sample-apps/vulnlab-portal",
+      "tool_version": "2.27.7"
+    }
+  },
+  "tool": "codeql"
+}

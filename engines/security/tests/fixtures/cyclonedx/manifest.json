@@ -1,0 +1,12 @@
+{
+  "files": {
+    "grype.cdx.json": {
+      "command": "grype dir:. -o cyclonedx-json",
+      "generated_at": "2026-12-23T23:50:21Z",
+      "sha256": "d1db457290fddec5f19a0c41add2043b93080e604229690c50bcc2184114d8cc",
+      "source": "tests/sample-apps/vulnlab-portal",
+      "tool_version": "grype v0.124.0 (go install)"
+    }
+  },
+  "tool": "cyclonedx"
+}

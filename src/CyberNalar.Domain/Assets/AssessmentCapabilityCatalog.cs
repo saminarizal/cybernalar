@@ -28,12 +28,12 @@ public sealed record AssessmentCapability(AssessmentType Type, IReadOnlyList<str
 /// </summary>
 public static class AssessmentCapabilityCatalog
 {
-    private static readonly string[] SastFormats = ["Semgrep/Opengrep JSON", "Bandit JSON", "SARIF 2.1.0"];
-    private static readonly string[] ScaFormats = ["Trivy JSON", "OSV-Scanner JSON", "Grype JSON", "pip-audit JSON", "npm audit JSON (v2)", "SARIF 2.1.0 (Trivy, OSV-Scanner, Grype)"];
+    private static readonly string[] SastFormats = ["Semgrep/Opengrep JSON", "Bandit JSON", "CodeQL SARIF", "SARIF 2.1.0"];
+    private static readonly string[] ScaFormats = ["Trivy JSON", "OSV-Scanner JSON", "Grype JSON", "pip-audit JSON", "npm audit JSON (v2)", "CycloneDX JSON (SBOM/VDR/VEX)", "SARIF 2.1.0 (Trivy, OSV-Scanner, Grype)"];
     private static readonly string[] ConfigFormats = ["Trivy JSON (misconfig, secret)", "Checkov SARIF", "KICS JSON", "Hadolint JSON", "Gitleaks JSON (secrets)", "SARIF 2.1.0"];
     private static readonly string[] ModelFormats = ["ModelScan JSON", "ModelAudit JSON", "ModelAudit SARIF"];
     private static readonly string[] ZapFormats = ["ZAP traditional-json", "ZAP sarif-json", "Nuclei JSONL"];
-    private static readonly string[] LlmFormats = ["promptfoo JSON"];
+    private static readonly string[] LlmFormats = ["promptfoo JSON", "garak hitlog (JSONL)"];
 
     public static IReadOnlyList<AssessmentCapability> For(AssetType type) => type switch
     {
@@ -51,7 +51,7 @@ public static class AssessmentCapabilityCatalog
         AssetType.Api =>
         [
             new(AssessmentType.Dast, ZapFormats, ImporterStatus.Available, "ZAP or Nuclei report against an authorized API URL (e.g. after importing the OpenAPI definition into ZAP).") { FindingCategory = "API security" },
-            new(AssessmentType.Dast, LlmFormats, ImporterStatus.Available, "promptfoo eval results against an authorized LLM endpoint (prompt injection, data leakage).") { FindingCategory = "LLM application security" },
+            new(AssessmentType.Dast, LlmFormats, ImporterStatus.Available, "promptfoo or garak results against an authorized LLM endpoint (prompt injection, data leakage).") { FindingCategory = "LLM application security" },
             new(AssessmentType.Sast, SastFormats, ImporterStatus.Available, "When the API source code is also assessed.") { FindingCategory = "API security (code)" },
         ],
         AssetType.DependencyManifest =>

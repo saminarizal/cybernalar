@@ -2,15 +2,15 @@
   "files": {
     "hadolint.json": {
       "command": "hadolint --no-fail -f json Dockerfile",
-      "generated_at": "2026-12-23T19:35:00Z",
-      "sha256": "af6b6515be1488952fa7cb14e478455706fec8e0bd489eb71c63c15f0bbc4cb1",
+      "generated_at": "2026-12-23T23:49:59Z",
+      "sha256": "e9cef145c5d4667ffeaa38660a80acfe392a750af9d00c7ad746640b3fd5a378",
       "source": "tests/sample-apps/vulnlab-portal",
       "tool_version": "Haskell Dockerfile Linter 2.17.0"
     },
     "hadolint.sarif": {
       "command": "hadolint --no-fail -f sarif Dockerfile",
-      "generated_at": "2026-12-23T19:35:01Z",
-      "sha256": "5222fabffa54e66f01586844a5e2ebb321b51a96079a21c500b934c6087f09e0",
+      "generated_at": "2026-12-23T23:50:00Z",
+      "sha256": "e51b84683daca382240bd4577002b4fd28cee17c3b3f11a25249fe2f167bacfd",
       "source": "tests/sample-apps/vulnlab-portal",
       "tool_version": "Haskell Dockerfile Linter 2.17.0"
     }
