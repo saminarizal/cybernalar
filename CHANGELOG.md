@@ -4,7 +4,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/), versi
 Versi produk ditulis di `Directory.Build.props`; proses rilis di [docs/release](docs/release/README.md).
 
 ## [0.2.0] - 2026-12-24
-Rilis kedua: importer untuk 17 alat baru dan perbaikan 12 cacat QA; lihat [catatan rilis](docs/release/notes/v0.2.0.md) ([English](docs/release/notes/en/v0.2.0.md)). Rencana dan status importer: [docs/18](docs/18-rencana-importer-0.2.0.md).
+Rilis kedua: importer untuk 17 alat baru dan perbaikan 11 dari 12 cacat QA (semua Mayor); lihat [catatan rilis](docs/release/notes/v0.2.0.md) ([English](docs/release/notes/en/v0.2.0.md)). Rencana dan status importer: [docs/18](docs/18-rencana-importer-0.2.0.md).
 
 ### Ditambahkan
 - Importer baru: Gitleaks, Grype, pip-audit, npm audit (v2), KICS, Hadolint, ModelScan, ModelAudit, Nuclei (JSON Lines), promptfoo (hasil eval), garak (hitlog), CycloneDX 1.4–1.7 (SBOM/VDR/VEX), OWASP Dependency-Check, Burp Suite XML, Nessus `.nessus`, OpenVAS XML. SARIF dari Checkov, KICS, Hadolint, Gitleaks, CodeQL, dan Dependency-Check diuji dengan fixture nyata. OpenVAS juga diuji dengan pemindaian sungguhan di CI.
