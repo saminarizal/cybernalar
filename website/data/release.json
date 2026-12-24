@@ -1,61 +1,60 @@
 {
   "product": "CyberNalar",
-  "version": "0.1.0-rc.2",
-  "prerelease": true,
-  "commit": "297ab4c0a26003837dca76519ebb75a9ef7018eb",
-  "workflow_run": "51391679224",
+  "version": "0.2.0",
+  "prerelease": false,
+  "commit": "3641bd0fdebc9861b88ba41842588b6af03cdee6",
+  "workflow_run": "51547560791",
   "signed": false,
   "notarized": false,
   "files": [
     {
-      "name": "CyberNalar-0.1.0-rc.2-macos-arm64.dmg",
-      "size": 102145810,
-      "sha256": "fdd3d2e9e11ff4e0d25c70a2c53662bb63d181ccbfbd80c97bacb73ab23248a2",
+      "name": "CyberNalar-0.2.0-macos-arm64.dmg",
+      "size": 102275079,
+      "sha256": "812ce969476a2f60429e7f615761dfd04a1e9dea32da87e935a48bceac293da6",
       "kind": "installer",
       "platform": "macOS Apple Silicon"
     },
     {
-      "name": "CyberNalar-0.1.0-rc.2-osx-arm64-engine-manifest.json",
+      "name": "CyberNalar-0.2.0-osx-arm64-engine-manifest.json",
       "size": 1923,
-      "sha256": "2a05073c86bf762631343b908ebbae9b551e196ba7f49376b0b37d7aaf78a065",
+      "sha256": "8ac603f30e10b46cd6631f6243f39a59a54366ad0eec6f60fedfea7618831866",
       "kind": "engine-manifest",
       "platform": "macOS Apple Silicon"
     },
     {
-      "name": "CyberNalar-0.1.0-rc.2-osx-arm64.cdx.json",
-      "size": 19979,
-      "sha256": "796ab697b97158a72e289e741a143ae02c82568dc335609b52406b560f2fab44",
+      "name": "CyberNalar-0.2.0-osx-arm64.cdx.json",
+      "size": 19974,
+      "sha256": "d6d14ba762c4cf28dd6293d2e5eee671224536ea7b4a3a2c6a78bd71ff2c18b9",
       "kind": "sbom",
       "platform": "macOS Apple Silicon"
     },
     {
-      "name": "CyberNalar-0.1.0-rc.2-win-x64-engine-manifest.json",
+      "name": "CyberNalar-0.2.0-win-x64-engine-manifest.json",
       "size": 2030,
-      "sha256": "4990130b9eba61ebd2cbf62a85d73c7003381857cc858e6d28a1b08e1a54b7f4",
+      "sha256": "28261df23b63c81fe2daf9adc3ad63dd1b3513c06adae55c63578ef4aa197115",
       "kind": "engine-manifest",
       "platform": "Windows x64"
     },
     {
-      "name": "CyberNalar-0.1.0-rc.2-win-x64-setup.exe",
-      "size": 80796671,
-      "sha256": "125db18f68962d807a29bbb4292f3b48a04fe36e85ed9df5ffefabc5f48d452b",
+      "name": "CyberNalar-0.2.0-win-x64-setup.exe",
+      "size": 80853732,
+      "sha256": "bf03415004392ec5498b0f8a655121f5a74bd0ded28274ecbca099af363ecdd4",
       "kind": "installer",
       "platform": "Windows x64"
     },
     {
-      "name": "CyberNalar-0.1.0-rc.2-win-x64.cdx.json",
-      "size": 20890,
-      "sha256": "04d4ac264597a316362b5eed67473c39468f1e65927ab9197ad3f3fb2edd3d97",
+      "name": "CyberNalar-0.2.0-win-x64.cdx.json",
+      "size": 20885,
+      "sha256": "8bb307227e6f444674dc709fb56d591d1d85a35376b38a5e28c718863d3465f5",
       "kind": "sbom",
       "platform": "Windows x64"
     },
     {
       "name": "SHA256SUMS.txt",
-      "size": 658,
-      "sha256": "c91863676326180f2986c6cf2621caf63fca0f33ab712a251ac57a6c225cbaf7",
+      "size": 628,
+      "sha256": "c1c99092e21d0bcdf9b97eda9c0c1a610087a95aec37d9d464be861266471b80",
       "kind": "checksums",
       "platform": null
     }
-  ],
-  "published": false
+  ]
 }
