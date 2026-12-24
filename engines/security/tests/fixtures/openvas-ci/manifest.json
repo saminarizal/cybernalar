@@ -5,7 +5,8 @@
       "generated_at": "2026-12-24T01:25:39Z",
       "sha256": "b413f749f10caf1b2e473d04b29dcb146d10aec2e84ee2f4073d8a27b1c4f4fc",
       "source": "tests/sample-apps/vulnlab-portal (container on the internal Docker network)",
-      "tool_version": "Greenbone Vulnerability Manager 26.48.0"
+      "tool_version": "Greenbone Vulnerability Manager 26.48.0",
+      "note": "Portal was not running during this scan: the source folder was mounted read-only and portal.py failed with 'sqlite3.OperationalError: unable to open database file' (seen in run 51482618433, same mount). The 6 results are host-level only (ICMP/TCP), not findings about the web app."
     }
   },
   "tool": "openvas"

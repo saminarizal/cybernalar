@@ -48,11 +48,12 @@ jobs:
       - name: Start vulnlab-portal on the internal network (no published port)
         run: |
           docker run -d --name vulnlab --network greenbone_default \
-            -e VULNLAB_HOST=0.0.0.0 -v "$PWD/tests/sample-apps/vulnlab-portal:/srv:ro" -w /srv python:3.12-slim \
-            sh -c "pip install -q -r requirements.txt && python -m app.portal"
+            -e VULNLAB_HOST=0.0.0.0 -v "$PWD/tests/sample-apps/vulnlab-portal:/src:ro" python:3.12-slim \
+            sh -c "cp -r /src /srv && cd /srv && pip install -q -r requirements.txt && python -m app.portal"
           ip="$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' vulnlab)"
           echo "VULNLAB_IP=$ip" >> "$GITHUB_ENV"; echo "target $ip"
       # Bukti bahwa portal benar-benar melayani port 5000 di jaringan internal sebelum dipindai.
+      # Portal menulis portal.db di folder aplikasinya, jadi kode disalin dari mount baca-saja ke /srv.
       - name: Check vulnlab-portal is reachable inside the network
         run: |
           for i in $(seq 1 60); do

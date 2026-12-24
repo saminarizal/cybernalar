@@ -635,7 +635,8 @@ def test_openvas_xml_samples() -> None:
 
 def test_openvas_real_scan_of_vulnlab_portal() -> None:
     # Pemindaian OpenVAS sungguhan (Greenbone Community, gvmd 26.48.0, Full and fast) terhadap kontainer
-    # vulnlab-portal di jaringan Docker internal CI. Hasilnya hanya temuan tingkat host; lihat docs/18.
+    # kontainer vulnlab-portal di jaringan Docker internal CI. Portal tidak berjalan saat itu (mount baca-saja,
+    # SQLite gagal dibuka), jadi hasilnya hanya temuan tingkat host; lihat manifest dan docs/18.
     report, candidates, _ = parse("openvas-ci/openvas.vulnlab.xml", bases=())
     assert (report.detected_format, report.tool_name) == ("openvas-xml", "OpenVAS")
     got = sorted((r.reported_level or "", r.title or "") for r in report.results)
