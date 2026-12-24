@@ -1,0 +1,70 @@
+name: generate-fixture-dependency-check
+
+# Fixture importer Dependency-Check (docs/18) dari pemindaian berkas vulnlab-portal (tanpa target jaringan).
+# Tanpa kunci API NVD, unduhan data NVD lambat; data disimpan di cache Actions agar run berikutnya cepat.
+# Berjalan hanya bila workflow ini berubah di branch feat/importers-*, atau dijalankan manual.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["feat/importers-*"]
+    paths: [".github/workflows/generate-fixture-dependency-check.yml"]
+
+permissions:
+  contents: read
+
+env:
+  DC_VERSION: "13.1.0"
+
+jobs:
+  dependency-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Download Dependency-Check CLI (pinned release)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "v$DC_VERSION" -R dependency-check/DependencyCheck --json assets --jq '.assets[].name'
+          gh release download "v$DC_VERSION" -R dependency-check/DependencyCheck -p "dependency-check-$DC_VERSION-release.zip" -D "$RUNNER_TEMP"
+          unzip -q "$RUNNER_TEMP/dependency-check-$DC_VERSION-release.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/dependency-check/bin" >> "$GITHUB_PATH"
+          java -version
+      - name: Restore NVD data cache
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: ${{ runner.temp }}/dc-data
+          key: dc-data-${{ env.DC_VERSION }}-${{ github.run_id }}
+          restore-keys: dc-data-${{ env.DC_VERSION }}-
+      - name: Scan vulnlab-portal files (JSON and SARIF)
+        timeout-minutes: 200
+        working-directory: tests/sample-apps/vulnlab-portal
+        run: |
+          out="$GITHUB_WORKSPACE/engines/security/tests/fixtures/dependency-check"; mkdir -p "$out"
+          # OSS Index butuh akun sejak 2025, jadi dimatikan; analyzer Python (requirements.txt) bersifat eksperimental.
+          dependency-check.sh --project vulnlab-portal --scan . --exclude "**/node_modules/**" \
+            --data "$RUNNER_TEMP/dc-data" --disableOssIndex --enableExperimental \
+            --format JSON --format SARIF --out "$out" --prettyPrint
+          mv "$out/dependency-check-report.json" "$out/dependency-check.json"
+          mv "$out/dependency-check-report.sarif" "$out/dependency-check.sarif"
+          v="$(dependency-check.sh --version | head -1)"
+          python3 - "$out" "$v" <<'PY'
+          import datetime, hashlib, json, pathlib, sys
+          out, version = pathlib.Path(sys.argv[1]), sys.argv[2]
+          files = {}
+          for f in sorted(out.glob("dependency-check.*")):
+              files[f.name] = {"tool_version": version, "sha256": hashlib.sha256(f.read_bytes()).hexdigest(),
+                  "command": "dependency-check.sh --scan . --disableOssIndex --enableExperimental --format JSON --format SARIF",
+                  "generated_at": datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                  "source": "tests/sample-apps/vulnlab-portal"}
+          (out / "manifest.json").write_text(json.dumps({"tool": "dependency-check", "files": files}, indent=2, sort_keys=True) + "\n")
+          PY
+          ls -la "$out"
+      - name: Print fixture (gzip, base64)
+        if: always()
+        run: |
+          for f in engines/security/tests/fixtures/dependency-check/*; do
+            [ -f "$f" ] || continue
+            echo "=====FIXTURE-GZ $f"; gzip -9 -c "$f" | base64 -w 4000; echo "=====END"
+          done
