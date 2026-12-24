@@ -4,6 +4,26 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/), versi
 Versi produk ditulis di `Directory.Build.props`; proses rilis di [docs/release](docs/release/README.md).
 
 ## [Belum dirilis]
+Pekerjaan importer 0.2.0 di branch `feat/importers-0.2` (rencana dan status: [docs/18](docs/18-rencana-importer-0.2.0.md)).
+
+### Ditambahkan
+- Importer baru: Gitleaks, Grype, pip-audit, npm audit (v2), KICS, Hadolint, ModelScan, ModelAudit, Nuclei (JSON Lines), promptfoo (hasil eval), garak (hitlog), CycloneDX 1.4–1.7 (SBOM/VDR/VEX), Burp Suite XML, Nessus `.nessus`, OpenVAS XML. SARIF dari Checkov, KICS, Hadolint, Gitleaks, dan CodeQL diuji dengan fixture nyata.
+- Pemuat laporan JSON Lines (batas per baris) dan XML aman (entitas, referensi eksternal, dan DTD eksternal ditolak).
+- Aplikasi uji `tests/sample-apps/vulnlab-portal` (sengaja rentan, hanya untuk fixture CI di 127.0.0.1) dan workflow pembuat fixture untuk alat 0.2.0.
+- `scripts/sync_formats.py --check`: daftar format di registri engine, skema kontrak, migrasi, katalog .NET, dan katalog alat diperiksa di CI.
+
+### Diubah
+- Kontrak IPC 1.3 (aditif): format impor baru dan kategori alat `ai_ml`; format baru hanya dapat dipaksa dengan kontrak 1.3.
+- Migrasi basis data `0005_import_formats_0_2`: `assessment_sources.detected_format` menerima format baru.
+- Satu katalog format di aplikasi desktop (`ImportFormats`) untuk validasi impor, label, dan pilihan format di layar Import.
+
+### Keamanan
+- Nilai sensitif di snippet IaC (password, token, api_key, env Kubernetes) disamarkan saat impor; Checkov menaruh seluruh manifest, termasuk nilai env, di snippet.
+- Header cookie dan otorisasi disamarkan di laporan Nuclei dan Burp; nilai rahasia yang dijaga asersi promptfoo disamarkan.
+
+### Catatan
+- Burp, Nessus, dan OpenVAS diuji dengan contoh ekspor publik DefectDojo (BSD-3-Clause), bukan pemindaian sendiri; dukungan L2.
+- PyRIT tidak didukung: PyRIT 1.2.1 tidak punya ekspor berkas.
 
 ## [0.1.0-rc.2] - 2026-12-23
 Kandidat rilis kedua, pra-rilis. Fitur dan cacat yang diketahui sama dengan rc.1; lihat [catatan rilis](docs/release/notes/v0.1.0-rc.2.md) ([English](docs/release/notes/en/v0.1.0-rc.2.md)).

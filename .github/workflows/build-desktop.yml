@@ -162,3 +162,5 @@ jobs:
         run: uv run --no-project python tools/db/test_schema.py
       - name: IPC contract v1 examples
         run: uv run --no-project --with "jsonschema>=4.23" python contracts/ipc/v1/test_contracts.py
+      - name: Import formats in sync (registry, contract, migration 0005, .NET, tool catalog)
+        run: uv run --no-project --with "defusedxml>=0.7" python scripts/sync_formats.py --check

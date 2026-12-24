@@ -12,6 +12,8 @@ dijelaskan (SHAP/LIME, model XAI-VD), dan menyerahkan keputusan akhir kepada man
 > Evaluasi QA memutuskan aplikasi **belum siap untuk produksi** (6 cacat Mayor terbuka,
 > [docs/qa](docs/qa/README.md)). Paket Windows dan macOS dibangun dan diuji otomatis di CI tetapi belum
 > ditandatangani dan belum diuji manual di perangkat pengguna. Rilis dan instalasi: [docs/release](docs/release/README.md).
+>
+> **Sedang dikerjakan (branch `feat/importers-0.2`, belum dirilis):** importer untuk 21 alat keamanan, termasuk SCA, IaC, DAST, SBOM/VEX, dan keamanan AI/LLM. Daftar dan status: [docs/18](docs/18-rencana-importer-0.2.0.md).
 
 ## Prinsip
 Berbasis bukti · validasi manusia · AI yang dapat dijelaskan · modular · local-first dan privacy-first ·
