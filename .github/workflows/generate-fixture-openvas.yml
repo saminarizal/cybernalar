@@ -3,10 +3,14 @@ name: generate-fixture-openvas
 # Percobaan: pemindaian OpenVAS (Greenbone Community Edition) sungguhan terhadap vulnlab-portal untuk fixture
 # importer openvas-xml (docs/18). Target hanya kontainer vulnlab-portal di jaringan Docker internal runner;
 # portnya tidak dipublikasikan. Konfigurasi "Full and fast" (safe checks). Sinkronisasi feed besar, jadi
-# percobaan ini bisa melewati batas waktu; hasilnya dilaporkan apa adanya. Hanya dijalankan manual.
+# percobaan ini bisa melewati batas waktu; hasilnya dilaporkan apa adanya. Berjalan hanya bila workflow ini
+# atau skrip pemindaiannya berubah di branch feat/importers-*, atau dijalankan manual.
 
 on:
   workflow_dispatch:
+  push:
+    branches: ["feat/importers-*"]
+    paths: [".github/workflows/generate-fixture-openvas.yml", "scripts/fixtures/openvas_scan.gmp.py"]
 
 permissions:
   contents: read
