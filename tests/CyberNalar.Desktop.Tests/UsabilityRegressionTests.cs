@@ -4,6 +4,7 @@ using CyberNalar.Application.ReadModels;
 using CyberNalar.Desktop.Services;
 using CyberNalar.Desktop.ViewModels.Pages;
 using CyberNalar.Domain.Findings;
+using CyberNalar.Domain.Remediation;
 
 namespace CyberNalar.Desktop.Tests;
 
@@ -28,8 +29,11 @@ public class UsabilityRegressionTests
         {
             RemediationStatus = code,
         });
-        Assert.DoesNotContain(code, item.Remediation, StringComparison.Ordinal);
-        Assert.DoesNotContain("not recognized", item.Remediation, StringComparison.Ordinal);
+        // Kode seperti "open" juga kata biasa di labelnya, jadi yang dicek: label dari status domain, tanpa garis bawah.
+        var status = RemediationWorkflow.FromCode(code);
+        Assert.NotNull(status);
+        Assert.Equal($"Remediation: {RemediationWorkflow.Label(status.Value).ToLowerInvariant()}", item.Remediation);
+        Assert.DoesNotContain("_", item.Remediation, StringComparison.Ordinal);
     }
 
     // DEF-QA-06 (diperbaiki di 0.2.0).
