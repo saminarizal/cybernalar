@@ -21,6 +21,7 @@ Folder ini menghimpun dokumentasi teknis CyberNalar 0.2.0 dalam 15 dokumen. Seti
 | 15 | [Software License](15-lisensi.md) | Lisensi CyberNalar, merek, komponen dan konten pihak ketiga |
 
 Dokumen pendamping:
+
 - Laporan audit akhir: [../audit/final-audit-0.2.0.md](../audit/final-audit-0.2.0.md)
 - Manual pengguna (HKI): berkas Word "Manual Pengguna CyberNalar 0.2.0", di luar repositori
 - Catatan rilis: [../release/notes/v0.2.0.md](../release/notes/v0.2.0.md)

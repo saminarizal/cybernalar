@@ -41,11 +41,13 @@ Tabel bersufiks `_new` di migrasi adalah pola rebuild SQLite (buat baru, salin, 
 View: `v_finding_current_validation` (keputusan terakhir), `v_finding_latest_hypothesis` (analisis terakhir), `v_finding_provenance` (asal temuan).
 
 Tabel yang dibuat di 0001 tetapi tidak ditulis aplikasi 0.2.0:
+
 - `risk_scores`: skor kini disimpan di `priority_ranking_items`.
 - `ai_attributions`: disiapkan untuk atribusi SHAP/LIME yang belum dibangun.
 
 ## 4. Aturan integritas di tingkat basis data
 Pemicu SQLite menegakkan aturan yang juga dicek di layanan .NET, sebagai lapis kedua:
+
 - tabel append-only (hasil mentah, keputusan validasi, analisis AI, versi laporan, log audit) menolak UPDATE dan DELETE;
 - remediasi tidak dapat berstatus `resolved` tanpa verifikasi;
 - model jarak jauh tidak dapat dipakai tanpa persetujuan awan (`trg_remote_model_needs_consent`);

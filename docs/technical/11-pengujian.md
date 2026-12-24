@@ -17,6 +17,7 @@
 
 ## 2. Fixture
 Fixture importer berasal dari laporan yang dihasilkan alat itu sendiri:
+
 - Bandit dan Semgrep dijalankan lokal.
 - Trivy, OSV-Scanner, ZAP, dan alat 0.2.0 dijalankan di CI terhadap `tests/sample-apps/vulnlab-portal`, aplikasi uji yang sengaja rentan dan hanya berjalan di 127.0.0.1.
 - OpenVAS diuji dengan pemindaian sungguhan di CI (run 51513249168, 19 hasil).

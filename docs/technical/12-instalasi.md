@@ -57,6 +57,7 @@ dotnet run --project src/CyberNalar.Desktop
 ```
 
 Opsi peluncuran:
+
 - `--data-root <folder>`: memakai folder data lain.
 - `--smoke-test`: keluar setelah layar pertama tampil.
 - `--check-engine`: menjalankan engine, memeriksa kesehatannya, lalu keluar.

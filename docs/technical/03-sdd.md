@@ -62,6 +62,7 @@ SQLite WAL dengan foreign key. Migrasi tertanam diverifikasi checksum saat dibuk
 
 ## 4. Keputusan desain
 Daftar lengkap ada di [docs/adr](../adr/). Keputusan yang diterapkan di 0.2.0:
+
 - Berstatus Accepted: 0002, 0010, 0011, 0012, 0013, 0016, 0020, 0021, 0022, 0023, 0001 (sebagian, digantikan 0011 untuk UI), 0008 (revisi Avalonia), 0015 (diterima, tetapi baru sebagian diterapkan: kredensial hanya disimpan di memori sesi), dan 0018 (bagian prioritas direvisi 0022).
 - Sudah diterapkan, tetapi berkasnya masih berstatus Proposed: 0003 (SARIF kanonik), 0004 (pemisahan terverifikasi dan hipotesis), 0005 (local-first), 0006 (direvisi 0021), 0007 (direvisi 0022), 0009 (masukan tidak tepercaya).
 - Tanpa baris status di berkasnya: 0019 (adaptor impor) dan 0024 (alur remediasi). Keduanya diterapkan.

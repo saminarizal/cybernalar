@@ -22,6 +22,7 @@ Model pihak ketiga tidak dibundel dan bukan bagian dari ciptaan CyberNalar. Lise
 - Membantu urutan peninjauan dan memberi masukan opsional untuk prioritas.
 
 Bukan penggunaan yang dimaksud:
+
 - Mengonfirmasi atau menolak kerentanan tanpa keputusan manusia.
 - Menggantikan pengujian keamanan.
 - Menilai sistem yang tidak diotorisasi.
@@ -35,6 +36,7 @@ Semua masukan dianggap tidak tepercaya. Masukan dibungkus pagar `<<<UNTRUSTED-{n
 Bagian keluaran: ringkasan, bukti teramati (mengutip E-n), inferensi dengan keyakinan dan dasar, hipotesis dengan rasional, usulan CWE, langkah remediasi (mengutip R-n), rujukan yang dipakai, informasi yang hilang, dan keterbatasan model.
 
 `Grounder` memeriksa keluaran:
+
 - butir yang mengutip id tidak dikenal ditolak;
 - `support_ratio` dihitung dari token pernyataan yang ada di bukti yang dikutip;
 - inferensi dan hipotesis disebut grounded hanya bila mengutip bukti valid;

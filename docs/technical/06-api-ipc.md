@@ -54,6 +54,7 @@ Semua galat berbentuk `problem` (RFC 9457): `type`, `title`, `status`, `detail`,
 
 ## 6. Aturan yang ditegakkan di kode
 Aturan berikut tidak dapat dinyatakan dalam JSON Schema:
+
 - Token dibandingkan dengan waktu konstan. Header `Host` harus persis `127.0.0.1:<port>` sebagai mitigasi DNS rebinding.
 - Path diselesaikan terhadap akar workspace dan ditolak bila keluar dari akar setelah resolusi symlink.
 - Hash berkas diverifikasi sebelum parsing.

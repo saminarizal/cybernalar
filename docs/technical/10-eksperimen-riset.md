@@ -60,10 +60,12 @@ Header lisensi GPL dihapus dari potongan kode yang dikirim ke model agar tidak m
 
 ## 6. Kesimpulan yang dapat dan tidak dapat ditarik
 Dapat ditarik, untuk dataset, model, dan konfigurasi ini saja:
+
 - LLM tanpa RAG mengurangi FPR secara signifikan, dengan biaya kehilangan 6,8% kerentanan nyata.
 - RAG dengan definisi CWE tidak meningkatkan triase. Model cenderung menegaskan laporan alat. Ini hipotesis yang belum diuji.
 
 Belum dapat ditarik:
+
 - Generalisasi ke model lain, bahasa lain, kode produksi, atau alat DAST dan SCA.
 - Manfaat prioritas kontekstual. Kriteria KEV, EPSS, dan kekritisan aset tidak bervariasi di dataset ini, dan snapshot KEV/EPSS belum ada di produk.
 - Kualitas rasional menurut pakar.

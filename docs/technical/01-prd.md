@@ -32,6 +32,7 @@ CyberNalar ("Keamanan Siber yang Bernalar") adalah aplikasi desktop untuk asesme
 
 ## 5. Lingkup 0.2.0
 Termasuk:
+
 - Workspace lokal SQLite; proyek; otorisasi asesmen dengan masa berlaku; aset (6 jenis); aturan cakupan; asesmen (5 domain) dan riwayatnya.
 - Impor 22 format laporan dengan normalisasi, sidik jari, korelasi duplikat, karantina di luar cakupan, dan penyamaran rahasia.
 - Temuan, bukti dengan hash SHA-256, validasi manusia berstatus dan beralasan.
@@ -42,10 +43,12 @@ Termasuk:
 - Installer Windows x64 dan DMG macOS Apple Silicon dengan checksum, SBOM, teks lisensi, dan atestasi provenance.
 
 Tidak termasuk (keputusan desain):
+
 - Pemindaian, eksploitasi, atau kontak ke target (ADR-0002).
 - Otomasi serangan atau pengujian kredensial.
 
 Belum tersedia (rencana):
+
 - Model klasifikasi lokal dengan penjelasan SHAP/LIME (prinsip 3 di docs/01 digantikan analisis LLM berbasis bukti, ADR-0021).
 - Ekspor SARIF, dukungan Mac Intel, tanda tangan kode.
 

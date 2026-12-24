@@ -29,6 +29,7 @@ Paket 0.2.0 memuat 81 komponen pihak ketiga per platform. Pemeriksaan build menc
 | Lisensi tersendiri | 1 | Avalonia.Angle.Windows.Natives (teks lengkap di THIRD-PARTY-NOTICES) |
 
 Kewajiban yang dipenuhi:
+
 - teks lisensi dan pemberitahuan hak cipta disertakan di `THIRD-PARTY-NOTICES.txt`;
 - komponen MPL-2.0 (certifi) tidak dimodifikasi;
 - fon OFL tidak dijual terpisah dan tidak diganti namanya.
