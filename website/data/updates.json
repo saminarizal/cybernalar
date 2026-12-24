@@ -1,0 +1,71 @@
+{
+  "_note": "Pembaruan website dan proyek sejak rilis terakhir, terbaru di atas. Ditampilkan di bilah atas setiap halaman (entri pertama) dan di Catatan rilis (semua). Tambahkan entri setiap kali ada perubahan yang terbit.",
+  "entries": [
+    {
+      "date": "2026-12-24",
+      "id": {
+        "text": "Importer OpenVAS 0.2.0 kini juga diuji dengan pemindaian sungguhan terhadap aplikasi uji: 19 temuan, termasuk 3 Medium di port web.",
+        "href": "features.html#impor-020"
+      },
+      "en": {
+        "text": "The 0.2.0 OpenVAS importer is now also tested with a real scan of the test app: 19 results, including 3 Medium on the web port.",
+        "href": "features.html#import-020"
+      }
+    },
+    {
+      "date": "2026-12-24",
+      "id": {
+        "text": "Kepala halaman baru: navigasi lengkap dalam satu baris, tombol Unduh, serta ikon bahasa dan tema.",
+        "href": "index.html"
+      },
+      "en": {
+        "text": "New page header: full navigation on one line, a Download button, and compact language and theme controls.",
+        "href": "index.html"
+      }
+    },
+    {
+      "date": "2026-12-24",
+      "id": {
+        "text": "Bilah di atas setiap halaman menampilkan versi sekarang dan pembaruan terakhir; daftar lengkapnya ada di Catatan rilis.",
+        "href": "release-notes.html#pembaruan"
+      },
+      "en": {
+        "text": "A bar at the top of every page shows the current version and the latest update; the full list is in the release notes.",
+        "href": "release-notes.html#updates"
+      }
+    },
+    {
+      "date": "2026-12-24",
+      "id": {
+        "text": "Beranda kini punya tombol unduh untuk Windows dan macOS, lengkap dengan versi dan jumlah unduhan dari GitHub.",
+        "href": "index.html"
+      },
+      "en": {
+        "text": "The home page now has download buttons for Windows and macOS, with the version and the download count from GitHub.",
+        "href": "index.html"
+      }
+    },
+    {
+      "date": "2026-12-24",
+      "id": {
+        "text": "Halaman Fitur mencantumkan importer 0.2.0 untuk 17 alat yang sedang dikerjakan. Importer ini belum ada di versi yang dapat diunduh.",
+        "href": "features.html#impor-020"
+      },
+      "en": {
+        "text": "The Features page lists the 0.2.0 importers for 17 tools that are in progress. They are not in the downloadable version yet.",
+        "href": "features.html#import-020"
+      }
+    },
+    {
+      "date": "2026-12-24",
+      "id": {
+        "text": "Versi 0.1.0-rc.2 terbit sebagai pra-rilis di GitHub Releases.",
+        "href": "release-notes.html#v0.1.0-rc.2"
+      },
+      "en": {
+        "text": "Version 0.1.0-rc.2 was published as a pre-release on GitHub Releases.",
+        "href": "release-notes.html#v0.1.0-rc.2"
+      }
+    }
+  ]
+}

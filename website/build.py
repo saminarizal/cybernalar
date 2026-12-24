@@ -39,7 +39,7 @@ LANGS: dict[str, dict] = {
     "id": {
         "dir": "", "base": "", "docs": ROOT / "docs/release", "notes": ROOT / "docs/release/notes",
         "nav": ["Beranda", "Fitur", "Cara kerja", "Riset", "Unduhan", "Dokumentasi", "Catatan rilis",
-                "Keamanan & privasi", "Tentang"],
+                "Keamanan", "Tentang"],
         "t": {
             "search": "Website resmi CyberNalar, aplikasi desktop asesmen keamanan aplikasi berbantuan AI yang "
                       "memisahkan hasil alat, hipotesis AI, dan keputusan analis. Tersedia dalam bahasa Indonesia "
@@ -48,6 +48,7 @@ LANGS: dict[str, dict] = {
             "skip": "Langsung ke isi", "home_label": "CyberNalar, beranda", "nav_label": "Navigasi utama",
             "lang_label": "English version of this page", "lang_short": "EN",
             "theme_label": "Ganti tema", "theme_auto": "Tema: otomatis",
+            "menu": "Menu", "menu_label": "Buka menu navigasi", "cta": "Unduh",
             "foot_license": "Kode berlisensi Apache-2.0. Nama dan logo CyberNalar tidak termasuk dalam lisensi kode.",
             "foot_version": "Versi saat ini:", "prerelease": "pra-rilis",
             "foot_source": "Kode sumber di GitHub", "foot_report": "Laporkan kerentanan",
@@ -58,6 +59,20 @@ LANGS: dict[str, dict] = {
             "none": "Belum ada berkas rilis yang dibangun dan diverifikasi CI.",
             "sbom": "SBOM CycloneDX ({p})", "manifest": "Manifest engine ({p})", "sums": "Checksum SHA-256",
             "published": 'Diterbitkan sebagai pra-rilis di <a href="{url}">GitHub Releases</a>.',
+            "up_label": "Informasi versi dan pembaruan",
+            "up_now": "Versi sekarang: <strong>{v}</strong>, <span class=\"nw\">pra-rilis</span><span class=\"up-date\">, terbit <span class=\"nw\">{date}</span></span>",
+            "up_now_wait": "Versi sekarang: <strong>{v}</strong>, belum terbit.",
+            "up_last": "Pembaruan {date}:", "up_all": "Semua pembaruan",
+            "up_head": "Pembaruan sejak rilis", "up_none": "Belum ada pembaruan sejak rilis terakhir.",
+            "get_win": "Unduh untuk Windows", "get_mac": "Unduh untuk macOS",
+            "get_all": "Lihat unduhan", "get_wait": "Versi {v} sudah dibangun dan diuji CI tetapi belum terbit.",
+            "get_ver": "Versi {v}, pra-rilis, terbit {date}.",
+            "get_count": "Diunduh {total} kali dari GitHub (Windows {win}, macOS {mac}), dibaca {checked}. "
+                         "Angka ini termasuk unduhan untuk verifikasi rilis.",
+            "get_note": 'Paket belum ditandatangani. Lihat <a href="docs.html">cara memasang</a> dan '
+                        '<a href="downloads.html">semua berkas dengan checksum</a>.',
+            "time_sep": ".", "months": ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September",
+                       "Oktober", "November", "Desember"],
             "waiting": "Berkas di bawah sudah dibangun dan diuji oleh CI, tetapi rilis <strong>belum diterbitkan</strong>. "
                        "Tautan unduhan muncul di sini setelah rilis disetujui dan diterbitkan.",
             "meta": 'Versi {v}, commit {commit}, dibangun oleh <a href="{run_url}">workflow run {run}</a>.',
@@ -66,8 +81,8 @@ LANGS: dict[str, dict] = {
     },
     "en": {
         "dir": "en", "base": "../", "docs": ROOT / "docs/release/en", "notes": ROOT / "docs/release/notes/en",
-        "nav": ["Home", "Features", "How it works", "Research", "Downloads", "Documentation", "Release notes",
-                "Security & privacy", "About"],
+        "nav": ["Home", "Features", "How it works", "Research", "Downloads", "Docs", "Release notes",
+                "Security", "About"],
         "t": {
             "search": "Official website of CyberNalar, an AI-assisted application security assessment desktop app "
                       "that keeps tool results, AI hypotheses, and analyst decisions apart. Available in Indonesian "
@@ -76,6 +91,7 @@ LANGS: dict[str, dict] = {
             "skip": "Skip to content", "home_label": "CyberNalar, home", "nav_label": "Main navigation",
             "lang_label": "Versi bahasa Indonesia halaman ini", "lang_short": "ID",
             "theme_label": "Change theme", "theme_auto": "Theme: auto",
+            "menu": "Menu", "menu_label": "Open the navigation menu", "cta": "Download",
             "foot_license": "Code licensed under Apache-2.0. The CyberNalar name and logo are not covered by the code license.",
             "foot_version": "Current version:", "prerelease": "pre-release",
             "foot_source": "Source code on GitHub", "foot_report": "Report a vulnerability",
@@ -86,6 +102,20 @@ LANGS: dict[str, dict] = {
             "none": "No release files have been built and verified by CI yet.",
             "sbom": "CycloneDX SBOM ({p})", "manifest": "Engine manifest ({p})", "sums": "SHA-256 checksums",
             "published": 'Published as a pre-release on <a href="{url}">GitHub Releases</a>.',
+            "up_label": "Version and update information",
+            "up_now": "Current version: <strong>{v}</strong>, <span class=\"nw\">pre-release</span><span class=\"up-date\">, published <span class=\"nw\">{date}</span></span>",
+            "up_now_wait": "Current version: <strong>{v}</strong>, not published yet.",
+            "up_last": "Update {date}:", "up_all": "All updates",
+            "up_head": "Updates since the release", "up_none": "No updates since the last release.",
+            "get_win": "Download for Windows", "get_mac": "Download for macOS",
+            "get_all": "See downloads", "get_wait": "Version {v} is built and tested by CI but not published yet.",
+            "get_ver": "Version {v}, pre-release, published {date}.",
+            "get_count": "Downloaded {total} times from GitHub (Windows {win}, macOS {mac}), read {checked}. "
+                         "This count includes downloads made to verify the release.",
+            "get_note": 'The packages are not signed yet. See <a href="docs.html">how to install</a> and '
+                        '<a href="downloads.html">all files with checksums</a>.',
+            "time_sep": ":", "months": ["January", "February", "March", "April", "May", "June", "July", "August", "September",
+                       "October", "November", "December"],
             "waiting": "The files below have been built and tested by CI, but the release <strong>is not published yet</strong>. "
                        "Download links appear here once the release is approved and published.",
             "meta": 'Version {v}, commit {commit}, built by <a href="{run_url}">workflow run {run}</a>.',
@@ -153,6 +183,77 @@ def downloads(release: dict | None, t: dict) -> str:
             f'<button type="button" class="btn copy" data-copy="sums">{t["copy"]}</button></details>')
 
 
+def long_date(iso: str | None, months: list[str], with_time: bool = False, sep: str = ".") -> str:
+    if not iso:
+        return ""
+    m = re.match(r"(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})", iso)
+    if not m:
+        return esc(iso)
+    y, mo, d, hh, mm = m.groups()
+    out = f"{int(d)} {months[int(mo) - 1]} {y}"
+    return f"{out}, {hh}{sep}{mm} UTC" if with_time else out
+
+
+def hero_download(release: dict | None, t: dict) -> str:
+    """Tombol unduh beranda. Tautan langsung hanya untuk rilis yang terbit; hitungan dari manifest CI."""
+    fallback = f'<div class="actions"><a class="btn primary" href="downloads.html">{t["get_all"]}</a>'
+    if not release or not release.get("published"):
+        wait = f'<p class="get-meta">{t["get_wait"].format(v=esc(release["version"]))}</p>' if release else ""
+        return fallback + "</div>" + wait
+    tag = f'v{release["version"]}'
+    installers = {f["platform"]: f for f in release["files"] if f["kind"] == "installer"}
+    buttons = []
+    for plat, label in (("Windows x64", t["get_win"]), ("macOS Apple Silicon", t["get_mac"])):
+        f = installers.get(plat)
+        if f:
+            href = f'{REPO}/releases/download/{tag}/{esc(f["name"])}'
+            buttons.append(f'<a class="btn primary get" href="{href}"><span>{label}</span>'
+                           f'<small>{esc(plat.split(" ", 1)[1])}, {human_size(f["size"])}</small></a>')
+    lines = [t["get_ver"].format(v=esc(release["version"]), date=long_date(release.get("published_at"), t["months"]))]
+    counts = {p: f.get("downloads") for p, f in installers.items()}
+    if counts and all(isinstance(c, int) for c in counts.values()):
+        lines.append(t["get_count"].format(
+            total=sum(counts.values()), win=counts.get("Windows x64", 0), mac=counts.get("macOS Apple Silicon", 0),
+            checked=long_date(release.get("downloads_checked_at"), t["months"], with_time=True, sep=t["time_sep"])))
+    lines.append(t["get_note"])
+    return (f'<div class="actions">{"".join(buttons)}</div>'
+            f'<p class="get-meta">{" ".join(lines)}</p>')
+
+
+def load_updates() -> list[dict]:
+    path = SITE / "data" / "updates.json"
+    if not path.exists():
+        return []
+    entries = json.loads(path.read_text(encoding="utf-8")).get("entries", [])
+    return sorted(entries, key=lambda e: e["date"], reverse=True)
+
+
+def update_bar(release: dict | None, version: str, updates: list[dict], code: str, t: dict) -> str:
+    """Bilah atas: versi sekarang (dari manifest rilis) dan pembaruan terakhir (dari data/updates.json)."""
+    if release and release.get("published"):
+        now = t["up_now"].format(v=esc(version), date=long_date(release.get("published_at"), t["months"]))
+    else:
+        now = t["up_now_wait"].format(v=esc(version))
+    last = ""
+    if updates:
+        e = updates[0]
+        last = (f' <span class="up-last"><span>{t["up_last"].format(date=long_date(e["date"] + "T00:00", t["months"]))}</span> '
+                f'<a href="{esc(e[code]["href"])}">{esc(e[code]["text"])}</a></span>')
+    anchor = "pembaruan" if code == "id" else "updates"
+    return (f'<div class="update-bar" role="region" aria-label="{t["up_label"]}"><div class="wrap">'
+            f'<p><span class="up-ver"><span class="up-dot" aria-hidden="true"></span><span>{now}</span></span>{last} '
+            f'<a class="up-all" href="release-notes.html#{anchor}">{t["up_all"]}</a></p></div></div>')
+
+
+def update_list(updates: list[dict], code: str, t: dict) -> str:
+    anchor = "pembaruan" if code == "id" else "updates"
+    if not updates:
+        return f'<section class="note-md" id="{anchor}"><h2>{t["up_head"]}</h2><p>{t["up_none"]}</p></section>'
+    items = "".join(f'<li><time datetime="{esc(e["date"])}">{long_date(e["date"] + "T00:00", t["months"])}</time> '
+                    f'<a href="{esc(e[code]["href"])}">{esc(e[code]["text"])}</a></li>' for e in updates)
+    return f'<section class="note-md" id="{anchor}"><h2>{t["up_head"]}</h2><ul class="updates">{items}</ul></section>'
+
+
 def version_key(p: Path) -> tuple:
     # v0.1.0-rc.2 > v0.1.0-rc.1; rilis final (tanpa sufiks) di atas kandidatnya.
     m = re.match(r"v(\d+)\.(\d+)\.(\d+)(?:-rc\.(\d+))?$", p.stem)
@@ -162,7 +263,8 @@ def version_key(p: Path) -> tuple:
     return (int(a), int(b), int(c), int(rc) if rc else 10_000)
 
 
-def build_lang(code: str, cfg: dict, out_root: Path, release: dict | None, ref: str, version: str) -> list[Path]:
+def build_lang(code: str, cfg: dict, out_root: Path, release: dict | None, ref: str, version: str,
+               updates: list[dict]) -> list[Path]:
     out = out_root / cfg["dir"] if cfg["dir"] else out_root
     out.mkdir(parents=True, exist_ok=True)
     base, t = cfg["base"], cfg["t"]
@@ -170,6 +272,8 @@ def build_lang(code: str, cfg: dict, out_root: Path, release: dict | None, ref: 
     notes = sorted(cfg["notes"].glob("v*.md"), key=version_key, reverse=True)
     blocks = {
         "{{downloads}}": downloads(release, cfg["dl"]),
+        "{{hero_download}}": hero_download(release, cfg["dl"]),
+        "{{updates}}": update_list(updates, code, cfg["dl"]),
         "{{version}}": esc(version),
         "{{doc:install-windows}}": md(cfg["docs"] / "install-windows.md", ref),
         "{{doc:install-macos}}": md(cfg["docs"] / "install-macos.md", ref),
@@ -179,6 +283,7 @@ def build_lang(code: str, cfg: dict, out_root: Path, release: dict | None, ref: 
         "{{ref}}": esc(ref),
     }
     layout = (SRC / "layout.html").read_text(encoding="utf-8")
+    layout = layout.replace("{{update_bar}}", update_bar(release, version, updates, code, cfg["dl"]))
     for key, val in t.items():
         layout = layout.replace("{{t:" + key + "}}", val if key == "foot_fonts" else esc(val))
     written = []
@@ -195,8 +300,12 @@ def build_lang(code: str, cfg: dict, out_root: Path, release: dict | None, ref: 
         body = re.sub(r"\{\{shot:(\w+)\|([^|}]*)\|?([^}]*)\}\}", expand, body)
         for k, v in blocks.items():
             body = body.replace(k, v)
+        # Beranda lewat logo dan Unduhan lewat tombol di kepala halaman; sisanya tautan navigasi.
         nav = "".join(f'<a href="{p}.html"{" aria-current=page" if p == page else ""}>{esc(lab)}</a>'
-                      for p, lab in zip(PAGES, cfg["nav"], strict=True))
+                      for p, lab in zip(PAGES, cfg["nav"], strict=True) if p not in ("index", "downloads"))
+        dl_label = dict(zip(PAGES, cfg["nav"], strict=True))["downloads"]
+        nav += f'<a class="nav-dl" href="downloads.html"{" aria-current=page" if page == "downloads" else ""}>{esc(dl_label)}</a>'
+
         alt_href = f"en/{page}.html" if code == "id" else f"../{page}.html"
         html_out = (layout.replace("{{lang}}", code)
                     .replace("{{title}}", esc(meta.get("title", label)))
@@ -233,8 +342,9 @@ def main(argv: list[str] | None = None) -> int:
         shutil.copy2(brand / f, out / "assets" / f)
 
     files: list[Path] = []
+    updates = load_updates()
     for code, cfg in LANGS.items():
-        files += build_lang(code, cfg, out, release, ref, version)
+        files += build_lang(code, cfg, out, release, ref, version, updates)
 
     left = sorted({t for f in files for t in re.findall(r"\{\{[^}]+\}\}", f.read_text(encoding="utf-8"))})
     if left:

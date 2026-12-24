@@ -25,9 +25,38 @@
         <tr><td>ZAP by Checkmarx</td><td>Traditional JSON, SARIF</td></tr>
       </tbody>
     </table></div>
-    <p class="meta-line">Not supported yet: Gitleaks, Burp Suite, Nessus/OpenVAS, CycloneDX/VEX.</p>
+    <p class="meta-line">Other tools are not supported in {{version}}. Support for 17 more tools is in progress; see <a href="#import-020">In progress</a>.</p>
   </div>
   {{shot:import|Import screen with assessment, asset, and format choices and the list of supported tools|}}
+</section>
+
+<section class="feature" id="import-020">
+  <h2>In progress: 0.2.0 importers</h2>
+  <p>Importers for the tools below are built and tested on the <code>feat/importers-0.2</code> branch, but <strong>are not in the downloadable version yet</strong>. Together with the five tools above, that makes 22 tools. Test reports were produced by each tool itself in CI against a deliberately vulnerable test app, except Burp Suite, Nessus, and OpenVAS, which use public export samples from the DefectDojo project.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Category</th><th>Tool</th><th>Format</th><th>Level</th><th>Tested with</th></tr></thead>
+    <tbody>
+      <tr><td>Secrets</td><td>Gitleaks</td><td>JSON, SARIF</td><td>L3</td><td>Tool report against the test app</td></tr>
+      <tr><td>Dependencies (SCA)</td><td>Grype</td><td>JSON</td><td>L3</td><td>Tool report against the test app</td></tr>
+      <tr><td>Dependencies (SCA)</td><td>pip-audit</td><td>JSON</td><td>L3</td><td>Tool report against the test app</td></tr>
+      <tr><td>Dependencies (SCA)</td><td>npm audit</td><td>JSON (v2)</td><td>L3</td><td>Tool report against the test app</td></tr>
+      <tr><td>Dependencies (SCA)</td><td>OWASP Dependency-Check</td><td>JSON, SARIF</td><td>L3</td><td>Tool report against the test app</td></tr>
+      <tr><td>IaC and containers</td><td>Checkov</td><td>SARIF</td><td>L2</td><td>Tool report against the test app</td></tr>
+      <tr><td>IaC and containers</td><td>KICS</td><td>JSON, SARIF</td><td>L3</td><td>Tool report against the test app</td></tr>
+      <tr><td>IaC and containers</td><td>Hadolint</td><td>JSON, SARIF</td><td>L3</td><td>Tool report against the test app</td></tr>
+      <tr><td>Code (SAST)</td><td>CodeQL</td><td>SARIF</td><td>L2</td><td>Tool report against the test app</td></tr>
+      <tr><td>AI models</td><td>ModelScan</td><td>JSON</td><td>L3</td><td>Tool report against the test app</td></tr>
+      <tr><td>AI models</td><td>ModelAudit</td><td>JSON</td><td>L3</td><td>Tool report against the test app</td></tr>
+      <tr><td>LLM applications</td><td>promptfoo</td><td>JSON</td><td>L3</td><td>Tool report against the test app</td></tr>
+      <tr><td>LLM applications</td><td>garak</td><td>hitlog (JSON Lines)</td><td>L2</td><td>Tool report against the test app</td></tr>
+      <tr><td>Web and infrastructure</td><td>Nuclei</td><td>JSON Lines</td><td>L3</td><td>Tool report against the test app</td></tr>
+      <tr><td>Web and infrastructure</td><td>Burp Suite Professional</td><td>XML</td><td>L2</td><td>Public export samples</td></tr>
+      <tr><td>Web and infrastructure</td><td>Nessus</td><td>.nessus (XML)</td><td>L2</td><td>Public export samples</td></tr>
+      <tr><td>Web and infrastructure</td><td>OpenVAS / Greenbone</td><td>XML</td><td>L2</td><td>Public export samples and a real CI scan</td></tr>
+      <tr><td>SBOM and VEX</td><td>CycloneDX 1.4–1.7</td><td>JSON (SBOM, VDR, VEX)</td><td>L2</td><td>Tool report against the test app</td></tr>
+    </tbody>
+  </table></div>
+  <p class="meta-line">Level L3: the tool's native format with a real test report. L2: SARIF with a tool profile, a native format tested with public samples, or partial field coverage. The OpenVAS CI scan of the test app produced 19 results (3 Medium, 2 Low, 14 Log), 9 of them on the app's web port. CycloneDX is a general format and is not counted as a tool. PyRIT is not supported because version 1.2.1 has no file export. Per-tool status: <a href="https://github.com/saminarizal/cybernalar/blob/feat/importers-0.2/docs/18-rencana-importer-0.2.0.md">0.2.0 importer plan</a> (Indonesian).</p>
 </section>
 
 <section class="feature split" id="evidence">

@@ -25,9 +25,38 @@
         <tr><td>ZAP by Checkmarx</td><td>JSON tradisional, SARIF</td></tr>
       </tbody>
     </table></div>
-    <p class="meta-line">Belum didukung: Gitleaks, Burp Suite, Nessus/OpenVAS, CycloneDX/VEX.</p>
+    <p class="meta-line">Alat lain belum didukung di {{version}}. Dukungan untuk 17 alat lagi sedang dikerjakan; lihat <a href="#impor-020">Dalam pengerjaan</a>.</p>
   </div>
   {{shot:import|Layar Import dengan pilihan asesmen, aset, format, dan daftar alat yang didukung|}}
+</section>
+
+<section class="feature" id="impor-020">
+  <h2>Dalam pengerjaan: importer 0.2.0</h2>
+  <p>Importer untuk alat di bawah sudah dibuat dan diuji di branch <code>feat/importers-0.2</code>, tetapi <strong>belum ada di versi yang dapat diunduh</strong>. Bersama lima alat di atas, totalnya menjadi 22 alat. Laporan uji dibuat oleh alatnya sendiri di CI terhadap aplikasi uji yang sengaja rentan, kecuali Burp Suite, Nessus, dan OpenVAS yang memakai contoh ekspor publik dari proyek DefectDojo.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Kategori</th><th>Alat</th><th>Format</th><th>Tingkat</th><th>Diuji dengan</th></tr></thead>
+    <tbody>
+      <tr><td>Rahasia</td><td>Gitleaks</td><td>JSON, SARIF</td><td>L3</td><td>Laporan alat terhadap aplikasi uji</td></tr>
+      <tr><td>Ketergantungan (SCA)</td><td>Grype</td><td>JSON</td><td>L3</td><td>Laporan alat terhadap aplikasi uji</td></tr>
+      <tr><td>Ketergantungan (SCA)</td><td>pip-audit</td><td>JSON</td><td>L3</td><td>Laporan alat terhadap aplikasi uji</td></tr>
+      <tr><td>Ketergantungan (SCA)</td><td>npm audit</td><td>JSON (v2)</td><td>L3</td><td>Laporan alat terhadap aplikasi uji</td></tr>
+      <tr><td>Ketergantungan (SCA)</td><td>OWASP Dependency-Check</td><td>JSON, SARIF</td><td>L3</td><td>Laporan alat terhadap aplikasi uji</td></tr>
+      <tr><td>IaC dan kontainer</td><td>Checkov</td><td>SARIF</td><td>L2</td><td>Laporan alat terhadap aplikasi uji</td></tr>
+      <tr><td>IaC dan kontainer</td><td>KICS</td><td>JSON, SARIF</td><td>L3</td><td>Laporan alat terhadap aplikasi uji</td></tr>
+      <tr><td>IaC dan kontainer</td><td>Hadolint</td><td>JSON, SARIF</td><td>L3</td><td>Laporan alat terhadap aplikasi uji</td></tr>
+      <tr><td>Kode (SAST)</td><td>CodeQL</td><td>SARIF</td><td>L2</td><td>Laporan alat terhadap aplikasi uji</td></tr>
+      <tr><td>Model AI</td><td>ModelScan</td><td>JSON</td><td>L3</td><td>Laporan alat terhadap aplikasi uji</td></tr>
+      <tr><td>Model AI</td><td>ModelAudit</td><td>JSON</td><td>L3</td><td>Laporan alat terhadap aplikasi uji</td></tr>
+      <tr><td>Aplikasi LLM</td><td>promptfoo</td><td>JSON</td><td>L3</td><td>Laporan alat terhadap aplikasi uji</td></tr>
+      <tr><td>Aplikasi LLM</td><td>garak</td><td>hitlog (JSON Lines)</td><td>L2</td><td>Laporan alat terhadap aplikasi uji</td></tr>
+      <tr><td>Web dan infrastruktur</td><td>Nuclei</td><td>JSON Lines</td><td>L3</td><td>Laporan alat terhadap aplikasi uji</td></tr>
+      <tr><td>Web dan infrastruktur</td><td>Burp Suite Professional</td><td>XML</td><td>L2</td><td>Contoh ekspor publik</td></tr>
+      <tr><td>Web dan infrastruktur</td><td>Nessus</td><td>.nessus (XML)</td><td>L2</td><td>Contoh ekspor publik</td></tr>
+      <tr><td>Web dan infrastruktur</td><td>OpenVAS / Greenbone</td><td>XML</td><td>L2</td><td>Contoh ekspor publik dan pemindaian sungguhan di CI</td></tr>
+      <tr><td>SBOM dan VEX</td><td>CycloneDX 1.4–1.7</td><td>JSON (SBOM, VDR, VEX)</td><td>L2</td><td>Laporan alat terhadap aplikasi uji</td></tr>
+    </tbody>
+  </table></div>
+  <p class="meta-line">Tingkat L3: format asli alat dengan laporan uji sungguhan. L2: SARIF dengan profil alat, format asli yang diuji dengan contoh publik, atau sebagian kolom saja. Pemindaian OpenVAS di CI terhadap aplikasi uji menghasilkan 19 temuan (3 Medium, 2 Low, 14 Log), 9 di antaranya di port web aplikasi. CycloneDX adalah format umum dan tidak dihitung sebagai alat. PyRIT tidak didukung karena versi 1.2.1 tidak punya ekspor ke berkas. Status per alat: <a href="https://github.com/saminarizal/cybernalar/blob/feat/importers-0.2/docs/18-rencana-importer-0.2.0.md">rencana importer 0.2.0</a>.</p>
 </section>
 
 <section class="feature split" id="bukti">
