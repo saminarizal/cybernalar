@@ -23,4 +23,4 @@
 | 13 | Teks lisensi lengkap untuk setiap komponen | ❌ | 26 paket NuGet (antara lain Avalonia, DocumentFormat.OpenXml, Microsoft.Data.Sqlite.Core) hanya memuat ID SPDX dan URL proyek karena paketnya tidak menyertakan berkas lisensi; teks lengkap perlu ditambahkan sebelum rilis final |
 | 14 | Catatan rilis, changelog, panduan instalasi dan verifikasi | ✅ | docs/release, CHANGELOG.md |
 | 15 | Website hanya menampilkan berkas dan checksum terverifikasi | ✅ | `website/build.py` membaca `release-manifest.json`; tautan unduhan hanya bila rilis terbit |
-| 16 | Persetujuan manusia untuk menerbitkan | ⏳ | Draft v0.1.0-rc.2 dibuat 2026-12-24; 8 aset dicocokkan dengan `release-manifest.json` dan `SHA256SUMS.txt`. Menunggu pemilik menekan tombol terbit di GitHub Releases. (rc.1 diterbitkan pemilik 2026-12-23.) |
+| 16 | Persetujuan manusia untuk menerbitkan | ✅ | Draft v0.1.0-rc.2 dibuat 2026-12-24; 8 aset dicocokkan dengan `release-manifest.json` dan `SHA256SUMS.txt`. Diterbitkan pemilik sebagai pra-rilis 2026-12-24T01:05:16Z (tag `v0.1.0-rc.2` = `297ab4c`). rc.1 tetap pra-rilis. |
