@@ -2,7 +2,7 @@ name: test-ai-engine
 
 on:
   push:
-    branches: [main, "feat/**"]
+    branches: [main, "feat/**", "release/**"]
     paths: ["engines/security/**", ".github/workflows/test-ai-engine.yml"]
   pull_request:
     paths: ["engines/security/**", ".github/workflows/test-ai-engine.yml"]

@@ -5,7 +5,7 @@ name: build-desktop
 # sebelum diuji manual di OS tersebut.
 on:
   push:
-    branches: [main, "feat/**"]
+    branches: [main, "feat/**", "release/**"]
   pull_request:
   workflow_dispatch:
 
