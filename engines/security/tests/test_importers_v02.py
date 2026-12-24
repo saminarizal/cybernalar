@@ -635,19 +635,38 @@ def test_openvas_xml_samples() -> None:
 
 def test_openvas_real_scan_of_vulnlab_portal() -> None:
     # Pemindaian OpenVAS sungguhan (Greenbone Community, gvmd 26.48.0, Full and fast) terhadap kontainer
-    # kontainer vulnlab-portal di jaringan Docker internal CI. Portal tidak berjalan saat itu (mount baca-saja,
-    # SQLite gagal dibuka), jadi hasilnya hanya temuan tingkat host; lihat manifest dan docs/18.
+    # vulnlab-portal di jaringan Docker internal CI (run 51513249168). Portal terbukti melayani port 5000
+    # sebelum dipindai. Jumlah di bawah dihitung dari berkas laporan.
     report, candidates, _ = parse("openvas-ci/openvas.vulnlab.xml", bases=())
     assert (report.detected_format, report.tool_name) == ("openvas-xml", "OpenVAS")
-    got = sorted((r.reported_level or "", r.title or "") for r in report.results)
-    assert len(got) == 6
-    assert ("Low", "ICMP Timestamp Reply Information Disclosure") in got
-    assert sum(1 for level, _ in got if level == "Log") == 5
-    timestamp = next(r for r in report.results if r.reported_level == "Low")
+    assert len(report.results) == 19
+    levels: dict[str, int] = {}
+    for r in report.results:
+        levels[r.reported_level or ""] = levels.get(r.reported_level or "", 0) + 1
+    assert levels == {"Medium": 3, "Low": 2, "Log": 14}
+    web = [r for r in report.results if r.location.uri == "tcp://172.18.0.18:5000"]
+    assert len(web) == 9
+    medium = {r.title: r for r in report.results if r.reported_level == "Medium"}
+    assert set(medium) == {
+        "Cleartext Transmission of Sensitive Information via HTTP",
+        "jQuery < 1.9.0 XSS Vulnerability",
+        "Missing 'HttpOnly' Cookie Attribute (HTTP)",
+    }
+    # jQuery 1.8.3 sengaja dirujuk portal dari CDN palsu; OpenVAS membaca versinya dari URL.
+    assert medium["jQuery < 1.9.0 XSS Vulnerability"].vuln_ids == ("CVE-2012-6708",)
+    assert all(
+        r.location.uri == "tcp://172.18.0.18:5000" and r.reported_severity == "medium"
+        for r in medium.values()
+    )
+    timestamp = next(r for r in report.results if r.title == "ICMP Timestamp Reply Information Disclosure")
     assert (timestamp.reported_severity, timestamp.vuln_ids) == ("low", ("CVE-1999-0524",))
     # Port semu "general/CPE-T" menjadi lokasi tingkat host, bukan skema URL "CPE-T://".
-    assert {r.location.uri for r in report.results} == {"tcp://172.18.0.18", "icmp://172.18.0.18"}
-    assert len(candidates) == 6
+    assert {r.location.uri for r in report.results} == {
+        "tcp://172.18.0.18:5000",
+        "tcp://172.18.0.18",
+        "icmp://172.18.0.18",
+    }
+    assert len(candidates) == 19
 
 
 def test_dependency_check_json_fixture() -> None:

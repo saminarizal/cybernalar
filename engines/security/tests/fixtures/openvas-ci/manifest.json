@@ -2,11 +2,11 @@
   "files": {
     "openvas.vulnlab.xml": {
       "command": "gvm-script openvas_scan.gmp.py <vulnlab-ip> scan (Full and fast, All IANA assigned TCP)",
-      "generated_at": "2026-12-24T01:25:39Z",
-      "sha256": "b413f749f10caf1b2e473d04b29dcb146d10aec2e84ee2f4073d8a27b1c4f4fc",
+      "generated_at": "2026-12-24T06:08:55Z",
+      "sha256": "00a5ac7df6885f40ecf64c867d7eec61f9520d6814bf2013f6a29b1be3acd93b",
       "source": "tests/sample-apps/vulnlab-portal (container on the internal Docker network)",
       "tool_version": "Greenbone Vulnerability Manager 26.48.0",
-      "note": "Portal was not running during this scan: the source folder was mounted read-only and portal.py failed with 'sqlite3.OperationalError: unable to open database file' (seen in run 51482618433, same mount). The 6 results are host-level only (ICMP/TCP), not findings about the web app."
+      "note": "Run 51513249168. The portal answered HTTP 200 on port 5000 before the scan. 19 results: 3 Medium, 2 Low, 14 Log; 9 on 5000/tcp. Replaces the first scan (run 51473930814), which ran while the portal was down and had host-level results only."
     }
   },
   "tool": "openvas"
