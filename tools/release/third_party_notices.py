@@ -8,8 +8,9 @@ Sumber data (tidak ada daftar manual):
   serta LICENSE.txt CPython.
 - Font yang dibundel aplikasi (berkas OFL di Assets/Fonts).
 
-Komponen yang lisensinya tidak dapat dibaca dicetak dengan status "TIDAK DITEMUKAN" dan membuat
-skrip keluar dengan kode 2, supaya rilis tidak berjalan dengan pemberitahuan yang bolong.
+Komponen yang lisensinya tidak dapat dibaca dicetak dengan status "TIDAK DITEMUKAN", dan komponen tanpa
+teks lisensi dicetak juga; keduanya membuat skrip keluar dengan kode 2, supaya rilis tidak berjalan dengan
+pemberitahuan yang bolong. Paket NuGet yang hanya menyatakan ID SPDX memakai teks standar di licenses/.
 """
 
 from __future__ import annotations
@@ -24,6 +25,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+STANDARD_TEXTS = Path(__file__).resolve().parent / "licenses"  # teks SPDX standar, lihat licenses/README.md
+MIT_TEMPLATE_LINE = "Copyright (c) <year> <copyright holders>"
 LICENSE_NAMES = re.compile(r"^(licen[cs]e|copying|notice|third-party-notices)(\.(txt|md|rst))?$", re.IGNORECASE)
 
 
@@ -47,6 +50,22 @@ def read_text(path: Path) -> str:
     return path.read_text(encoding="utf-8", errors="replace").strip()
 
 
+def standard_text(license_id: str, copyright_text: str, authors: str) -> tuple[str, str] | None:
+    """Teks SPDX standar untuk paket yang hanya menyatakan ID lisensi dan tidak membawa berkas lisensi."""
+    path = STANDARD_TEXTS / f"{license_id}.txt"
+    if " " in license_id or not path.is_file():
+        return None
+    text = read_text(path)
+    if license_id == "MIT":
+        holder = copyright_text or (
+            f"(pemegang hak cipta tidak dituliskan di paket; penulis paket: {authors or 'tidak ada'})"
+        )
+        text = text.replace(MIT_TEMPLATE_LINE, holder)
+    elif copyright_text:
+        text = f"{copyright_text}\n\n{text}"
+    return (f"{license_id} (teks standar SPDX; paket tidak membawa berkas lisensi)", text)
+
+
 def nuget_components(assets: Path, rid: str, nuget_root: Path) -> list[Component]:
     data = json.loads(assets.read_text(encoding="utf-8"))
     target = next((k for k in data["targets"] if k.endswith(f"/{rid}")), None)
@@ -59,6 +78,7 @@ def nuget_components(assets: Path, rid: str, nuget_root: Path) -> list[Component
         name, version = key.split("/", 1)
         pkg_dir = nuget_root / name.lower() / version.lower()
         lic, url, texts = "TIDAK DITEMUKAN", "", []
+        copyright_text = authors = ""
         nuspec = next(pkg_dir.glob("*.nuspec"), None)
         if nuspec is not None:
             meta = ET.parse(nuspec).getroot().find("{*}metadata")
@@ -74,9 +94,14 @@ def nuget_components(assets: Path, rid: str, nuget_root: Path) -> list[Component
                     lic = f"Lihat {lu.text}"
                 pu = meta.find("{*}projectUrl")
                 url = (pu.text or "").strip() if pu is not None else ""
+                copyright_el, authors_el = meta.find("{*}copyright"), meta.find("{*}authors")
+                copyright_text = (copyright_el.text or "").strip() if copyright_el is not None else ""
+                authors = (authors_el.text or "").strip() if authors_el is not None else ""
         for f in sorted(pkg_dir.iterdir()) if pkg_dir.is_dir() else []:
             if f.is_file() and LICENSE_NAMES.match(f.name) and all(f.name != t[0] for t in texts):
                 texts.append((f.name, read_text(f)))
+        if not texts and (standard := standard_text(lic, copyright_text, authors)):
+            texts.append(standard)
         out.append(Component("nuget", name, version, lic, texts, url))
     return out
 
@@ -169,7 +194,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  lisensi tidak ditemukan: {m}")
     for m in no_text:
         print(f"  hanya ID lisensi, tanpa teks: {m}")
-    return 2 if missing else 0
+    # Checklist rilis butir 13: setiap komponen harus membawa teks lisensi lengkap.
+    return 2 if missing or no_text else 0
 
 
 if __name__ == "__main__":
