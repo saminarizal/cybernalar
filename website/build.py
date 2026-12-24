@@ -58,6 +58,11 @@ LANGS: dict[str, dict] = {
             "none": "Belum ada berkas rilis yang dibangun dan diverifikasi CI.",
             "sbom": "SBOM CycloneDX ({p})", "manifest": "Manifest engine ({p})", "sums": "Checksum SHA-256",
             "published": 'Diterbitkan sebagai pra-rilis di <a href="{url}">GitHub Releases</a>.',
+            "up_label": "Informasi versi dan pembaruan",
+            "up_now": "Versi sekarang: <strong>{v}</strong>, pra-rilis, terbit {date}.",
+            "up_now_wait": "Versi sekarang: <strong>{v}</strong>, belum terbit.",
+            "up_last": "Pembaruan terakhir ({date}):", "up_all": "Semua pembaruan",
+            "up_head": "Pembaruan sejak rilis", "up_none": "Belum ada pembaruan sejak rilis terakhir.",
             "get_win": "Unduh untuk Windows", "get_mac": "Unduh untuk macOS",
             "get_all": "Lihat unduhan", "get_wait": "Versi {v} sudah dibangun dan diuji CI tetapi belum terbit.",
             "get_ver": "Versi {v}, pra-rilis, terbit {date}.",
@@ -95,6 +100,11 @@ LANGS: dict[str, dict] = {
             "none": "No release files have been built and verified by CI yet.",
             "sbom": "CycloneDX SBOM ({p})", "manifest": "Engine manifest ({p})", "sums": "SHA-256 checksums",
             "published": 'Published as a pre-release on <a href="{url}">GitHub Releases</a>.',
+            "up_label": "Version and update information",
+            "up_now": "Current version: <strong>{v}</strong>, pre-release, published {date}.",
+            "up_now_wait": "Current version: <strong>{v}</strong>, not published yet.",
+            "up_last": "Latest update ({date}):", "up_all": "All updates",
+            "up_head": "Updates since the release", "up_none": "No updates since the last release.",
             "get_win": "Download for Windows", "get_mac": "Download for macOS",
             "get_all": "See downloads", "get_wait": "Version {v} is built and tested by CI but not published yet.",
             "get_ver": "Version {v}, pre-release, published {date}.",
@@ -208,6 +218,39 @@ def hero_download(release: dict | None, t: dict) -> str:
             f'<p class="get-meta">{" ".join(lines)}</p>')
 
 
+def load_updates() -> list[dict]:
+    path = SITE / "data" / "updates.json"
+    if not path.exists():
+        return []
+    entries = json.loads(path.read_text(encoding="utf-8")).get("entries", [])
+    return sorted(entries, key=lambda e: e["date"], reverse=True)
+
+
+def update_bar(release: dict | None, version: str, updates: list[dict], code: str, t: dict) -> str:
+    """Bilah atas: versi sekarang (dari manifest rilis) dan pembaruan terakhir (dari data/updates.json)."""
+    if release and release.get("published"):
+        now = t["up_now"].format(v=esc(version), date=long_date(release.get("published_at"), t["months"]))
+    else:
+        now = t["up_now_wait"].format(v=esc(version))
+    last = ""
+    if updates:
+        e = updates[0]
+        last = (f' <span class="up-last">{t["up_last"].format(date=long_date(e["date"] + "T00:00", t["months"]))} '
+                f'<a href="{esc(e[code]["href"])}">{esc(e[code]["text"])}</a></span>')
+    anchor = "pembaruan" if code == "id" else "updates"
+    return (f'<div class="update-bar" role="region" aria-label="{t["up_label"]}"><div class="wrap">'
+            f'<p>{now}{last} <a class="up-all" href="release-notes.html#{anchor}">{t["up_all"]}</a></p></div></div>')
+
+
+def update_list(updates: list[dict], code: str, t: dict) -> str:
+    anchor = "pembaruan" if code == "id" else "updates"
+    if not updates:
+        return f'<section class="note-md" id="{anchor}"><h2>{t["up_head"]}</h2><p>{t["up_none"]}</p></section>'
+    items = "".join(f'<li><time datetime="{esc(e["date"])}">{long_date(e["date"] + "T00:00", t["months"])}</time> '
+                    f'<a href="{esc(e[code]["href"])}">{esc(e[code]["text"])}</a></li>' for e in updates)
+    return f'<section class="note-md" id="{anchor}"><h2>{t["up_head"]}</h2><ul class="updates">{items}</ul></section>'
+
+
 def version_key(p: Path) -> tuple:
     # v0.1.0-rc.2 > v0.1.0-rc.1; rilis final (tanpa sufiks) di atas kandidatnya.
     m = re.match(r"v(\d+)\.(\d+)\.(\d+)(?:-rc\.(\d+))?$", p.stem)
@@ -217,7 +260,8 @@ def version_key(p: Path) -> tuple:
     return (int(a), int(b), int(c), int(rc) if rc else 10_000)
 
 
-def build_lang(code: str, cfg: dict, out_root: Path, release: dict | None, ref: str, version: str) -> list[Path]:
+def build_lang(code: str, cfg: dict, out_root: Path, release: dict | None, ref: str, version: str,
+               updates: list[dict]) -> list[Path]:
     out = out_root / cfg["dir"] if cfg["dir"] else out_root
     out.mkdir(parents=True, exist_ok=True)
     base, t = cfg["base"], cfg["t"]
@@ -226,6 +270,7 @@ def build_lang(code: str, cfg: dict, out_root: Path, release: dict | None, ref: 
     blocks = {
         "{{downloads}}": downloads(release, cfg["dl"]),
         "{{hero_download}}": hero_download(release, cfg["dl"]),
+        "{{updates}}": update_list(updates, code, cfg["dl"]),
         "{{version}}": esc(version),
         "{{doc:install-windows}}": md(cfg["docs"] / "install-windows.md", ref),
         "{{doc:install-macos}}": md(cfg["docs"] / "install-macos.md", ref),
@@ -235,6 +280,7 @@ def build_lang(code: str, cfg: dict, out_root: Path, release: dict | None, ref: 
         "{{ref}}": esc(ref),
     }
     layout = (SRC / "layout.html").read_text(encoding="utf-8")
+    layout = layout.replace("{{update_bar}}", update_bar(release, version, updates, code, cfg["dl"]))
     for key, val in t.items():
         layout = layout.replace("{{t:" + key + "}}", val if key == "foot_fonts" else esc(val))
     written = []
@@ -289,8 +335,9 @@ def main(argv: list[str] | None = None) -> int:
         shutil.copy2(brand / f, out / "assets" / f)
 
     files: list[Path] = []
+    updates = load_updates()
     for code, cfg in LANGS.items():
-        files += build_lang(code, cfg, out, release, ref, version)
+        files += build_lang(code, cfg, out, release, ref, version, updates)
 
     left = sorted({t for f in files for t in re.findall(r"\{\{[^}]+\}\}", f.read_text(encoding="utf-8"))})
     if left:
