@@ -31,6 +31,8 @@ jobs:
           sha256sum compose.yaml
       - name: Start Greenbone Community containers
         working-directory: ${{ runner.temp }}/gb
+        # Biasanya 8–15 menit; run 51494372580 butuh 78 menit saat menarik image.
+        timeout-minutes: 30
         run: |
           docker compose -p greenbone -f compose.yaml pull -q
           docker compose -p greenbone -f compose.yaml up -d
@@ -55,11 +57,12 @@ jobs:
         run: |
           docker run -d --name vulnlab --network greenbone_default \
             -e VULNLAB_HOST=0.0.0.0 -v "$PWD/tests/sample-apps/vulnlab-portal:/src:ro" python:3.12-slim \
-            sh -c "cp -r /src /srv && cd /srv && pip install -q -r requirements.txt && python -m app.portal"
+            sh -c "mkdir -p /srv && cp -r /src/. /srv/ && cd /srv && pip install -q -r requirements.txt && python -m app.portal"
           ip="$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' vulnlab)"
           echo "VULNLAB_IP=$ip" >> "$GITHUB_ENV"; echo "target $ip"
       # Bukti bahwa portal benar-benar melayani port 5000 di jaringan internal sebelum dipindai.
-      # Portal menulis portal.db di folder aplikasinya, jadi kode disalin dari mount baca-saja ke /srv.
+      # Portal menulis portal.db di folder aplikasinya, jadi isi mount baca-saja disalin ke /srv
+      # (/srv sudah ada di image, jadi `cp -r /src /srv` akan membuat /srv/src; run 51494372580).
       - name: Check vulnlab-portal is reachable inside the network
         run: |
           for i in $(seq 1 60); do
