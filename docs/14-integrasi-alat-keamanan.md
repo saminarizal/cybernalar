@@ -16,6 +16,23 @@ jenis aplikasi, dan mencatat batasannya.
 | ZAP by Checkmarx | DAST web/API | `traditional-json` (L3), `sarif-json` (L2) | Apache-2.0 | Windows, Linux (Java 17+), macOS (JRE terbundel), Docker | 2.17.1 (image dipin digest) |
 | Trivy | SCA, misconfig, rahasia | JSON SchemaVersion 2 (L3), SARIF 2.1.0 (L2) | Apache-2.0 | Linux, macOS, Windows | v0.77.0, dibangun dari sumber |
 | OSV-Scanner v2 | SCA | JSON (L3), SARIF 2.1.0 (L2) | Apache-2.0 | Biner SLSA3 untuk Linux, macOS, Windows | 2.8.0 |
+| Gitleaks | Rahasia | JSON (L3), SARIF (L2) | MIT | Linux, macOS, Windows | v8.30.1 (`go install`) |
+| Grype | SCA | JSON (L3), CycloneDX (L2), SARIF (L1) | Apache-2.0 | Linux, macOS, Windows | v0.124.0 (`go install`) |
+| pip-audit | SCA Python | JSON (L3) | Apache-2.0 | Semua platform dengan Python | 2.10.1 |
+| npm audit | SCA npm | JSON v2 (L3) | Artistic-2.0 (npm CLI) | Node.js | npm 10 |
+| Checkov | IaC, rahasia | SARIF (L2) | Apache-2.0 | Python | 3.4.16 |
+| KICS | IaC | JSON (L3), SARIF (L2) | Apache-2.0 | Linux, macOS, Windows, Docker | v2.2.3 (image) |
+| Hadolint | Dockerfile | JSON (L3), SARIF (L2) | GPL-3.0-only | Linux, macOS, Windows, Docker | 2.17.0 (image) |
+| CodeQL CLI | SAST | SARIF (L1) | GitHub CodeQL Terms (riset akademik, kode OSI) | Linux, macOS, Windows | bundle v2.27.7 |
+| ModelScan | Model ML | JSON (L3) | Apache-2.0 | Python | 0.8.8 |
+| ModelAudit | Model ML | JSON (L3), SARIF (L2) | MIT | Python | 0.3.3 |
+| Nuclei | DAST | JSON Lines (L3) | MIT | Linux, macOS, Windows | v3.11.1, templates v10.5.4 |
+| promptfoo | Keamanan LLM | JSON eval v3 (L3) | MIT | Node.js | 0.128.0 |
+| garak | Keamanan LLM | hitlog JSON Lines (L2) | Apache-2.0 | Python | 0.18.0 |
+| CycloneDX | SBOM/VEX | JSON 1.4–1.7 (L2) | (format) | — | spec 1.7 dari Grype |
+| Burp Suite Professional | DAST | XML isu (L2) | Komersial (PortSwigger) | Windows, macOS, Linux | contoh publik 1.6.05 dan 2020.12.1 |
+| Nessus | Host/layanan | `.nessus` (L2) | Komersial (Tenable) | Windows, macOS, Linux | contoh publik (2022) |
+| OpenVAS / Greenbone | Host/layanan | XML (L2) | GPL-2.0-only (openvas-scanner) | Linux (kontainer) | contoh publik; percobaan CI terpisah |
 
 Catatan yang memengaruhi desain:
 
@@ -40,7 +57,7 @@ Tingkat dukungan (support level):
 |---|---|
 | L0 | Berkas disimpan tetapi formatnya tidak dikenali; impor gagal dan tercatat. |
 | L1 | SARIF 2.1.0 generik dari alat tanpa profil. |
-| L2 | SARIF dari alat berprofil; pemetaan severity, keyakinan, CWE, paket diuji dengan fixture nyata. |
+| L2 | SARIF dari alat berprofil, atau format asli yang diuji dengan contoh publik atau dengan cakupan field sebagian (garak, CycloneDX); pemetaan severity, keyakinan, CWE, paket diuji. |
 | L3 | Format asli alat; semua field yang dipakai diuji dengan fixture nyata. |
 
 ## 2. Kemampuan per jenis aplikasi
@@ -135,7 +152,8 @@ yang mungkin sudah ditandai di ZAP.
 
 - **Orkestrasi pemindaian tidak tersedia** (ADR-0002). `/v1/tools` hanya memeriksa keberadaan berkas dan, atas
   permintaan, menjalankan `--version`; ZAP tidak dijalankan sama sekali.
-- Format XML (ZAP traditional-xml), Gitleaks JSON, Burp, Nessus, CycloneDX/VEX belum didukung.
+- Belum didukung: ZAP traditional-xml, laporan red-team promptfoo, `report.jsonl` garak, Checkov JSON, PyRIT (tidak punya ekspor), Dependency-Check (fixture menunggu data NVD).
+- Burp, Nessus, dan OpenVAS diuji dengan contoh publik DefectDojo, bukan pemindaian sendiri (docs/04 §1).
 - Fingerprint kode berbasis nomor baris: perubahan baris membuat temuan baru; analis dapat menandai temuan lama
   sebagai duplikat atau perbaikan terverifikasi.
 - Pengelompokan ZAP per (origin, plugin): satu alert di banyak URL menjadi satu temuan dengan banyak instance.
@@ -146,7 +164,7 @@ yang mungkin sudah ditandai di ZAP.
 
 ## 7. Menghasilkan ulang fixture
 
-`scripts/fixtures/generate.sh bandit semgrep` (lokal) dan workflow `generate-fixtures` (Trivy, OSV-Scanner, ZAP).
+`scripts/fixtures/generate.sh bandit semgrep` (lokal) dan workflow `generate-fixtures` (Trivy, OSV-Scanner, ZAP). Alat 0.2.0: `scripts/fixtures/vulnlab.sh` dan workflow `generate-fixtures-vulnlab` terhadap `tests/sample-apps/vulnlab-portal` (berkas repo dan portal di 127.0.0.1 runner; input `only` memilih alat), `generate-fixture-dependency-check`, dan percobaan `generate-fixture-openvas`. Fixture contoh publik (Burp, Nessus, OpenVAS) mencatat URL asal dan sha256 di manifest.
 Setiap folder fixture memiliki `manifest.json` berisi versi alat, perintah, dan SHA-256; uji menolak fixture yang
 berubah tanpa manifest. Keluaran engine yang direkam untuk uji .NET dijaga oleh `test_recorded_results.py`.
 

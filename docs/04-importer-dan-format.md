@@ -1,26 +1,45 @@
 # 04 — Importer dan Format Masukan
 
-> Status: diperbarui 2026-12-20 · keputusan pengguna 2026-12-19: **hanya impor**, tanpa pemindaian (ADR-0002).
-> Implementasi, evaluasi alat, dan tingkat dukungan: docs/14 dan ADR-0019.
+> Status: diperbarui 2026-12-24 (importer 0.2.0, docs/18) · keputusan pengguna 2026-12-19: **hanya impor**, tanpa pemindaian (ADR-0002).
+> Implementasi, evaluasi alat, dan tingkat dukungan: docs/14, docs/18, dan ADR-0019.
 
 ## 1. Prinsip
 - SARIF 2.1.0 (OASIS) adalah format kanonik pertama; adaptor khusus hanya bila format asli alat memuat informasi yang hilang di SARIF-nya.
 - Setiap importer memiliki **fixture nyata** yang dihasilkan sendiri dari proyek uji (bukan disalin dari dokumentasi) dan uji regresi.
+  **Pengecualian 0.2.0:** Burp Suite, Nessus, dan OpenVAS diuji dengan contoh ekspor publik dari suite uji DefectDojo
+  (BSD-3-Clause) karena pemindai Burp hanya di edisi Professional dan Nessus Essentials butuh kode aktivasi akun.
+  Contoh itu berasal dari target dan versi alat lain dan sebagian sudah disunting DefectDojo; importer-nya dinyatakan L2,
+  bukan L3, sampai ada ekspor dari pemindaian sendiri (docs/18). Percobaan OpenVAS sungguhan di CI berjalan terpisah.
 - Berkas impor diperlakukan sebagai **masukan tidak tepercaya** (ADR-0009).
 
-## 2. Kelayakan format (diverifikasi 2026-12-19)
-| Alat | Format yang direncanakan | Status | Catatan |
+## 2. Format yang didukung (diperbarui 2026-12-24)
+| Alat | Format | Status | Catatan |
 |---|---|---|---|
-| SARIF generik | SARIF 2.1.0 JSON | **Tersedia (L1/L2)** | Banyak alat (CodeQL, KICS, Checkov, dll.) mengekspor SARIF |
-| Semgrep CE / Opengrep | JSON + SARIF | **Tersedia (L3/L2)** | Engine LGPL-2.1; aturan Semgrep berlisensi *Semgrep Rules License v1.0* (hanya penggunaan internal). CyberNalar **hanya membaca hasil**, tidak mendistribusikan aturan |
+| SARIF generik | SARIF 2.1.0 JSON | **Tersedia (L1/L2)** | Profil: Semgrep, Bandit, Trivy, OSV-Scanner, ZAP, Checkov, KICS, Hadolint, Gitleaks; alat lain (mis. CodeQL) L1 |
+| Semgrep CE / Opengrep | JSON + SARIF | **Tersedia (L3/L2)** | Engine LGPL-2.1; aturan Semgrep berlisensi *Semgrep Rules License v1.0*. CyberNalar **hanya membaca hasil** |
 | Bandit | JSON + SARIF | **Tersedia (L3/L2)** | Python SAST |
+| CodeQL | SARIF | **Tersedia (L1)** | Lisensi CLI: riset akademik dan kode open source saja |
 | Trivy | JSON + SARIF | **Tersedia (L3/L2)** | Lihat peringatan supply chain §4 |
-| OSV-Scanner v2 | JSON + SARIF | **Tersedia (L3/L2)** | Ditambahkan 2026-12-20 (ADR-0019) |
-| Gitleaks | JSON | Direncanakan | **Nilai rahasia disamarkan saat impor**; hanya hash + 4 karakter terakhir disimpan |
-| ZAP by Checkmarx | Traditional JSON, SARIF (XML direncanakan) | **Tersedia (L3/L2)** | Add-on Report Generation menyediakan templat `sarif-json`, `traditional-json`, `traditional-xml` |
-| Burp Suite | XML ekspor issue | Ditunda | Skema perlu diverifikasi dengan berkas nyata ❓ |
-| Nessus / OpenVAS | XML/JSON | Ditunda | Fokus v1 adalah keamanan aplikasi |
-| CycloneDX / VEX | JSON | Ditunda | Kandidat v1.1 untuk konteks SCA |
+| OSV-Scanner v2 | JSON + SARIF | **Tersedia (L3/L2)** | ADR-0019 |
+| Grype | JSON (+ SARIF, CycloneDX) | **Tersedia (L3)** | Severity asli; KEV/EPSS di data mentah |
+| pip-audit | JSON | **Tersedia (L3)** | Tanpa severity dari alat |
+| npm audit | JSON `auditReportVersion` 2 | **Tersedia (L3)** | v1 (npm 6) tidak didukung |
+| Gitleaks | JSON + SARIF | **Tersedia (L3)** | **Nilai rahasia disamarkan saat impor**, juga tanpa `--redact` |
+| Checkov | SARIF | **Tersedia (L2)** | JSON tidak didukung |
+| KICS | JSON + SARIF | **Tersedia (L3/L2)** | |
+| Hadolint | JSON + SARIF | **Tersedia (L3/L2)** | |
+| ModelScan | JSON | **Tersedia (L3)** | Berkas model ML |
+| ModelAudit | JSON + SARIF | **Tersedia (L3)** | Pengganti picklescan (tanpa keluaran mesin) |
+| ZAP by Checkmarx | Traditional JSON, SARIF | **Tersedia (L3/L2)** | XML ZAP belum didukung |
+| Nuclei | JSON Lines | **Tersedia (L3)** | Disarankan `-omit-raw`; header otorisasi disamarkan |
+| promptfoo | JSON hasil eval (v3) | **Tersedia (L3)** | Laporan red-team belum didukung |
+| garak | hitlog JSON Lines | **Tersedia (L2)** | Pin versi garak; `report.jsonl` tidak diimpor |
+| CycloneDX | JSON 1.4–1.7 (SBOM/VDR/VEX) | **Tersedia (L2)** | Pernyataan VEX dicatat, tidak mengubah validasi analis |
+| Burp Suite Professional | XML ekspor isu | **Tersedia (L2, contoh publik)** | Request/response didekode, header sensitif disamarkan |
+| Nessus | `.nessus` (NessusClientData_v2) | **Tersedia (L2, contoh publik)** | |
+| OpenVAS / Greenbone | XML laporan | **Tersedia (L2, contoh publik)** | |
+| OWASP Dependency-Check | JSON + SARIF | Dalam pengerjaan | Fixture menunggu unduhan data NVD di CI |
+| PyRIT | — | **Tidak didukung** | PyRIT 1.2.1 tidak punya ekspor berkas |
 
 ## 3. Normalisasi
 - **Severity**: nilai asli disimpan; pemetaan ke `Kritis/Tinggi/Sedang/Rendah/Info` didokumentasikan per alat dalam tabel versi.
@@ -40,5 +59,6 @@ Pada 19 Maret 2026 rilis Trivy v0.69.4 dan tag `trivy-action`/`setup-trivy` disu
 | Ukuran berkas | 200 MB |
 | Jumlah hasil per berkas | 500.000 |
 | Waktu parsing | 120 dtk per berkas |
-| XML | DTD/entitas eksternal dimatikan (cegah XXE) |
+| JSON Lines | Dibaca per baris; batas 16 MB per baris; nomor baris di pesan galat |
+| XML | defusedxml: deklarasi entitas, referensi eksternal, dan DTD eksternal ditolak (XXE, billion laughs); DTD internal berisi deklarasi elemen saja diterima; batas 5 juta elemen |
 | Arsip ZIP | Tidak didukung di MVP (cegah zip bomb) |
