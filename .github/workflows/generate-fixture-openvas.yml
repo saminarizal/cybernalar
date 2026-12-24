@@ -1,0 +1,94 @@
+name: generate-fixture-openvas
+
+# Percobaan: pemindaian OpenVAS (Greenbone Community Edition) sungguhan terhadap vulnlab-portal untuk fixture
+# importer openvas-xml (docs/18). Target hanya kontainer vulnlab-portal di jaringan Docker internal runner;
+# portnya tidak dipublikasikan. Konfigurasi "Full and fast" (safe checks). Sinkronisasi feed besar, jadi
+# percobaan ini bisa melewati batas waktu; hasilnya dilaporkan apa adanya. Hanya dijalankan manual.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  COMPOSE_URL: https://greenbone.github.io/docs/latest/_static/compose.yaml
+
+jobs:
+  openvas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Download Greenbone compose file
+        run: |
+          mkdir -p "$RUNNER_TEMP/gb" && cd "$RUNNER_TEMP/gb"
+          curl -fsSL "$COMPOSE_URL" -o compose.yaml
+          sha256sum compose.yaml
+      - name: Start Greenbone Community containers
+        working-directory: ${{ runner.temp }}/gb
+        run: |
+          docker compose -p greenbone -f compose.yaml pull -q
+          docker compose -p greenbone -f compose.yaml up -d
+          docker compose -p greenbone -f compose.yaml images
+      # Sandi admin bawaan ("admin") diganti sandi acak per run; tidak pernah dicetak.
+      - name: Replace default admin password
+        working-directory: ${{ runner.temp }}/gb
+        run: |
+          pw="$(openssl rand -hex 24)"; echo "::add-mask::$pw"; echo "GVM_PW=$pw" >> "$GITHUB_ENV"
+          for i in $(seq 1 60); do
+            docker compose -p greenbone -f compose.yaml exec -T -u gvmd gvmd gvmd --get-users 2>/dev/null | grep -q admin && break
+            sleep 20
+          done
+          docker compose -p greenbone -f compose.yaml exec -T -u gvmd gvmd gvmd --user=admin --new-password="$pw"
+      - name: Start vulnlab-portal on the internal network (no published port)
+        run: |
+          docker run -d --name vulnlab --network greenbone_default \
+            -e VULNLAB_HOST=0.0.0.0 -v "$PWD/tests/sample-apps/vulnlab-portal:/srv:ro" -w /srv python:3.12-slim \
+            sh -c "pip install -q -r requirements.txt && python -m app.portal"
+          ip="$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' vulnlab)"
+          echo "VULNLAB_IP=$ip" >> "$GITHUB_ENV"; echo "target $ip"
+      - name: Wait for feed (NVTs loaded)
+        working-directory: ${{ runner.temp }}/gb
+        timeout-minutes: 160
+        run: |
+          docker compose -p greenbone -f compose.yaml run --rm -T -v "$GITHUB_WORKSPACE/scripts/fixtures:/scripts:ro" \
+            gvm-tools gvm-script --gmp-username admin --gmp-password "$GVM_PW" socket \
+            /scripts/openvas_scan.gmp.py "$VULNLAB_IP" wait
+      - name: Scan vulnlab-portal and export XML
+        working-directory: ${{ runner.temp }}/gb
+        timeout-minutes: 120
+        run: |
+          out="$GITHUB_WORKSPACE/engines/security/tests/fixtures/openvas-ci"; mkdir -p "$out"
+          docker compose -p greenbone -f compose.yaml run --rm -T -v "$GITHUB_WORKSPACE/scripts/fixtures:/scripts:ro" \
+            gvm-tools gvm-script --gmp-username admin --gmp-password "$GVM_PW" socket \
+            /scripts/openvas_scan.gmp.py "$VULNLAB_IP" scan > "$out/openvas.vulnlab.xml"
+          version="$(docker compose -p greenbone -f compose.yaml exec -T -u gvmd gvmd gvmd --version | head -1)"
+          python3 - "$out" "$version" <<'PY'
+          import datetime, hashlib, json, pathlib, sys
+          out, version = pathlib.Path(sys.argv[1]), sys.argv[2]
+          f = out / "openvas.vulnlab.xml"
+          (out / "manifest.json").write_text(json.dumps({"tool": "openvas", "files": {f.name: {
+              "tool_version": version, "sha256": hashlib.sha256(f.read_bytes()).hexdigest(),
+              "command": "gvm-script openvas_scan.gmp.py <vulnlab-ip> scan (Full and fast, All IANA assigned TCP)",
+              "generated_at": datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "source": "tests/sample-apps/vulnlab-portal (container on the internal Docker network)"}}},
+              indent=2, sort_keys=True) + "\n")
+          PY
+          ls -la "$out"
+      - name: Print fixture (gzip, base64)
+        if: always()
+        run: |
+          for f in engines/security/tests/fixtures/openvas-ci/*; do
+            [ -f "$f" ] || continue
+            echo "=====FIXTURE-GZ $f"; gzip -9 -c "$f" | base64 -w 4000; echo "=====END"
+          done
+      - name: Container logs (tail)
+        if: failure()
+        working-directory: ${{ runner.temp }}/gb
+        run: docker compose -p greenbone -f compose.yaml logs --tail 40 gvmd ospd-openvas openvas || true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: openvas-fixture
+          path: engines/security/tests/fixtures/openvas-ci/
