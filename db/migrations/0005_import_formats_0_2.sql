@@ -2,7 +2,7 @@
 -- 0005 — Format impor alat 0.2.0 (kontrak IPC 1.3, docs/18).
 -- Dibuat oleh scripts/db/gen_0005_import_formats.py; jangan disunting manual.
 --
--- Perubahan: CHECK assessment_sources.detected_format menerima format baru (Gitleaks, Grype, pip-audit, npm audit, KICS, Hadolint, ModelScan, ModelAudit, Nuclei, promptfoo, CycloneDX (SBOM/VDR/VEX), garak, Burp Suite Professional, Nessus, OpenVAS / Greenbone).
+-- Perubahan: CHECK assessment_sources.detected_format menerima format baru (Gitleaks, Grype, pip-audit, npm audit, KICS, Hadolint, ModelScan, ModelAudit, Nuclei, promptfoo, CycloneDX (SBOM/VDR/VEX), garak, Burp Suite Professional, Nessus, OpenVAS / Greenbone, OWASP Dependency-Check).
 -- SQLite tidak dapat mengubah CHECK, jadi tabel dibangun ulang dengan prosedur 12 langkah (seperti 0002).
 -- Kolom, indeks, trigger, dan view disalin dari skema 0004 apa adanya; hanya daftar format yang berubah.
 -- Data tidak diubah.
@@ -17,7 +17,7 @@ CREATE TABLE assessment_sources_new (
   stored_path        TEXT NOT NULL,                        -- Path relatif berbasis isi di workspace
   sha256             TEXT NOT NULL CHECK (length(sha256) = 64), -- Hash berkas asli
   size_bytes         INTEGER NOT NULL CHECK (size_bytes > 0), -- Ukuran berkas
-  detected_format    TEXT NOT NULL DEFAULT 'unknown' CHECK (detected_format IN ('sarif-2.1.0','semgrep-json','bandit-json','trivy-json','osv-json','zap-json','gitleaks-json','grype-json','pip-audit-json','npm-audit-json','kics-json','hadolint-json','modelscan-json','modelaudit-json','nuclei-jsonl','promptfoo-json','cyclonedx-json','garak-hitlog','burp-xml','nessus-xml','openvas-xml','unknown')), -- Format terdeteksi engine
+  detected_format    TEXT NOT NULL DEFAULT 'unknown' CHECK (detected_format IN ('sarif-2.1.0','semgrep-json','bandit-json','trivy-json','osv-json','zap-json','gitleaks-json','grype-json','pip-audit-json','npm-audit-json','kics-json','hadolint-json','modelscan-json','modelaudit-json','nuclei-jsonl','promptfoo-json','cyclonedx-json','garak-hitlog','burp-xml','nessus-xml','openvas-xml','dependency-check-json','unknown')), -- Format terdeteksi engine
   support_level      TEXT CHECK (support_level IS NULL OR support_level IN ('L0','L1','L2','L3')), -- Level dukungan importer (ADR-0019 §3)
   tool_name          TEXT,                                 -- Nama alat dari laporan
   tool_version       TEXT,                                 -- Versi alat dari laporan

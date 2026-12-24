@@ -35,6 +35,7 @@ public static class ImportFormats
         new("burp-xml", "Burp Suite XML", "Burp Suite"),
         new("nessus-xml", "Nessus (.nessus)", "Nessus"),
         new("openvas-xml", "OpenVAS XML", "OpenVAS"),
+        new("dependency-check-json", "Dependency-Check JSON", "OWASP Dependency-Check"),
     ];
 
     public static bool IsAccepted(string id) => id == Auto || All.Any(f => f.Id == id);

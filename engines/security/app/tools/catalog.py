@@ -289,6 +289,18 @@ TOOLS: tuple[ToolSpec, ...] = (
         executables=(),
         probe_version=False,
     ),
+    ToolSpec(
+        tool_id="dependency-check",
+        name="OWASP Dependency-Check",
+        categories=("sca",),
+        license="Apache-2.0",
+        import_formats=("dependency-check-json", "sarif-2.1.0"),
+        export_flags="dependency-check --scan <dir> --format JSON --nvdApiKey <key> --out <dir>",
+        platforms="Linux, macOS, Windows (Java)",
+        executables=("dependency-check.sh", "dependency-check.bat", "dependency-check"),
+        probe_version=False,
+        note="Needs a free NVD API key; without one the NVD API answers 429 and the data update fails.",
+    ),
 )
 
 _VERSION = re.compile(r"(\d+\.\d+(?:\.\d+)?(?:[-+][0-9A-Za-z.]+)?)")

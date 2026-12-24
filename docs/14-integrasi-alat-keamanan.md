@@ -29,6 +29,7 @@ jenis aplikasi, dan mencatat batasannya.
 | Nuclei | DAST | JSON Lines (L3) | MIT | Linux, macOS, Windows | v3.11.1, templates v10.5.4 |
 | promptfoo | Keamanan LLM | JSON eval v3 (L3) | MIT | Node.js | 0.128.0 |
 | garak | Keamanan LLM | hitlog JSON Lines (L2) | Apache-2.0 | Python | 0.18.0 |
+| OWASP Dependency-Check | SCA | JSON (L3), SARIF (L1) | Apache-2.0 | Java (Linux, macOS, Windows) | 13.1.0 (kunci NVD dari secret) |
 | CycloneDX | SBOM/VEX | JSON 1.4–1.7 (L2) | (format) | — | spec 1.7 dari Grype |
 | Burp Suite Professional | DAST | XML isu (L2) | Komersial (PortSwigger) | Windows, macOS, Linux | contoh publik 1.6.05 dan 2020.12.1 |
 | Nessus | Host/layanan | `.nessus` (L2) | Komersial (Tenable) | Windows, macOS, Linux | contoh publik (2022) |
@@ -152,7 +153,7 @@ yang mungkin sudah ditandai di ZAP.
 
 - **Orkestrasi pemindaian tidak tersedia** (ADR-0002). `/v1/tools` hanya memeriksa keberadaan berkas dan, atas
   permintaan, menjalankan `--version`; ZAP tidak dijalankan sama sekali.
-- Belum didukung: ZAP traditional-xml, laporan red-team promptfoo, `report.jsonl` garak, Checkov JSON, PyRIT (tidak punya ekspor), Dependency-Check (fixture menunggu data NVD).
+- Belum didukung: ZAP traditional-xml, laporan red-team promptfoo, `report.jsonl` garak, Checkov JSON, PyRIT (tidak punya ekspor).
 - Burp, Nessus, dan OpenVAS diuji dengan contoh publik DefectDojo, bukan pemindaian sendiri (docs/04 §1).
 - Fingerprint kode berbasis nomor baris: perubahan baris membuat temuan baru; analis dapat menandai temuan lama
   sebagai duplikat atau perbaikan terverifikasi.

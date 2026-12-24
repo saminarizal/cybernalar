@@ -288,7 +288,8 @@
             "garak-hitlog",
             "burp-xml",
             "nessus-xml",
-            "openvas-xml"
+            "openvas-xml",
+            "dependency-check-json"
           ]
         },
         "limits": {
@@ -371,6 +372,7 @@
                 "burp-xml",
                 "nessus-xml",
                 "openvas-xml",
+                "dependency-check-json",
                 "unknown"
               ]
             },

@@ -1,0 +1,19 @@
+{
+  "files": {
+    "dependency-check.json": {
+      "command": "dependency-check.sh --scan . --disableOssIndex --enableExperimental --format JSON --format SARIF",
+      "generated_at": "2026-12-24T01:44:49Z",
+      "sha256": "0f8ac6e6b432e56f2ad40809b111d6057735163ecc58317c07493063a6732df4",
+      "source": "tests/sample-apps/vulnlab-portal",
+      "tool_version": "dependency-check-cli version 13.1.0"
+    },
+    "dependency-check.sarif": {
+      "command": "dependency-check.sh --scan . --disableOssIndex --enableExperimental --format JSON --format SARIF",
+      "generated_at": "2026-12-24T01:44:49Z",
+      "sha256": "2fc7c9e78b8c76b6015d4d0654bc6586c70f5b3fa17d04077fb2d9179371e6c7",
+      "source": "tests/sample-apps/vulnlab-portal",
+      "tool_version": "dependency-check-cli version 13.1.0"
+    }
+  },
+  "tool": "dependency-check"
+}

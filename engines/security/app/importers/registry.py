@@ -18,6 +18,7 @@ from app.importers.base import (
 from app.importers.burp_xml import BurpXmlImporter
 from app.importers.correlate import Candidate, correlate
 from app.importers.cyclonedx_json import CycloneDxJsonImporter
+from app.importers.dependency_check_json import DependencyCheckJsonImporter
 from app.importers.garak_hitlog import GarakHitlogImporter
 from app.importers.gitleaks_json import GitleaksJsonImporter
 from app.importers.grype_json import GrypeJsonImporter
@@ -59,6 +60,7 @@ IMPORTERS: tuple[Importer, ...] = (
     BurpXmlImporter(),
     NessusXmlImporter(),
     OpenvasXmlImporter(),
+    DependencyCheckJsonImporter(),
 )
 FORMAT_IDS: tuple[str, ...] = tuple(i.format_id for i in IMPORTERS)
 MIN_CONFIDENCE = 0.5
@@ -102,6 +104,7 @@ FORMATS: tuple[FormatInfo, ...] = (
     ),
     FormatInfo("nessus-xml", "Nessus", "L2", "Export > Nessus (.nessus, NessusClientData_v2)"),
     FormatInfo("openvas-xml", "OpenVAS / Greenbone", "L2", "Report download, XML format"),
+    FormatInfo("dependency-check-json", "OWASP Dependency-Check", "L3", "dependency-check --format JSON"),
 )
 
 

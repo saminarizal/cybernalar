@@ -647,3 +647,42 @@ def test_openvas_real_scan_of_vulnlab_portal() -> None:
     # Port semu "general/CPE-T" menjadi lokasi tingkat host, bukan skema URL "CPE-T://".
     assert {r.location.uri for r in report.results} == {"tcp://172.18.0.18", "icmp://172.18.0.18"}
     assert len(candidates) == 6
+
+
+def test_dependency_check_json_fixture() -> None:
+    report, candidates, _ = parse("dependency-check/dependency-check.json")
+    assert (report.detected_format, report.tool_name, report.tool_version) == (
+        "dependency-check-json",
+        "Dependency-Check",
+        "13.1.0",
+    )
+    # 16 dependensi dianalisis, 4 rentan, 10 kerentanan (dihitung dari berkas).
+    assert len(report.results) == 10
+    counts: dict[str, int] = {}
+    for r in report.results:
+        counts[r.reported_severity] = counts.get(r.reported_severity, 0) + 1
+    assert counts == {"critical": 2, "high": 4, "medium": 4}
+    by_pkg = {(r.package.ecosystem, r.package.name, r.package.version) for r in report.results if r.package}
+    assert by_pkg == {
+        ("PyPI", "certifi", "2023.5.7"),
+        ("npm", "jquery", "3.4.1"),
+        ("npm", "lodash", "4.17.15"),
+        ("npm", "minimist", "1.2.5"),
+    }
+    certifi = next(r for r in report.results if r.rule_id == "CVE-2023-37920")
+    assert (certifi.location.uri, certifi.cwe_ids, certifi.reported_level) == (
+        "requirements.txt",
+        (345,),
+        "CRITICAL",
+    )
+    assert not report.warnings
+    assert len(candidates) == 10
+
+
+def test_dependency_check_sarif_goes_through_generic_sarif() -> None:
+    report, _, _ = parse("dependency-check/dependency-check.sarif")
+    assert (report.detected_format, report.tool_name, len(report.results)) == (
+        "sarif-2.1.0",
+        "dependency-check",
+        10,
+    )

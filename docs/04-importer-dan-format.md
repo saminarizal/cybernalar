@@ -38,7 +38,7 @@
 | Burp Suite Professional | XML ekspor isu | **Tersedia (L2, contoh publik)** | Request/response didekode, header sensitif disamarkan |
 | Nessus | `.nessus` (NessusClientData_v2) | **Tersedia (L2, contoh publik)** | |
 | OpenVAS / Greenbone | XML laporan | **Tersedia (L2, contoh publik)** | |
-| OWASP Dependency-Check | JSON + SARIF | Dalam pengerjaan | Fixture menunggu unduhan data NVD di CI |
+| OWASP Dependency-Check | JSON + SARIF | **Tersedia (L3/L1)** | Butuh kunci API NVD gratis saat memindai |
 | PyRIT | — | **Tidak didukung** | PyRIT 1.2.1 tidak punya ekspor berkas |
 
 ## 3. Normalisasi

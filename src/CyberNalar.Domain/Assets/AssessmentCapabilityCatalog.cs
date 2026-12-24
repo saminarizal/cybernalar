@@ -29,7 +29,7 @@ public sealed record AssessmentCapability(AssessmentType Type, IReadOnlyList<str
 public static class AssessmentCapabilityCatalog
 {
     private static readonly string[] SastFormats = ["Semgrep/Opengrep JSON", "Bandit JSON", "CodeQL SARIF", "SARIF 2.1.0"];
-    private static readonly string[] ScaFormats = ["Trivy JSON", "OSV-Scanner JSON", "Grype JSON", "pip-audit JSON", "npm audit JSON (v2)", "CycloneDX JSON (SBOM/VDR/VEX)", "SARIF 2.1.0 (Trivy, OSV-Scanner, Grype)"];
+    private static readonly string[] ScaFormats = ["Trivy JSON", "OSV-Scanner JSON", "Grype JSON", "pip-audit JSON", "npm audit JSON (v2)", "Dependency-Check JSON", "CycloneDX JSON (SBOM/VDR/VEX)", "SARIF 2.1.0 (Trivy, OSV-Scanner, Grype)"];
     private static readonly string[] ConfigFormats = ["Trivy JSON (misconfig, secret)", "Checkov SARIF", "KICS JSON", "Hadolint JSON", "Gitleaks JSON (secrets)", "SARIF 2.1.0"];
     private static readonly string[] ModelFormats = ["ModelScan JSON", "ModelAudit JSON", "ModelAudit SARIF"];
     private static readonly string[] ZapFormats = ["ZAP traditional-json", "ZAP sarif-json", "Nuclei JSONL", "Burp Suite XML"];

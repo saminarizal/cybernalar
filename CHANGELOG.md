@@ -7,7 +7,7 @@ Versi produk ditulis di `Directory.Build.props`; proses rilis di [docs/release](
 Pekerjaan importer 0.2.0 di branch `feat/importers-0.2` (rencana dan status: [docs/18](docs/18-rencana-importer-0.2.0.md)).
 
 ### Ditambahkan
-- Importer baru: Gitleaks, Grype, pip-audit, npm audit (v2), KICS, Hadolint, ModelScan, ModelAudit, Nuclei (JSON Lines), promptfoo (hasil eval), garak (hitlog), CycloneDX 1.4–1.7 (SBOM/VDR/VEX), Burp Suite XML, Nessus `.nessus`, OpenVAS XML. SARIF dari Checkov, KICS, Hadolint, Gitleaks, dan CodeQL diuji dengan fixture nyata.
+- Importer baru: Gitleaks, Grype, pip-audit, npm audit (v2), KICS, Hadolint, ModelScan, ModelAudit, Nuclei (JSON Lines), promptfoo (hasil eval), garak (hitlog), CycloneDX 1.4–1.7 (SBOM/VDR/VEX), OWASP Dependency-Check, Burp Suite XML, Nessus `.nessus`, OpenVAS XML. SARIF dari Checkov, KICS, Hadolint, Gitleaks, CodeQL, dan Dependency-Check diuji dengan fixture nyata. OpenVAS juga diuji dengan pemindaian sungguhan di CI.
 - Pemuat laporan JSON Lines (batas per baris) dan XML aman (entitas, referensi eksternal, dan DTD eksternal ditolak).
 - Aplikasi uji `tests/sample-apps/vulnlab-portal` (sengaja rentan, hanya untuk fixture CI di 127.0.0.1) dan workflow pembuat fixture untuk alat 0.2.0.
 - `scripts/sync_formats.py --check`: daftar format di registri engine, skema kontrak, migrasi, katalog .NET, dan katalog alat diperiksa di CI.

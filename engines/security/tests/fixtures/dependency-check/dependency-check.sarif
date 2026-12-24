@@ -1,0 +1,621 @@
+{
+  "$schema" : "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json",
+  "version" : "2.1.0",
+  "runs" : [ {
+    "tool" : {
+      "driver" : {
+        "name" : "dependency-check",
+        "version" : "13.1.0",
+        "informationUri" : "https://dependency-check.github.io/DependencyCheck/",
+        "rules" : [ {
+          "id" : "GHSA-jpcq-cgw6-v4j6",
+          "shortDescription" : {
+            "text" : "medium severity - GHSA-jpcq-cgw6-v4j6 Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting') vulnerability in pkg:npm/jquery@3.4.1"
+          },
+          "fullDescription" : {
+            "text" : "### Impact\nPassing HTML containing `<option>` elements from untrusted sources - even after sanitizing them - to one of jQuery's DOM manipulation methods (i.e. `.html()`, `.append()`, and others) may execute untrusted code.\n\n### Patches\nThis problem is patched in jQuery 3.5.0.\n\n### Workarounds\nTo workaround this issue without upgrading, use [DOMPurify](https://github.com/cure53/DOMPurify) with its `SAFE_FOR_JQUERY` option to sanitize the HTML string before passing it to a jQuery method.\n\n### References\nhttps://blog.jquery.com/2020/04/10/jquery-3-5-0-released/\n\n### For more information\nIf you have any questions or comments about this advisory, search for a relevant issue in [the jQuery repo](https://github.com/jquery/jquery/issues). If you don't find an answer, open a new issue."
+          },
+          "help" : {
+            "text" : "",
+            "markdown" : "For more information see [GHSA-jpcq-cgw6-v4j6](https://github.com/advisories/GHSA-jpcq-cgw6-v4j6)\n\n\nIf this is a false positive - consider using the HTML report to generate a suppression file.\nFor more information see [How dependency-check works](https://dependency-check.github.io/DependencyCheck/general/internals.html),\n[How to read the HTML report](https://dependency-check.github.io/DependencyCheck/general/thereport.html), and\n[Suppressing false positives](https://dependency-check.github.io/DependencyCheck/general/suppression.html)."
+          },
+          "properties" : {
+            "cvssv3_baseScore" : 6.900000095367432,
+            "cvssv3_attackVector" : "NETWORK",
+            "cvssv3_attackComplexity" : "HIGH",
+            "cvssv3_privilegesRequired" : "NONE",
+            "cvssv3_userInteraction" : "REQUIRED",
+            "cvssv3_scope" : "CHANGED",
+            "cvssv3_confidentialityImpact" : "HIGH",
+            "cvssv3_integrityImpact" : "LOW",
+            "cvssv3_availabilityImpact" : "NONE",
+            "cvssv3_baseSeverity" : "MEDIUM",
+            "cvssv3_version" : "_3_1",
+            "security-severity" : "6.900000095367432",
+            "source" : "NPM"
+          }
+        }, {
+          "id" : "GHSA-r5fr-rjxr-66jc",
+          "shortDescription" : {
+            "text" : "high severity - GHSA-r5fr-rjxr-66jc Improper Control of Generation of Code ('Code Injection') vulnerability in pkg:npm/lodash@4.17.15"
+          },
+          "fullDescription" : {
+            "text" : "### Impact\n\nThe fix for [CVE-2021-23337](https://github.com/advisories/GHSA-35jh-r3h4-6jhm) added validation for the `variable` option in `_.template` but did not apply the same validation to `options.imports` key names. Both paths flow into the same `Function()` constructor sink.\n\nWhen an application passes untrusted input as `options.imports` key names, an attacker can inject default-parameter expressions that execute arbitrary code at template compilation time.\n\nAdditionally, `_.template` uses `assignInWith` to merge imports, which enumerates inherited properties via `for..in`. If `Object.prototype` has been polluted by any other vector, the polluted keys are copied into the imports object and passed to `Function()`.\n\n### Patches\n\nUsers should upgrade to version 4.18.0.\n\nThe fix applies two changes:\n1. Validate `importsKeys` against the existing `reForbiddenIdentifierChars` regex (same check already used for the `variable` option)\n2. Replace `assignInWith` with `assignWith` when merging imports, so only own properties are enumerated\n\n### Workarounds\n\nDo not pass untrusted input as key names in `options.imports`. Only use developer-controlled, static key names."
+          },
+          "help" : {
+            "text" : "",
+            "markdown" : "For more information see [GHSA-r5fr-rjxr-66jc](https://github.com/advisories/GHSA-r5fr-rjxr-66jc)\n\n\nIf this is a false positive - consider using the HTML report to generate a suppression file.\nFor more information see [How dependency-check works](https://dependency-check.github.io/DependencyCheck/general/internals.html),\n[How to read the HTML report](https://dependency-check.github.io/DependencyCheck/general/thereport.html), and\n[Suppressing false positives](https://dependency-check.github.io/DependencyCheck/general/suppression.html)."
+          },
+          "properties" : {
+            "cvssv3_baseScore" : 8.100000381469727,
+            "cvssv3_attackVector" : "NETWORK",
+            "cvssv3_attackComplexity" : "HIGH",
+            "cvssv3_privilegesRequired" : "NONE",
+            "cvssv3_userInteraction" : "NONE",
+            "cvssv3_scope" : "UNCHANGED",
+            "cvssv3_confidentialityImpact" : "HIGH",
+            "cvssv3_integrityImpact" : "HIGH",
+            "cvssv3_availabilityImpact" : "HIGH",
+            "cvssv3_baseSeverity" : "HIGH",
+            "cvssv3_version" : "_3_1",
+            "security-severity" : "8.100000381469727",
+            "source" : "NPM"
+          }
+        }, {
+          "id" : "GHSA-p6mc-m468-83gw",
+          "shortDescription" : {
+            "text" : "high severity - GHSA-p6mc-m468-83gw Improperly Controlled Modification of Object Prototype Attributes ('Prototype Pollution') vulnerability in pkg:npm/lodash@4.17.15"
+          },
+          "fullDescription" : {
+            "text" : "Versions of lodash prior to 4.17.19 are vulnerable to Prototype Pollution. The functions `pick`, `set`, `setWith`, `update`, `updateWith`, and `zipObjectDeep` allow a malicious user to modify the prototype of Object if the property identifiers are user-supplied. Being affected by this issue requires manipulating objects based on user-provided property values or arrays.\n\nThis vulnerability causes the addition or modification of an existing property that will exist on all objects and may lead to Denial of Service or Code Execution under specific circumstances."
+          },
+          "help" : {
+            "text" : "",
+            "markdown" : "For more information see [GHSA-p6mc-m468-83gw](https://github.com/advisories/GHSA-p6mc-m468-83gw)\n\n\nIf this is a false positive - consider using the HTML report to generate a suppression file.\nFor more information see [How dependency-check works](https://dependency-check.github.io/DependencyCheck/general/internals.html),\n[How to read the HTML report](https://dependency-check.github.io/DependencyCheck/general/thereport.html), and\n[Suppressing false positives](https://dependency-check.github.io/DependencyCheck/general/suppression.html)."
+          },
+          "properties" : {
+            "cvssv3_baseScore" : 7.400000095367432,
+            "cvssv3_attackVector" : "NETWORK",
+            "cvssv3_attackComplexity" : "HIGH",
+            "cvssv3_privilegesRequired" : "NONE",
+            "cvssv3_userInteraction" : "NONE",
+            "cvssv3_scope" : "UNCHANGED",
+            "cvssv3_confidentialityImpact" : "NONE",
+            "cvssv3_integrityImpact" : "HIGH",
+            "cvssv3_availabilityImpact" : "HIGH",
+            "cvssv3_baseSeverity" : "HIGH",
+            "cvssv3_version" : "_3_1",
+            "security-severity" : "7.400000095367432",
+            "source" : "NPM"
+          }
+        }, {
+          "id" : "GHSA-gxr4-xjj5-5px2",
+          "shortDescription" : {
+            "text" : "medium severity - GHSA-gxr4-xjj5-5px2 Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting') vulnerability in pkg:npm/jquery@3.4.1"
+          },
+          "fullDescription" : {
+            "text" : "### Impact\nPassing HTML from untrusted sources - even after sanitizing it - to one of jQuery's DOM manipulation methods (i.e. `.html()`, `.append()`, and others) may execute untrusted code.\n\n### Patches\nThis problem is patched in jQuery 3.5.0.\n\n### Workarounds\nTo workaround the issue without upgrading, adding the following to your code:\n\n```js\njQuery.htmlPrefilter = function( html ) {\n\treturn html;\n};\n```\n\nYou need to use at least jQuery 1.12/2.2 or newer to be able to apply this workaround.\n\n### References\nhttps://blog.jquery.com/2020/04/10/jquery-3-5-0-released/\nhttps://jquery.com/upgrade-guide/3.5/\n\n### For more information\nIf you have any questions or comments about this advisory, search for a relevant issue in [the jQuery repo](https://github.com/jquery/jquery/issues). If you don't find an answer, open a new issue."
+          },
+          "help" : {
+            "text" : "",
+            "markdown" : "For more information see [GHSA-gxr4-xjj5-5px2](https://github.com/advisories/GHSA-gxr4-xjj5-5px2)\n\n\nIf this is a false positive - consider using the HTML report to generate a suppression file.\nFor more information see [How dependency-check works](https://dependency-check.github.io/DependencyCheck/general/internals.html),\n[How to read the HTML report](https://dependency-check.github.io/DependencyCheck/general/thereport.html), and\n[Suppressing false positives](https://dependency-check.github.io/DependencyCheck/general/suppression.html)."
+          },
+          "properties" : {
+            "cvssv3_baseScore" : 6.900000095367432,
+            "cvssv3_attackVector" : "NETWORK",
+            "cvssv3_attackComplexity" : "HIGH",
+            "cvssv3_privilegesRequired" : "NONE",
+            "cvssv3_userInteraction" : "REQUIRED",
+            "cvssv3_scope" : "CHANGED",
+            "cvssv3_confidentialityImpact" : "HIGH",
+            "cvssv3_integrityImpact" : "LOW",
+            "cvssv3_availabilityImpact" : "NONE",
+            "cvssv3_baseSeverity" : "MEDIUM",
+            "cvssv3_version" : "_3_1",
+            "security-severity" : "6.900000095367432",
+            "source" : "NPM"
+          }
+        }, {
+          "id" : "GHSA-35jh-r3h4-6jhm",
+          "shortDescription" : {
+            "text" : "high severity - GHSA-35jh-r3h4-6jhm Improper Neutralization of Special Elements used in a Command ('Command Injection') vulnerability in pkg:npm/lodash@4.17.15"
+          },
+          "fullDescription" : {
+            "text" : "`lodash` versions prior to 4.17.21 are vulnerable to Command Injection via the template function."
+          },
+          "help" : {
+            "text" : "",
+            "markdown" : "For more information see [GHSA-35jh-r3h4-6jhm](https://github.com/advisories/GHSA-35jh-r3h4-6jhm)\n\n\nIf this is a false positive - consider using the HTML report to generate a suppression file.\nFor more information see [How dependency-check works](https://dependency-check.github.io/DependencyCheck/general/internals.html),\n[How to read the HTML report](https://dependency-check.github.io/DependencyCheck/general/thereport.html), and\n[Suppressing false positives](https://dependency-check.github.io/DependencyCheck/general/suppression.html)."
+          },
+          "properties" : {
+            "cvssv3_baseScore" : 7.199999809265137,
+            "cvssv3_attackVector" : "NETWORK",
+            "cvssv3_attackComplexity" : "LOW",
+            "cvssv3_privilegesRequired" : "HIGH",
+            "cvssv3_userInteraction" : "NONE",
+            "cvssv3_scope" : "UNCHANGED",
+            "cvssv3_confidentialityImpact" : "HIGH",
+            "cvssv3_integrityImpact" : "HIGH",
+            "cvssv3_availabilityImpact" : "HIGH",
+            "cvssv3_baseSeverity" : "HIGH",
+            "cvssv3_version" : "_3_1",
+            "security-severity" : "7.199999809265137",
+            "source" : "NPM"
+          }
+        }, {
+          "id" : "GHSA-xxjr-mmjv-4gpg",
+          "shortDescription" : {
+            "text" : "medium severity - GHSA-xxjr-mmjv-4gpg Improperly Controlled Modification of Object Prototype Attributes ('Prototype Pollution') vulnerability in pkg:npm/lodash@4.17.15"
+          },
+          "fullDescription" : {
+            "text" : "### Impact\n\nThe `_.unset`, `_.omit`, and `_.pullAt` functions are vulnerable to prototype pollution. An attacker can pass crafted paths which cause Lodash to delete methods from global prototypes.\n\nThe issue permits deletion of properties but does not allow overwriting their original behavior.\n\n### Patches\n\nThe issue is patched from 4.17.23 to 4.18.0 depending on the package: `lodash`, `lodash-es`, and `lodash-amd` in 4.17.23, and the standalone `lodash.unset` and `lodash.omit` packages in 4.18.0.\n\n### Workarounds\n\nNone. Upgrade to the patched version."
+          },
+          "help" : {
+            "text" : "",
+            "markdown" : "For more information see [GHSA-xxjr-mmjv-4gpg](https://github.com/advisories/GHSA-xxjr-mmjv-4gpg)\n\n\nIf this is a false positive - consider using the HTML report to generate a suppression file.\nFor more information see [How dependency-check works](https://dependency-check.github.io/DependencyCheck/general/internals.html),\n[How to read the HTML report](https://dependency-check.github.io/DependencyCheck/general/thereport.html), and\n[Suppressing false positives](https://dependency-check.github.io/DependencyCheck/general/suppression.html)."
+          },
+          "properties" : {
+            "cvssv3_baseScore" : 6.5,
+            "cvssv3_attackVector" : "NETWORK",
+            "cvssv3_attackComplexity" : "LOW",
+            "cvssv3_privilegesRequired" : "NONE",
+            "cvssv3_userInteraction" : "NONE",
+            "cvssv3_scope" : "UNCHANGED",
+            "cvssv3_confidentialityImpact" : "NONE",
+            "cvssv3_integrityImpact" : "LOW",
+            "cvssv3_availabilityImpact" : "LOW",
+            "cvssv3_baseSeverity" : "MEDIUM",
+            "cvssv3_version" : "_3_1",
+            "security-severity" : "6.5",
+            "source" : "NPM"
+          }
+        }, {
+          "id" : "CVE-2024-39689",
+          "shortDescription" : {
+            "text" : "high severity - CVE-2024-39689 Insufficient Verification of Data Authenticity vulnerability in pkg:pypi/certifi@2023.5.7"
+          },
+          "fullDescription" : {
+            "text" : "Certifi is a curated collection of Root Certificates for validating the trustworthiness of SSL certificates while verifying the identity of TLS hosts. Certifi starting in 2021.5.30 and prior to 2024.7.4 recognized root certificates from `GLOBALTRUST`. Certifi 2024.7.04 removes root certificates from `GLOBALTRUST` from the root store. These are in the process of being removed from Mozilla's trust store. `GLOBALTRUST`'s root certificates are being removed pursuant to an investigation which identified \"long-running and unresolved compliance issues.\""
+          },
+          "help" : {
+            "text" : "",
+            "markdown" : "For more information see [CVE-2024-39689](https://web.nvd.nist.gov/view/vuln/detail?vulnId=CVE-2024-39689).\n\n\nIf this is a false positive - consider using the HTML report to generate a suppression file.\nFor more information see [How dependency-check works](https://dependency-check.github.io/DependencyCheck/general/internals.html),\n[How to read the HTML report](https://dependency-check.github.io/DependencyCheck/general/thereport.html), and\n[Suppressing false positives](https://dependency-check.github.io/DependencyCheck/general/suppression.html)."
+          },
+          "properties" : {
+            "cvssv3_baseScore" : 7.5,
+            "cvssv3_attackVector" : "NETWORK",
+            "cvssv3_attackComplexity" : "LOW",
+            "cvssv3_privilegesRequired" : "NONE",
+            "cvssv3_userInteraction" : "NONE",
+            "cvssv3_scope" : "UNCHANGED",
+            "cvssv3_confidentialityImpact" : "NONE",
+            "cvssv3_integrityImpact" : "HIGH",
+            "cvssv3_availabilityImpact" : "NONE",
+            "cvssv3_baseSeverity" : "HIGH",
+            "cvssv3_exploitabilityScore" : "3.9",
+            "cvssv3_impactScore" : "3.6",
+            "cvssv3_version" : "_3_1",
+            "security-severity" : "7.5",
+            "source" : "NVD"
+          }
+        }, {
+          "id" : "GHSA-29mw-wpgm-hmr9",
+          "shortDescription" : {
+            "text" : "medium severity - GHSA-29mw-wpgm-hmr9 Uncontrolled Resource Consumption vulnerability in pkg:npm/lodash@4.17.15"
+          },
+          "fullDescription" : {
+            "text" : "All versions of package lodash prior to 4.17.21 are vulnerable to Regular Expression Denial of Service (ReDoS) via the `toNumber`, `trim` and `trimEnd` functions. \n\nSteps to reproduce (provided by reporter Liyuan Chen):\n```js\nvar lo = require('lodash');\n\nfunction build_blank(n) {\n    var ret = \"1\"\n    for (var i = 0; i < n; i++) {\n        ret += \" \"\n    }\n    return ret + \"1\";\n}\nvar s = build_blank(50000) var time0 = Date.now();\nlo.trim(s) \nvar time_cost0 = Date.now() - time0;\nconsole.log(\"time_cost0: \" + time_cost0);\nvar time1 = Date.now();\nlo.toNumber(s) var time_cost1 = Date.now() - time1;\nconsole.log(\"time_cost1: \" + time_cost1);\nvar time2 = Date.now();\nlo.trimEnd(s);\nvar time_cost2 = Date.now() - time2;\nconsole.log(\"time_cost2: \" + time_cost2);\n```"
+          },
+          "help" : {
+            "text" : "",
+            "markdown" : "For more information see [GHSA-29mw-wpgm-hmr9](https://github.com/advisories/GHSA-29mw-wpgm-hmr9)\n\n\nIf this is a false positive - consider using the HTML report to generate a suppression file.\nFor more information see [How dependency-check works](https://dependency-check.github.io/DependencyCheck/general/internals.html),\n[How to read the HTML report](https://dependency-check.github.io/DependencyCheck/general/thereport.html), and\n[Suppressing false positives](https://dependency-check.github.io/DependencyCheck/general/suppression.html)."
+          },
+          "properties" : {
+            "cvssv3_baseScore" : 5.300000190734863,
+            "cvssv3_attackVector" : "NETWORK",
+            "cvssv3_attackComplexity" : "LOW",
+            "cvssv3_privilegesRequired" : "NONE",
+            "cvssv3_userInteraction" : "NONE",
+            "cvssv3_scope" : "UNCHANGED",
+            "cvssv3_confidentialityImpact" : "NONE",
+            "cvssv3_integrityImpact" : "NONE",
+            "cvssv3_availabilityImpact" : "LOW",
+            "cvssv3_baseSeverity" : "MEDIUM",
+            "cvssv3_version" : "_3_1",
+            "security-severity" : "5.300000190734863",
+            "source" : "NPM"
+          }
+        }, {
+          "id" : "CVE-2023-37920",
+          "shortDescription" : {
+            "text" : "critical severity - CVE-2023-37920 Insufficient Verification of Data Authenticity vulnerability in pkg:pypi/certifi@2023.5.7"
+          },
+          "fullDescription" : {
+            "text" : "Certifi is a curated collection of Root Certificates for validating the trustworthiness of SSL certificates while verifying the identity of TLS hosts. Certifi prior to version 2023.07.22 recognizes \"e-Tugra\" root certificates. e-Tugra's root certificates were subject to an investigation prompted by reporting of security issues in their systems. Certifi 2023.07.22 removes root certificates from \"e-Tugra\" from the root store."
+          },
+          "help" : {
+            "text" : "",
+            "markdown" : "For more information see [CVE-2023-37920](https://web.nvd.nist.gov/view/vuln/detail?vulnId=CVE-2023-37920).\n\n\nIf this is a false positive - consider using the HTML report to generate a suppression file.\nFor more information see [How dependency-check works](https://dependency-check.github.io/DependencyCheck/general/internals.html),\n[How to read the HTML report](https://dependency-check.github.io/DependencyCheck/general/thereport.html), and\n[Suppressing false positives](https://dependency-check.github.io/DependencyCheck/general/suppression.html)."
+          },
+          "properties" : {
+            "cvssv3_baseScore" : 9.8,
+            "cvssv3_attackVector" : "NETWORK",
+            "cvssv3_attackComplexity" : "LOW",
+            "cvssv3_privilegesRequired" : "NONE",
+            "cvssv3_userInteraction" : "NONE",
+            "cvssv3_scope" : "UNCHANGED",
+            "cvssv3_confidentialityImpact" : "HIGH",
+            "cvssv3_integrityImpact" : "HIGH",
+            "cvssv3_availabilityImpact" : "HIGH",
+            "cvssv3_baseSeverity" : "CRITICAL",
+            "cvssv3_exploitabilityScore" : "3.9",
+            "cvssv3_impactScore" : "5.9",
+            "cvssv3_version" : "_3_1",
+            "security-severity" : "9.8",
+            "source" : "NVD"
+          }
+        }, {
+          "id" : "GHSA-xvch-5gv4-984h",
+          "shortDescription" : {
+            "text" : "critical severity - GHSA-xvch-5gv4-984h Improperly Controlled Modification of Object Prototype Attributes ('Prototype Pollution') vulnerability in pkg:npm/minimist@1.2.5"
+          },
+          "fullDescription" : {
+            "text" : "Minimist prior to 1.2.6 and 0.2.4 is vulnerable to Prototype Pollution via file `index.js`, function `setKey()` (lines 69-95)."
+          },
+          "help" : {
+            "text" : "",
+            "markdown" : "For more information see [GHSA-xvch-5gv4-984h](https://github.com/advisories/GHSA-xvch-5gv4-984h)\n\n\nIf this is a false positive - consider using the HTML report to generate a suppression file.\nFor more information see [How dependency-check works](https://dependency-check.github.io/DependencyCheck/general/internals.html),\n[How to read the HTML report](https://dependency-check.github.io/DependencyCheck/general/thereport.html), and\n[Suppressing false positives](https://dependency-check.github.io/DependencyCheck/general/suppression.html)."
+          },
+          "properties" : {
+            "cvssv3_baseScore" : 9.800000190734863,
+            "cvssv3_attackVector" : "NETWORK",
+            "cvssv3_attackComplexity" : "LOW",
+            "cvssv3_privilegesRequired" : "NONE",
+            "cvssv3_userInteraction" : "NONE",
+            "cvssv3_scope" : "UNCHANGED",
+            "cvssv3_confidentialityImpact" : "HIGH",
+            "cvssv3_integrityImpact" : "HIGH",
+            "cvssv3_availabilityImpact" : "HIGH",
+            "cvssv3_baseSeverity" : "CRITICAL",
+            "cvssv3_version" : "_3_1",
+            "security-severity" : "9.800000190734863",
+            "source" : "NPM"
+          }
+        } ],
+        "properties" : {
+          "disclaimer" : "Dependency-Check is an open source tool performing a best effort analysis of 3rd party dependencies; false positives and false negatives may exist in the analysis performed by the tool. Use of the tool and the reporting provided constitutes acceptance for use in an AS IS condition, and there are NO warranties, implied or otherwise, with regard to the analysis or its use. Any use of the tool and the reporting provided is at the user's risk. In no event shall the copyright holder or OWASP be held liable for any damages whatsoever arising out of or in connection with the use of this tool, the analysis performed, or the resulting report.",
+          "nvd" : "This product uses the NVD API but is not endorsed or certified by the NVD. This report contains data retrieved from the National Vulnerability Database: https://nvd.nist.gov",
+          "cisa" : "This report may contain data retrieved from the CISA Known Exploited Vulnerability Catalog: https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+          "npm" : "This report may contain data retrieved from the the Github Advisory Database (via NPM Audit API): https://github.com/advisories/",
+          "retirejs" : "This report may contain data retrieved from the RetireJS community: https://retirejs.github.io/retire.js/",
+          "ossindex" : "This report may contain data retrieved from the Sonatype Guide OSS Index API: https://www.sonatype.com/products/sonatype-guide/oss-index-users",
+          "NVD API Last Checked" : "2026-12-24T01:44:35Z",
+          "NVD API Last Modified" : "2026-12-24T01:18:08Z"
+        }
+      }
+    },
+    "artifacts" : [ {
+      "location" : {
+        "uri" : "file:///home/runner/work/cybernalar/cybernalar/tests/sample-apps/vulnlab-portal/requirements.txt:Flask/2.2.2"
+      },
+      "properties" : {
+        "id1" : "pkg:pypi/flask@2.2.2"
+      }
+    }, {
+      "location" : {
+        "uri" : "file:///home/runner/work/cybernalar/cybernalar/tests/sample-apps/vulnlab-portal/requirements.txt:Jinja2/3.1.2"
+      },
+      "properties" : {
+        "id2" : "pkg:pypi/jinja2@3.1.2"
+      }
+    }, {
+      "location" : {
+        "uri" : "file:///home/runner/work/cybernalar/cybernalar/tests/sample-apps/vulnlab-portal/requirements.txt:MarkupSafe/2.1.3"
+      },
+      "properties" : {
+        "id3" : "pkg:pypi/markupsafe@2.1.3"
+      }
+    }, {
+      "location" : {
+        "uri" : "file:///home/runner/work/cybernalar/cybernalar/tests/sample-apps/vulnlab-portal/requirements.txt:PyYAML/6.0.1"
+      },
+      "properties" : {
+        "id4" : "pkg:pypi/pyyaml@6.0.1",
+        "vid1" : "cpe:2.3:a:pyyaml:pyyaml:6.0.1:*:*:*:*:*:*:*",
+        "vid2" : "cpe:2.3:a:yaml_project:yaml:6.0.1:*:*:*:*:*:*:*"
+      }
+    }, {
+      "location" : {
+        "uri" : "file:///home/runner/work/cybernalar/cybernalar/tests/sample-apps/vulnlab-portal/requirements.txt:Werkzeug/2.2.2"
+      },
+      "properties" : {
+        "id5" : "pkg:pypi/werkzeug@2.2.2"
+      }
+    }, {
+      "location" : {
+        "uri" : "file:///home/runner/work/cybernalar/cybernalar/tests/sample-apps/vulnlab-portal/app/__init__.py"
+      },
+      "hashes" : {
+        "md5" : "d41d8cd98f00b204e9800998ecf8427e",
+        "sha1" : "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+        "sha256" : "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "properties" : {
+        "id6" : "pkg:pypi/app"
+      }
+    }, {
+      "location" : {
+        "uri" : "file:///home/runner/work/cybernalar/cybernalar/tests/sample-apps/vulnlab-portal/requirements.txt:certifi/2023.5.7"
+      },
+      "properties" : {
+        "id7" : "pkg:pypi/certifi@2023.5.7",
+        "vid3" : "cpe:2.3:a:certifi:certifi:2023.5.7:*:*:*:*:*:*:*"
+      }
+    }, {
+      "location" : {
+        "uri" : "file:///home/runner/work/cybernalar/cybernalar/tests/sample-apps/vulnlab-portal/requirements.txt:charset-normalizer/3.3.2"
+      },
+      "properties" : {
+        "id8" : "pkg:pypi/charset-normalizer@3.3.2"
+      }
+    }, {
+      "location" : {
+        "uri" : "file:///home/runner/work/cybernalar/cybernalar/tests/sample-apps/vulnlab-portal/requirements.txt:click/8.1.7"
+      },
+      "properties" : {
+        "id9" : "pkg:pypi/click@8.1.7",
+        "vid4" : "cpe:2.3:a:click_project:click:8.1.7:*:*:*:*:*:*:*"
+      }
+    }, {
+      "location" : {
+        "uri" : "file:///home/runner/work/cybernalar/cybernalar/tests/sample-apps/vulnlab-portal/requirements.txt:idna/3.4"
+      },
+      "properties" : {
+        "id10" : "pkg:pypi/idna@3.4"
+      }
+    }, {
+      "location" : {
+        "uri" : "file:///home/runner/work/cybernalar/cybernalar/tests/sample-apps/vulnlab-portal/requirements.txt:itsdangerous/2.1.2"
+      },
+      "properties" : {
+        "id11" : "pkg:pypi/itsdangerous@2.1.2"
+      }
+    }, {
+      "location" : {
+        "uri" : "file:///home/runner/work/cybernalar/cybernalar/tests/sample-apps/vulnlab-portal/static/package-lock.json?jquery"
+      },
+      "properties" : {
+        "id12" : "pkg:npm/jquery@3.4.1"
+      }
+    }, {
+      "location" : {
+        "uri" : "file:///home/runner/work/cybernalar/cybernalar/tests/sample-apps/vulnlab-portal/static/package-lock.json?lodash"
+      },
+      "properties" : {
+        "id13" : "pkg:npm/lodash@4.17.15"
+      }
+    }, {
+      "location" : {
+        "uri" : "file:///home/runner/work/cybernalar/cybernalar/tests/sample-apps/vulnlab-portal/static/package-lock.json?minimist"
+      },
+      "properties" : {
+        "id14" : "pkg:npm/minimist@1.2.5"
+      }
+    }, {
+      "location" : {
+        "uri" : "file:///home/runner/work/cybernalar/cybernalar/tests/sample-apps/vulnlab-portal/requirements.txt:requests/2.31.0"
+      },
+      "properties" : {
+        "id15" : "pkg:pypi/requests@2.31.0"
+      }
+    }, {
+      "location" : {
+        "uri" : "file:///home/runner/work/cybernalar/cybernalar/tests/sample-apps/vulnlab-portal/requirements.txt:urllib3/1.26.17"
+      },
+      "properties" : {
+        "id16" : "pkg:pypi/urllib3@1.26.17"
+      }
+    } ],
+    "results" : [ {
+      "ruleId" : "CVE-2023-37920",
+      "level" : "warning",
+      "message" : {
+        "text" : "CVE-2023-37920 - Certifi is a curated collection of Root Certificates for validating the trustworthiness of SSL certificates while verifying the identity of TLS hosts. Certifi prior to version 2023.07.22 recognizes \"e-Tugra\" root certificates. e-Tugra's root certificates were subject to an investigation prompted by reporting of security issues in their systems. Certifi 2023.07.22 removes root certificates from \"e-Tugra\" from the root store."
+      },
+      "partialFingerprints" : {
+        "vulnerabilityHash" : "59dc2e986800b2b803c33c1ef5fa1f35"
+      },
+      "locations" : [ {
+        "physicalLocation" : {
+          "artifactLocation" : {
+            "uri" : "file:///home/runner/work/cybernalar/cybernalar/tests/sample-apps/vulnlab-portal/requirements.txt:certifi/2023.5.7",
+            "index" : 6
+          }
+        },
+        "logicalLocations" : [ {
+          "fullyQualifiedName" : "pkg:pypi/certifi@2023.5.7"
+        } ]
+      } ]
+    }, {
+      "ruleId" : "CVE-2024-39689",
+      "level" : "warning",
+      "message" : {
+        "text" : "CVE-2024-39689 - Certifi is a curated collection of Root Certificates for validating the trustworthiness of SSL certificates while verifying the identity of TLS hosts. Certifi starting in 2021.5.30 and prior to 2024.7.4 recognized root certificates from `GLOBALTRUST`. Certifi 2024.7.04 removes root certificates from `GLOBALTRUST` from the root store. These are in the process of being removed from Mozilla's trust store. `GLOBALTRUST`'s root certificates are being removed pursuant to an investigation which identified \"long-running and unresolved compliance issues.\""
+      },
+      "partialFingerprints" : {
+        "vulnerabilityHash" : "6d769281b749fa74a58cdd58cd02a46a"
+      },
+      "locations" : [ {
+        "physicalLocation" : {
+          "artifactLocation" : {
+            "uri" : "file:///home/runner/work/cybernalar/cybernalar/tests/sample-apps/vulnlab-portal/requirements.txt:certifi/2023.5.7",
+            "index" : 6
+          }
+        },
+        "logicalLocations" : [ {
+          "fullyQualifiedName" : "pkg:pypi/certifi@2023.5.7"
+        } ]
+      } ]
+    }, {
+      "ruleId" : "GHSA-gxr4-xjj5-5px2",
+      "level" : "warning",
+      "message" : {
+        "text" : "GHSA-gxr4-xjj5-5px2 - ### Impact\nPassing HTML from untrusted sources - even after sanitizing it - to one of jQuery's DOM manipulation methods (i.e. `.html()`, `.append()`, and others) may execute untrusted code.\n\n### Patches\nThis problem is patched in jQuery 3.5.0.\n\n### Workarounds\nTo workaround the issue without upgrading, adding the following to your code:\n\n```js\njQuery.htmlPrefilter = function( html ) {\n\treturn html;\n};\n```\n\nYou need to use at least jQuery 1.12/2.2 or newer to be able to apply this workaround.\n\n### References\nhttps://blog.jquery.com/2020/04/10/jquery-3-5-0-released/\nhttps://jquery.com/upgrade-guide/3.5/\n\n### For more information\nIf you have any questions or comments about this advisory, search for a relevant issue in [the jQuery repo](https://github.com/jquery/jquery/issues). If you don't find an answer, open a new issue."
+      },
+      "partialFingerprints" : {
+        "vulnerabilityHash" : "7ad9806c94d282856a5ddca0c3be2f4a"
+      },
+      "locations" : [ {
+        "physicalLocation" : {
+          "artifactLocation" : {
+            "uri" : "file:///home/runner/work/cybernalar/cybernalar/tests/sample-apps/vulnlab-portal/static/package-lock.json?jquery",
+            "index" : 11
+          }
+        },
+        "logicalLocations" : [ {
+          "fullyQualifiedName" : "pkg:npm/jquery@3.4.1"
+        } ]
+      } ]
+    }, {
+      "ruleId" : "GHSA-jpcq-cgw6-v4j6",
+      "level" : "warning",
+      "message" : {
+        "text" : "GHSA-jpcq-cgw6-v4j6 - ### Impact\nPassing HTML containing `<option>` elements from untrusted sources - even after sanitizing them - to one of jQuery's DOM manipulation methods (i.e. `.html()`, `.append()`, and others) may execute untrusted code.\n\n### Patches\nThis problem is patched in jQuery 3.5.0.\n\n### Workarounds\nTo workaround this issue without upgrading, use [DOMPurify](https://github.com/cure53/DOMPurify) with its `SAFE_FOR_JQUERY` option to sanitize the HTML string before passing it to a jQuery method.\n\n### References\nhttps://blog.jquery.com/2020/04/10/jquery-3-5-0-released/\n\n### For more information\nIf you have any questions or comments about this advisory, search for a relevant issue in [the jQuery repo](https://github.com/jquery/jquery/issues). If you don't find an answer, open a new issue."
+      },
+      "partialFingerprints" : {
+        "vulnerabilityHash" : "96355fcad8f1510f59cbfc5246e55bc9"
+      },
+      "locations" : [ {
+        "physicalLocation" : {
+          "artifactLocation" : {
+            "uri" : "file:///home/runner/work/cybernalar/cybernalar/tests/sample-apps/vulnlab-portal/static/package-lock.json?jquery",
+            "index" : 11
+          }
+        },
+        "logicalLocations" : [ {
+          "fullyQualifiedName" : "pkg:npm/jquery@3.4.1"
+        } ]
+      } ]
+    }, {
+      "ruleId" : "GHSA-r5fr-rjxr-66jc",
+      "level" : "warning",
+      "message" : {
+        "text" : "GHSA-r5fr-rjxr-66jc - ### Impact\n\nThe fix for [CVE-2021-23337](https://github.com/advisories/GHSA-35jh-r3h4-6jhm) added validation for the `variable` option in `_.template` but did not apply the same validation to `options.imports` key names. Both paths flow into the same `Function()` constructor sink.\n\nWhen an application passes untrusted input as `options.imports` key names, an attacker can inject default-parameter expressions that execute arbitrary code at template compilation time.\n\nAdditionally, `_.template` uses `assignInWith` to merge imports, which enumerates inherited properties via `for..in`. If `Object.prototype` has been polluted by any other vector, the polluted keys are copied into the imports object and passed to `Function()`.\n\n### Patches\n\nUsers should upgrade to version 4.18.0.\n\nThe fix applies two changes:\n1. Validate `importsKeys` against the existing `reForbiddenIdentifierChars` regex (same check already used for the `variable` option)\n2. Replace `assignInWith` with `assignWith` when merging imports, so only own properties are enumerated\n\n### Workarounds\n\nDo not pass untrusted input as key names in `options.imports`. Only use developer-controlled, static key names."
+      },
+      "partialFingerprints" : {
+        "vulnerabilityHash" : "5cb1bd8dde6d33194fb66a5185847521"
+      },
+      "locations" : [ {
+        "physicalLocation" : {
+          "artifactLocation" : {
+            "uri" : "file:///home/runner/work/cybernalar/cybernalar/tests/sample-apps/vulnlab-portal/static/package-lock.json?lodash",
+            "index" : 12
+          }
+        },
+        "logicalLocations" : [ {
+          "fullyQualifiedName" : "pkg:npm/lodash@4.17.15"
+        } ]
+      } ]
+    }, {
+      "ruleId" : "GHSA-p6mc-m468-83gw",
+      "level" : "warning",
+      "message" : {
+        "text" : "GHSA-p6mc-m468-83gw - Versions of lodash prior to 4.17.19 are vulnerable to Prototype Pollution. The functions `pick`, `set`, `setWith`, `update`, `updateWith`, and `zipObjectDeep` allow a malicious user to modify the prototype of Object if the property identifiers are user-supplied. Being affected by this issue requires manipulating objects based on user-provided property values or arrays.\n\nThis vulnerability causes the addition or modification of an existing property that will exist on all objects and may lead to Denial of Service or Code Execution under specific circumstances."
+      },
+      "partialFingerprints" : {
+        "vulnerabilityHash" : "d2b11944077ae16151f34d81eff1be11"
+      },
+      "locations" : [ {
+        "physicalLocation" : {
+          "artifactLocation" : {
+            "uri" : "file:///home/runner/work/cybernalar/cybernalar/tests/sample-apps/vulnlab-portal/static/package-lock.json?lodash",
+            "index" : 12
+          }
+        },
+        "logicalLocations" : [ {
+          "fullyQualifiedName" : "pkg:npm/lodash@4.17.15"
+        } ]
+      } ]
+    }, {
+      "ruleId" : "GHSA-35jh-r3h4-6jhm",
+      "level" : "warning",
+      "message" : {
+        "text" : "GHSA-35jh-r3h4-6jhm - `lodash` versions prior to 4.17.21 are vulnerable to Command Injection via the template function."
+      },
+      "partialFingerprints" : {
+        "vulnerabilityHash" : "3023e7d646ec1cbd72be44954b60f7f3"
+      },
+      "locations" : [ {
+        "physicalLocation" : {
+          "artifactLocation" : {
+            "uri" : "file:///home/runner/work/cybernalar/cybernalar/tests/sample-apps/vulnlab-portal/static/package-lock.json?lodash",
+            "index" : 12
+          }
+        },
+        "logicalLocations" : [ {
+          "fullyQualifiedName" : "pkg:npm/lodash@4.17.15"
+        } ]
+      } ]
+    }, {
+      "ruleId" : "GHSA-xxjr-mmjv-4gpg",
+      "level" : "warning",
+      "message" : {
+        "text" : "GHSA-xxjr-mmjv-4gpg - ### Impact\n\nThe `_.unset`, `_.omit`, and `_.pullAt` functions are vulnerable to prototype pollution. An attacker can pass crafted paths which cause Lodash to delete methods from global prototypes.\n\nThe issue permits deletion of properties but does not allow overwriting their original behavior.\n\n### Patches\n\nThe issue is patched from 4.17.23 to 4.18.0 depending on the package: `lodash`, `lodash-es`, and `lodash-amd` in 4.17.23, and the standalone `lodash.unset` and `lodash.omit` packages in 4.18.0.\n\n### Workarounds\n\nNone. Upgrade to the patched version."
+      },
+      "partialFingerprints" : {
+        "vulnerabilityHash" : "6dc58cee1ee9a8de898742acc93e5941"
+      },
+      "locations" : [ {
+        "physicalLocation" : {
+          "artifactLocation" : {
+            "uri" : "file:///home/runner/work/cybernalar/cybernalar/tests/sample-apps/vulnlab-portal/static/package-lock.json?lodash",
+            "index" : 12
+          }
+        },
+        "logicalLocations" : [ {
+          "fullyQualifiedName" : "pkg:npm/lodash@4.17.15"
+        } ]
+      } ]
+    }, {
+      "ruleId" : "GHSA-29mw-wpgm-hmr9",
+      "level" : "warning",
+      "message" : {
+        "text" : "GHSA-29mw-wpgm-hmr9 - All versions of package lodash prior to 4.17.21 are vulnerable to Regular Expression Denial of Service (ReDoS) via the `toNumber`, `trim` and `trimEnd` functions. \n\nSteps to reproduce (provided by reporter Liyuan Chen):\n```js\nvar lo = require('lodash');\n\nfunction build_blank(n) {\n    var ret = \"1\"\n    for (var i = 0; i < n; i++) {\n        ret += \" \"\n    }\n    return ret + \"1\";\n}\nvar s = build_blank(50000) var time0 = Date.now();\nlo.trim(s) \nvar time_cost0 = Date.now() - time0;\nconsole.log(\"time_cost0: \" + time_cost0);\nvar time1 = Date.now();\nlo.toNumber(s) var time_cost1 = Date.now() - time1;\nconsole.log(\"time_cost1: \" + time_cost1);\nvar time2 = Date.now();\nlo.trimEnd(s);\nvar time_cost2 = Date.now() - time2;\nconsole.log(\"time_cost2: \" + time_cost2);\n```"
+      },
+      "partialFingerprints" : {
+        "vulnerabilityHash" : "1ac0b786aa37384d73a44e3441089150"
+      },
+      "locations" : [ {
+        "physicalLocation" : {
+          "artifactLocation" : {
+            "uri" : "file:///home/runner/work/cybernalar/cybernalar/tests/sample-apps/vulnlab-portal/static/package-lock.json?lodash",
+            "index" : 12
+          }
+        },
+        "logicalLocations" : [ {
+          "fullyQualifiedName" : "pkg:npm/lodash@4.17.15"
+        } ]
+      } ]
+    }, {
+      "ruleId" : "GHSA-xvch-5gv4-984h",
+      "level" : "warning",
+      "message" : {
+        "text" : "GHSA-xvch-5gv4-984h - Minimist prior to 1.2.6 and 0.2.4 is vulnerable to Prototype Pollution via file `index.js`, function `setKey()` (lines 69-95)."
+      },
+      "partialFingerprints" : {
+        "vulnerabilityHash" : "c1fadf30e8df09d9a7372124812efe96"
+      },
+      "locations" : [ {
+        "physicalLocation" : {
+          "artifactLocation" : {
+            "uri" : "file:///home/runner/work/cybernalar/cybernalar/tests/sample-apps/vulnlab-portal/static/package-lock.json?minimist",
+            "index" : 13
+          }
+        },
+        "logicalLocations" : [ {
+          "fullyQualifiedName" : "pkg:npm/minimist@1.2.5"
+        } ]
+      } ]
+    } ]
+  } ]
+}
