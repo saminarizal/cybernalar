@@ -45,8 +45,9 @@
               <TextBlock Classes="h3 ai" Text="AI analysis after import" />
             </StackPanel>
             <TextBlock Classes="body secondary" TextWrapping="Wrap"
-                       Text="Not available in this phase. The local classification model and SHAP/LIME explanations are enabled after the importer and analysis engine are complete." />
-            <ToggleSwitch IsEnabled="False" IsChecked="False" OnContent="Generate AI hypotheses automatically" OffContent="Generate AI hypotheses automatically" />
+                       Text="Not available in this version. The local classification model and SHAP/LIME explanations are not built yet." />
+            <ToggleSwitch IsEnabled="False" IsChecked="False" OnContent="Generate AI hypotheses automatically" OffContent="Generate AI hypotheses automatically"
+                          AutomationProperties.Name="Generate AI hypotheses automatically (not available)" />
             <c:NotificationBar Tone="ai" Title="A hypothesis is not a decision" Margin="0"
                                Message="The AI label only helps order the review. The validation status stays Not validated until an analyst decides." />
           </StackPanel>

@@ -164,7 +164,7 @@ public sealed class RemediationService(IRemediationRepository repository, Valida
             foreach (var f in state.Findings.Where(f => f.Validation != ValidationStatus.FixedVerified))
             {
                 await validation.DecideAsync(new ValidationCommand(f.FindingId, ValidationStatus.FixedVerified,
-                    $"Fix verified through remediation item \"{state.Title}\": {statement}", evidence[f.FindingId]), cancellationToken).ConfigureAwait(false);
+                    $"Fix verified through remediation item \"{state.Title}\": {statement}", evidence[f.FindingId], ViaRemediation: true), cancellationToken).ConfigureAwait(false);
             }
         }
         await repository.AddVerificationAsync(Guid.CreateVersion7().ToString(), Guid.CreateVersion7().ToString(), state,

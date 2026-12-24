@@ -27,7 +27,12 @@ public sealed class ValidationRepository(WorkspaceDatabase db, IClock clock) : I
             var rows = await ev.ReadAllAsync(r => (Id: r.GetString(0), Failed: r.GetString(1) == "failed"), cancellationToken).ConfigureAwait(false);
             var evidence = rows.Select(e => e.Id).ToHashSet(StringComparer.Ordinal);
             var failed = rows.Where(e => e.Failed).Select(e => e.Id).ToHashSet(StringComparer.Ordinal);
-            return new ValidationState(row.Id, row.Project, row.Active, row.Status, row.Decision, row.At, evidence, failed);
+            await using var open = c.Command("""
+                SELECT EXISTS (SELECT 1 FROM remediation_task_findings rtf JOIN remediation_tasks t ON t.id = rtf.task_id
+                               WHERE rtf.finding_id = $id AND t.status NOT IN ('resolved', 'accepted_risk'))
+                """).With("$id", findingId);
+            var hasOpen = await open.ScalarLongAsync(cancellationToken).ConfigureAwait(false) == 1;
+            return new ValidationState(row.Id, row.Project, row.Active, row.Status, row.Decision, row.At, evidence, failed, hasOpen);
         }, cancellationToken);
 
     public Task AddAsync(NewValidationDecision decision, CancellationToken cancellationToken = default)

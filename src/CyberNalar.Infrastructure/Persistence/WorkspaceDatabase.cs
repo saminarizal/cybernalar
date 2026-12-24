@@ -54,10 +54,21 @@ public sealed class WorkspaceDatabase
     {
         var builder = new SqliteConnectionStringBuilder { DataSource = databasePath, Mode = mode, ForeignKeys = true, Pooling = true };
         var connection = new SqliteConnection(builder.ToString());
-        await connection.OpenAsync(cancellationToken).ConfigureAwait(false);
-        await using var pragma = connection.Command("PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000;");
-        await pragma.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
-        return connection;
+        try
+        {
+            await connection.OpenAsync(cancellationToken).ConfigureAwait(false);
+            await using var pragma = connection.Command("PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000;");
+            await pragma.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
+            return connection;
+        }
+        catch
+        {
+            // DEF-QA-10: berkas rusak gagal di PRAGMA pertama; koneksi harus ditutup (bukan dikembalikan ke pool)
+            // agar Windows tidak mengunci berkas yang perlu disalin atau dipulihkan pengguna.
+            SqliteConnection.ClearPool(connection);
+            await connection.DisposeAsync().ConfigureAwait(false);
+            throw;
+        }
     }
 
     /// <summary>Menjalankan satu unit kerja dalam transaksi; audit ditulis di transaksi yang sama.</summary>

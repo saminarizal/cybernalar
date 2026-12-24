@@ -181,7 +181,8 @@ class JobStore:
             result, result_ref = worker(JobContext(self, job))
         except ProblemError as exc:
             status: JobStatus = "cancelled" if exc.code is ProblemCode.CANCELLED else "failed"
-            self._finish(job, status, error=problem(exc.code, exc.status, exc.detail))
+            error = problem(exc.code, exc.status, exc.detail, retriable=exc.retriable)
+            self._finish(job, status, error=error)
         except Exception:  # pragma: no cover - jaring pengaman; detail tidak dikirim (bisa memuat data)
             self._finish(
                 job,

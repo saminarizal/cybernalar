@@ -54,6 +54,19 @@ public sealed partial class WorkspaceManager(WorkspaceDatabase database, IClock 
         }
         Close();
         await using var connection = await WorkspaceDatabase.OpenAsync(layout.DatabasePath, SqliteOpenMode.ReadWrite, cancellationToken).ConfigureAwait(false);
+        try
+        {
+            return await OpenCoreAsync(connection, layout, cancellationToken).ConfigureAwait(false);
+        }
+        catch
+        {
+            SqliteConnection.ClearPool(connection); // DEF-QA-10: jangan biarkan pool memegang berkas yang gagal dibuka
+            throw;
+        }
+    }
+
+    private async Task<WorkspaceProfile> OpenCoreAsync(SqliteConnection connection, WorkspaceLayout layout, CancellationToken cancellationToken)
+    {
         var pending = await MigrationRunner.PendingAsync(connection, cancellationToken).ConfigureAwait(false);
         if (pending.Count > 0)
         {

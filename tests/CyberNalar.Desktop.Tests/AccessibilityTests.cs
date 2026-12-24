@@ -24,8 +24,8 @@ public class AccessibilityTests
         typeof(Slider), typeof(NumericUpDown), typeof(CalendarDatePicker), typeof(ListBox),
     ];
 
-    // DEF-QA-09 (gagal di CI 2026-12-23: TextBox catatan tinjauan dan ToggleSwitch tanpa nama aksesibel).
-    [AvaloniaFact(Explicit = true)]
+    // DEF-QA-09 (diperbaiki di 0.2.0): TextBox catatan tinjauan dan ToggleSwitch kini bernama.
+    [AvaloniaFact]
     public async Task Every_visible_control_on_every_screen_has_an_accessible_name_and_is_focusable()
     {
         var session = await UiSession.StartAsync();

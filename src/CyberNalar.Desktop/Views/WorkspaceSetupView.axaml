@@ -26,7 +26,8 @@
           <c:FormField Label="Archived project retention" Hint="Applies to archived projects; the audit log is not deleted.">
             <ComboBox ItemsSource="{Binding RetentionOptions}" SelectedItem="{Binding Retention}" AutomationProperties.Name="Archived project retention" />
           </c:FormField>
-          <ToggleSwitch IsChecked="{Binding OfflineMode}" OnContent="Offline mode (recommended)" OffContent="Offline mode (recommended)" Margin="0,0,0,12" />
+          <ToggleSwitch IsChecked="{Binding OfflineMode}" OnContent="Offline mode (recommended)" OffContent="Offline mode (recommended)" Margin="0,0,0,12"
+                        AutomationProperties.Name="Offline mode (recommended)" />
           <c:NotificationBar Tone="info" Title="Secrets are not stored in this folder"
                              Message="This phase does not use API keys yet. When integrations are available, keys are stored in the operating system credential store, not in the database or workspace folder." />
           <CheckBox IsChecked="{Binding Confirmed}">

@@ -97,6 +97,9 @@ public sealed class ReportingRemediationTests : IAsyncLifetime
 
         await _ws.Get<EvidenceService>().AddNoteAsync(target.Id, "Uji ulang setelah perbaikan: sqlmap tidak menemukan injeksi.", false);
         var retest = (await EvidenceOf(target.Id)).Last();
+        // DEF-QA-11: "Fix verified" langsung dari tinjauan validasi ditolak selama item remediasi masih terbuka.
+        await Assert.ThrowsAsync<DomainRuleException>(() => _ws.Get<ValidationService>().DecideAsync(
+            new ValidationCommand(target.Id, ValidationStatus.FixedVerified, "Diverifikasi langsung dari tinjauan validasi.", [retest.Id])));
         var done = await service.VerifyAsync(new RemediationVerificationCommand(task.Task.Id, VerificationOutcome.Approved,
             "Diuji ulang dengan sqlmap pada rilis 1.4; tidak rentan lagi.", new Dictionary<string, IReadOnlyCollection<string>> { [target.Id] = [retest] }));
         Assert.Equal((RemediationStatus.Resolved, 100), (done.Task.Status, done.Task.ProgressPercent));

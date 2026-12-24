@@ -290,11 +290,7 @@ def test_random_bytes_report_is_rejected() -> None:
             parse_report(blob, "x.json", ParseContext(Limits(), CancelToken()))
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="DEF-QA-01: model_unavailable (koneksi ditolak/putus) tidak ditandai retriable; kode yang sama dipakai "
-    "untuk kredensial ditolak dan model tidak ada, jadi perlu dipisah sebelum ditandai retriable.",
-)
+# DEF-QA-01 (diperbaiki di 0.2.0): koneksi ditolak/putus dapat dicoba ulang; kredensial ditolak tidak.
 def test_job_error_marks_transient_model_failures_as_retriable(api: Any) -> None:
     """Penyedia mati atau jaringan putus bersifat sementara; kesalahan seharusnya dapat dicoba ulang."""
     client, headers = api

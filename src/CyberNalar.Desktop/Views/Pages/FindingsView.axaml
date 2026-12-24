@@ -6,7 +6,7 @@
   <!-- 12 · Findings List: status validasi dan hipotesis AI di kolom terpisah -->
   <DockPanel Margin="{DynamicResource Pad.Page}">
     <c:PageHeader DockPanel.Dock="Top" Title="Findings" Subtitle="AI hypotheses and validation status are shown in separate columns">
-      <Button IsEnabled="False" ToolTip.Tip="SARIF export is not available yet." ToolTip.ShowOnDisabled="True">
+      <Button IsEnabled="False" ToolTip.Tip="SARIF export is not part of this version. To share findings, create a report in Reports and export it as JSON or CSV." ToolTip.ShowOnDisabled="True">
         <StackPanel Orientation="Horizontal" Spacing="6">
           <c:Icon Kind="download" Width="16" Height="16" />
           <TextBlock Text="Export SARIF" />
@@ -118,7 +118,7 @@
             <TextBlock Classes="h3" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
                        Text="No findings yet" IsVisible="{Binding !HasFilters}" />
             <TextBlock Classes="body secondary" TextAlignment="Center" TextWrapping="Wrap"
-                       Text="Findings only come from tool results (SARIF, Semgrep, Bandit, Trivy, OSV-Scanner, ZAP) imported into an assessment. Open Assessments and choose Import tool results; the app does not create sample findings." />
+                       Text="Findings only come from tool reports (SARIF or a supported tool format) imported into an assessment. Open Assessments and choose Import tool results; the app does not create sample findings." />
             <Button Classes="ghost" Content="Clear filter" Command="{Binding ClearFiltersCommand}" IsVisible="{Binding HasFilters}" HorizontalAlignment="Center" />
           </StackPanel>
           <ListBox Classes="table" ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" IsVisible="{Binding !IsEmpty}"

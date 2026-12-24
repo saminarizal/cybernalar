@@ -68,7 +68,7 @@ def _store(request: Request) -> JobStore:
 
 
 def _problem(exc: ProblemError) -> JSONResponse:
-    return problem_response(exc.code, exc.status, exc.detail)
+    return problem_response(exc.code, exc.status, exc.detail, retriable=exc.retriable)
 
 
 @router.post("/jobs", status_code=202)

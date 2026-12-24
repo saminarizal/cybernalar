@@ -115,6 +115,11 @@ def test_connection_lists_models_and_reports_availability() -> None:
     with pytest.raises(ProblemError) as exc:
         check_connection(bad.provider())
     assert exc.value.code is ProblemCode.MODEL_UNAVAILABLE
+    assert exc.value.retriable is False  # kredensial ditolak: mengulang tidak menolong (DEF-QA-01)
+    for status, retriable in ((404, False), (429, True), (503, True)):
+        with pytest.raises(ProblemError) as exc:
+            check_connection(FakeModel([], status=status).provider())
+        assert (exc.value.code, exc.value.retriable) == (ProblemCode.MODEL_UNAVAILABLE, retriable)
 
 
 def test_finding_analysis_is_grounded_and_traceable(tmp_path: Path) -> None:

@@ -112,7 +112,8 @@ public sealed record ValidationState(
     string? CurrentDecisionId,
     DateTimeOffset? CurrentDecidedAt,
     IReadOnlySet<string> EvidenceIds,
-    IReadOnlySet<string> FailedIntegrityEvidenceIds);
+    IReadOnlySet<string> FailedIntegrityEvidenceIds,
+    bool HasOpenRemediation = false);
 
 public interface IValidationRepository
 {

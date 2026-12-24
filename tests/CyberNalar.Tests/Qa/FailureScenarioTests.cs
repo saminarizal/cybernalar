@@ -167,10 +167,8 @@ public sealed class FailureScenarioTests : IAsyncLifetime
         Assert.Equal(before + 1, await TestSeed.ScalarAsync(_ws, "SELECT count(*) FROM finding_evidence"));
     }
 
-    public static bool OnWindows => OperatingSystem.IsWindows();
-
-    // Lulus di Linux; di Windows berkas tetap terkunci setelah pembukaan gagal (DEF-QA-10, CI 2026-12-23).
-    [Fact(Timeout = 120_000, Skip = "DEF-QA-10: berkas basis data tetap terkunci di Windows setelah pembukaan gagal", SkipWhen = nameof(OnWindows))]
+    // DEF-QA-10 (diperbaiki di 0.2.0): berkas tidak lagi terkunci di Windows setelah pembukaan gagal.
+    [Fact(Timeout = 120_000)]
     public async Task Corrupted_database_file_is_refused_and_left_untouched_for_recovery()
     {
         await ImportAsync();
@@ -193,7 +191,7 @@ public sealed class FailureScenarioTests : IAsyncLifetime
         var corrupted = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes));
 
         await Assert.ThrowsAnyAsync<Exception>(() => _ws.Get<WorkspaceSetupService>().OpenAsync(_ws.WorkspaceRoot));
-        SqliteConnection.ClearAllPools();
+        // Tanpa ClearAllPools: aplikasi sendiri harus sudah melepas berkas (DEF-QA-10).
         Assert.Equal(corrupted, Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(await File.ReadAllBytesAsync(dbPath))));
     }
 

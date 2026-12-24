@@ -117,8 +117,8 @@ class Provider(Protocol):
     def running(self) -> list[dict[str, Any]]: ...
 
 
-def _fail(code: ProblemCode, status: int, detail: str) -> ProblemError:
-    return ProblemError(code, status, detail[:500])
+def _fail(code: ProblemCode, status: int, detail: str, retriable: bool | None = None) -> ProblemError:
+    return ProblemError(code, status, detail[:500], retriable=retriable)
 
 
 class _HttpProvider:
@@ -152,19 +152,35 @@ class _HttpProvider:
                 f"The model did not respond within {self.config.timeout_s:.0f} seconds.",
             ) from exc
         except httpx.HTTPError as exc:
+            # Koneksi ditolak/putus bersifat sementara: dapat dicoba ulang (DEF-QA-01).
             raise _fail(
                 ProblemCode.MODEL_UNAVAILABLE,
                 503,
                 f"Cannot connect to the provider: {type(exc).__name__}.",
+                retriable=True,
             ) from exc
         if len(resp.content) > MAX_RESPONSE_BYTES:
             raise _fail(ProblemCode.VALIDATION_FAILED, 502, "The provider response exceeds the size limit.")
         if resp.status_code in (401, 403):
-            raise _fail(ProblemCode.MODEL_UNAVAILABLE, 503, "The provider rejected the credentials.")
+            raise _fail(
+                ProblemCode.MODEL_UNAVAILABLE, 503, "The provider rejected the credentials.", retriable=False
+            )
         if resp.status_code == 404:
-            raise _fail(ProblemCode.MODEL_UNAVAILABLE, 503, "Endpoint or model not found at the provider.")
+            raise _fail(
+                ProblemCode.MODEL_UNAVAILABLE,
+                503,
+                "Endpoint or model not found at the provider.",
+                retriable=False,
+            )
         if resp.status_code >= 400:
-            raise _fail(ProblemCode.MODEL_UNAVAILABLE, 503, f"The provider returned HTTP {resp.status_code}.")
+            # 429 dan 5xx biasanya sementara; 4xx lain (kredensial, model tidak ada, permintaan salah) tidak.
+            transient = resp.status_code == 429 or resp.status_code >= 500
+            raise _fail(
+                ProblemCode.MODEL_UNAVAILABLE,
+                503,
+                f"The provider returned HTTP {resp.status_code}.",
+                retriable=transient,
+            )
         try:
             return resp.json()
         except ValueError as exc:

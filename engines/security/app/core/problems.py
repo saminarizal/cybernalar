@@ -53,14 +53,18 @@ RETRIABLE = frozenset({ProblemCode.TIMEOUT, ProblemCode.INTERNAL, ProblemCode.WO
 
 
 def problem(
-    code: ProblemCode, status: int, detail: str | None = None, json_pointer: str | None = None
+    code: ProblemCode,
+    status: int,
+    detail: str | None = None,
+    json_pointer: str | None = None,
+    retriable: bool | None = None,
 ) -> dict[str, Any]:
     body: dict[str, Any] = {
         "type": f"urn:cybernalar:ipc:{code.value}",
         "title": TITLES.get(code, code.value),
         "status": status,
         "code": code.value,
-        "retriable": code in RETRIABLE,
+        "retriable": code in RETRIABLE if retriable is None else retriable,
     }
     if detail:
         body["detail"] = detail[:2000]
@@ -70,18 +74,27 @@ def problem(
 
 
 def problem_response(
-    code: ProblemCode, status: int, detail: str | None = None, json_pointer: str | None = None
+    code: ProblemCode,
+    status: int,
+    detail: str | None = None,
+    json_pointer: str | None = None,
+    retriable: bool | None = None,
 ) -> JSONResponse:
     return JSONResponse(
         status_code=status,
-        content=problem(code, status, detail, json_pointer),
+        content=problem(code, status, detail, json_pointer, retriable),
         media_type="application/problem+json",
     )
 
 
 class ProblemError(Exception):
-    def __init__(self, code: ProblemCode, status: int, detail: str | None = None) -> None:
+    """`retriable` menimpa aturan per kode bila satu kode punya penyebab sementara dan tetap (DEF-QA-01)."""
+
+    def __init__(
+        self, code: ProblemCode, status: int, detail: str | None = None, retriable: bool | None = None
+    ) -> None:
         super().__init__(detail or code.value)
         self.code = code
         self.status = status
         self.detail = detail
+        self.retriable = retriable

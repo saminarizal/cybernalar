@@ -16,7 +16,8 @@ public sealed record ValidationCommand(
     string? DuplicateOfFindingId = null,
     string? DecisionOwner = null,
     DateOnly? ReviewOn = null,
-    string? AiAnalysisSeenId = null);
+    string? AiAnalysisSeenId = null,
+    bool ViaRemediation = false);
 
 /// <summary>
 /// Validasi manusia (ADR-0004, ADR-0019 §6). Setiap keputusan wajib berjustifikasi, disimpan append-only,
@@ -57,6 +58,11 @@ public sealed class ValidationService(IValidationRepository validations, IFindin
         var decision = HumanValidation.Create(command.Status, command.Reason, LocalAnalyst, now, command.EvidenceIds,
             command.DecisionOwner, command.ReviewOn, command.DuplicateOfFindingId, command.FindingId);
         ValidationPolicy.EnsureTransition(state.Current, decision.Status);
+        // DEF-QA-11: temuan dengan item remediasi yang belum selesai diverifikasi lewat item itu, agar keduanya selaras.
+        if (decision.Status == ValidationStatus.FixedVerified && state.HasOpenRemediation && !command.ViaRemediation)
+        {
+            throw new DomainRuleException("This finding is linked to an open remediation item. Verify the fix on that item in Remediation so the item and the finding stay in step.");
+        }
         if (decision.DuplicateOfFindingId is { } primaryId)
         {
             var primary = await validations.GetStateAsync(primaryId, cancellationToken).ConfigureAwait(false);

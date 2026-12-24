@@ -193,14 +193,14 @@
                       <Grid ColumnDefinitions="*,140,8,200" Margin="0,0,0,4">
                         <TextBlock Classes="body-small ellipsis" Text="{Binding Line.Text}" VerticalAlignment="Center" ToolTip.Tip="{Binding Line.Text}" />
                         <ComboBox Grid.Column="1" ItemsSource="{x:Static ai:ReviewItemChoiceViewModel.Options}" SelectedItem="{Binding Choice}" AutomationProperties.Name="Confirm item" />
-                        <TextBox Grid.Column="3" Text="{Binding Note}" Watermark="Note (required when you disagree)" />
+                        <TextBox Grid.Column="3" Text="{Binding Note}" Watermark="Note (required when you disagree)" AutomationProperties.Name="Note for this item" />
                       </Grid>
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
                 <Grid ColumnDefinitions="220,8,*">
                   <ComboBox ItemsSource="{x:Static p:AiAnalystViewModel.Verdicts}" SelectedItem="{Binding SelectedVerdict}" PlaceholderText="Verdict on the analysis" AutomationProperties.Name="Verdict on the analysis" />
-                  <TextBox Grid.Column="2" Text="{Binding ReviewNote}" Watermark="Analyst notes" />
+                  <TextBox Grid.Column="2" Text="{Binding ReviewNote}" Watermark="Analyst notes" AutomationProperties.Name="Analyst notes on the analysis" />
                 </Grid>
                 <TextBlock Classes="body-small muted" Text="{Binding ReviewHint}" TextWrapping="Wrap" />
                 <Button HorizontalAlignment="Left" Content="Save review" Command="{Binding SaveReviewCommand}" />

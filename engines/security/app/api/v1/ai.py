@@ -118,7 +118,7 @@ def _wrap(fn: Any) -> Any:
         try:
             return JSONResponse(await fn(request))
         except ProblemError as exc:
-            return problem_response(exc.code, exc.status, exc.detail)
+            return problem_response(exc.code, exc.status, exc.detail, retriable=exc.retriable)
 
     handler.__name__ = fn.__name__
     return handler
