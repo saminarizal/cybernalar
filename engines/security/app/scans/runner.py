@@ -14,6 +14,7 @@ import json
 import os
 import re
 import subprocess
+import sys
 import time
 import urllib.parse
 from dataclasses import dataclass, field
@@ -317,6 +318,8 @@ def build_command(req: ScanRequest, tools: ToolManager, out_dir: Path, home: Pat
             "http",
             "-etags",
             ",".join(NUCLEI_EXCLUDED_TAGS),
+            "-severity",
+            "low,medium,high,critical",
             "-ni",
             "-duc",
             "-nc",
@@ -415,7 +418,8 @@ def run_scan(
     out_dir = workspace.resolve(req.output_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     home = tools.root / "home" / req.tool_id
-    home.mkdir(parents=True, exist_ok=True)
+    for sub in ("", ".config", ".cache"):
+        (home / sub).mkdir(parents=True, exist_ok=True)
     argv, out_file = build_command(req, tools, out_dir, home)
     stderr_path = out_dir / f"{req.tool_id}.stderr.log"
     stdout_path = out_dir / f"{req.tool_id}.stdout.log"
@@ -502,7 +506,7 @@ def run_scan(
 
 def _stop(proc: subprocess.Popen[bytes]) -> None:
     try:
-        if os.name == "nt":
+        if sys.platform == "win32":
             subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True, check=False)  # noqa: S603,S607
         else:
             os.killpg(proc.pid, 15)

@@ -166,9 +166,9 @@ public sealed class ScanService(
         }
         catch (EngineProblemException ex)
         {
-            var message = ex.Problem.Describe();
-            await scans.FinishAsync(new ScanRunFinish(runId, plan.Asset.ProjectId, "failed", null, null, null, null, null, $"{ex.Problem.Code}: {message}", clock.UtcNow), CancellationToken.None).ConfigureAwait(false);
-            return new ScanToolOutcome(scanner.Id, "failed", message, null, null);
+            var problem = ex.Problem.Describe();
+            await scans.FinishAsync(new ScanRunFinish(runId, plan.Asset.ProjectId, "failed", null, null, null, null, null, $"{ex.Problem.Code}: {problem}", clock.UtcNow), CancellationToken.None).ConfigureAwait(false);
+            return new ScanToolOutcome(scanner.Id, "failed", problem, null, null);
         }
 
         ImportOutcome? imported = null;
