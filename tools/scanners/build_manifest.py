@@ -207,7 +207,7 @@ def build(cosign: str) -> dict[str, object]:
             ("windows-x64", "opengrep_windows_x86.zip", "opengrep.exe"),
             ("macos-arm64", "opengrep_osx_arm64", "opengrep"),
             ("macos-x64", "opengrep_osx_x86", "opengrep"),
-            ("linux-x64", "opengrep_manylinux_x86", "opengrep"),
+            ("linux-x64", "opengrep_linux_x86", "opengrep"),
         ):
             path, sha, size = download_hash(f"{base}/{name}", work)
             cosign_verify(
