@@ -46,7 +46,7 @@ public sealed class ScanService(
     /// <summary>Memeriksa gerbang dan menentukan target. Melempar <see cref="DomainRuleException"/> bila pemindaian tidak diizinkan.</summary>
     public async Task<ScanPlan> PlanAsync(string assessmentId, string assetId, CancellationToken cancellationToken = default)
     {
-        var (_, asset, rules) = await imports.ResolveGateAsync(assessmentId, assetId, cancellationToken).ConfigureAwait(false);
+        var (assessment, asset, rules) = await imports.ResolveGateAsync(assessmentId, assetId, cancellationToken).ConfigureAwait(false);
         var kind = ScannerCatalog.KindFor(asset.Type)
             ?? throw new DomainRuleException($"{AssessmentCapabilityCatalog.Label(asset.Type)} assets cannot be scanned automatically; import tool reports instead.");
         if (kind == ScanKind.Code)
@@ -55,7 +55,7 @@ public sealed class ScanService(
             {
                 throw new DomainRuleException("The asset location must be an existing folder on this computer to scan it. Edit the asset and set its folder.");
             }
-            return new ScanPlan(asset, kind, Path.GetFullPath(asset.Locator), [], ScannerCatalog.For(asset.Type));
+            return new ScanPlan(asset, kind, Path.GetFullPath(asset.Locator), [], ScannerCatalog.For(asset.Type, assessment.Domain));
         }
         var host = WebTargetHost(asset.Locator);
         var hostValue = new ScopeValue(ScopePatternKind.Host, host);
@@ -67,7 +67,7 @@ public sealed class ScanService(
                 ? $"{host} matches an exclusion rule of this assessment; it will not be scanned."
                 : $"{host} is not covered by an include rule (host or URL prefix) of this assessment; add one before scanning.");
         }
-        return new ScanPlan(asset, kind, asset.Locator, [host], ScannerCatalog.For(asset.Type));
+        return new ScanPlan(asset, kind, asset.Locator, [host], ScannerCatalog.For(asset.Type, assessment.Domain));
     }
 
     public static string WebTargetHost(string locator)

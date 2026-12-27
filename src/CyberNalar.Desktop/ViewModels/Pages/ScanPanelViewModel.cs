@@ -106,7 +106,7 @@ public sealed partial class ScanPanelViewModel(ScanService scans, Prioritization
         }
         IsAvailable = true;
         IsWeb = kind == ScanKind.Web;
-        foreach (var scanner in ScannerCatalog.For(asset.Type))
+        foreach (var scanner in ScannerCatalog.For(asset.Type, assessment.Domain))
         {
             var option = new ScanToolOptionViewModel(scanner);
             option.PropertyChanged += (_, _) => Notify();

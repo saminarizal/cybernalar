@@ -175,12 +175,20 @@ public sealed class ScanServiceTests : IAsyncLifetime
             ["status"] = "failed",
             ["error"] = new JsonObject { ["code"] = "hash_mismatch", ["title"] = "File hash does not match", ["status"] = 409, ["detail"] = "The downloaded file does not match the pinned SHA-256; it was deleted and not run." },
         };
-        var results = await _ws.Get<ScanService>().RunAsync(new ScanCommand(sca.Id, repo.Id, ["gitleaks"]), null, null, CancellationToken.None);
-        var gitleaks = Assert.Single(results);
-        Assert.Equal("failed", gitleaks.Status);
-        Assert.Contains("SHA-256", gitleaks.Message, StringComparison.Ordinal);
+        var results = await _ws.Get<ScanService>().RunAsync(new ScanCommand(sca.Id, repo.Id, ["trivy"]), null, null, CancellationToken.None);
+        var trivy = Assert.Single(results);
+        Assert.Equal("failed", trivy.Status);
+        Assert.Contains("SHA-256", trivy.Message, StringComparison.Ordinal);
         Assert.Equal("failed", Assert.Single(await _ws.Get<ScanService>().HistoryAsync(sca.Id)).Status);
     }
+
+    [Theory]
+    [InlineData(AssessmentDomain.Sast, "opengrep,gitleaks")]
+    [InlineData(AssessmentDomain.Sca, "trivy,osv-scanner")]
+    [InlineData(AssessmentDomain.Configuration, "gitleaks,trivy")]
+    [InlineData(AssessmentDomain.Mixed, "opengrep,gitleaks,trivy,osv-scanner")]
+    public void Code_tools_follow_the_assessment_type(AssessmentDomain domain, string expected) =>
+        Assert.Equal(expected, string.Join(',', ScannerCatalog.For(AssetType.SourceRepository, domain).Select(s => s.Id)));
 
     [Fact]
     public async Task Code_scan_needs_an_existing_folder()

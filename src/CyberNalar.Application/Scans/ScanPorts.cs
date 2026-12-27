@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using CyberNalar.Domain.Assessments;
 using CyberNalar.Domain.Assets;
 
 namespace CyberNalar.Application.Scans;
@@ -39,6 +40,17 @@ public static class ScannerCatalog
 
     public static IReadOnlyList<ScannerInfo> For(AssetType type) =>
         KindFor(type) is { } kind ? All.Where(s => s.Kind == kind).ToList() : [];
+
+    /// <summary>Alat untuk aset dan jenis asesmen: SAST, SCA, dan konfigurasi tidak dicampur kecuali asesmen Mixed.</summary>
+    public static IReadOnlyList<ScannerInfo> For(AssetType type, AssessmentDomain domain) =>
+        For(type).Where(s => domain switch
+        {
+            AssessmentDomain.Sast => s.Id is "opengrep" or "gitleaks",
+            AssessmentDomain.Sca => s.Id is "trivy" or "osv-scanner",
+            AssessmentDomain.Configuration => s.Id is "trivy" or "gitleaks",
+            AssessmentDomain.Dast => s.Kind == ScanKind.Web,
+            _ => true,
+        }).ToList();
 }
 
 /// <summary>Izin jaringan per proyek (tabel project_scan_settings). Semua bawaan mati.</summary>
