@@ -26,15 +26,19 @@ Hasil pemindaian (memetakan kelemahan sistem klien), potongan kode sumber, rahas
 ## 4. Penggunaan yang diotorisasi
 - Setiap impor wajib memilih Engagement yang aktif (tanggal berlaku) dengan catatan otorisasi.
 - Temuan DAST yang URL-nya di luar cakupan Engagement ditandai `Di luar cakupan` dan diperingatkan.
-- Karena v1 tidak memindai, CyberNalar tidak dapat dipakai untuk menyerang; panduan etika tetap disertakan di Manual.
+- Sejak branch 0.3.0 (ADR-0025) CyberNalar dapat menjalankan alat pemindai resmi. Gerbangnya: asesmen aktif, otorisasi aktif untuk jenis asesmen, aturan *include* yang cocok dengan target, tidak cocok dengan aturan *exclude*, dan untuk target web izin jaringan proyek yang dinyalakan pengguna. Engine memeriksa ulang host target terhadap daftar host yang diizinkan.
+- Pemindaian web hanya pasif: ZAP spider + pemindaian pasif (tanpa active scan), Nuclei tanpa template bertag `intrusive`, `dos`, `fuzz`, `bruteforce`, `sqli`, `xss`, `rce`, dan sejenisnya, tanpa interactsh, dengan batas laju. Tidak ada uji kredensial atau eksploitasi. Gitleaks selalu dijalankan dengan `--redact`.
+- Setiap proses alat dicatat di `scan_runs` dan `audit_logs` (alat, versi, SHA-256 rilis, target, host yang boleh dihubungi, kode keluar).
 
 ## 5. Supply chain pengembangan
 - Semua GitHub Action di-pin ke commit SHA (pelajaran insiden Trivy, Maret 2026).
+- Alat pemindai tidak dibundel. Versi, alamat, ukuran, dan SHA-256 rilis resmi dipatok di `engines/security/app/tools/manifest.json` (dibuat workflow `scanner-tools` dari berkas checksum resmi dan tanda tangan cosign Opengrep). Unduhan hanya mengikuti pengalihan ke host GitHub; berkas yang tidak cocok dihapus dan tidak dijalankan; arsip diekstrak tanpa path keluar folder dan tanpa tautan keluar arsip.
 - Dependensi dikunci (`packages.lock.json`, `uv.lock`/`requirements` ber-hash).
 - SBOM CycloneDX untuk setiap rilis; installer disertai checksum.
 - Model hanya format aman (safetensors/ONNX/joblib dari sumber sendiri; pickle eksternal ditolak).
 
 ## 6. Privasi
-- Tidak ada akun, tidak ada telemetri, tidak ada analitik.
+- Tidak ada akun, tidak ada telemetri, tidak ada analitik. Proses alat dijalankan dengan lingkungan yang dibersihkan, `HOME` terpisah, telemetri Trivy dimatikan, dan ZAP dengan `-silent`.
+- Tiga izin jaringan per proyek, semuanya mati secara bawaan: unduhan alat dan data alat (rilis GitHub, basis data Trivy, template Nuclei); kueri OSV-Scanner ke `api.osv.dev` (mengirim nama dan versi paket); lalu lintas ke host target yang diotorisasi.
 - Pembaruan paket intel bersifat opt-in, mengunduh berkas lengkap (bukan kueri per-CVE) sehingga daftar CVE pengguna tidak terkirim.
 - Penghapusan data: pengguna dapat menghapus seluruh Engagement beserta artefaknya (audit log ikut terhapus bersama Engagement tersebut, dengan konfirmasi).

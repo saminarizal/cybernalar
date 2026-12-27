@@ -3,6 +3,20 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/), versi mengikuti [SemVer 2.0](https://semver.org/lang/id/).
 Versi produk ditulis di `Directory.Build.props`; proses rilis di [docs/release](docs/release/README.md).
 
+## [Unreleased]
+Branch `feat/auto-scan` (belum dirilis). Rancangan: [docs/19](docs/19-pemindaian-otomatis.md), [ADR-0025](docs/adr/0025-pemindaian-otomatis-dengan-alat-resmi.md).
+
+### Ditambahkan
+- Pemindaian otomatis di layar Import: Opengrep, Gitleaks, Trivy, OSV-Scanner untuk folder kode; ZAP (pasif) dan Nuclei (non-intrusif) untuk URL. Alat resmi diunduh pada pemakaian pertama, ukuran dan SHA-256 diperiksa terhadap manifest yang dipatok, lalu keluarannya diimpor otomatis.
+- Izin jaringan per proyek (unduhan alat dan data alat, kontak ke host target, kueri OSV), semuanya mati secara bawaan dan diaudit.
+- Setelah pemindaian: peringkat TOPSIS dan analisis AI opsional untuk 10 temuan teratas (hipotesis untuk ditinjau).
+- Workflow `scanner-tools`: manifest dari checksum resmi dan tanda tangan cosign, uji asap unduh-pindai-impor di Windows, macOS, dan Linux.
+
+### Diubah
+- Kontrak IPC 1.4 (aditif): job `tools.install` dan `scan.run`, status alat terkelola di `/v1/tools`. Engine 0.5.0.
+- Migrasi `0006_automated_scans`: tabel `project_scan_settings` dan `scan_runs`.
+- ADR-0002 (hanya impor) digantikan sebagian oleh ADR-0025.
+
 ## [0.2.0] - 2026-12-24
 Rilis kedua: importer untuk 17 alat baru dan perbaikan 11 dari 12 cacat QA (semua Mayor); lihat [catatan rilis](docs/release/notes/v0.2.0.md) ([English](docs/release/notes/en/v0.2.0.md)). Rencana dan status importer: [docs/18](docs/18-rencana-importer-0.2.0.md).
 
