@@ -41,7 +41,7 @@ Semua argumen berupa daftar (tanpa shell); lingkungan proses dibersihkan dan `HO
 | Trivy | `trivy fs --scanners vuln,misconfig --format json --output <out> --cache-dir <data>/trivy-cache --disable-telemetry <folder>` (tanpa izin data: `--skip-db-update --offline-scan`) |
 | OSV-Scanner | `osv-scanner scan source --recursive --format json --output-file <out> <folder>` |
 | ZAP | `java -jar zap.jar -cmd -silent -autorun <plan>`; rencana: `passiveScan-config`, `spider` (konteks hanya host yang diizinkan), `passiveScan-wait`, `report traditional-json`. Tanpa `activeScan`. |
-| Nuclei | `nuclei -u <url> -t <templates> -type http -etags intrusive,dos,fuzz,…,takeover -severity low,medium,high,critical -ni -duc -rl 5 -c 2 -timeout 10 -retries 0 -jsonl -o <out>` |
+| Nuclei | `nuclei -u <url> -t <templates> -type http -etags intrusive,dos,fuzz,…,takeover -ni -duc -rl 5 -c 2 -timeout 10 -retries 0 -jsonl -o <out>` |
 
 ## 4. Gerbang dan izin
 
@@ -57,7 +57,17 @@ Semua argumen berupa daftar (tanpa shell); lingkungan proses dibersihkan dan `HO
 
 - Engine: `tests/test_scan_tools.py` (hash tidak cocok, unduhan melebihi ukuran, zip/tar traversal, symlink keluar arsip, host unduhan di luar daftar, gerbang target, izin, rencana ZAP pasif, argumen Nuclei, Gitleaks `--redact`, proses palsu dan pengumpulan laporan).
 - .NET: `tests/CyberNalar.Tests/Infrastructure/ScanServiceTests.cs` (gerbang host, URL tidak sah, izin jaringan, izin unduhan, audit pengaturan, impor rekaman Trivy nyata, kegagalan engine tercatat).
-- Uji asap CI `scanner-tools` di tiga OS: unduh dan verifikasi semua alat, pindai `tests/sample-apps/vulnlab-portal` (folder) dan portal yang sama di `127.0.0.1:5000`, lalu impor. Hasil terakhir dicatat di laporan Project `cybernalar/auto-scan-0.3.0-report.md`.
+- Uji asap CI `scanner-tools` di tiga OS: unduh dan verifikasi semua alat, pindai `tests/sample-apps/vulnlab-portal` (folder) dan portal yang sama di `127.0.0.1:5000`, lalu impor. Run 52124082595 (commit 148f8cf), sama di `windows-2025`, `macos-15`, dan `ubuntu-latest` kecuali jumlah ZAP:
+
+| Alat | Hasil mentah | Kandidat temuan | Lama (detik, Windows / macOS / Ubuntu) |
+|---|---|---|---|
+| Opengrep | 46 | 40 | 3,5 / 2,2 / 2,5 |
+| Gitleaks | 2 | 2 | 1,0 / 0,6 / 0,5 |
+| Trivy | 86 | 86 | 11,5 / 12,5 / 8,5 |
+| OSV-Scanner | 110 | 42 | 3,0 / 2,8 / 2,5 |
+| ZAP (pasif) | 26 / 28 / 28 | 10 | 19,0 / 18,7 / 14,0 |
+
+  Nuclei: dengan template semua tingkat (run 52122115554) menghasilkan 18 hasil, semuanya tingkat info, dalam sekitar 792 detik pada 10 permintaan per detik; tanpa template info (run 52124082595) 0 hasil dalam sekitar 520 detik. Template info dipakai lagi karena memberi hasil; konsekuensinya Nuclei adalah alat paling lambat (bawaan aplikasi 5 permintaan per detik, jadi lebih lama lagi pada target sungguhan).
 
 ## 7. Belum dikerjakan
 

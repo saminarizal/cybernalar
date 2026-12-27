@@ -318,8 +318,6 @@ def build_command(req: ScanRequest, tools: ToolManager, out_dir: Path, home: Pat
             "http",
             "-etags",
             ",".join(NUCLEI_EXCLUDED_TAGS),
-            "-severity",
-            "low,medium,high,critical",
             "-ni",
             "-duc",
             "-nc",

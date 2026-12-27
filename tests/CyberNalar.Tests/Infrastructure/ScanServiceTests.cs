@@ -50,7 +50,7 @@ public sealed class ScanServiceTests : IAsyncLifetime
         {
             ids.Add((await _ws.Get<ScopeService>().AddAsync(new AddScopeRuleCommand(_project.Id, _authorizationId, null, type, kind, pattern, null))).Id);
         }
-        return await _ws.Get<AssessmentService>().CreateAsync(new CreateAssessmentCommand(_project.Id, $"Asesmen {domain}", domain, null, false, ids));
+        return await _ws.Get<AssessmentService>().CreateAsync(new CreateAssessmentCommand(_project.Id, $"Asesmen {domain} {Guid.NewGuid():N}"[..30], domain, null, false, ids));
     }
 
     [Fact]

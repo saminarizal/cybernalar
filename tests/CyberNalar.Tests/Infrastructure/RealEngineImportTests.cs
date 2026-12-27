@@ -66,7 +66,8 @@ public sealed class RealEngineImportTests
         var page = await ws.Get<IFindingQueries>().ListAsync(new FindingQuery { ProjectId = project.Id, Limit = 100 });
         Assert.Equal(15, page.Total);
         var tools = await ws.Get<IEngineClient>().GetToolsAsync(probeVersions: false);
-        Assert.Equal("not_available", tools.Orchestration);
+        // 1.4: "managed" bila manifest alat ada (ADR-0025); daftar alat impor tetap tidak menjalankan pemindai.
+        Assert.Contains(tools.Orchestration, new[] { "not_available", "managed" });
         Assert.Contains(tools.Formats, f => f.Id == "zap-json");
         // Katalog format .NET harus persis sama dengan registri engine.
         Assert.Equal(

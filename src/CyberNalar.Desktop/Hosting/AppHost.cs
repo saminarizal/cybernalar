@@ -2,6 +2,7 @@ using CyberNalar.Application;
 using CyberNalar.Application.Engine;
 using CyberNalar.Desktop.Services;
 using CyberNalar.Desktop.ViewModels;
+using CyberNalar.Desktop.ViewModels.Pages;
 using CyberNalar.Infrastructure;
 using CyberNalar.Infrastructure.Paths;
 using Microsoft.Extensions.Configuration;
@@ -58,6 +59,7 @@ public static class AppHost
         services.AddSingleton<MainWindowViewModel>();
         services.AddSingleton<ShellViewModel>();
         services.AddSingleton<SearchViewModel>();
+        services.AddTransient<ScanPanelViewModel>();
         foreach (var page in PageCatalog.PageTypes)
         {
             services.AddTransient(page);

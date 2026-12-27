@@ -91,7 +91,9 @@ def test_install_verifies_hash_and_marks_executable(tmp_path: Path) -> None:
     result = mgr.install("tool")
     assert result["downloaded"] is True and mgr.is_installed("tool")
     exe = mgr.resolve("tool")
-    assert exe.name == "tool" and exe.stat().st_mode & stat.S_IXUSR
+    assert exe.name == "tool"
+    if sys.platform != "win32":
+        assert exe.stat().st_mode & stat.S_IXUSR
     assert mgr.install("tool")["downloaded"] is False
     assert mgr.opened == [URL]
 
