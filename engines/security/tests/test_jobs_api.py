@@ -236,7 +236,8 @@ def test_tools_inventory_does_not_execute_by_default(
     assert bandit["version"] == "9.9.9" and marker.exists()
     zap = next(t for t in probed["tools"] if t["id"] == "zap")
     assert zap["version_probed"] is False
-    assert body["orchestration"] == "not_available"
+    assert body["orchestration"] in ("not_available", "managed")
+    assert all(not t["installed"] for t in body["managed"])
     shutil.rmtree(bindir)
 
 

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
 from fastapi.concurrency import run_in_threadpool
 
 from app.importers.registry import FORMATS
@@ -14,10 +14,13 @@ router = APIRouter(prefix="/v1", tags=["tools"])
 
 
 @router.get("/tools")
-async def tools(probe_versions: bool = False) -> dict[str, Any]:
+async def tools(request: Request, probe_versions: bool = False) -> dict[str, Any]:
+    manager = request.app.state.tools
     return {
         "platform": host_platform(),
-        "orchestration": "not_available",
+        "orchestration": "managed" if manager.platform and manager.manifest else "not_available",
+        "managed_platform": manager.platform,
+        "managed": await run_in_threadpool(manager.status),
         "tools": await run_in_threadpool(inventory, probe_versions),
         "formats": [
             {

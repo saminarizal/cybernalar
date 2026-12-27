@@ -19,9 +19,21 @@ from app.core.problems import ProblemCode, ProblemError, problem
 from app.importers.base import CancelToken, ImportErrorCode
 
 JobStatus = Literal["queued", "running", "succeeded", "failed", "cancelled"]
-Stage = Literal["reading", "validating", "normalizing", "correlating", "analyzing", "narrating", "indexing"]
+Stage = Literal[
+    "reading",
+    "validating",
+    "normalizing",
+    "correlating",
+    "analyzing",
+    "narrating",
+    "indexing",
+    "downloading",
+    "installing",
+    "scanning",
+    "collecting",
+]
 TERMINAL = frozenset({"succeeded", "failed", "cancelled"})
-CONTRACT = "1.3"
+CONTRACT = "1.4"
 
 
 @dataclass(slots=True)

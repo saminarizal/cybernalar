@@ -13,6 +13,7 @@ from app.config.settings import EngineSettings
 from app.core.security import LocalAuthMiddleware
 from app.core.workspace import Workspace
 from app.jobs.store import JobStore
+from app.tools.manager import ToolManager
 
 
 def create_app(
@@ -43,6 +44,7 @@ def create_app(
     app.state.request_shutdown = request_shutdown or (lambda: None)
     app.state.workspace = Workspace(settings.workspace_root)
     app.state.jobs = JobStore(timeout_s=settings.import_timeout_s)
+    app.state.tools = ToolManager(settings.data_dir)
     app.add_middleware(LocalAuthMiddleware, token=token, allowed_hosts=allowed_hosts)
     app.include_router(system.router)
     app.include_router(capabilities.router)

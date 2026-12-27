@@ -16,11 +16,12 @@ from app.importers.base import canonical_json, sha256_hex
 from app.importers.registry import FORMATS, FORMATS_BEFORE_1_3
 from app.jobs import ai_jobs
 from app.jobs.import_job import run_import
+from app.jobs.scan_jobs import SCAN_PAYLOADS, run_scan_job
 from app.jobs.store import TERMINAL, JobContext, JobStore
 
 router = APIRouter(prefix="/v1", tags=["jobs"])
 
-SUPPORTED_CONTRACTS = ("1.0", "1.1", "1.2", "1.3")
+SUPPORTED_CONTRACTS = ("1.0", "1.1", "1.2", "1.3", "1.4")
 UUID = r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
 SHA256 = r"^[0-9a-f]{64}$"
 
@@ -58,6 +59,8 @@ class JobRequest(_Strict):
         "ai.finding_analysis",
         "ai.correlation_review",
         "ai.assessment_summary",
+        "tools.install",
+        "scan.run",
     ]
     payload: dict[str, Any]
 
@@ -109,6 +112,8 @@ async def submit_job(request: Request) -> Response:
         except ProblemError as exc:
             return _problem(exc)
         return JSONResponse(status_code=202 if created else 200, content=job.snapshot())
+    if req.kind in ("tools.install", "scan.run"):
+        return _submit_scan_job(request, req, body)
     if req.kind != "import.parse":
         # ai.analyze (plug-in XAI-VD) dan ai.narrate (digantikan ai.finding_analysis) belum tersedia.
         return problem_response(
@@ -185,3 +190,30 @@ def _first_error(exc: ValidationError, prefix: str = "") -> str:
     err = exc.errors()[0]
     loc = "/".join(str(p) for p in err.get("loc", ()))
     return f"{prefix}/{loc}: {err.get('msg', 'invalid')}"[:500]
+
+
+def _submit_scan_job(request: Request, req: JobRequest, body: dict[str, Any]) -> Response:
+    """tools.install dan scan.run (kontrak 1.4, ADR-0025)."""
+    if req.contract != "1.4":
+        return problem_response(
+            ProblemCode.CONTRACT_UNSUPPORTED, 400, f"Job {req.kind} requires contract 1.4."
+        )
+    try:
+        payload = SCAN_PAYLOADS[req.kind].model_validate(req.payload)
+    except ValidationError as exc:
+        return problem_response(ProblemCode.VALIDATION_FAILED, 400, _first_error(exc, "/payload"))
+    state = request.app.state
+    kind = req.kind
+    data = payload.model_dump()
+
+    def worker(ctx: JobContext) -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
+        return run_scan_job(kind, ctx, state.workspace, state.tools, data)
+
+    timeout = float(data["limits"]["timeout_s"]) + 60 if kind == "scan.run" else 3600.0
+    try:
+        job, created = _store(request).submit(
+            req.job_id, req.kind, sha256_hex(canonical_json(body)), worker, timeout
+        )
+    except ProblemError as exc:
+        return _problem(exc)
+    return JSONResponse(status_code=202 if created else 200, content=job.snapshot())
