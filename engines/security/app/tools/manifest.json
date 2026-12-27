@@ -1,0 +1,372 @@
+{
+  "schema": 1,
+  "generated": "2026-12-27",
+  "platforms": [
+    "windows-x64",
+    "macos-arm64",
+    "macos-x64",
+    "linux-x64"
+  ],
+  "tools": [
+    {
+      "id": "trivy",
+      "name": "Trivy",
+      "version": "0.77.0",
+      "license": "Apache-2.0",
+      "homepage": "https://trivy.dev",
+      "hash_source": "https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_checksums.txt",
+      "data_hosts": [
+        "mirror.gcr.io",
+        "ghcr.io",
+        "pkg-containers.githubusercontent.com"
+      ],
+      "artifacts": {
+        "windows-x64": {
+          "url": "https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_windows-64bit.zip",
+          "sha256": "a9edb7f1fa8cc1617368dc9012a949448f37e0649f3995028bf15d0915115ceb",
+          "size": 54285569,
+          "archive": "zip",
+          "executable": "trivy.exe"
+        },
+        "macos-arm64": {
+          "url": "https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_macOS-ARM64.tar.gz",
+          "sha256": "83a0ed9b360e31c07b9bdfed3dadea01136f83fbe3b7f6f57112b2aa033783c5",
+          "size": 50112717,
+          "archive": "tar.gz",
+          "executable": "trivy"
+        },
+        "macos-x64": {
+          "url": "https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_macOS-64bit.tar.gz",
+          "sha256": "80418b41b3371b2013a28d438f6051e0d430ba6619a71efb4bcb423b367fdfd7",
+          "size": 54173535,
+          "archive": "tar.gz",
+          "executable": "trivy"
+        },
+        "linux-x64": {
+          "url": "https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz",
+          "sha256": "c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6",
+          "size": 53080331,
+          "archive": "tar.gz",
+          "executable": "trivy"
+        }
+      }
+    },
+    {
+      "id": "gitleaks",
+      "name": "Gitleaks",
+      "version": "8.30.1",
+      "license": "MIT",
+      "homepage": "https://github.com/gitleaks/gitleaks",
+      "hash_source": "https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_checksums.txt",
+      "data_hosts": [],
+      "artifacts": {
+        "windows-x64": {
+          "url": "https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_windows_x64.zip",
+          "sha256": "d29144deff3a68aa93ced33dddf84b7fdc26070add4aa0f4513094c8332afc4e",
+          "size": 8438883,
+          "archive": "zip",
+          "executable": "gitleaks.exe"
+        },
+        "macos-arm64": {
+          "url": "https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_darwin_arm64.tar.gz",
+          "sha256": "b40ab0ae55c505963e365f271a8d3846efbc170aa17f2607f13df610a9aeb6a5",
+          "size": 7897593,
+          "archive": "tar.gz",
+          "executable": "gitleaks"
+        },
+        "macos-x64": {
+          "url": "https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_darwin_x64.tar.gz",
+          "sha256": "dfe101a4db2255fc85120ac7f3d25e4342c3c20cf749f2c20a18081af1952709",
+          "size": 8359235,
+          "archive": "tar.gz",
+          "executable": "gitleaks"
+        },
+        "linux-x64": {
+          "url": "https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz",
+          "sha256": "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb",
+          "size": 8230402,
+          "archive": "tar.gz",
+          "executable": "gitleaks"
+        }
+      }
+    },
+    {
+      "id": "osv-scanner",
+      "name": "OSV-Scanner",
+      "version": "2.8.1",
+      "license": "Apache-2.0",
+      "homepage": "https://google.github.io/osv-scanner/",
+      "hash_source": "https://github.com/google/osv-scanner/releases/download/v2.8.1/osv-scanner_SHA256SUMS",
+      "data_hosts": [
+        "api.osv.dev"
+      ],
+      "artifacts": {
+        "windows-x64": {
+          "url": "https://github.com/google/osv-scanner/releases/download/v2.8.1/osv-scanner_windows_amd64.exe",
+          "sha256": "aa70d283726977941ff7a0f227601f763b359b68d81f24e8514e7fe7b90809af",
+          "size": 64193024,
+          "archive": "raw",
+          "executable": "osv-scanner.exe"
+        },
+        "macos-arm64": {
+          "url": "https://github.com/google/osv-scanner/releases/download/v2.8.1/osv-scanner_darwin_arm64",
+          "sha256": "93c32a5854767fe0d99a5065ee082d9d9f62a20499b3dae2d0d7d21e62d84fe5",
+          "size": 60378802,
+          "archive": "raw",
+          "executable": "osv-scanner"
+        },
+        "macos-x64": {
+          "url": "https://github.com/google/osv-scanner/releases/download/v2.8.1/osv-scanner_darwin_amd64",
+          "sha256": "a4c9f489224ef5e0696fb7bb4d85bacdf24b668107af0c072f91298d68662c45",
+          "size": 64232496,
+          "archive": "raw",
+          "executable": "osv-scanner"
+        },
+        "linux-x64": {
+          "url": "https://github.com/google/osv-scanner/releases/download/v2.8.1/osv-scanner_linux_amd64",
+          "sha256": "57f5f728d1d2e5fe74c38e9e900d3ce707316b206360cfc3a798eb997d183b1f",
+          "size": 62931104,
+          "archive": "raw",
+          "executable": "osv-scanner"
+        }
+      }
+    },
+    {
+      "id": "nuclei",
+      "name": "Nuclei",
+      "version": "3.11.1",
+      "license": "MIT",
+      "homepage": "https://github.com/projectdiscovery/nuclei",
+      "hash_source": "https://github.com/projectdiscovery/nuclei/releases/download/v3.11.1/nuclei_3.11.1_checksums.txt",
+      "data_hosts": [],
+      "artifacts": {
+        "windows-x64": {
+          "url": "https://github.com/projectdiscovery/nuclei/releases/download/v3.11.1/nuclei_3.11.1_windows_amd64.zip",
+          "sha256": "bb6cb9ff8939b753f6fcab06fd30a15f5bc61d8382a597871334c007a85ff9d2",
+          "size": 46067128,
+          "archive": "zip",
+          "executable": "nuclei.exe"
+        },
+        "macos-arm64": {
+          "url": "https://github.com/projectdiscovery/nuclei/releases/download/v3.11.1/nuclei_3.11.1_macOS_arm64.zip",
+          "sha256": "7d7e291addd1fc29a9bf8d089afe878a9799b20229cbea2fb1693fc40fd4c5f0",
+          "size": 43571292,
+          "archive": "zip",
+          "executable": "nuclei"
+        },
+        "macos-x64": {
+          "url": "https://github.com/projectdiscovery/nuclei/releases/download/v3.11.1/nuclei_3.11.1_macOS_amd64.zip",
+          "sha256": "75c47ce11e9dbd4288a1c895ed85e3c4df9f4acb8237d6d178da6dccd1628f2a",
+          "size": 47219687,
+          "archive": "zip",
+          "executable": "nuclei"
+        },
+        "linux-x64": {
+          "url": "https://github.com/projectdiscovery/nuclei/releases/download/v3.11.1/nuclei_3.11.1_linux_amd64.zip",
+          "sha256": "ea63d4ae232808cd7c6bc00d0142428e231fab59dae01042246097d195835ab6",
+          "size": 46148343,
+          "archive": "zip",
+          "executable": "nuclei"
+        }
+      }
+    },
+    {
+      "id": "opengrep",
+      "name": "Opengrep",
+      "version": "2.2.0",
+      "license": "LGPL-2.1",
+      "homepage": "https://opengrep.dev",
+      "hash_source": "cosign verify-blob (sertifikat GitHub Actions opengrep/opengrep), SHA-256 dihitung",
+      "data_hosts": [],
+      "artifacts": {
+        "windows-x64": {
+          "url": "https://github.com/opengrep/opengrep/releases/download/v2.2.0/opengrep_windows_x86.zip",
+          "sha256": "2e48572b683226f2ee4aa76dfc00e58118499e133a595c8bd2dd86c7aeac940c",
+          "size": 44306041,
+          "archive": "zip",
+          "executable": "opengrep.exe"
+        },
+        "macos-arm64": {
+          "url": "https://github.com/opengrep/opengrep/releases/download/v2.2.0/opengrep_osx_arm64",
+          "sha256": "d7883ca87e3f6370cf3c86719ac478c688bbc91a6a959b52ed513b4e55f26618",
+          "size": 176067752,
+          "archive": "raw",
+          "executable": "opengrep"
+        },
+        "macos-x64": {
+          "url": "https://github.com/opengrep/opengrep/releases/download/v2.2.0/opengrep_osx_x86",
+          "sha256": "764387bef0eab6ce0ce211c4e7c515530a772c1bd08c28e6863963bbe77035fc",
+          "size": 167484288,
+          "archive": "raw",
+          "executable": "opengrep"
+        },
+        "linux-x64": {
+          "url": "https://github.com/opengrep/opengrep/releases/download/v2.2.0/opengrep_linux_x86",
+          "sha256": "c5c4eaa125fb86348107e90faedee4fb8dfcd69b02eede3d035a7dd798e73a74",
+          "size": 162012064,
+          "archive": "raw",
+          "executable": "opengrep"
+        }
+      }
+    },
+    {
+      "id": "opengrep-rules",
+      "name": "Opengrep Rules",
+      "version": "f1d2b562b414",
+      "license": "LGPL-2.1 dengan Commons Clause (tidak boleh dijual)",
+      "homepage": "https://github.com/opengrep/opengrep-rules",
+      "hash_source": "SHA-256 arsip commit dihitung",
+      "data_hosts": [],
+      "artifacts": {
+        "windows-x64": {
+          "url": "https://github.com/opengrep/opengrep-rules/archive/f1d2b562b414783763fd02a6ed2736eaed622efa.zip",
+          "sha256": "37fb7d5bb0972dab0d1e5f502e491b88503336d3bd3667d4627a2f699b8e9227",
+          "size": 3431434,
+          "archive": "zip",
+          "executable": ""
+        },
+        "macos-arm64": {
+          "url": "https://github.com/opengrep/opengrep-rules/archive/f1d2b562b414783763fd02a6ed2736eaed622efa.zip",
+          "sha256": "37fb7d5bb0972dab0d1e5f502e491b88503336d3bd3667d4627a2f699b8e9227",
+          "size": 3431434,
+          "archive": "zip",
+          "executable": ""
+        },
+        "macos-x64": {
+          "url": "https://github.com/opengrep/opengrep-rules/archive/f1d2b562b414783763fd02a6ed2736eaed622efa.zip",
+          "sha256": "37fb7d5bb0972dab0d1e5f502e491b88503336d3bd3667d4627a2f699b8e9227",
+          "size": 3431434,
+          "archive": "zip",
+          "executable": ""
+        },
+        "linux-x64": {
+          "url": "https://github.com/opengrep/opengrep-rules/archive/f1d2b562b414783763fd02a6ed2736eaed622efa.zip",
+          "sha256": "37fb7d5bb0972dab0d1e5f502e491b88503336d3bd3667d4627a2f699b8e9227",
+          "size": 3431434,
+          "archive": "zip",
+          "executable": ""
+        }
+      }
+    },
+    {
+      "id": "nuclei-templates",
+      "name": "Nuclei Templates",
+      "version": "v10.5.5",
+      "license": "MIT",
+      "homepage": "https://github.com/projectdiscovery/nuclei-templates",
+      "hash_source": "SHA-256 arsip tag dihitung",
+      "data_hosts": [],
+      "artifacts": {
+        "windows-x64": {
+          "url": "https://github.com/projectdiscovery/nuclei-templates/archive/refs/tags/v10.5.5.zip",
+          "sha256": "626b64bed58004ba2595e140a4aab5f27da2276177afd35382ecedfee2eaf342",
+          "size": 20728412,
+          "archive": "zip",
+          "executable": ""
+        },
+        "macos-arm64": {
+          "url": "https://github.com/projectdiscovery/nuclei-templates/archive/refs/tags/v10.5.5.zip",
+          "sha256": "626b64bed58004ba2595e140a4aab5f27da2276177afd35382ecedfee2eaf342",
+          "size": 20728412,
+          "archive": "zip",
+          "executable": ""
+        },
+        "macos-x64": {
+          "url": "https://github.com/projectdiscovery/nuclei-templates/archive/refs/tags/v10.5.5.zip",
+          "sha256": "626b64bed58004ba2595e140a4aab5f27da2276177afd35382ecedfee2eaf342",
+          "size": 20728412,
+          "archive": "zip",
+          "executable": ""
+        },
+        "linux-x64": {
+          "url": "https://github.com/projectdiscovery/nuclei-templates/archive/refs/tags/v10.5.5.zip",
+          "sha256": "626b64bed58004ba2595e140a4aab5f27da2276177afd35382ecedfee2eaf342",
+          "size": 20728412,
+          "archive": "zip",
+          "executable": ""
+        }
+      }
+    },
+    {
+      "id": "zap",
+      "name": "ZAP",
+      "version": "2.17.1",
+      "license": "Apache-2.0",
+      "homepage": "https://www.zaproxy.org",
+      "hash_source": "https://raw.githubusercontent.com/zaproxy/zap-admin/master/ZapVersions.xml (paket Java lintas platform)",
+      "data_hosts": [],
+      "requires": [
+        "temurin-jre"
+      ],
+      "artifacts": {
+        "windows-x64": {
+          "url": "https://github.com/zaproxy/zaproxy/releases/download/v2.17.1/ZAP_2.17.1_Linux.tar.gz",
+          "sha256": "422ef5424c291a6ed7154894e83df3f4e6fbad511465c0ceaf0fc47b0eb24a58",
+          "size": 252379499,
+          "archive": "tar.gz",
+          "executable": "ZAP_2.17.1/zap-2.17.1.jar"
+        },
+        "macos-arm64": {
+          "url": "https://github.com/zaproxy/zaproxy/releases/download/v2.17.1/ZAP_2.17.1_Linux.tar.gz",
+          "sha256": "422ef5424c291a6ed7154894e83df3f4e6fbad511465c0ceaf0fc47b0eb24a58",
+          "size": 252379499,
+          "archive": "tar.gz",
+          "executable": "ZAP_2.17.1/zap-2.17.1.jar"
+        },
+        "macos-x64": {
+          "url": "https://github.com/zaproxy/zaproxy/releases/download/v2.17.1/ZAP_2.17.1_Linux.tar.gz",
+          "sha256": "422ef5424c291a6ed7154894e83df3f4e6fbad511465c0ceaf0fc47b0eb24a58",
+          "size": 252379499,
+          "archive": "tar.gz",
+          "executable": "ZAP_2.17.1/zap-2.17.1.jar"
+        },
+        "linux-x64": {
+          "url": "https://github.com/zaproxy/zaproxy/releases/download/v2.17.1/ZAP_2.17.1_Linux.tar.gz",
+          "sha256": "422ef5424c291a6ed7154894e83df3f4e6fbad511465c0ceaf0fc47b0eb24a58",
+          "size": 252379499,
+          "archive": "tar.gz",
+          "executable": "ZAP_2.17.1/zap-2.17.1.jar"
+        }
+      }
+    },
+    {
+      "id": "temurin-jre",
+      "name": "Eclipse Temurin JRE",
+      "version": "jdk-21.0.13+9",
+      "license": "GPL-2.0 with Classpath Exception",
+      "homepage": "https://adoptium.net",
+      "hash_source": "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13%2B9/<berkas>.sha256.txt",
+      "data_hosts": [],
+      "artifacts": {
+        "windows-x64": {
+          "url": "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13%2B9/OpenJDK21U-jre_x64_windows_hotspot_21.0.13_9.zip",
+          "sha256": "2332c0b4cff6bed722da3567c91d5e47568bcba863fa4945d0a8d6fc76158628",
+          "size": 49106397,
+          "archive": "zip",
+          "executable": "bin/java.exe"
+        },
+        "macos-arm64": {
+          "url": "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13%2B9/OpenJDK21U-jre_aarch64_mac_hotspot_21.0.13_9.tar.gz",
+          "sha256": "225bab0a09491ef06835488cd942f5d2befa9a0410a2484f0c8bbcf7506ec09a",
+          "size": 47935740,
+          "archive": "tar.gz",
+          "executable": "Contents/Home/bin/java"
+        },
+        "macos-x64": {
+          "url": "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13%2B9/OpenJDK21U-jre_x64_mac_hotspot_21.0.13_9.tar.gz",
+          "sha256": "c909674b1c10c261b9a3fb7e9c0efebd303e33f88a4fe84be7135b5e2d711f89",
+          "size": 41902098,
+          "archive": "tar.gz",
+          "executable": "Contents/Home/bin/java"
+        },
+        "linux-x64": {
+          "url": "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13%2B9/OpenJDK21U-jre_x64_linux_hotspot_21.0.13_9.tar.gz",
+          "sha256": "a535a1df9c6284d9618872984e026ae0352d1f7e9e0605425c0e6114f47351dd",
+          "size": 52181297,
+          "archive": "tar.gz",
+          "executable": "bin/java"
+        }
+      }
+    }
+  ]
+}
