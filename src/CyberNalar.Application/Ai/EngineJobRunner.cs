@@ -23,10 +23,10 @@ public sealed class EngineJobRunner(IEngineClient engine, IEngineHost host)
         return handshake;
     }
 
-    public async Task<JsonObject> RunAsync(string kind, JsonObject payload, string? credential, IProgress<AiJobProgress>? progress, CancellationToken cancellationToken)
+    public async Task<JsonObject> RunAsync(string kind, JsonObject payload, string? credential, IProgress<AiJobProgress>? progress, CancellationToken cancellationToken, string contract = Contract, string? jobId = null)
     {
-        var jobId = Guid.CreateVersion7().ToString();
-        var request = new JsonObject { ["contract"] = Contract, ["job_id"] = jobId, ["kind"] = kind, ["payload"] = payload };
+        jobId ??= Guid.CreateVersion7().ToString();
+        var request = new JsonObject { ["contract"] = contract, ["job_id"] = jobId, ["kind"] = kind, ["payload"] = payload };
         var status = (JsonObject)await engine.SendJsonAsync(HttpMethod.Post, "v1/jobs", request, credential, cancellationToken).ConfigureAwait(false);
         var delay = TimeSpan.FromMilliseconds(200);
         try

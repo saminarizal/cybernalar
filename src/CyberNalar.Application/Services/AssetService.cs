@@ -6,7 +6,7 @@ namespace CyberNalar.Application.Services;
 
 public sealed record RegisterAssetCommand(string ProjectId, AssetType Type, string Name, string Locator, string? ArtifactSha256, string? Description);
 
-/// <summary>Pendaftaran aset. Aplikasi hanya mencatat lokasi aset; tidak pernah menghubunginya.</summary>
+/// <summary>Pendaftaran aset. Lokasi aset hanya dihubungi oleh pemindaian otomatis yang lolos gerbang (ADR-0025).</summary>
 public sealed class AssetService(IAssetRepository assets, ProjectService projects, IClock clock, IDataChangeNotifier changes)
 {
     public async Task<Asset> RegisterAsync(RegisterAssetCommand command, CancellationToken cancellationToken = default)

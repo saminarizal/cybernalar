@@ -3,6 +3,7 @@ using CyberNalar.Application.Ai;
 using CyberNalar.Application.Engine;
 using CyberNalar.Application.Imports;
 using CyberNalar.Application.Persistence;
+using CyberNalar.Application.Scans;
 using CyberNalar.Infrastructure.Engine;
 using CyberNalar.Infrastructure.Events;
 using CyberNalar.Infrastructure.Files;
@@ -37,6 +38,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddSingleton<IAuthorizationRepository, AuthorizationRepository>();
         services.AddSingleton<IAssetRepository, AssetRepository>();
         services.AddSingleton<IScopeRuleRepository, ScopeRuleRepository>();
+        services.AddSingleton<IScanRepository, ScanRepository>();
         services.AddSingleton<IAssessmentRepository, AssessmentRepository>();
         services.AddSingleton<IFindingQueries, FindingQueries>();
         services.AddSingleton<IValidationRepository, ValidationRepository>();

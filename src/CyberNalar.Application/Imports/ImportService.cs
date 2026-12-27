@@ -121,6 +121,10 @@ public sealed class ImportService(
         return outcome;
     }
 
+    /// <summary>Gerbang yang sama dengan impor: asesmen aktif, otorisasi aktif, dan aturan "include" untuk aset (dipakai pemindaian otomatis, ADR-0025).</summary>
+    public Task<(Assessment Assessment, Asset Asset, IReadOnlyList<ScopeRule> Rules)> ResolveGateAsync(string assessmentId, string assetId, CancellationToken cancellationToken = default) =>
+        ResolveAsync(assessmentId, assetId, cancellationToken);
+
     private async Task<(Assessment Assessment, Asset Asset, IReadOnlyList<ScopeRule> Rules)> ResolveAsync(string assessmentId, string assetId, CancellationToken cancellationToken)
     {
         var assessment = await assessments.GetAsync(assessmentId, cancellationToken).ConfigureAwait(false)

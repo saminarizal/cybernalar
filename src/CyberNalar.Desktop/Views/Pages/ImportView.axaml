@@ -9,7 +9,7 @@
       <!-- ========== 10 · Impor hasil alat ========== -->
       <StackPanel Spacing="20" IsVisible="{Binding !ShowProgress}">
         <c:PageHeader Title="Import tool results" Margin="0"
-                      Subtitle="Files are copied into the workspace and hash-verified before processing. The app does not run scanners." />
+                      Subtitle="Scan the asset automatically, or import report files. Reports are copied into the workspace and hash-verified before processing." />
         <c:NotificationBar Tone="error" Title="Import cannot be performed" Message="{Binding ReadinessError}" IsVisible="{Binding HasReadinessError}" Margin="0" />
 
         <Border Classes="card">
@@ -25,6 +25,69 @@
             </c:FormField>
             <TextBlock Grid.Row="1" Grid.ColumnSpan="5" Classes="body-small secondary" Margin="0,12,0,0" TextWrapping="Wrap" Text="{Binding ReadinessText}" />
           </Grid>
+        </Border>
+
+        <!-- Pemindaian otomatis (ADR-0025): alat resmi diunduh dan diverifikasi, hasil diimpor otomatis -->
+        <Border Classes="card" IsVisible="{Binding Scan.IsAvailable}">
+          <StackPanel Spacing="12">
+            <StackPanel Spacing="2">
+              <TextBlock Classes="h3" Text="Automatic scan" />
+              <TextBlock Classes="body-small muted" TextWrapping="Wrap"
+                         Text="CyberNalar downloads the official tool releases, checks their SHA-256, runs them on this asset and imports the results. Web scans are passive: no attacks, fuzzing or login attempts." />
+              <TextBlock Classes="body-small secondary" TextWrapping="Wrap" Text="{Binding Scan.TargetText}" />
+            </StackPanel>
+            <c:NotificationBar Tone="warning" Title="This asset cannot be scanned yet" Message="{Binding Scan.BlockedReason}" IsVisible="{Binding Scan.HasBlockedReason}" Margin="0" />
+            <ItemsControl ItemsSource="{Binding Scan.Tools}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="p:ScanToolOptionViewModel">
+                  <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,8">
+                    <CheckBox IsChecked="{Binding IsSelected}" IsEnabled="{Binding !$parent[UserControl].((p:ImportViewModel)DataContext).Scan.IsRunning}">
+                      <StackPanel Spacing="2">
+                        <TextBlock Classes="body-small medium" Text="{Binding Name}" />
+                        <TextBlock Classes="body-small muted" Text="{Binding Purpose}" TextWrapping="Wrap" />
+                      </StackPanel>
+                    </CheckBox>
+                    <c:StatusBadge Grid.Column="1" Tone="{Binding StatusTone}" Text="{Binding StatusText}" VerticalAlignment="Center" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Expander Header="Network permissions for this project">
+              <StackPanel Spacing="8">
+                <TextBlock Classes="body-small secondary" TextWrapping="Wrap"
+                           Text="Off by default. Each choice is saved for this project and recorded in the audit log." />
+                <CheckBox IsChecked="{Binding Scan.AllowToolData}"
+                          Content="Download tools and tool data (official GitHub releases, Trivy vulnerability database, Nuclei templates)" />
+                <CheckBox IsChecked="{Binding Scan.AllowTargetNetwork}" IsVisible="{Binding Scan.IsWeb}"
+                          Content="Contact the authorized target hosts of this project" />
+                <CheckBox IsChecked="{Binding Scan.AllowOsvApi}" IsVisible="{Binding Scan.IsCode}"
+                          Content="Send package names and versions to api.osv.dev (OSV-Scanner)" />
+              </StackPanel>
+            </Expander>
+            <CheckBox IsChecked="{Binding Scan.AnalyzeWithAi}"
+                      Content="After the scan, rank findings with TOPSIS and analyze the top 10 with the configured AI model (hypotheses for review)" />
+            <c:NotificationBar Tone="error" Title="Scan failed" Message="{Binding Scan.Error}" IsVisible="{Binding Scan.HasError}" Margin="0" />
+            <StackPanel Spacing="6" IsVisible="{Binding Scan.IsRunning}">
+              <ProgressBar IsIndeterminate="True" Height="4" MinHeight="4" CornerRadius="{DynamicResource Radius.Full}" />
+            </StackPanel>
+            <TextBlock Classes="body-small secondary" TextWrapping="Wrap" Text="{Binding Scan.StatusText}" />
+            <ItemsControl ItemsSource="{Binding Scan.Outcomes}" IsVisible="{Binding Scan.HasOutcomes}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="p:ScanOutcomeRow">
+                  <Grid ColumnDefinitions="140,Auto,*" Margin="0,0,0,6">
+                    <TextBlock Classes="body-small medium" Text="{Binding Tool}" VerticalAlignment="Center" />
+                    <c:StatusBadge Grid.Column="1" Tone="{Binding Tone}" Text="{Binding StatusText}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <TextBlock Grid.Column="2" Classes="body-small secondary" Text="{Binding Message}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+              <Button Classes="ghost" Content="Stop" Command="{Binding Scan.StopCommand}" IsVisible="{Binding Scan.IsRunning}" />
+              <Button Classes="ghost" Content="View findings" Command="{Binding OpenFindingsCommand}" IsVisible="{Binding Scan.HasOutcomes}" />
+              <Button Classes="primary" Content="Run scan" Command="{Binding Scan.RunCommand}" IsEnabled="{Binding Scan.CanRun}" />
+            </StackPanel>
+          </StackPanel>
         </Border>
 
         <!-- Area pilih berkas (Figma: garis putus-putus, ikon unggah, daftar format) -->

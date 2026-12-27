@@ -43,7 +43,7 @@ public sealed record ToolRowViewModel(ToolInfo Tool)
 
 /// <summary>
 /// 10 · Impor hasil alat dan 11 · Memproses impor. Laporan dipilih, diperiksa terhadap otorisasi dan cakupan
-/// asesmen, lalu diproses engine lokal. CyberNalar tidak menjalankan pemindai (ADR-0002).
+/// asesmen, lalu diproses engine lokal. Pemindaian otomatis (ADR-0025) ada di <see cref="ScanPanelViewModel"/>.
 /// </summary>
 public sealed partial class ImportViewModel(
     IAssessmentRepository assessments,
@@ -54,12 +54,14 @@ public sealed partial class ImportViewModel(
     IEngineHost engineHost,
     FilePickerService picker,
     UiErrorHandler errors,
-    INavigationService navigation) : PageViewModel
+    INavigationService navigation,
+    ScanPanelViewModel scan) : PageViewModel
 {
     public override string Title => "Import";
     public override string NavKey => "assessments";
 
     public ImportCoordinator Run => coordinator;
+    public ScanPanelViewModel Scan => scan;
     public ObservableCollection<ImportFileViewModel> Files { get; } = [];
     public ObservableCollection<AssetChoice> AssetChoices { get; } = [];
     public ObservableCollection<ToolRowViewModel> Tools { get; } = [];
@@ -114,7 +116,11 @@ public sealed partial class ImportViewModel(
         Notify();
     }
 
-    partial void OnSelectedAssetChanged(AssetChoice? value) => _ = CheckReadinessAsync();
+    partial void OnSelectedAssetChanged(AssetChoice? value)
+    {
+        _ = CheckReadinessAsync();
+        _ = scan.LoadAsync(Assessment, value?.Asset);
+    }
 
     private async Task CheckReadinessAsync()
     {

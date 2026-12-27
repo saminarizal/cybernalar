@@ -11,7 +11,7 @@ public enum AssetType
     Configuration,
 }
 
-/// <summary>Target asesmen yang terdaftar di proyek. Aplikasi tidak pernah menghubungi locator ini.</summary>
+/// <summary>Target asesmen yang terdaftar di proyek. Locator hanya dihubungi oleh pemindaian otomatis yang lolos gerbang otorisasi, cakupan, dan izin jaringan proyek (ADR-0025).</summary>
 public sealed class Asset
 {
     private Asset(string id, string projectId, AssetType type, string name, string locator, string? artifactSha256, string? description, DateTimeOffset createdAt)
