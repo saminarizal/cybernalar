@@ -2,7 +2,7 @@
 
 Yang diselaraskan:
   1. contracts/ipc/v1/ipc-v1.schema.json  — enum `expected_format` dan `detected_format`
-  2. db/migrations/0005_import_formats_0_2.sql — CHECK detected_format (lewat scripts/db/gen_0005_import_formats.py)
+  2. db/migrations/0007_resilience_format.sql — CHECK detected_format (lewat scripts/db/gen_0007_resilience_format.py; migrasi 0005 sudah dirilis dan tidak diubah)
 Yang hanya diperiksa (ditulis tangan karena memuat label untuk pengguna):
   3. src/CyberNalar.Domain/Imports/ImportFormats.cs — ID format harus sama persis dengan registri
   4. engines/security/app/tools/catalog.py — setiap format alat harus punya importer (dicek juga oleh pytest)
@@ -26,7 +26,7 @@ from app.importers.registry import FORMATS  # noqa: E402
 from app.tools.catalog import TOOLS  # noqa: E402
 
 SCHEMA = ROOT / "contracts" / "ipc" / "v1" / "ipc-v1.schema.json"
-MIGRATION = ROOT / "db" / "migrations" / "0005_import_formats_0_2.sql"
+MIGRATION = ROOT / "db" / "migrations" / "0007_resilience_format.sql"
 DOTNET = ROOT / "src" / "CyberNalar.Domain" / "Imports" / "ImportFormats.cs"
 
 
@@ -74,7 +74,7 @@ def main() -> int:
         if check:
             problems.append(f"{MIGRATION.relative_to(ROOT)}: CHECK detected_format tidak sama dengan registri")
         else:
-            subprocess.run([sys.executable, str(ROOT / "scripts" / "db" / "gen_0005_import_formats.py")], check=True)
+            subprocess.run([sys.executable, str(ROOT / "scripts" / "db" / "gen_0007_resilience_format.py")], check=True)
 
     dotnet_ids = re.findall(r'new\("([a-z0-9.-]+)", "', DOTNET.read_text(encoding="utf-8"))
     if dotnet_ids != ids:
@@ -91,7 +91,7 @@ def main() -> int:
     for problem in problems:
         print(f"BEDA: {problem}", file=sys.stderr)
     if not problems:
-        print(f"{len(ids)} format selaras (registri, skema, migrasi 0005, .NET, katalog alat)")
+        print(f"{len(ids)} format selaras (registri, skema, migrasi 0007, .NET, katalog alat)")
     return 1 if problems else 0
 
 

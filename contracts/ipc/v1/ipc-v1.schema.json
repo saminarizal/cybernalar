@@ -353,7 +353,8 @@
             "burp-xml",
             "nessus-xml",
             "openvas-xml",
-            "dependency-check-json"
+            "dependency-check-json",
+            "resilience-json"
           ]
         },
         "limits": {
@@ -437,6 +438,7 @@
                 "nessus-xml",
                 "openvas-xml",
                 "dependency-check-json",
+                "resilience-json",
                 "unknown"
               ]
             },
