@@ -1,7 +1,9 @@
 using CyberNalar.Application.Abstractions;
 using CyberNalar.Application.Persistence;
 using CyberNalar.Application.ReadModels;
+using CyberNalar.Domain;
 using CyberNalar.Domain.Assessments;
+using Microsoft.Data.Sqlite;
 
 namespace CyberNalar.Infrastructure.Persistence.Repositories;
 
@@ -53,5 +55,112 @@ public sealed class AssessmentRepository(WorkspaceDatabase db, IClock clock) : I
             }
             await db.AuditAsync(c, tx, clock, "assessment.created", "assessment", assessment.Id, assessment.ProjectId, cancellationToken: cancellationToken).ConfigureAwait(false);
         }, cancellationToken);
+    }
+
+    // ------------------------------------------------------------------ penghapusan
+
+    /// <summary>
+    /// Penghalang penghapusan: data yang dipakai di luar asesmen ini atau sudah menjadi keluaran resmi (remediasi,
+    /// versi laporan beku). Temuan yang pertama muncul di asesmen ini ikut terhapus lewat cascade.
+    /// </summary>
+    private static readonly (string Sql, string Message)[] Blockers =
+    [
+        ("""
+         SELECT count(DISTINCT x.finding_id) FROM (
+           SELECT finding_id FROM remediation_task_findings UNION ALL SELECT finding_id FROM remediation_verification_evidence) x
+         JOIN findings f ON f.id = x.finding_id WHERE f.first_assessment_id = $a
+         """, "{0} of its findings are linked to remediation tasks or verifications."),
+        ("""
+         SELECT count(DISTINCT i.finding_id) FROM report_version_items i JOIN findings f ON f.id = i.finding_id WHERE f.first_assessment_id = $a
+         """, "{0} of its findings appear in a frozen report version."),
+        ("""
+         SELECT count(DISTINCT f.id) FROM (
+           SELECT finding_id, raw_result_id FROM finding_raw_results UNION ALL SELECT finding_id, raw_result_id FROM finding_evidence WHERE raw_result_id IS NOT NULL) l
+         JOIN findings f ON f.id = l.finding_id JOIN raw_results r ON r.id = l.raw_result_id JOIN assessment_sources s ON s.id = r.source_id
+         WHERE (f.first_assessment_id = $a) <> (s.assessment_id = $a)
+         """, "{0} findings are merged with results from another assessment."),
+        ("""
+         SELECT count(*) FROM validation_decisions v JOIN findings d ON d.id = v.duplicate_of_finding_id JOIN findings f ON f.id = v.finding_id
+         WHERE d.first_assessment_id = $a AND f.first_assessment_id <> $a
+         """, "{0} findings in other assessments are marked as duplicates of findings here."),
+        ("""
+         SELECT count(*) FROM ai_analyses x JOIN findings rf ON rf.id = x.related_finding_id JOIN findings f ON f.id = x.finding_id
+         WHERE (rf.first_assessment_id = $a) <> (f.first_assessment_id = $a)
+         """, "{0} AI correlation reviews connect findings here with another assessment."),
+    ];
+
+    public Task<AssessmentDeletionPreview> PreviewDeletionAsync(string assessmentId, CancellationToken cancellationToken = default) =>
+        db.ReadAsync(c => PreviewAsync(c, null, assessmentId, cancellationToken), cancellationToken);
+
+    private static async Task<AssessmentDeletionPreview> PreviewAsync(SqliteConnection c, SqliteTransaction? tx, string assessmentId, CancellationToken cancellationToken)
+    {
+        await using var head = c.Command("""
+            SELECT a.name, a.project_id, p.status,
+              (SELECT count(*) FROM assessment_sources WHERE assessment_id = a.id),
+              (SELECT count(*) FROM findings WHERE first_assessment_id = a.id),
+              (SELECT count(*) FROM scan_runs WHERE assessment_id = a.id)
+            FROM assessments a JOIN projects p ON p.id = a.project_id WHERE a.id = $a
+            """, tx).With("$a", assessmentId);
+        var rows = await head.ReadAllAsync(r => (Name: r.GetString(0), Project: r.GetString(1), Status: r.GetString(2), Sources: r.GetInt32(3), Findings: r.GetInt32(4), Scans: r.GetInt32(5)), cancellationToken).ConfigureAwait(false);
+        if (rows.Count == 0)
+        {
+            throw new NotFoundException("Assessment not found.");
+        }
+        var row = rows[0];
+        var blockers = new List<string>();
+        if (row.Status != "active")
+        {
+            blockers.Add("The project is archived and read-only.");
+        }
+        foreach (var (sql, message) in Blockers)
+        {
+            await using var cmd = c.Command(sql, tx).With("$a", assessmentId);
+            var count = Convert.ToInt32(await cmd.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false), System.Globalization.CultureInfo.InvariantCulture);
+            if (count > 0)
+            {
+                blockers.Add(string.Format(System.Globalization.CultureInfo.InvariantCulture, message, count));
+            }
+        }
+        return new AssessmentDeletionPreview(assessmentId, row.Project, row.Name, row.Sources, row.Findings, row.Scans, blockers);
+    }
+
+    public Task<AssessmentDeletionResult> DeleteAsync(string assessmentId, CancellationToken cancellationToken = default) =>
+        db.WriteAsync(async (c, tx) =>
+        {
+            var preview = await PreviewAsync(c, tx, assessmentId, cancellationToken).ConfigureAwait(false);
+            if (!preview.CanDelete)
+            {
+                throw new DomainRuleException("This assessment cannot be deleted: " + string.Join(" ", preview.Blockers));
+            }
+            var storedPaths = await ReadStringsAsync(c, tx, "SELECT DISTINCT stored_path FROM assessment_sources WHERE assessment_id = $a", assessmentId, cancellationToken).ConfigureAwait(false);
+            var scanIds = await ReadStringsAsync(c, tx, "SELECT id FROM scan_runs WHERE assessment_id = $a", assessmentId, cancellationToken).ConfigureAwait(false);
+            await ExecAsync(c, tx, "UPDATE purge_guard SET allow_purge = 1 WHERE singleton = 1", null, cancellationToken).ConfigureAwait(false);
+            await ExecAsync(c, tx, "DELETE FROM assessments WHERE id = $a", assessmentId, cancellationToken).ConfigureAwait(false);
+            await ExecAsync(c, tx, "UPDATE purge_guard SET allow_purge = 0 WHERE singleton = 1", null, cancellationToken).ConfigureAwait(false);
+            var stillUsed = await ReadStringsAsync(c, tx, "SELECT DISTINCT stored_path FROM assessment_sources", null, cancellationToken).ConfigureAwait(false);
+            var details = System.Text.Json.JsonSerializer.Serialize(new { name = preview.Name, sources = preview.SourceCount, findings = preview.FindingCount, scan_runs = preview.ScanRunCount });
+            await db.AuditAsync(c, tx, clock, "assessment.deleted", "assessment", assessmentId, preview.ProjectId, details, cancellationToken).ConfigureAwait(false);
+            var unreferenced = storedPaths.Except(stillUsed, StringComparer.Ordinal).ToList();
+            return new AssessmentDeletionResult(preview, unreferenced, scanIds.Select(id => $"scans/{id}").ToList());
+        }, cancellationToken);
+
+    private static async Task<List<string>> ReadStringsAsync(SqliteConnection c, SqliteTransaction tx, string sql, string? assessmentId, CancellationToken cancellationToken)
+    {
+        await using var cmd = c.Command(sql, tx);
+        if (assessmentId is not null)
+        {
+            cmd.With("$a", assessmentId);
+        }
+        return [.. await cmd.ReadAllAsync(r => r.GetString(0), cancellationToken).ConfigureAwait(false)];
+    }
+
+    private static async Task ExecAsync(SqliteConnection c, SqliteTransaction tx, string sql, string? assessmentId, CancellationToken cancellationToken)
+    {
+        await using var cmd = c.Command(sql, tx);
+        if (assessmentId is not null)
+        {
+            cmd.With("$a", assessmentId);
+        }
+        await cmd.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
     }
 }

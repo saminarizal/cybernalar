@@ -3,13 +3,15 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CyberNalar.Application.Imports;
 using CyberNalar.Application.Persistence;
+using CyberNalar.Application.Services;
 using CyberNalar.Desktop.Services;
 using CyberNalar.Domain;
 
 namespace CyberNalar.Desktop.ViewModels.Pages;
 
 /// <summary>Riwayat asesmen lintas proyek (atau satu proyek bila parameter berupa id proyek).</summary>
-public sealed partial class AssessmentHistoryViewModel(IAssessmentRepository assessments, IProjectRepository projects, ImportService imports, INavigationService navigation) : PageViewModel
+public sealed partial class AssessmentHistoryViewModel(IAssessmentRepository assessments, IProjectRepository projects, ImportService imports, INavigationService navigation,
+    AssessmentService assessmentService, DialogService dialogs, NotificationService notifications, UiErrorHandler errors, ImportCoordinator importRun, ScanCoordinator scanRun) : PageViewModel
 {
     private List<AssessmentItemViewModel> _all = [];
 
@@ -73,6 +75,45 @@ public sealed partial class AssessmentHistoryViewModel(IAssessmentRepository ass
     [RelayCommand]
     private Task ImportAsync(AssessmentItemViewModel? item) =>
         item is null ? Task.CompletedTask : navigation.NavigateAsync<ImportViewModel>(item.AssessmentId);
+
+    /// <summary>Hapus permanen setelah konfirmasi; ditolak bila data dipakai di luar asesmen ini atau proses masih berjalan.</summary>
+    [RelayCommand]
+    private async Task DeleteAsync(AssessmentItemViewModel? item)
+    {
+        if (item is null)
+        {
+            return;
+        }
+        if ((importRun.IsRunning && importRun.AssessmentId == item.AssessmentId) || (scanRun.IsRunning && scanRun.AssessmentId == item.AssessmentId))
+        {
+            notifications.Error($"\"{item.Name}\" has an import or scan running. Stop it or wait until it finishes, then delete.");
+            return;
+        }
+        AssessmentDeletionPreview? preview = null;
+        if (!await errors.RunAsync(async () => preview = await assessmentService.PreviewDeletionAsync(item.AssessmentId).ConfigureAwait(true)).ConfigureAwait(true) || preview is null)
+        {
+            return;
+        }
+        if (!preview.CanDelete)
+        {
+            notifications.Error($"\"{item.Name}\" cannot be deleted. {string.Join(" ", preview.Blockers)}");
+            return;
+        }
+        var what = preview.SourceCount == 0 && preview.FindingCount == 0
+            ? "It has no imports or findings."
+            : $"This also deletes {Counted.Of(preview.SourceCount, "imported report")}, {Counted.Of(preview.FindingCount, "finding")} first seen in it (with their validation decisions, AI analyses and risk scores) and {Counted.Of(preview.ScanRunCount, "scan record")}.";
+        var message = $"\"{preview.Name}\" will be deleted permanently. {what} The audit log keeps a record of the deletion. This cannot be undone; make a backup first if you may need the data (Settings > Backup).";
+        if (!await dialogs.ConfirmAsync("Delete assessment?", message, "Delete permanently", destructive: true).ConfigureAwait(true))
+        {
+            return;
+        }
+        if (await errors.RunAsync(() => assessmentService.DeleteAsync(item.AssessmentId)).ConfigureAwait(true))
+        {
+            _all.Remove(item);
+            Apply();
+            notifications.Success($"Assessment \"{preview.Name}\" deleted.");
+        }
+    }
 
     [RelayCommand]
     private Task OpenProjectAsync(AssessmentItemViewModel? item) =>

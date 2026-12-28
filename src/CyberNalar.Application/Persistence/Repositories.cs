@@ -71,7 +71,25 @@ public interface IAssessmentRepository
     Task AddAsync(Assessment assessment, IReadOnlyCollection<string> scopeRuleIds, CancellationToken cancellationToken = default);
 
     Task<Assessment?> GetAsync(string assessmentId, CancellationToken cancellationToken = default);
+
+    /// <summary>Jumlah data yang ikut terhapus dan alasan penolakan (kosong = boleh dihapus).</summary>
+    Task<AssessmentDeletionPreview> PreviewDeletionAsync(string assessmentId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Menghapus asesmen beserta impor, hasil mentah, temuan yang pertama muncul di asesmen ini, dan catatan pemindaian,
+    /// dalam satu transaksi purge, lalu mencatat <c>assessment.deleted</c> di audit. Melempar
+    /// <see cref="Domain.DomainRuleException"/> bila ada penghalang.
+    /// </summary>
+    Task<AssessmentDeletionResult> DeleteAsync(string assessmentId, CancellationToken cancellationToken = default);
 }
+
+public sealed record AssessmentDeletionPreview(string AssessmentId, string ProjectId, string Name, int SourceCount, int FindingCount, int ScanRunCount, IReadOnlyList<string> Blockers)
+{
+    public bool CanDelete => Blockers.Count == 0;
+}
+
+/// <summary>Berkas di workspace yang tidak lagi dirujuk setelah penghapusan (path relatif workspace).</summary>
+public sealed record AssessmentDeletionResult(AssessmentDeletionPreview Deleted, IReadOnlyList<string> UnreferencedFiles, IReadOnlyList<string> ScanFolders);
 
 public interface IFindingQueries
 {

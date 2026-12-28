@@ -31,7 +31,7 @@
                 </ComboBox.ItemTemplate>
               </ComboBox>
             </c:FormField>
-            <c:FormField Label="Asset location" IsRequired="True" Hint="Recorded only; the app does not contact it." Error="{Binding LocatorError}" Margin="0">
+            <c:FormField Label="Asset location" IsRequired="True" Hint="Code: a folder on this computer, e.g. D:\Apps\WebApp. Web: a full URL, e.g. https://staging.example.edu/. Contacted only by a scan you start." Error="{Binding LocatorError}" Margin="0">
               <TextBox Classes="mono" Text="{Binding AssetLocator}" PlaceholderText="{Binding LocatorHint}" MaxLength="2048" AutomationProperties.Name="Asset location" />
             </c:FormField>
           </StackPanel>

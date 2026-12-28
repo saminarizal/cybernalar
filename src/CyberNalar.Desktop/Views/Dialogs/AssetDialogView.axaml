@@ -15,7 +15,7 @@
     <c:FormField Label="Asset name" IsRequired="True">
       <TextBox Text="{Binding Name}" MaxLength="160" AutomationProperties.Name="Asset name" />
     </c:FormField>
-    <c:FormField Label="Location" IsRequired="True" Hint="Recorded only; the app does not contact it.">
+    <c:FormField Label="Location" IsRequired="True" Hint="Code: a folder on this computer, e.g. D:\Apps\WebApp. Web: a full URL, e.g. https://staging.example.edu/. Contacted only by a scan you start.">
       <TextBox Classes="mono" Text="{Binding Locator}" PlaceholderText="{Binding LocatorHint}" MaxLength="2048" AutomationProperties.Name="Asset location" />
     </c:FormField>
     <c:FormField Label="Artifact SHA-256" Hint="Optional; 64 hexadecimal characters of the tested file." IsVisible="{Binding IsDesktopArtifact}">
