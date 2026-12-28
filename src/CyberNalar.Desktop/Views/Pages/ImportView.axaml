@@ -94,6 +94,32 @@
           </StackPanel>
         </Border>
 
+        <!-- Uji ketahanan (ADR-0026): hanya aset web, circuit breaker wajib -->
+        <Border Classes="card" IsVisible="{Binding Scan.ShowResilience}">
+          <StackPanel Spacing="12">
+            <StackPanel Spacing="2">
+              <TextBlock Classes="h3" Text="Resilience test" />
+              <TextBlock Classes="body-small muted" TextWrapping="Wrap"
+                         Text="Measures how the target handles rising traffic and whether it has rate limiting and timeouts. It stops automatically at the first sign of real distress (a built-in circuit breaker that cannot be turned off) and reports the threshold — it does not try to take the service down." />
+            </StackPanel>
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+              <c:FormField Grid.Column="0" Label="Max requests / second" Hint="Hard ceiling 200">
+                <NumericUpDown Value="{Binding Scan.ResilienceMaxRps}" Minimum="1" Maximum="200" Increment="5" FormatString="0" AutomationProperties.Name="Max requests per second" />
+              </c:FormField>
+              <c:FormField Grid.Column="1" Label="Max duration (seconds)" Hint="Hard ceiling 900">
+                <NumericUpDown Value="{Binding Scan.ResilienceDurationS}" Minimum="1" Maximum="900" Increment="30" FormatString="0" AutomationProperties.Name="Max duration seconds" />
+              </c:FormField>
+            </Grid>
+            <CheckBox IsChecked="{Binding Scan.ResilienceConnectionProbe}"
+                      Content="Check for an idle-connection timeout (opens a few slow connections briefly, then stops)" />
+            <CheckBox IsChecked="{Binding Scan.AllowResilience}"
+                      Content="Allow resilience testing for this project (it generates real load to the authorized target). Saved and audited." />
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+              <Button Classes="primary" Content="Run resilience test" Command="{Binding Scan.StartResilienceCommand}" IsEnabled="{Binding Scan.CanRunResilience}" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
         <!-- Area pilih berkas (Figma: garis putus-putus, ikon unggah, daftar format) -->
         <Border BorderBrush="{DynamicResource Brush.Border.Strong}" BorderThickness="1" CornerRadius="{DynamicResource Radius.12}" Padding="24">
           <StackPanel Spacing="8" HorizontalAlignment="Center">

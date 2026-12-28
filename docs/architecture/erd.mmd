@@ -84,9 +84,9 @@ erDiagram
         text note
         text created_at
     }
-    assets ||--o{ assessment_scopes : "has"
     authorizations ||--o{ assessment_scopes : "has"
     projects ||--o{ assessment_scopes : "has"
+    assets ||--o{ assessment_scopes : "has"
     assessments {
         text id PK
         text project_id FK
@@ -169,8 +169,8 @@ erDiagram
         text created_at
     }
     users ||--o{ finding_evidence : "has"
-    raw_results ||--o{ finding_evidence : "has"
     findings ||--o{ finding_evidence : "has"
+    raw_results ||--o{ finding_evidence : "has"
     intel_snapshots {
         text id PK
         text source
@@ -201,16 +201,16 @@ erDiagram
         real epss_score
         real epss_percentile
     }
-    intel_snapshots ||--o{ vulnerability_intel : "has"
     vulnerability_references ||--o{ vulnerability_intel : "has"
+    intel_snapshots ||--o{ vulnerability_intel : "has"
     cve_mappings {
         text finding_id PK
         text vuln_ref_id PK
         text source
         text mapped_at
     }
-    findings ||--o{ cve_mappings : "has"
     vulnerability_references ||--o{ cve_mappings : "has"
+    findings ||--o{ cve_mappings : "has"
     ai_attributions {
         text analysis_id PK
         text method PK
@@ -224,8 +224,8 @@ erDiagram
         text decision_id PK
         text evidence_id PK
     }
-    validation_decisions ||--o{ validation_evidence : "has"
     finding_evidence ||--o{ validation_evidence : "has"
+    validation_decisions ||--o{ validation_evidence : "has"
     risk_scores {
         text id PK
         text finding_id FK
@@ -289,8 +289,8 @@ erDiagram
         text unlinked_at
         text unlinked_by FK
     }
-    users ||--o{ finding_raw_results : "has"
     raw_results ||--o{ finding_raw_results : "has"
+    users ||--o{ finding_raw_results : "has"
     findings ||--o{ finding_raw_results : "has"
     cwe_mappings {
         text finding_id PK
@@ -343,8 +343,8 @@ erDiagram
         text expires_at
         text revoked_at
     }
-    ai_models ||--o{ cloud_consents : "has"
     users ||--o{ cloud_consents : "has"
+    ai_models ||--o{ cloud_consents : "has"
     projects ||--o{ cloud_consents : "has"
     ai_analyses {
         text id PK
@@ -377,11 +377,11 @@ erDiagram
         text supersedes_id FK
         text created_at
     }
+    assessments ||--o{ ai_analyses : "has"
+    ai_analyses ||--o{ ai_analyses : "has"
     cloud_consents ||--o{ ai_analyses : "has"
     findings ||--o{ ai_analyses : "has"
     ai_models ||--o{ ai_analyses : "has"
-    ai_analyses ||--o{ ai_analyses : "has"
-    assessments ||--o{ ai_analyses : "has"
     ai_analysis_references {
         text analysis_id PK
         text ref_id PK
@@ -443,8 +443,8 @@ erDiagram
         text components_json
         text why_json
     }
-    priority_rankings ||--o{ priority_ranking_items : "has"
     findings ||--o{ priority_ranking_items : "has"
+    priority_rankings ||--o{ priority_ranking_items : "has"
     remediation_tasks {
         text id PK
         text project_id FK
@@ -462,9 +462,9 @@ erDiagram
         text updated_at
         text closed_at
     }
-    remediation_verifications ||--o{ remediation_tasks : "has"
     projects ||--o{ remediation_tasks : "has"
     users ||--o{ remediation_tasks : "has"
+    remediation_verifications ||--o{ remediation_tasks : "has"
     remediation_status_history {
         text id PK
         text task_id FK
@@ -476,8 +476,8 @@ erDiagram
         text changed_at
     }
     users ||--o{ remediation_status_history : "has"
-    remediation_tasks ||--o{ remediation_status_history : "has"
     remediation_verifications ||--o{ remediation_status_history : "has"
+    remediation_tasks ||--o{ remediation_status_history : "has"
     remediation_notes {
         text id PK
         text task_id FK
@@ -487,8 +487,8 @@ erDiagram
         text author FK
         text created_at
     }
-    remediation_tasks ||--o{ remediation_notes : "has"
     users ||--o{ remediation_notes : "has"
+    remediation_tasks ||--o{ remediation_notes : "has"
     remediation_verifications {
         text id PK
         text task_id FK
@@ -497,8 +497,8 @@ erDiagram
         text approved_by FK
         text approved_at
     }
-    users ||--o{ remediation_verifications : "has"
     remediation_tasks ||--o{ remediation_verifications : "has"
+    users ||--o{ remediation_verifications : "has"
     remediation_verification_evidence {
         text verification_id PK
         text finding_id FK
@@ -516,9 +516,9 @@ erDiagram
         text created_by FK
         text created_at
     }
+    assessments ||--o{ reports : "has"
     projects ||--o{ reports : "has"
     users ||--o{ reports : "has"
-    assessments ||--o{ reports : "has"
     report_versions {
         text id PK
         text report_id FK
@@ -530,8 +530,8 @@ erDiagram
         text generated_by FK
         text generated_at
     }
-    users ||--o{ report_versions : "has"
     reports ||--o{ report_versions : "has"
+    users ||--o{ report_versions : "has"
     report_version_items {
         text version_id PK
         text finding_id PK
@@ -539,10 +539,10 @@ erDiagram
         text decision_id FK
         text ai_analysis_id FK
     }
-    findings ||--o{ report_version_items : "has"
     validation_decisions ||--o{ report_version_items : "has"
     ai_analyses ||--o{ report_version_items : "has"
     report_versions ||--o{ report_version_items : "has"
+    findings ||--o{ report_version_items : "has"
     report_exports {
         text id PK
         text version_id FK
@@ -554,8 +554,8 @@ erDiagram
         text exported_by FK
         text exported_at
     }
-    report_versions ||--o{ report_exports : "has"
     users ||--o{ report_exports : "has"
+    report_versions ||--o{ report_exports : "has"
     project_scan_settings {
         text project_id PK
         integer allow_target_network
@@ -563,33 +563,10 @@ erDiagram
         integer allow_osv_api
         text updated_by FK
         text updated_at
+        integer allow_resilience
     }
-    projects ||--o{ project_scan_settings : "has"
     users ||--o{ project_scan_settings : "has"
-    scan_runs {
-        text id PK
-        text project_id FK
-        text assessment_id FK
-        text asset_id FK
-        text tool_id
-        text tool_version
-        text tool_sha256
-        text target
-        text network_hosts_json
-        text status
-        integer exit_code
-        real duration_s
-        text source_id FK
-        text failure_reason
-        text started_by FK
-        text started_at
-        text finished_at
-    }
-    assets ||--o{ scan_runs : "has"
-    projects ||--o{ scan_runs : "has"
-    assessment_sources ||--o{ scan_runs : "has"
-    assessments ||--o{ scan_runs : "has"
-    users ||--o{ scan_runs : "has"
+    projects ||--o{ project_scan_settings : "has"
     assessment_sources {
         text id PK
         text assessment_id FK
@@ -618,7 +595,31 @@ erDiagram
         text finished_at
         text withdrawn_at
     }
-    users ||--o{ assessment_sources : "has"
     engine_jobs ||--o{ assessment_sources : "has"
-    assessments ||--o{ assessment_sources : "has"
     assets ||--o{ assessment_sources : "has"
+    users ||--o{ assessment_sources : "has"
+    assessments ||--o{ assessment_sources : "has"
+    scan_runs {
+        text id PK
+        text project_id FK
+        text assessment_id FK
+        text asset_id FK
+        text tool_id
+        text tool_version
+        text tool_sha256
+        text target
+        text network_hosts_json
+        text status
+        integer exit_code
+        real duration_s
+        text source_id FK
+        text failure_reason
+        text started_by FK
+        text started_at
+        text finished_at
+    }
+    users ||--o{ scan_runs : "has"
+    projects ||--o{ scan_runs : "has"
+    assets ||--o{ scan_runs : "has"
+    assessments ||--o{ scan_runs : "has"
+    assessment_sources ||--o{ scan_runs : "has"

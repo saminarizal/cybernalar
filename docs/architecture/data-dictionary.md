@@ -760,32 +760,7 @@ Indeks: `ix_report_exports_version`
 | `allow_osv_api` | INTEGER | ya |  | 1 = boleh mengirim nama dan versi paket ke api.osv.dev |
 | `updated_by` | TEXT | ya | FK → users.id | Pengubah terakhir |
 | `updated_at` | TEXT | ya |  | Waktu perubahan terakhir |
-
-## scan_runs
-
-
-
-| Kolom | Tipe | Wajib | Kunci | Deskripsi |
-| --- | --- | --- | --- | --- |
-| `id` | TEXT | ya | PK | UUIDv7; sama dengan job_id engine |
-| `project_id` | TEXT | ya | FK → projects.id | Proyek |
-| `assessment_id` | TEXT | ya | FK → assessments.id | Asesmen |
-| `asset_id` | TEXT | tidak | FK → assets.id | Aset target |
-| `tool_id` | TEXT | ya |  | Alat |
-| `tool_version` | TEXT | tidak |  | Versi dari manifest yang dipatok |
-| `tool_sha256` | TEXT | tidak |  | SHA-256 rilis alat yang diverifikasi |
-| `target` | TEXT | ya |  | Folder atau URL yang dipindai |
-| `network_hosts_json` | TEXT | ya |  | Host yang boleh dihubungi proses ini |
-| `status` | TEXT | ya |  | Status |
-| `exit_code` | INTEGER | tidak |  | Kode keluar alat |
-| `duration_s` | REAL | tidak |  | Lama proses |
-| `source_id` | TEXT | tidak | FK → assessment_sources.id | Hasil impor dari keluaran alat |
-| `failure_reason` | TEXT | tidak |  | Kode problem + penjelasan aman |
-| `started_by` | TEXT | ya | FK → users.id | Pengguna yang memulai |
-| `started_at` | TEXT | ya |  | Mulai |
-| `finished_at` | TEXT | tidak |  | Selesai/gagal/batal |
-
-Indeks: `ix_scan_runs_assessment`
+| `allow_resilience` | INTEGER | ya |  |  |
 
 ## assessment_sources
 
@@ -821,6 +796,32 @@ Berkas hasil alat yang diimpor, disimpan apa adanya dengan hash.
 | `withdrawn_at` | TEXT | tidak |  | Ditarik (tetap tercatat); bukan penghapusan |
 
 Indeks: `ix_assessment_sources_assessment`, `ux_sources_active_file`, `ix_assessment_sources_sha`
+
+## scan_runs
+
+
+
+| Kolom | Tipe | Wajib | Kunci | Deskripsi |
+| --- | --- | --- | --- | --- |
+| `id` | TEXT | ya | PK | UUIDv7; sama dengan job_id engine |
+| `project_id` | TEXT | ya | FK → projects.id | Proyek |
+| `assessment_id` | TEXT | ya | FK → assessments.id | Asesmen |
+| `asset_id` | TEXT | tidak | FK → assets.id | Aset target |
+| `tool_id` | TEXT | ya |  | Alat |
+| `tool_version` | TEXT | tidak |  | Versi dari manifest yang dipatok |
+| `tool_sha256` | TEXT | tidak |  | SHA-256 rilis alat yang diverifikasi |
+| `target` | TEXT | ya |  | Folder atau URL yang dipindai |
+| `network_hosts_json` | TEXT | ya |  | Host yang boleh dihubungi proses ini |
+| `status` | TEXT | ya |  | Status |
+| `exit_code` | INTEGER | tidak |  | Kode keluar alat |
+| `duration_s` | REAL | tidak |  | Lama proses |
+| `source_id` | TEXT | tidak | FK → assessment_sources.id | Hasil impor dari keluaran alat |
+| `failure_reason` | TEXT | tidak |  | Kode problem + penjelasan aman |
+| `started_by` | TEXT | ya | FK → users.id | Pengguna yang memulai |
+| `started_at` | TEXT | ya |  | Mulai |
+| `finished_at` | TEXT | tidak |  | Selesai/gagal/batal |
+
+Indeks: `ix_scan_runs_assessment`
 
 ## View
 
