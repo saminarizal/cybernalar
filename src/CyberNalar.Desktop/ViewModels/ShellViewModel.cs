@@ -36,10 +36,17 @@ public sealed partial class ShellViewModel : ViewModelBase
     private readonly IProjectRepository _projects;
     private readonly ThemeService _theme;
     private readonly MainWindowViewModel _root;
+    private readonly ImportCoordinator _importRun;
+    private readonly ScanCoordinator _scanRun;
 
     public ShellViewModel(NavigationService navigation, IWorkspaceManager workspaces, IEngineHost engine, IDataChangeNotifier changes, IFindingQueries findings, IProjectRepository projects,
-        ThemeService theme, DialogService dialogs, DrawerService drawer, NotificationService notifications, SearchViewModel search, MainWindowViewModel root)
+        ThemeService theme, DialogService dialogs, DrawerService drawer, NotificationService notifications, SearchViewModel search, MainWindowViewModel root,
+        ImportCoordinator importRun, ScanCoordinator scanRun)
     {
+        _importRun = importRun;
+        _scanRun = scanRun;
+        _importRun.PropertyChanged += (_, _) => RefreshBackgroundWork();
+        _scanRun.PropertyChanged += (_, _) => RefreshBackgroundWork();
         _navigation = navigation;
         _workspaces = workspaces;
         _engine = engine;
@@ -222,6 +229,34 @@ public sealed partial class ShellViewModel : ViewModelBase
         }
         var page = await _findings.ListAsync(new Application.ReadModels.FindingQuery { Limit = 1 }).ConfigureAwait(true);
         NavItems.First(n => n.Key == "findings").Count = page.Total > 0 ? page.Total.ToString(System.Globalization.CultureInfo.InvariantCulture) : null;
+    }
+
+    // ------------------------------------------------------------ proses latar belakang
+
+    /// <summary>Impor berkas atau pemindaian otomatis sedang berjalan; tetap berjalan saat pengguna pindah menu.</summary>
+    [ObservableProperty] private bool _hasBackgroundWork;
+    [ObservableProperty] private string _backgroundTitle = string.Empty;
+    [ObservableProperty] private string _backgroundDetail = string.Empty;
+
+    private void RefreshBackgroundWork()
+    {
+        if (_scanRun.IsRunning)
+        {
+            (BackgroundTitle, BackgroundDetail) = ($"Scanning {_scanRun.AssetName}", _scanRun.StatusText);
+        }
+        else if (_importRun.IsRunning)
+        {
+            var detail = string.IsNullOrEmpty(_importRun.ProgressText) ? _importRun.StageText : $"{_importRun.StageText} · {_importRun.ProgressText}";
+            (BackgroundTitle, BackgroundDetail) = ($"Importing into {_importRun.AssessmentName}", detail);
+        }
+        HasBackgroundWork = _scanRun.IsRunning || _importRun.IsRunning;
+    }
+
+    [RelayCommand]
+    private Task OpenBackgroundWorkAsync()
+    {
+        var assessmentId = _scanRun.IsRunning ? _scanRun.AssessmentId : _importRun.IsRunning ? _importRun.AssessmentId : null;
+        return assessmentId is null ? Task.CompletedTask : _navigation.NavigateAsync<ImportViewModel>(assessmentId);
     }
 
     private void RefreshEngineStatus()

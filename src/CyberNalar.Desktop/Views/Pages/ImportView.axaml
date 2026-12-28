@@ -66,26 +66,30 @@
             </Expander>
             <CheckBox IsChecked="{Binding Scan.AnalyzeWithAi}"
                       Content="After the scan, rank findings with TOPSIS and analyze the top 10 with the configured AI model (hypotheses for review)" />
-            <c:NotificationBar Tone="error" Title="Scan failed" Message="{Binding Scan.Error}" IsVisible="{Binding Scan.HasError}" Margin="0" />
-            <StackPanel Spacing="6" IsVisible="{Binding Scan.IsRunning}">
-              <ProgressBar IsIndeterminate="True" Height="4" MinHeight="4" CornerRadius="{DynamicResource Radius.Full}" />
+            <c:NotificationBar Tone="info" Title="Scan running in the background" Message="{Binding Scan.OtherScanText}" IsVisible="{Binding Scan.OtherScanRunning}" Margin="0" />
+            <StackPanel Spacing="8" IsVisible="{Binding Scan.ShowRun}">
+              <c:NotificationBar Tone="error" Title="Scan failed" Message="{Binding Scan.Run.Error}" IsVisible="{Binding Scan.Run.HasError}" Margin="0" />
+              <StackPanel Spacing="6" IsVisible="{Binding Scan.Run.IsRunning}">
+                <ProgressBar IsIndeterminate="True" Height="4" MinHeight="4" CornerRadius="{DynamicResource Radius.Full}" />
+                <TextBlock Classes="body-small muted" Text="You can leave this screen; the scan keeps running and the sidebar shows its progress." TextWrapping="Wrap" />
+              </StackPanel>
+              <TextBlock Classes="body-small secondary" TextWrapping="Wrap" Text="{Binding Scan.Run.StatusText}" />
+              <ItemsControl ItemsSource="{Binding Scan.Run.Outcomes}" IsVisible="{Binding Scan.Run.HasOutcomes}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="p:ScanOutcomeRow">
+                    <Grid ColumnDefinitions="140,Auto,*" Margin="0,0,0,6">
+                      <TextBlock Classes="body-small medium" Text="{Binding Tool}" VerticalAlignment="Center" />
+                      <c:StatusBadge Grid.Column="1" Tone="{Binding Tone}" Text="{Binding StatusText}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                      <TextBlock Grid.Column="2" Classes="body-small secondary" Text="{Binding Message}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
             </StackPanel>
-            <TextBlock Classes="body-small secondary" TextWrapping="Wrap" Text="{Binding Scan.StatusText}" />
-            <ItemsControl ItemsSource="{Binding Scan.Outcomes}" IsVisible="{Binding Scan.HasOutcomes}">
-              <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="p:ScanOutcomeRow">
-                  <Grid ColumnDefinitions="140,Auto,*" Margin="0,0,0,6">
-                    <TextBlock Classes="body-small medium" Text="{Binding Tool}" VerticalAlignment="Center" />
-                    <c:StatusBadge Grid.Column="1" Tone="{Binding Tone}" Text="{Binding StatusText}" VerticalAlignment="Center" Margin="0,0,8,0" />
-                    <TextBlock Grid.Column="2" Classes="body-small secondary" Text="{Binding Message}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                  </Grid>
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
             <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
               <Button Classes="ghost" Content="Stop" Command="{Binding Scan.StopCommand}" IsVisible="{Binding Scan.IsRunning}" />
-              <Button Classes="ghost" Content="View findings" Command="{Binding OpenFindingsCommand}" IsVisible="{Binding Scan.HasOutcomes}" />
-              <Button Classes="primary" Content="Run scan" Command="{Binding Scan.RunCommand}" IsEnabled="{Binding Scan.CanRun}" />
+              <Button Classes="ghost" Content="View findings" Command="{Binding OpenFindingsCommand}" IsVisible="{Binding Scan.Run.HasOutcomes}" />
+              <Button Classes="primary" Content="Run scan" Command="{Binding Scan.StartCommand}" IsEnabled="{Binding Scan.CanRun}" />
             </StackPanel>
           </StackPanel>
         </Border>

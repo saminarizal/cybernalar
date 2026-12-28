@@ -64,4 +64,40 @@ public class UsabilityRegressionTests
             session.DeleteData();
         }
     }
+
+    // Permintaan pengguna 2026-12-28: impor dan pemindaian berjalan di latar belakang saat pindah menu.
+    [AvaloniaFact]
+    public async Task Background_scan_survives_navigation_and_shows_in_the_sidebar()
+    {
+        var session = await UiSession.StartAsync();
+        try
+        {
+            await session.CreateWorkspaceThroughUiAsync();
+            var (projectId, _) = await ScreenshotTests.SeedAsync(session);
+            var scan = session.Get<ScanCoordinator>();
+            Assert.Same(scan, session.Get<ScanCoordinator>());
+            Assert.Same(session.Get<ImportCoordinator>(), session.Get<ImportCoordinator>());
+
+            scan.AssetName = "portal-akademik";
+            scan.AssessmentId = "asesmen-uji";
+            scan.StatusText = "ZAP: scanning";
+            scan.IsRunning = true;
+            Assert.True(session.Shell.HasBackgroundWork);
+            Assert.Equal("Scanning portal-akademik", session.Shell.BackgroundTitle);
+            Assert.Equal("ZAP: scanning", session.Shell.BackgroundDetail);
+
+            var nav = session.Get<INavigationService>();
+            await nav.NavigateAsync<FindingsViewModel>(new FindingsArgs(projectId, null));
+            Assert.True(session.Shell.HasBackgroundWork);
+            Assert.True(scan.IsRunning);
+
+            scan.IsRunning = false;
+            Assert.False(session.Shell.HasBackgroundWork);
+        }
+        finally
+        {
+            await session.DisposeAsync();
+            session.DeleteData();
+        }
+    }
 }

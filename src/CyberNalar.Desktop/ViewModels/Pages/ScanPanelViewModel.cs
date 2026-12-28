@@ -3,7 +3,6 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CyberNalar.Application.Ai;
 using CyberNalar.Application.Engine;
-using CyberNalar.Application.Imports;
 using CyberNalar.Application.Scans;
 using CyberNalar.Desktop.Services;
 using CyberNalar.Domain;
@@ -59,19 +58,42 @@ public sealed record ScanOutcomeRow(string Tool, string Status, string Message)
 }
 
 /// <summary>
-/// Pemindaian otomatis di halaman Impor (ADR-0025): pilih alat, izin jaringan proyek, jalankan, impor otomatis,
-/// lalu peringkat TOPSIS dan (opsional) analisis AI untuk temuan teratas. Hasil AI tetap hipotesis yang ditinjau manusia.
+/// Kartu pemindaian otomatis di halaman Impor (ADR-0025): pilih alat dan izin jaringan proyek. Prosesnya dijalankan
+/// <see cref="ScanCoordinator"/> sehingga tetap berjalan saat pengguna pindah menu.
 /// </summary>
-public sealed partial class ScanPanelViewModel(ScanService scans, PrioritizationService ranking, AiAnalysisService ai, UiErrorHandler errors) : ObservableObject
+public sealed partial class ScanPanelViewModel : ObservableObject, IDisposable
 {
-    public const int AiTopFindings = 10;
-    private CancellationTokenSource? _cts;
+    private readonly ScanService _scans;
+    private readonly UiErrorHandler _errors;
     private Assessment? _assessment;
     private Asset? _asset;
     private bool _loadingSettings;
 
+    public ScanPanelViewModel(ScanService scans, ScanCoordinator run, UiErrorHandler errors)
+    {
+        _scans = scans;
+        _errors = errors;
+        Run = run;
+        Run.PropertyChanged += OnRunChanged;
+    }
+
+    /// <summary>Melepas langganan ke koordinator singleton saat halaman ditinggalkan; pemindaian tetap berjalan.</summary>
+    public void Dispose() => Run.PropertyChanged -= OnRunChanged;
+
+    private void OnRunChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(ScanCoordinator.IsRunning) or nameof(ScanCoordinator.AssetId) or nameof(ScanCoordinator.HasRun))
+        {
+            if (e.PropertyName == nameof(ScanCoordinator.IsRunning) && !Run.IsRunning)
+            {
+                _ = RefreshToolsAsync();
+            }
+            Notify();
+        }
+    }
+
+    public ScanCoordinator Run { get; }
     public ObservableCollection<ScanToolOptionViewModel> Tools { get; } = [];
-    public ObservableCollection<ScanOutcomeRow> Outcomes { get; } = [];
 
     [ObservableProperty] private bool _isAvailable;
     [ObservableProperty] private bool _isWeb;
@@ -81,14 +103,17 @@ public sealed partial class ScanPanelViewModel(ScanService scans, Prioritization
     [ObservableProperty] private bool _allowTargetNetwork;
     [ObservableProperty] private bool _allowOsvApi;
     [ObservableProperty] private bool _analyzeWithAi = true;
-    [ObservableProperty] private bool _isRunning;
-    [ObservableProperty] private string _statusText = string.Empty;
-    [ObservableProperty] private string? _error;
 
     public bool HasBlockedReason => BlockedReason is not null;
-    public bool HasError => Error is not null;
-    public bool HasOutcomes => Outcomes.Count > 0;
-    public bool CanRun => IsAvailable && BlockedReason is null && !IsRunning && Tools.Any(t => t.IsSelected);
+    public bool IsRunning => Run.IsRunning;
+
+    /// <summary>Status dan hasil ditampilkan bila pemindaian terakhir (atau yang sedang berjalan) untuk aset ini.</summary>
+    public bool ShowRun => Run.HasRun && _asset is not null && Run.AssetId == _asset.Id && Run.AssessmentId == _assessment?.Id;
+
+    /// <summary>Pemindaian lain sedang berjalan di latar belakang untuk aset atau asesmen lain.</summary>
+    public bool OtherScanRunning => Run.IsRunning && !ShowRun;
+    public string OtherScanText => $"A scan of {Run.AssetName} ({Run.AssessmentName}) is running in the background. Start a new scan when it finishes.";
+    public bool CanRun => IsAvailable && BlockedReason is null && !Run.IsRunning && Tools.Any(t => t.IsSelected);
     public bool IsCode => IsAvailable && !IsWeb;
 
     public async Task LoadAsync(Assessment? assessment, Asset? asset)
@@ -96,7 +121,6 @@ public sealed partial class ScanPanelViewModel(ScanService scans, Prioritization
         _assessment = assessment;
         _asset = asset;
         Tools.Clear();
-        Error = null;
         BlockedReason = null;
         IsAvailable = false;
         if (assessment is null || asset is null || ScannerCatalog.KindFor(asset.Type) is not { } kind)
@@ -114,7 +138,7 @@ public sealed partial class ScanPanelViewModel(ScanService scans, Prioritization
         }
         try
         {
-            var plan = await scans.PlanAsync(assessment.Id, asset.Id).ConfigureAwait(true);
+            var plan = await _scans.PlanAsync(assessment.Id, asset.Id).ConfigureAwait(true);
             TargetText = IsWeb
                 ? $"Target {plan.Target} · only {string.Join(", ", plan.AllowedHosts)} may be contacted"
                 : $"Folder {plan.Target}";
@@ -125,7 +149,7 @@ public sealed partial class ScanPanelViewModel(ScanService scans, Prioritization
             TargetText = asset.Locator;
         }
         _loadingSettings = true;
-        var settings = await scans.GetSettingsAsync(assessment.ProjectId).ConfigureAwait(true);
+        var settings = await _scans.GetSettingsAsync(assessment.ProjectId).ConfigureAwait(true);
         AllowToolData = settings.AllowToolData;
         AllowTargetNetwork = settings.AllowTargetNetwork;
         AllowOsvApi = settings.AllowOsvApi;
@@ -136,9 +160,13 @@ public sealed partial class ScanPanelViewModel(ScanService scans, Prioritization
 
     private async Task RefreshToolsAsync()
     {
+        if (Tools.Count == 0)
+        {
+            return;
+        }
         try
         {
-            var managed = await scans.ToolStatusAsync().ConfigureAwait(true);
+            var managed = await _scans.ToolStatusAsync().ConfigureAwait(true);
             foreach (var tool in Tools)
             {
                 tool.Apply(managed);
@@ -158,8 +186,6 @@ public sealed partial class ScanPanelViewModel(ScanService scans, Prioritization
     partial void OnAllowTargetNetworkChanged(bool value) => _ = SaveSettingsAsync();
     partial void OnAllowOsvApiChanged(bool value) => _ = SaveSettingsAsync();
     partial void OnBlockedReasonChanged(string? value) => Notify();
-    partial void OnErrorChanged(string? value) => Notify();
-    partial void OnIsRunningChanged(bool value) => Notify();
 
     private async Task SaveSettingsAsync()
     {
@@ -167,104 +193,35 @@ public sealed partial class ScanPanelViewModel(ScanService scans, Prioritization
         {
             return;
         }
-        await errors.RunAsync(() => scans.SaveSettingsAsync(new ProjectScanSettings(_assessment.ProjectId, AllowTargetNetwork, AllowToolData, AllowOsvApi))).ConfigureAwait(true);
+        await _errors.RunAsync(() => _scans.SaveSettingsAsync(new ProjectScanSettings(_assessment.ProjectId, AllowTargetNetwork, AllowToolData, AllowOsvApi))).ConfigureAwait(true);
     }
 
     [RelayCommand]
-    private async Task RunAsync()
+    private void Start()
     {
         if (_assessment is null || _asset is null || !CanRun)
         {
             return;
         }
-        Outcomes.Clear();
-        Error = null;
-        IsRunning = true;
-        _cts = new CancellationTokenSource();
-        var token = _cts.Token;
-        var selected = Tools.Where(t => t.IsSelected).Select(t => t.Scanner.Id).ToList();
-        var progress = new Progress<ScanProgress>(p => StatusText = p.Total is > 0 && p.Stage == "downloading"
-            ? $"Downloading and verifying tools · {p.Done * 100 / p.Total.Value}%"
-            : p.Message);
-        try
-        {
-            if (Tools.Any(t => t.IsSelected && t.StatusTone != "success"))
-            {
-                StatusText = "Downloading and verifying tools";
-                await scans.InstallAsync(_assessment.ProjectId, selected, progress, token).ConfigureAwait(true);
-                await RefreshToolsAsync().ConfigureAwait(true);
-            }
-            var results = await scans.RunAsync(new ScanCommand(_assessment.Id, _asset.Id, selected), progress, null, token).ConfigureAwait(true);
-            foreach (var r in results)
-            {
-                Outcomes.Add(new ScanOutcomeRow(ScannerCatalog.Get(r.ToolId).Name, r.Status, r.Message));
-            }
-            if (results.Any(r => r.Import is { NewFindingCount: > 0 } or { MergedFindingCount: > 0 }))
-            {
-                await AnalyzeAsync(token).ConfigureAwait(true);
-            }
-            else
-            {
-                StatusText = "Scan finished. No new findings to rank.";
-            }
-        }
-        catch (OperationCanceledException)
-        {
-            StatusText = "Scan stopped. Results imported before stopping are kept.";
-        }
-        catch (Exception ex) when (ex is DomainRuleException or EngineProblemException or AiOperationException or HttpRequestException or InvalidDataException or ImportFailedException)
-        {
-            Error = ex is EngineProblemException ep ? ep.Problem.Describe() : ex.Message;
-            StatusText = string.Empty;
-        }
-        finally
-        {
-            IsRunning = false;
-            _cts.Dispose();
-            _cts = null;
-            Notify();
-        }
-    }
-
-    private async Task AnalyzeAsync(CancellationToken token)
-    {
-        StatusText = "Ranking findings with TOPSIS";
-        var ranked = await ranking.RankAsync(_assessment!.ProjectId, cancellationToken: token).ConfigureAwait(true);
-        if (!AnalyzeWithAi)
-        {
-            StatusText = $"Scan finished. {Counted.Of(ranked.Items.Count, "finding")} ranked with TOPSIS.";
-            return;
-        }
-        var top = ranked.Items.OrderBy(i => i.Rank).Take(AiTopFindings).ToList();
-        var done = 0;
-        foreach (var item in top)
-        {
-            token.ThrowIfCancellationRequested();
-            StatusText = $"AI analysis of top findings · {done + 1} of {top.Count}";
-            try
-            {
-                await ai.AnalyzeFindingAsync(item.FindingId, cancellationToken: token).ConfigureAwait(true);
-                done++;
-            }
-            catch (AiOperationException ex)
-            {
-                StatusText = $"Ranked {Counted.Of(ranked.Items.Count, "finding")} with TOPSIS. AI analysis stopped: {ex.Message}";
-                return;
-            }
-        }
-        StatusText = $"Scan finished. {Counted.Of(ranked.Items.Count, "finding")} ranked; AI hypotheses for the top {done} await your review.";
+        var selected = Tools.Where(t => t.IsSelected).ToList();
+        var request = new ScanRunRequest(_assessment.ProjectId, _assessment.Id, _assessment.Name, _asset.Id, _asset.Name,
+            selected.Select(t => t.Scanner.Id).ToList(), selected.Any(t => t.StatusTone != "success"), AnalyzeWithAi);
+        _ = _errors.RunAsync(() => Run.RunAsync(request));
+        Notify();
     }
 
     [RelayCommand]
-    private void Stop() => _cts?.Cancel();
+    private void Stop() => Run.Stop();
 
     private void Notify()
     {
         OnPropertyChanged(nameof(HasBlockedReason));
-        OnPropertyChanged(nameof(HasError));
-        OnPropertyChanged(nameof(HasOutcomes));
+        OnPropertyChanged(nameof(IsRunning));
+        OnPropertyChanged(nameof(ShowRun));
+        OnPropertyChanged(nameof(OtherScanRunning));
+        OnPropertyChanged(nameof(OtherScanText));
         OnPropertyChanged(nameof(CanRun));
         OnPropertyChanged(nameof(IsCode));
-        RunCommand.NotifyCanExecuteChanged();
+        StartCommand.NotifyCanExecuteChanged();
     }
 }

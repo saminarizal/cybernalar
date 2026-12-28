@@ -69,6 +69,18 @@
               </ItemsControl.ItemTemplate>
             </ItemsControl>
           </StackPanel>
+          <!-- Proses latar belakang: impor atau pemindaian tetap berjalan saat pindah menu; klik untuk kembali ke Import -->
+          <Button DockPanel.Dock="Bottom" Classes="ghost" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="12,8" Margin="0,0,0,8"
+                  IsVisible="{Binding HasBackgroundWork}" Command="{Binding OpenBackgroundWorkCommand}"
+                  ToolTip.Tip="Open the Import screen to follow or stop this process" AutomationProperties.Name="Background process">
+            <Grid ColumnDefinitions="Auto,*">
+              <c:Icon Kind="loader" Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Top" />
+              <StackPanel Grid.Column="1">
+                <TextBlock Classes="label-small" Text="{Binding BackgroundTitle}" TextWrapping="Wrap" />
+                <TextBlock Classes="body-small secondary" Text="{Binding BackgroundDetail}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+            </Grid>
+          </Button>
           <Border DockPanel.Dock="Bottom" CornerRadius="{DynamicResource Radius.8}" Padding="12,8" VerticalAlignment="Bottom"
                   Classes.success="{Binding EngineRunning}" Classes="engine">
             <Grid ColumnDefinitions="Auto,*">
