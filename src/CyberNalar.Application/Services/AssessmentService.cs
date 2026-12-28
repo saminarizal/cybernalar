@@ -47,12 +47,18 @@ public sealed class AssessmentService(IAssessmentRepository assessments, IAuthor
         var path = full;
         try
         {
+            // Berkas impor disimpan read-only (ContentStore); di Windows atribut itu harus dilepas sebelum dihapus.
             if (directory && Directory.Exists(path))
             {
+                foreach (var file in Directory.EnumerateFiles(path, "*", SearchOption.AllDirectories))
+                {
+                    File.SetAttributes(file, FileAttributes.Normal);
+                }
                 Directory.Delete(path, recursive: true);
             }
             else if (!directory && File.Exists(path))
             {
+                File.SetAttributes(path, FileAttributes.Normal);
                 File.Delete(path);
             }
         }
