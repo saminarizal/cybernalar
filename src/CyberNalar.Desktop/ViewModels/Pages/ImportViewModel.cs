@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using CyberNalar.Application.Engine;
 using CyberNalar.Application.Imports;
 using CyberNalar.Application.Persistence;
+using CyberNalar.Application.Scans;
 using CyberNalar.Desktop.Services;
 using CyberNalar.Desktop.ViewModels.Imports;
 using CyberNalar.Domain;
@@ -29,14 +30,36 @@ public sealed record FormatChoice(string Id, string Label)
     public static string Summary => ImportFormats.Summary + " · max. 200 MB per file";
 }
 
-public sealed record ToolRowViewModel(ToolInfo Tool)
+/// <summary>
+/// Baris tabel alat. <c>Installed</c> dari engine berarti alat ada di PATH; <paramref name="Managed"/> adalah salinan
+/// yang diunduh CyberNalar untuk pemindaian otomatis (ADR-0025), di folder data aplikasi, bukan di PATH.
+/// </summary>
+public sealed record ToolRowViewModel(ToolInfo Tool, ManagedToolInfo? Managed = null)
 {
+    /// <summary>Id katalog impor ke id manifest alat terkelola. Semgrep CE / Opengrep dijalankan sebagai Opengrep.</summary>
+    public static string ManagedId(string catalogId) => catalogId == "semgrep" ? "opengrep" : catalogId;
+
     public string Name => Tool.Name;
     public string Formats => string.Join(" · ", Tool.ImportFormats.Select(ImportFileViewModel.FormatLabel));
     public string License => Tool.License;
     public string Hint => Tool.ExportHint ?? string.Empty;
-    public string StatusText => !Tool.Installed ? "Not installed" : Tool.Version is { } v ? $"Installed · {v}" : "Installed";
-    public string StatusTone => Tool.Installed ? "success" : "neutral";
+    public bool IsManagedReady => Managed is { Installed: true };
+    public bool IsManagedPending => Managed is { Available: true, Installed: false };
+
+    public string StatusText =>
+        Tool.Installed ? (Tool.Version is { } v ? $"Installed · {v}" : "Installed")
+        : IsManagedReady ? $"Ready in CyberNalar · {Managed!.Version}"
+        : IsManagedPending ? $"Auto-download · {Managed!.Version}"
+        : "Not installed";
+
+    public string StatusTone => Tool.Installed || IsManagedReady ? "success" : IsManagedPending ? "info" : "neutral";
+
+    public string StatusTip =>
+        Tool.Installed ? $"Found on this computer's PATH{(Tool.Executable is { } e ? $": {e}" : string.Empty)}."
+        : IsManagedReady ? "Downloaded and SHA-256 verified by CyberNalar for automatic scans. Not on PATH."
+        : IsManagedPending ? "Downloaded and verified automatically the first time you run an automatic scan with it."
+        : "Install it yourself to run it and import its report.";
+
     public string? Note => Tool.Note;
     public bool HasNote => !string.IsNullOrWhiteSpace(Tool.Note);
 }
@@ -159,11 +182,12 @@ public sealed partial class ImportViewModel(
         try
         {
             var inventory = await engine.GetToolsAsync(probe).ConfigureAwait(true);
+            var managed = inventory.Managed.ToDictionary(m => m.Id, StringComparer.Ordinal);
             foreach (var tool in inventory.Tools)
             {
-                Tools.Add(new ToolRowViewModel(tool));
+                Tools.Add(new ToolRowViewModel(tool, managed.GetValueOrDefault(ToolRowViewModel.ManagedId(tool.Id))));
             }
-            ToolsText = $"Checked on {inventory.Platform}. File presence and --version only; no scanning.";
+            ToolsText = $"Checked on {inventory.Platform}. Tools on PATH are detected by file and --version only. Tools marked CyberNalar are downloaded and verified by the app for automatic scans.";
         }
         catch (Exception ex) when (ex is HttpRequestException or EngineProblemException or InvalidOperationException)
         {
