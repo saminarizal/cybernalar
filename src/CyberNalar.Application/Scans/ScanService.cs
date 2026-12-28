@@ -20,6 +20,9 @@ public sealed record ScanPlan(Asset Asset, ScanKind Kind, string Target, IReadOn
 
 public sealed record ScanCommand(string AssessmentId, string AssetId, IReadOnlyList<string> ScannerIds, int MaxDurationMinutes = 10, int RatePerSecond = 5);
 
+/// <summary>Parameter uji ketahanan. Semua dibatasi ulang (clamp) di engine; nilai di sini hanya saran berbatas.</summary>
+public sealed record ResilienceOptions(int MaxRps = 50, int DurationSeconds = 120, int StartRps = 5, int StepRps = 10, int StepSeconds = 10, int MaxConcurrency = 50, bool ConnectionProbe = true);
+
 /// <summary>
 /// Pemindaian otomatis (ADR-0025): gerbang otorisasi dan cakupan sama dengan impor, izin jaringan per proyek,
 /// unduhan alat resmi yang diverifikasi engine, lalu keluaran alat diimpor lewat <see cref="ImportService"/>.
@@ -132,6 +135,95 @@ public sealed class ScanService(
             outcomes.Add(await RunOneAsync(plan, scanner, settings, command, progress, importProgress, cancellationToken).ConfigureAwait(false));
         }
         return outcomes;
+    }
+
+    /// <summary>
+    /// Uji ketahanan (ADR-0026) terhadap satu aset web dalam cakupan. Butuh izin uji ketahanan proyek.
+    /// Circuit breaker, caps, dan durasi dipaksa di engine; di sini hanya meneruskan parameter berbatas.
+    /// </summary>
+    public async Task<ScanToolOutcome> RunResilienceAsync(string assessmentId, string assetId, ResilienceOptions options,
+        IProgress<ScanProgress>? progress, IProgress<ImportProgress>? importProgress, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        var plan = await PlanAsync(assessmentId, assetId, cancellationToken).ConfigureAwait(false);
+        if (plan.Kind != ScanKind.Web)
+        {
+            throw new DomainRuleException("Resilience testing applies to web application or API assets with a URL.");
+        }
+        var settings = await scans.GetSettingsAsync(plan.Asset.ProjectId, cancellationToken).ConfigureAwait(false);
+        if (!settings.AllowResilience)
+        {
+            throw new DomainRuleException("Resilience testing generates real load. Turn on this project's resilience-testing permission first.");
+        }
+        var ws = workspaces.Current ?? throw new DomainRuleException("Open a workspace first.");
+        await jobs.EnsureEngineAsync(ws.RootPath, cancellationToken).ConfigureAwait(false);
+
+        var runId = Guid.CreateVersion7().ToString();
+        var started = clock.UtcNow;
+        await scans.StartAsync(new NewScanRun(runId, plan.Asset.ProjectId, assessmentId, plan.Asset.Id, "resilience", plan.Target, plan.AllowedHosts, started), CancellationToken.None).ConfigureAwait(false);
+        var payload = new JsonObject
+        {
+            ["target"] = new JsonObject { ["url"] = plan.Target },
+            ["allowed_hosts"] = new JsonArray(plan.AllowedHosts.Select(h => (JsonNode)h).ToArray()),
+            ["network"] = new JsonObject { ["target"] = true },
+            ["limits"] = new JsonObject
+            {
+                ["start_rps"] = Math.Clamp(options.StartRps, 1, options.MaxRps),
+                ["step_rps"] = Math.Clamp(options.StepRps, 1, 200),
+                ["step_seconds"] = Math.Clamp(options.StepSeconds, 1, 120),
+                ["max_rps"] = Math.Clamp(options.MaxRps, 1, 200),
+                ["max_concurrency"] = Math.Clamp(options.MaxConcurrency, 1, 200),
+                ["duration_s"] = Math.Clamp(options.DurationSeconds, 1, 900),
+                ["timeout_s"] = Math.Clamp(options.DurationSeconds + 120, 1, 1200),
+            },
+            ["connection_probe"] = new JsonObject { ["enabled"] = options.ConnectionProbe },
+            ["output_dir"] = $"scans/{runId}",
+        };
+        var relay = progress is null ? null : new Progress<AiJobProgress>(p => progress.Report(new ScanProgress("resilience", p.Stage, p.Done, p.Total, $"Resilience test: {p.Stage}")));
+        ScanRunResult result;
+        try
+        {
+            progress?.Report(new ScanProgress("resilience", "scanning", 0, null, "Resilience test: measuring"));
+            var json = await jobs.RunAsync("resilience.run", payload, null, relay, cancellationToken, Contract, runId).ConfigureAwait(false);
+            result = json.Deserialize<ScanRunResult>() ?? throw new InvalidDataException("The engine sent an empty resilience result.");
+        }
+        catch (OperationCanceledException)
+        {
+            await scans.FinishAsync(new ScanRunFinish(runId, plan.Asset.ProjectId, "cancelled", null, null, null, null, null, "cancelled", clock.UtcNow), CancellationToken.None).ConfigureAwait(false);
+            throw;
+        }
+        catch (EngineProblemException ex)
+        {
+            var problem = ex.Problem.Describe();
+            await scans.FinishAsync(new ScanRunFinish(runId, plan.Asset.ProjectId, "failed", null, null, null, null, null, $"{ex.Problem.Code}: {problem}", clock.UtcNow), CancellationToken.None).ConfigureAwait(false);
+            return new ScanToolOutcome("resilience", "failed", problem, null, null);
+        }
+
+        ImportOutcome? imported = null;
+        var status = "succeeded";
+        var message = result.Warnings.Count > 0 ? string.Join(" ", result.Warnings) : "The resilience test produced no report.";
+        if (result.Outputs.FirstOrDefault() is { } output)
+        {
+            var path = Path.Combine(ws.RootPath, output.Path.Replace('/', Path.DirectorySeparatorChar));
+            try
+            {
+                imported = await imports.ImportAsync(new ImportCommand(assessmentId, plan.Asset.Id, path, output.ExpectedFormat, null), importProgress, cancellationToken).ConfigureAwait(false);
+                message = $"{Counted.Of(imported.InScopeCount, "finding")} recorded, {Counted.Of(imported.NewFindingCount, "new")}.";
+            }
+            catch (DomainRuleException ex) when (ex.Message.Contains("already imported", StringComparison.Ordinal))
+            {
+                status = "unchanged";
+                message = "Same result as an earlier resilience test; nothing new.";
+            }
+            catch (ImportFailedException ex)
+            {
+                status = "failed";
+                message = $"The resilience report could not be imported: {ex.Message}";
+            }
+        }
+        await scans.FinishAsync(new ScanRunFinish(runId, plan.Asset.ProjectId, status == "failed" ? "failed" : "succeeded", "1.0", null,
+            result.ExitCode, result.DurationSeconds, imported?.SourceId, status == "failed" ? message : null, clock.UtcNow), CancellationToken.None).ConfigureAwait(false);
+        return new ScanToolOutcome("resilience", status, message, imported, "1.0");
     }
 
     private async Task<ScanToolOutcome> RunOneAsync(ScanPlan plan, ScannerInfo scanner, ProjectScanSettings settings, ScanCommand command,

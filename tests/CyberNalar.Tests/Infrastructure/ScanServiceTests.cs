@@ -97,8 +97,8 @@ public sealed class ScanServiceTests : IAsyncLifetime
     {
         var service = _ws.Get<ScanService>();
         Assert.Equal(ProjectScanSettings.Default(_project.Id), await service.GetSettingsAsync(_project.Id));
-        await service.SaveSettingsAsync(new ProjectScanSettings(_project.Id, true, true, false));
-        Assert.Equal(new ProjectScanSettings(_project.Id, true, true, false), await service.GetSettingsAsync(_project.Id));
+        await service.SaveSettingsAsync(new ProjectScanSettings(_project.Id, true, true, false, true));
+        Assert.Equal(new ProjectScanSettings(_project.Id, true, true, false, true), await service.GetSettingsAsync(_project.Id));
         Assert.Equal(1, await TestSeed.ScalarAsync(_ws, "SELECT count(*) FROM audit_logs WHERE action = 'scan.settings_changed'"));
     }
 
@@ -197,5 +197,29 @@ public sealed class ScanServiceTests : IAsyncLifetime
         var sca = await AssessmentAsync(AssessmentDomain.Sca, (ScopeRuleType.Include, ScopePatternKind.PathGlob, "**"));
         var ex = await Assert.ThrowsAsync<DomainRuleException>(() => _ws.Get<ScanService>().PlanAsync(sca.Id, repo.Id));
         Assert.Contains("existing folder", ex.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Resilience_test_is_refused_until_the_project_permission_is_on()
+    {
+        var web = await AssetAsync(AssetType.WebApplication, "https://staging.portal.example.ac.id/");
+        var dast = await AssessmentAsync(AssessmentDomain.Dast, (ScopeRuleType.Include, ScopePatternKind.Host, "portal.example.ac.id"));
+        var service = _ws.Get<ScanService>();
+
+        var ex = await Assert.ThrowsAsync<DomainRuleException>(() =>
+            service.RunResilienceAsync(dast.Id, web.Id, new ResilienceOptions(), null, null, CancellationToken.None));
+        Assert.Contains("resilience-testing permission", ex.Message, StringComparison.Ordinal);
+        Assert.Empty(_engine.JsonCalls);
+    }
+
+    [Fact]
+    public async Task Resilience_test_rejects_code_assets()
+    {
+        var repo = await AssetAsync(AssetType.SourceRepository, _codeFolder);
+        var sca = await AssessmentAsync(AssessmentDomain.Sca, (ScopeRuleType.Include, ScopePatternKind.PathGlob, "**"));
+        await _ws.Get<ScanService>().SaveSettingsAsync(new ProjectScanSettings(_project.Id, false, false, false, true));
+        var ex = await Assert.ThrowsAsync<DomainRuleException>(() =>
+            _ws.Get<ScanService>().RunResilienceAsync(sca.Id, repo.Id, new ResilienceOptions(), null, null, CancellationToken.None));
+        Assert.Contains("web application", ex.Message, StringComparison.Ordinal);
     }
 }

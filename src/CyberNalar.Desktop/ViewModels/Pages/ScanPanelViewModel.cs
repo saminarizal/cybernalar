@@ -103,6 +103,10 @@ public sealed partial class ScanPanelViewModel : ObservableObject, IDisposable
     [ObservableProperty] private bool _allowTargetNetwork;
     [ObservableProperty] private bool _allowOsvApi;
     [ObservableProperty] private bool _analyzeWithAi = true;
+    [ObservableProperty] private bool _allowResilience;
+    [ObservableProperty] private int _resilienceMaxRps = 50;
+    [ObservableProperty] private int _resilienceDurationS = 120;
+    [ObservableProperty] private bool _resilienceConnectionProbe = true;
 
     public bool HasBlockedReason => BlockedReason is not null;
     public bool IsRunning => Run.IsRunning;
@@ -115,6 +119,10 @@ public sealed partial class ScanPanelViewModel : ObservableObject, IDisposable
     public string OtherScanText => $"A scan of {Run.AssetName} ({Run.AssessmentName}) is running in the background. Start a new scan when it finishes.";
     public bool CanRun => IsAvailable && BlockedReason is null && !Run.IsRunning && Tools.Any(t => t.IsSelected);
     public bool IsCode => IsAvailable && !IsWeb;
+
+    /// <summary>Uji ketahanan hanya untuk aset web yang tidak terhalang gerbang (ADR-0026).</summary>
+    public bool ShowResilience => IsAvailable && IsWeb && BlockedReason is null;
+    public bool CanRunResilience => ShowResilience && AllowResilience && !Run.IsRunning;
 
     public async Task LoadAsync(Assessment? assessment, Asset? asset)
     {
@@ -153,6 +161,7 @@ public sealed partial class ScanPanelViewModel : ObservableObject, IDisposable
         AllowToolData = settings.AllowToolData;
         AllowTargetNetwork = settings.AllowTargetNetwork;
         AllowOsvApi = settings.AllowOsvApi;
+        AllowResilience = settings.AllowResilience;
         _loadingSettings = false;
         await RefreshToolsAsync().ConfigureAwait(true);
         Notify();
@@ -185,6 +194,7 @@ public sealed partial class ScanPanelViewModel : ObservableObject, IDisposable
     partial void OnAllowToolDataChanged(bool value) => _ = SaveSettingsAsync();
     partial void OnAllowTargetNetworkChanged(bool value) => _ = SaveSettingsAsync();
     partial void OnAllowOsvApiChanged(bool value) => _ = SaveSettingsAsync();
+    partial void OnAllowResilienceChanged(bool value) { _ = SaveSettingsAsync(); Notify(); }
     partial void OnBlockedReasonChanged(string? value) => Notify();
 
     private async Task SaveSettingsAsync()
@@ -193,7 +203,7 @@ public sealed partial class ScanPanelViewModel : ObservableObject, IDisposable
         {
             return;
         }
-        await _errors.RunAsync(() => _scans.SaveSettingsAsync(new ProjectScanSettings(_assessment.ProjectId, AllowTargetNetwork, AllowToolData, AllowOsvApi))).ConfigureAwait(true);
+        await _errors.RunAsync(() => _scans.SaveSettingsAsync(new ProjectScanSettings(_assessment.ProjectId, AllowTargetNetwork, AllowToolData, AllowOsvApi, AllowResilience))).ConfigureAwait(true);
     }
 
     [RelayCommand]
@@ -211,6 +221,19 @@ public sealed partial class ScanPanelViewModel : ObservableObject, IDisposable
     }
 
     [RelayCommand]
+    private void StartResilience()
+    {
+        if (_assessment is null || _asset is null || !CanRunResilience)
+        {
+            return;
+        }
+        var request = new ScanRunRequest(_assessment.ProjectId, _assessment.Id, _assessment.Name, _asset.Id, _asset.Name, [], false, AnalyzeWithAi);
+        var options = new ResilienceOptions(MaxRps: ResilienceMaxRps, DurationSeconds: ResilienceDurationS, ConnectionProbe: ResilienceConnectionProbe);
+        _ = _errors.RunAsync(() => Run.RunResilienceAsync(request, options));
+        Notify();
+    }
+
+    [RelayCommand]
     private void Stop() => Run.Stop();
 
     private void Notify()
@@ -222,6 +245,9 @@ public sealed partial class ScanPanelViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(OtherScanText));
         OnPropertyChanged(nameof(CanRun));
         OnPropertyChanged(nameof(IsCode));
+        OnPropertyChanged(nameof(ShowResilience));
+        OnPropertyChanged(nameof(CanRunResilience));
         StartCommand.NotifyCanExecuteChanged();
+        StartResilienceCommand.NotifyCanExecuteChanged();
     }
 }

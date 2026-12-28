@@ -748,6 +748,20 @@ Indeks: `ix_report_versions_report`
 
 Indeks: `ix_report_exports_version`
 
+## project_scan_settings
+
+
+
+| Kolom | Tipe | Wajib | Kunci | Deskripsi |
+| --- | --- | --- | --- | --- |
+| `project_id` | TEXT | ya | PK, FK → projects.id | Proyek |
+| `allow_target_network` | INTEGER | ya |  | 1 = boleh menghubungi target web dalam cakupan yang diotorisasi |
+| `allow_tool_data` | INTEGER | ya |  | 1 = boleh mengunduh alat dan data alat (rilis GitHub, basis data Trivy) |
+| `allow_osv_api` | INTEGER | ya |  | 1 = boleh mengirim nama dan versi paket ke api.osv.dev |
+| `updated_by` | TEXT | ya | FK → users.id | Pengubah terakhir |
+| `updated_at` | TEXT | ya |  | Waktu perubahan terakhir |
+| `allow_resilience` | INTEGER | ya |  |  |
+
 ## assessment_sources
 
 Berkas hasil alat yang diimpor, disimpan apa adanya dengan hash.
@@ -782,19 +796,6 @@ Berkas hasil alat yang diimpor, disimpan apa adanya dengan hash.
 | `withdrawn_at` | TEXT | tidak |  | Ditarik (tetap tercatat); bukan penghapusan |
 
 Indeks: `ix_assessment_sources_assessment`, `ux_sources_active_file`, `ix_assessment_sources_sha`
-
-## project_scan_settings
-
-
-
-| Kolom | Tipe | Wajib | Kunci | Deskripsi |
-| --- | --- | --- | --- | --- |
-| `project_id` | TEXT | ya | PK, FK → projects.id | Proyek |
-| `allow_target_network` | INTEGER | ya |  | 1 = boleh menghubungi target web dalam cakupan yang diotorisasi |
-| `allow_tool_data` | INTEGER | ya |  | 1 = boleh mengunduh alat dan data alat (rilis GitHub, basis data Trivy) |
-| `allow_osv_api` | INTEGER | ya |  | 1 = boleh mengirim nama dan versi paket ke api.osv.dev |
-| `updated_by` | TEXT | ya | FK → users.id | Pengubah terakhir |
-| `updated_at` | TEXT | ya |  | Waktu perubahan terakhir |
 
 ## scan_runs
 

@@ -75,7 +75,7 @@ public sealed partial class ScanCoordinator(ScanService scans, PrioritizationSer
             OnPropertyChanged(nameof(HasOutcomes));
             if (results.Any(r => r.Import is { NewFindingCount: > 0 } or { MergedFindingCount: > 0 }))
             {
-                await AnalyzeAsync(request, token).ConfigureAwait(true);
+                await AnalyzeAsync(request.ProjectId, request.AnalyzeWithAi, token).ConfigureAwait(true);
             }
             else
             {
@@ -114,11 +114,75 @@ public sealed partial class ScanCoordinator(ScanService scans, PrioritizationSer
         }
     }
 
-    private async Task AnalyzeAsync(ScanRunRequest request, CancellationToken token)
+    /// <summary>Menjalankan uji ketahanan di latar belakang (ADR-0026), memakai mesin status dan sidebar yang sama.</summary>
+    public async Task RunResilienceAsync(ScanRunRequest request, ResilienceOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        ArgumentNullException.ThrowIfNull(options);
+        if (IsRunning)
+        {
+            throw new DomainRuleException("Another scan is still running. Wait for it or stop it first.");
+        }
+        _cts?.Dispose();
+        _cts = new CancellationTokenSource();
+        var token = _cts.Token;
+        (ProjectId, AssessmentId, AssetId, AssessmentName, AssetName) = (request.ProjectId, request.AssessmentId, request.AssetId, request.AssessmentName, request.AssetName);
+        Outcomes.Clear();
+        OnPropertyChanged(nameof(HasOutcomes));
+        Error = null;
+        IsRunning = true;
+        HasRun = true;
+        var progress = new Progress<ScanProgress>(p => StatusText = p.Message);
+        try
+        {
+            var result = await scans.RunResilienceAsync(request.AssessmentId, request.AssetId, options, progress, null, token).ConfigureAwait(true);
+            Outcomes.Add(new ScanOutcomeRow("Resilience test", result.Status, result.Message));
+            OnPropertyChanged(nameof(HasOutcomes));
+            if (result.Import is { NewFindingCount: > 0 } or { MergedFindingCount: > 0 })
+            {
+                await AnalyzeAsync(request.ProjectId, request.AnalyzeWithAi, token).ConfigureAwait(true);
+            }
+            else if (result.Status != "failed")
+            {
+                StatusText = "Resilience test finished. No new findings to rank.";
+            }
+            if (result.Status == "failed")
+            {
+                notifications.Error($"Resilience test of {AssetName} failed. Open Import to see why.");
+            }
+            else
+            {
+                notifications.Success($"Resilience test of {AssetName} finished. {StatusText}");
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            StatusText = "Resilience test stopped. Findings recorded before stopping are kept.";
+        }
+        catch (Exception ex) when (ex is DomainRuleException or EngineProblemException or AiOperationException or HttpRequestException or InvalidDataException or ImportFailedException or IOException)
+        {
+            Error = ex is EngineProblemException ep ? ep.Problem.Describe() : ex.Message;
+            StatusText = string.Empty;
+            notifications.Error($"Resilience test of {AssetName} failed: {Error}");
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            LogUnexpected(ex);
+            Error = "Unexpected error; details are recorded in the application log.";
+            StatusText = string.Empty;
+            notifications.Error($"Resilience test of {AssetName} failed unexpectedly.");
+        }
+        finally
+        {
+            IsRunning = false;
+        }
+    }
+
+    private async Task AnalyzeAsync(string projectId, bool analyzeWithAi, CancellationToken token)
     {
         StatusText = "Ranking findings with TOPSIS";
-        var ranked = await ranking.RankAsync(request.ProjectId, cancellationToken: token).ConfigureAwait(true);
-        if (!request.AnalyzeWithAi)
+        var ranked = await ranking.RankAsync(projectId, cancellationToken: token).ConfigureAwait(true);
+        if (!analyzeWithAi)
         {
             StatusText = $"{Counted.Of(ranked.Items.Count, "finding")} ranked with TOPSIS.";
             return;

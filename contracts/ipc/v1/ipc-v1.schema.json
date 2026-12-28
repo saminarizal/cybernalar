@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://cybernalar.local/contracts/ipc/v1/ipc-v1.schema.json",
   "title": "CyberNalar IPC v1 (.NET <-> engine Python)",
-  "description": "Kontrak versi 1.x. Transport: HTTP/1.1 pada 127.0.0.1 dengan port dinamis, header Authorization: Bearer <token sesi 256-bit>, Host wajib 127.0.0.1:<port>. Perubahan minor (1.x) hanya aditif (1.1: format Semgrep/Bandit JSON, field normalisasi, /v1/workspace, /v1/tools); 1.4: job tools.install dan scan.run, status alat terkelola di /v1/tools (ADR-0025); perubahan yang merusak menaikkan path ke /v2.",
+  "description": "Kontrak versi 1.x. Transport: HTTP/1.1 pada 127.0.0.1 dengan port dinamis, header Authorization: Bearer <token sesi 256-bit>, Host wajib 127.0.0.1:<port>. Perubahan minor (1.x) hanya aditif (1.1: format Semgrep/Bandit JSON, field normalisasi, /v1/workspace, /v1/tools); 1.4: job tools.install dan scan.run, resilience.run, status alat terkelola di /v1/tools (ADR-0025); perubahan yang merusak menaikkan path ke /v2.",
   "$defs": {
     "uuid": {
       "type": "string",
@@ -88,7 +88,8 @@
             "ai.correlation_review",
             "ai.assessment_summary",
             "tools.install",
-            "scan.run"
+            "scan.run",
+            "resilience.run"
           ]
         },
         "payload": {
@@ -194,6 +195,25 @@
             "properties": {
               "payload": {
                 "$ref": "#/$defs/scanRunRequest"
+              },
+              "contract": {
+                "pattern": "^1\\.([4-9]|[1-9][0-9])$"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "resilience.run"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "$ref": "#/$defs/resilienceRunRequest"
               },
               "contract": {
                 "pattern": "^1\\.([4-9]|[1-9][0-9])$"
@@ -333,7 +353,8 @@
             "burp-xml",
             "nessus-xml",
             "openvas-xml",
-            "dependency-check-json"
+            "dependency-check-json",
+            "resilience-json"
           ]
         },
         "limits": {
@@ -417,6 +438,7 @@
                 "nessus-xml",
                 "openvas-xml",
                 "dependency-check-json",
+                "resilience-json",
                 "unknown"
               ]
             },
@@ -2256,6 +2278,133 @@
           ]
         }
       }
+    },
+    "resilienceRunRequest": {
+      "type": "object",
+      "description": "1.4: uji ketahanan berbatas dengan circuit breaker wajib (ADR-0026). Hanya target web dalam cakupan dengan network.target=true. Caps, durasi, dan circuit breaker bersifat keras dan tidak dapat dilepas.",
+      "required": [
+        "target",
+        "allowed_hosts",
+        "output_dir"
+      ],
+      "properties": {
+        "target": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "pattern": "^https?://",
+              "maxLength": 2048
+            }
+          },
+          "required": [
+            "url"
+          ],
+          "additionalProperties": false
+        },
+        "allowed_hosts": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "string",
+            "maxLength": 253
+          }
+        },
+        "network": {
+          "type": "object",
+          "properties": {
+            "target": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "limits": {
+          "type": "object",
+          "properties": {
+            "start_rps": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            },
+            "step_rps": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            },
+            "step_seconds": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 120
+            },
+            "max_rps": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "description": "Batas keras laju permintaan."
+            },
+            "max_concurrency": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            },
+            "duration_s": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 900
+            },
+            "timeout_s": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1200
+            }
+          },
+          "additionalProperties": false
+        },
+        "breaker": {
+          "type": "object",
+          "description": "Circuit breaker hanya boleh lebih ketat dari default; tidak dapat dilonggarkan atau dimatikan.",
+          "properties": {
+            "error_rate": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 0.5
+            },
+            "latency_multiple": {
+              "type": "number",
+              "minimum": 1.5,
+              "maximum": 5
+            }
+          },
+          "additionalProperties": false
+        },
+        "connection_probe": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "max_connections": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "hold_s": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 30
+            }
+          },
+          "additionalProperties": false
+        },
+        "output_dir": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
+      },
+      "additionalProperties": false
     }
   }
 }

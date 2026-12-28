@@ -54,9 +54,9 @@ public static class ScannerCatalog
 }
 
 /// <summary>Izin jaringan per proyek (tabel project_scan_settings). Semua bawaan mati.</summary>
-public sealed record ProjectScanSettings(string ProjectId, bool AllowTargetNetwork, bool AllowToolData, bool AllowOsvApi)
+public sealed record ProjectScanSettings(string ProjectId, bool AllowTargetNetwork, bool AllowToolData, bool AllowOsvApi, bool AllowResilience = false)
 {
-    public static ProjectScanSettings Default(string projectId) => new(projectId, false, false, false);
+    public static ProjectScanSettings Default(string projectId) => new(projectId, false, false, false, false);
 }
 
 public sealed record NewScanRun(string Id, string ProjectId, string AssessmentId, string AssetId, string ToolId, string Target,

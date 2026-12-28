@@ -11,8 +11,8 @@ public sealed class ScanRepository(WorkspaceDatabase db, IClock clock) : IScanRe
     public Task<ProjectScanSettings> GetSettingsAsync(string projectId, CancellationToken cancellationToken = default) =>
         db.ReadAsync(async c =>
         {
-            await using var cmd = c.Command("SELECT allow_target_network, allow_tool_data, allow_osv_api FROM project_scan_settings WHERE project_id = $p").With("$p", projectId);
-            var rows = await cmd.ReadAllAsync(r => new ProjectScanSettings(projectId, r.GetInt64(0) == 1, r.GetInt64(1) == 1, r.GetInt64(2) == 1), cancellationToken).ConfigureAwait(false);
+            await using var cmd = c.Command("SELECT allow_target_network, allow_tool_data, allow_osv_api, allow_resilience FROM project_scan_settings WHERE project_id = $p").With("$p", projectId);
+            var rows = await cmd.ReadAllAsync(r => new ProjectScanSettings(projectId, r.GetInt64(0) == 1, r.GetInt64(1) == 1, r.GetInt64(2) == 1, r.GetInt64(3) == 1), cancellationToken).ConfigureAwait(false);
             return rows.Count == 0 ? ProjectScanSettings.Default(projectId) : rows[0];
         }, cancellationToken);
 
@@ -22,17 +22,17 @@ public sealed class ScanRepository(WorkspaceDatabase db, IClock clock) : IScanRe
         return db.WriteAsync(async (c, tx) =>
         {
             await using (var cmd = c.Command("""
-                INSERT INTO project_scan_settings (project_id, allow_target_network, allow_tool_data, allow_osv_api, updated_by, updated_at)
-                VALUES ($p, $n, $d, $o, $u, $t)
+                INSERT INTO project_scan_settings (project_id, allow_target_network, allow_tool_data, allow_osv_api, allow_resilience, updated_by, updated_at)
+                VALUES ($p, $n, $d, $o, $r, $u, $t)
                 ON CONFLICT(project_id) DO UPDATE SET allow_target_network = excluded.allow_target_network, allow_tool_data = excluded.allow_tool_data,
-                  allow_osv_api = excluded.allow_osv_api, updated_by = excluded.updated_by, updated_at = excluded.updated_at
+                  allow_osv_api = excluded.allow_osv_api, allow_resilience = excluded.allow_resilience, updated_by = excluded.updated_by, updated_at = excluded.updated_at
                 """, tx)
                 .With("$p", settings.ProjectId).With("$n", settings.AllowTargetNetwork ? 1 : 0).With("$d", settings.AllowToolData ? 1 : 0)
-                .With("$o", settings.AllowOsvApi ? 1 : 0).With("$u", db.OperatorUserId).With("$t", DbValues.Time(clock.UtcNow)))
+                .With("$o", settings.AllowOsvApi ? 1 : 0).With("$r", settings.AllowResilience ? 1 : 0).With("$u", db.OperatorUserId).With("$t", DbValues.Time(clock.UtcNow)))
             {
                 await cmd.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
             }
-            var details = JsonSerializer.Serialize(new { target_network = settings.AllowTargetNetwork, tool_data = settings.AllowToolData, osv_api = settings.AllowOsvApi });
+            var details = JsonSerializer.Serialize(new { target_network = settings.AllowTargetNetwork, tool_data = settings.AllowToolData, osv_api = settings.AllowOsvApi, resilience = settings.AllowResilience });
             await db.AuditAsync(c, tx, clock, "scan.settings_changed", "project", settings.ProjectId, settings.ProjectId, details, cancellationToken).ConfigureAwait(false);
         }, cancellationToken);
     }

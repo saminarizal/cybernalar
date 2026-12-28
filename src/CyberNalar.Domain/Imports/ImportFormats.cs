@@ -36,6 +36,7 @@ public static class ImportFormats
         new("nessus-xml", "Nessus (.nessus)", "Nessus"),
         new("openvas-xml", "OpenVAS XML", "OpenVAS"),
         new("dependency-check-json", "Dependency-Check JSON", "OWASP Dependency-Check"),
+        new("resilience-json", "Resilience JSON", "CyberNalar resilience tester"),
     ];
 
     public static bool IsAccepted(string id) => id == Auto || All.Any(f => f.Id == id);

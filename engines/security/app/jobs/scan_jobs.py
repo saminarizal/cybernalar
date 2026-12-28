@@ -9,6 +9,14 @@ from pydantic import BaseModel, ConfigDict, Field
 from app.core.problems import ProblemCode, ProblemError
 from app.core.workspace import Workspace
 from app.jobs.store import JobContext
+from app.resilience.runner import (
+    MAX_CONCURRENCY,
+    MAX_DURATION_S,
+    MAX_RPS,
+    MAX_SLOW_CONN,
+    MAX_SLOW_HOLD_S,
+    run_resilience,
+)
 from app.scans.runner import CODE_TOOLS, TOOL_DEPENDENCIES, WEB_TOOLS, run_scan
 from app.tools.manager import ToolManager
 
@@ -51,7 +59,43 @@ class ScanPayload(_Strict):
     output_dir: Annotated[str, Field(min_length=1, max_length=512)]
 
 
-SCAN_PAYLOADS: dict[str, type[_Strict]] = {"tools.install": InstallPayload, "scan.run": ScanPayload}
+class ResilienceLimits(_Strict):
+    start_rps: Annotated[int, Field(ge=1, le=MAX_RPS)] = 5
+    step_rps: Annotated[int, Field(ge=1, le=MAX_RPS)] = 10
+    step_seconds: Annotated[int, Field(ge=1, le=120)] = 10
+    max_rps: Annotated[int, Field(ge=1, le=MAX_RPS)] = 50
+    max_concurrency: Annotated[int, Field(ge=1, le=MAX_CONCURRENCY)] = 50
+    duration_s: Annotated[int, Field(ge=1, le=MAX_DURATION_S)] = 120
+    timeout_s: Annotated[int, Field(ge=1, le=MAX_DURATION_S + 300)] = 1200
+
+
+class ResilienceBreaker(_Strict):
+    # Circuit breaker tidak dapat dimatikan: hanya boleh lebih ketat (runner meng-clamp ke default).
+    error_rate: Annotated[float, Field(gt=0, le=0.5)] = 0.5
+    latency_multiple: Annotated[float, Field(ge=1.5, le=5.0)] = 5.0
+
+
+class ResilienceProbe(_Strict):
+    enabled: bool = True
+    max_connections: Annotated[int, Field(ge=1, le=MAX_SLOW_CONN)] = 50
+    hold_s: Annotated[int, Field(ge=1, le=MAX_SLOW_HOLD_S)] = 10
+
+
+class ResiliencePayload(_Strict):
+    target: ScanTarget
+    allowed_hosts: Annotated[list[Host], Field(min_length=1, max_length=32)]
+    network: ScanNetwork = ScanNetwork()
+    limits: ResilienceLimits = ResilienceLimits()
+    breaker: ResilienceBreaker = ResilienceBreaker()
+    connection_probe: ResilienceProbe = ResilienceProbe()
+    output_dir: Annotated[str, Field(min_length=1, max_length=512)]
+
+
+SCAN_PAYLOADS: dict[str, type[_Strict]] = {
+    "tools.install": InstallPayload,
+    "scan.run": ScanPayload,
+    "resilience.run": ResiliencePayload,
+}
 
 
 def run_scan_job(
@@ -59,6 +103,8 @@ def run_scan_job(
 ) -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
     if kind == "scan.run":
         return run_scan(ctx, workspace, tools, payload)
+    if kind == "resilience.run":
+        return run_resilience(ctx, workspace, payload)
     return _install(ctx, tools, payload)
 
 
