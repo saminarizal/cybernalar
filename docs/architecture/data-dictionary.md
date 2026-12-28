@@ -748,41 +748,6 @@ Indeks: `ix_report_versions_report`
 
 Indeks: `ix_report_exports_version`
 
-## assessment_sources
-
-Berkas hasil alat yang diimpor, disimpan apa adanya dengan hash.
-
-| Kolom | Tipe | Wajib | Kunci | Deskripsi |
-| --- | --- | --- | --- | --- |
-| `id` | TEXT | ya | PK | UUIDv7 |
-| `assessment_id` | TEXT | ya | FK → assessments.id | Asesmen tujuan impor |
-| `asset_id` | TEXT | tidak | FK → assets.id |  |
-| `original_filename` | TEXT | ya |  | Nama berkas asli (hanya tampilan; tidak dipakai sebagai path) |
-| `stored_path` | TEXT | ya |  | Path relatif berbasis isi: imports/<sha256[0:2]>/<sha256> |
-| `sha256` | TEXT | ya |  | Hash berkas asli |
-| `size_bytes` | INTEGER | ya |  | Ukuran berkas |
-| `detected_format` | TEXT | ya |  | Format terdeteksi |
-| `support_level` | TEXT | tidak |  | Level dukungan importer |
-| `tool_name` | TEXT | tidak |  | tool.driver.name dari SARIF |
-| `tool_version` | TEXT | tidak |  | tool.driver.version / semanticVersion |
-| `parser_version` | TEXT | tidak |  | Versi importer di engine |
-| `engine_version` | TEXT | ya |  | Versi engine Python |
-| `engine_job_id` | TEXT | tidak | FK → engine_jobs.id |  |
-| `processing_status` | TEXT | ya |  | Tahap pemrosesan |
-| `failure_reason` | TEXT | tidak |  | Sebab gagal (mis. JSON path yang tidak valid) |
-| `raw_count` | INTEGER | tidak |  |  |
-| `in_scope_count` | INTEGER | tidak |  |  |
-| `quarantined_count` | INTEGER | tidak |  |  |
-| `new_finding_count` | INTEGER | tidak |  |  |
-| `merged_finding_count` | INTEGER | tidak |  |  |
-| `warnings_json` | TEXT | tidak |  |  |
-| `imported_by` | TEXT | ya | FK → users.id | Pengimpor |
-| `imported_at` | TEXT | ya |  | Waktu impor |
-| `finished_at` | TEXT | tidak |  |  |
-| `withdrawn_at` | TEXT | tidak |  | Ditarik (tetap tercatat); bukan penghapusan |
-
-Indeks: `ix_assessment_sources_assessment`, `ux_sources_active_file`, `ix_assessment_sources_sha`
-
 ## project_scan_settings
 
 
@@ -821,6 +786,41 @@ Indeks: `ix_assessment_sources_assessment`, `ux_sources_active_file`, `ix_assess
 | `finished_at` | TEXT | tidak |  | Selesai/gagal/batal |
 
 Indeks: `ix_scan_runs_assessment`
+
+## assessment_sources
+
+Berkas hasil alat yang diimpor, disimpan apa adanya dengan hash.
+
+| Kolom | Tipe | Wajib | Kunci | Deskripsi |
+| --- | --- | --- | --- | --- |
+| `id` | TEXT | ya | PK | UUIDv7 |
+| `assessment_id` | TEXT | ya | FK → assessments.id | Asesmen tujuan impor |
+| `asset_id` | TEXT | tidak | FK → assets.id |  |
+| `original_filename` | TEXT | ya |  | Nama berkas asli (hanya tampilan; tidak dipakai sebagai path) |
+| `stored_path` | TEXT | ya |  | Path relatif berbasis isi: imports/<sha256[0:2]>/<sha256> |
+| `sha256` | TEXT | ya |  | Hash berkas asli |
+| `size_bytes` | INTEGER | ya |  | Ukuran berkas |
+| `detected_format` | TEXT | ya |  | Format terdeteksi |
+| `support_level` | TEXT | tidak |  | Level dukungan importer |
+| `tool_name` | TEXT | tidak |  | tool.driver.name dari SARIF |
+| `tool_version` | TEXT | tidak |  | tool.driver.version / semanticVersion |
+| `parser_version` | TEXT | tidak |  | Versi importer di engine |
+| `engine_version` | TEXT | ya |  | Versi engine Python |
+| `engine_job_id` | TEXT | tidak | FK → engine_jobs.id |  |
+| `processing_status` | TEXT | ya |  | Tahap pemrosesan |
+| `failure_reason` | TEXT | tidak |  | Sebab gagal (mis. JSON path yang tidak valid) |
+| `raw_count` | INTEGER | tidak |  |  |
+| `in_scope_count` | INTEGER | tidak |  |  |
+| `quarantined_count` | INTEGER | tidak |  |  |
+| `new_finding_count` | INTEGER | tidak |  |  |
+| `merged_finding_count` | INTEGER | tidak |  |  |
+| `warnings_json` | TEXT | tidak |  |  |
+| `imported_by` | TEXT | ya | FK → users.id | Pengimpor |
+| `imported_at` | TEXT | ya |  | Waktu impor |
+| `finished_at` | TEXT | tidak |  |  |
+| `withdrawn_at` | TEXT | tidak |  | Ditarik (tetap tercatat); bukan penghapusan |
+
+Indeks: `ix_assessment_sources_assessment`, `ux_sources_active_file`, `ix_assessment_sources_sha`
 
 ## View
 

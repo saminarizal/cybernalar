@@ -33,6 +33,7 @@ from app.importers.openvas_xml import OpenvasXmlImporter
 from app.importers.osv_json import OsvJsonImporter
 from app.importers.pip_audit_json import PipAuditJsonImporter
 from app.importers.promptfoo_json import PromptfooJsonImporter
+from app.importers.resilience_json import ResilienceJsonImporter
 from app.importers.sarif import SarifImporter
 from app.importers.semgrep_json import SemgrepJsonImporter
 from app.importers.trivy_json import TrivyJsonImporter
@@ -61,6 +62,7 @@ IMPORTERS: tuple[Importer, ...] = (
     NessusXmlImporter(),
     OpenvasXmlImporter(),
     DependencyCheckJsonImporter(),
+    ResilienceJsonImporter(),
 )
 FORMAT_IDS: tuple[str, ...] = tuple(i.format_id for i in IMPORTERS)
 MIN_CONFIDENCE = 0.5
@@ -105,6 +107,12 @@ FORMATS: tuple[FormatInfo, ...] = (
     FormatInfo("nessus-xml", "Nessus", "L2", "Export > Nessus (.nessus, NessusClientData_v2)"),
     FormatInfo("openvas-xml", "OpenVAS / Greenbone", "L3", "Report download, XML format"),
     FormatInfo("dependency-check-json", "OWASP Dependency-Check", "L3", "dependency-check --format JSON"),
+    FormatInfo(
+        "resilience-json",
+        "CyberNalar resilience tester",
+        "L3",
+        "Resilience test (ADR-0026); produced by CyberNalar",
+    ),
 )
 
 

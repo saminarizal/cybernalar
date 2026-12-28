@@ -61,6 +61,7 @@ class JobRequest(_Strict):
         "ai.assessment_summary",
         "tools.install",
         "scan.run",
+        "resilience.run",
     ]
     payload: dict[str, Any]
 
@@ -112,7 +113,7 @@ async def submit_job(request: Request) -> Response:
         except ProblemError as exc:
             return _problem(exc)
         return JSONResponse(status_code=202 if created else 200, content=job.snapshot())
-    if req.kind in ("tools.install", "scan.run"):
+    if req.kind in ("tools.install", "scan.run", "resilience.run"):
         return _submit_scan_job(request, req, body)
     if req.kind != "import.parse":
         # ai.analyze (plug-in XAI-VD) dan ai.narrate (digantikan ai.finding_analysis) belum tersedia.
@@ -193,7 +194,7 @@ def _first_error(exc: ValidationError, prefix: str = "") -> str:
 
 
 def _submit_scan_job(request: Request, req: JobRequest, body: dict[str, Any]) -> Response:
-    """tools.install dan scan.run (kontrak 1.4, ADR-0025)."""
+    """tools.install, scan.run, dan resilience.run (kontrak 1.4, ADR-0025 dan ADR-0026)."""
     if req.contract != "1.4":
         return problem_response(
             ProblemCode.CONTRACT_UNSUPPORTED, 400, f"Job {req.kind} requires contract 1.4."
@@ -209,7 +210,7 @@ def _submit_scan_job(request: Request, req: JobRequest, body: dict[str, Any]) ->
     def worker(ctx: JobContext) -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
         return run_scan_job(kind, ctx, state.workspace, state.tools, data)
 
-    timeout = float(data["limits"]["timeout_s"]) + 60 if kind == "scan.run" else 3600.0
+    timeout = float(data["limits"]["timeout_s"]) + 60 if kind in ("scan.run", "resilience.run") else 3600.0
     try:
         job, created = _store(request).submit(
             req.job_id, req.kind, sha256_hex(canonical_json(body)), worker, timeout
