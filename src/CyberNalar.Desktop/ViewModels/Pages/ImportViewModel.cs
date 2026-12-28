@@ -55,9 +55,12 @@ public sealed partial class ImportViewModel(
     FilePickerService picker,
     UiErrorHandler errors,
     INavigationService navigation,
-    ScanPanelViewModel scan) : PageViewModel
+    ScanPanelViewModel scan) : PageViewModel, IDisposable
 {
     public override string Title => "Import";
+
+    /// <summary>Impor berkas dan pemindaian berjalan di koordinator singleton; meninggalkan halaman tidak menghentikannya.</summary>
+    public void Dispose() => scan.Dispose();
     public override string NavKey => "assessments";
 
     public ImportCoordinator Run => coordinator;

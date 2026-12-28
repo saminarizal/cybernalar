@@ -54,6 +54,7 @@ public static class AppHost
         services.AddSingleton<FilePickerService>();
         services.AddSingleton<UiErrorHandler>();
         services.AddSingleton<ImportCoordinator>();
+        services.AddSingleton<ScanCoordinator>();
         services.AddSingleton<NavigationService>();
         services.AddSingleton<INavigationService>(sp => sp.GetRequiredService<NavigationService>());
         services.AddSingleton<MainWindowViewModel>();
