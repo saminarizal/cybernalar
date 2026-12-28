@@ -71,7 +71,7 @@
           <StackPanel Spacing="16" Margin="0,16,0,0">
             <Grid ColumnDefinitions="*,Auto">
               <TextBlock Classes="body secondary" VerticalAlignment="Center" TextWrapping="Wrap"
-                         Text="Assets are only recorded. CyberNalar does not contact, scan, or attack asset locations." />
+                         Text="An asset location is contacted only by an automatic scan you start, within an active authorization and scope. Code scans read a local folder; web scans are passive." />
               <Button Grid.Column="1" Classes="primary" Command="{Binding AddAssetCommand}" IsEnabled="{Binding CanEdit}">
                 <StackPanel Orientation="Horizontal" Spacing="6">
                   <c:Icon Kind="plus" Width="16" Height="16" />
