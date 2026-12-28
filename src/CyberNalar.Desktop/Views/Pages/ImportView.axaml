@@ -159,10 +159,10 @@
                 <TextBlock Classes="body-small muted" Text="{Binding ToolsText}" TextWrapping="Wrap" />
               </StackPanel>
               <Button Grid.Column="1" Classes="ghost" Content="Check versions" Command="{Binding ProbeToolsCommand}" VerticalAlignment="Center"
-                      ToolTip.Tip="Runs '--version' on installed tools. No scanning." />
+                      ToolTip.Tip="Runs '--version' on tools found on PATH. No scanning." />
             </Grid>
             <Border Classes="table-header">
-              <Grid ColumnDefinitions="200,220,*,160">
+              <Grid ColumnDefinitions="200,220,*,210">
                 <TextBlock Text="Tool" />
                 <TextBlock Grid.Column="1" Text="Import format" />
                 <TextBlock Grid.Column="2" Text="How to export" />
@@ -173,7 +173,7 @@
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="p:ToolRowViewModel">
                   <Border BorderBrush="{DynamicResource Brush.Border.Default}" BorderThickness="{DynamicResource Stroke.Bottom}" Padding="12,10">
-                    <Grid ColumnDefinitions="200,220,*,160">
+                    <Grid ColumnDefinitions="200,220,*,210">
                       <StackPanel Spacing="2" Margin="0,0,12,0">
                         <TextBlock Classes="body-small medium" Text="{Binding Name}" />
                         <TextBlock Classes="body-small muted" Text="{Binding License}" TextWrapping="Wrap" />
@@ -183,7 +183,8 @@
                         <SelectableTextBlock FontFamily="{DynamicResource Font.Mono}" FontSize="12" Foreground="{DynamicResource Brush.Text.Secondary}" Text="{Binding Hint}" TextWrapping="Wrap" />
                         <TextBlock Classes="body-small muted" Text="{Binding Note}" IsVisible="{Binding HasNote}" TextWrapping="Wrap" />
                       </StackPanel>
-                      <c:StatusBadge Grid.Column="3" Tone="{Binding StatusTone}" Text="{Binding StatusText}" VerticalAlignment="Top" HorizontalAlignment="Left" />
+                      <c:StatusBadge Grid.Column="3" Tone="{Binding StatusTone}" Text="{Binding StatusText}" VerticalAlignment="Top" HorizontalAlignment="Left"
+                                     ToolTip.Tip="{Binding StatusTip}" />
                     </Grid>
                   </Border>
                 </DataTemplate>

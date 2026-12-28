@@ -100,4 +100,22 @@ public class UsabilityRegressionTests
             session.DeleteData();
         }
     }
+
+    // Permintaan pengguna 2026-12-28: alat yang diunduh CyberNalar tidak boleh tampil "Not installed".
+    [Theory]
+    [InlineData(false, null, "Not installed", "neutral")]
+    [InlineData(false, false, "Auto-download · 2.2.0", "info")]
+    [InlineData(false, true, "Ready in CyberNalar · 2.2.0", "success")]
+    [InlineData(true, true, "Installed · 1.150.0", "success")]
+    public void Tool_table_shows_tools_managed_by_cyber_nalar(bool onPath, bool? managedInstalled, string text, string tone)
+    {
+        var tool = new CyberNalar.Application.Engine.ToolInfo("semgrep", "Semgrep CE / Opengrep", ["sast"], "LGPL-2.1", ["semgrep-json"], null, null,
+            onPath, onPath ? "C:/Tools/semgrep.exe" : null, onPath ? "1.150.0" : null, onPath, null);
+        var managed = managedInstalled is { } installed
+            ? new CyberNalar.Application.Scans.ManagedToolInfo("opengrep", "Opengrep", "2.2.0", "LGPL-2.1", true, installed, 1000, new string('a', 64), [], [])
+            : null;
+        Assert.Equal("opengrep", ToolRowViewModel.ManagedId("semgrep"));
+        var row = new ToolRowViewModel(tool, managed);
+        Assert.Equal((text, tone), (row.StatusText, row.StatusTone));
+    }
 }

@@ -145,7 +145,12 @@ public sealed record ToolInventory(
     [property: JsonPropertyName("platform")] string Platform,
     [property: JsonPropertyName("orchestration")] string Orchestration,
     [property: JsonPropertyName("tools")] IReadOnlyList<ToolInfo> Tools,
-    [property: JsonPropertyName("formats")] IReadOnlyList<ImportFormatInfo> Formats);
+    [property: JsonPropertyName("formats")] IReadOnlyList<ImportFormatInfo> Formats)
+{
+    /// <summary>1.4: alat yang diunduh dan diverifikasi CyberNalar untuk pemindaian otomatis (ADR-0025).</summary>
+    [JsonPropertyName("managed")]
+    public IReadOnlyList<CyberNalar.Application.Scans.ManagedToolInfo> Managed { get; init; } = [];
+}
 
 public sealed record ToolInfo(
     [property: JsonPropertyName("id")] string Id,
