@@ -21,7 +21,24 @@ public interface IProjectRepository
     Task CreateAsync(Project project, AssessmentAuthorization authorization, Asset? firstAsset, CancellationToken cancellationToken = default);
 
     Task UpdateAsync(Project project, CancellationToken cancellationToken = default);
+
+    /// <summary>Mengaktifkan kembali proyek terarsip dan mencatat <c>project.reactivated</c> di audit.</summary>
+    Task ReactivateAsync(Project project, CancellationToken cancellationToken = default);
+
+    /// <summary>Jumlah data yang ikut terhapus bila seluruh proyek dihapus (tanpa penghalang; selalu boleh).</summary>
+    Task<ProjectDeletionPreview> PreviewDeletionAsync(string projectId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Menghapus proyek beserta seluruh asesmen, temuan, impor, pemindaian, aset, cakupan, otorisasi, remediasi, dan
+    /// laporannya dalam satu transaksi purge, lalu mencatat <c>project.deleted</c> di audit (jejak audit tetap ada).
+    /// </summary>
+    Task<ProjectDeletionResult> DeleteAsync(string projectId, CancellationToken cancellationToken = default);
 }
+
+public sealed record ProjectDeletionPreview(string ProjectId, string Name, int AssessmentCount, int FindingCount, int SourceCount, int ScanRunCount);
+
+/// <summary>Berkas di workspace yang tidak lagi dirujuk setelah proyek dihapus (path relatif workspace).</summary>
+public sealed record ProjectDeletionResult(ProjectDeletionPreview Deleted, IReadOnlyList<string> UnreferencedFiles, IReadOnlyList<string> ScanFolders);
 
 public enum ProjectFilter
 {

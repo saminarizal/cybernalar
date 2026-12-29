@@ -49,5 +49,5 @@ UI: lencana bergaris putus-putus + label teks **"Hipotesis AI"**. Tidak pernah m
 1. Hipotesis AI tidak dapat mengubah status validasi manusia.
 2. Laporan tidak boleh mencampur kedua sumbu dalam satu kolom.
 3. Temuan tanpa Engagement yang sah tidak dapat dibuat.
-4. Menghapus temuan tidak didukung; yang ada hanya pengarsipan (audit tetap utuh).
+4. Temuan tidak dapat dihapus satu per satu; penghapusan hanya terjadi sebagai efek menghapus asesmen tempat temuan pertama muncul atau menghapus seluruh proyek (keduanya lewat transaksi purge, audit tetap utuh). Proyek dapat diarsipkan dan diaktifkan kembali; penghapusan proyek atau asesmen tetap diizinkan walau proyek diarsipkan.
 5. Ekspor SARIF menaruh status manusia dan hipotesis AI di `properties` yang berbeda (`cybernalar.validation`, `cybernalar.hypothesis`).

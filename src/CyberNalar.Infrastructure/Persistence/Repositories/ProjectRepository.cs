@@ -75,6 +75,80 @@ public sealed class ProjectRepository(WorkspaceDatabase db, IClock clock) : IPro
         }, cancellationToken);
     }
 
+    public Task ReactivateAsync(Project project, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(project);
+        return db.WriteAsync(async (c, tx) =>
+        {
+            await using var cmd = c.Command("UPDATE projects SET status = $s, updated_at = $u, archived_at = NULL WHERE id = $id", tx)
+                .With("$s", DbValues.Enum(project.Status)).With("$u", DbValues.Time(project.UpdatedAt)).With("$id", project.Id);
+            await cmd.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
+            await db.AuditAsync(c, tx, clock, "project.reactivated", "project", project.Id, project.Id, cancellationToken: cancellationToken).ConfigureAwait(false);
+        }, cancellationToken);
+    }
+
+    // ------------------------------------------------------------------ penghapusan permanen proyek
+
+    public Task<ProjectDeletionPreview> PreviewDeletionAsync(string projectId, CancellationToken cancellationToken = default) =>
+        db.ReadAsync(c => PreviewAsync(c, null, projectId, cancellationToken), cancellationToken);
+
+    private static async Task<ProjectDeletionPreview> PreviewAsync(SqliteConnection c, SqliteTransaction? tx, string projectId, CancellationToken cancellationToken)
+    {
+        await using var head = c.Command("""
+            SELECT p.name,
+              (SELECT count(*) FROM assessments WHERE project_id = p.id),
+              (SELECT count(*) FROM findings WHERE project_id = p.id),
+              (SELECT count(*) FROM assessment_sources s JOIN assessments a ON a.id = s.assessment_id WHERE a.project_id = p.id),
+              (SELECT count(*) FROM scan_runs WHERE project_id = p.id)
+            FROM projects p WHERE p.id = $p
+            """, tx).With("$p", projectId);
+        var rows = await head.ReadAllAsync(r => (Name: r.GetString(0), Assessments: r.GetInt32(1), Findings: r.GetInt32(2), Sources: r.GetInt32(3), Scans: r.GetInt32(4)), cancellationToken).ConfigureAwait(false);
+        if (rows.Count == 0)
+        {
+            throw new NotFoundException("Project not found.");
+        }
+        var row = rows[0];
+        return new ProjectDeletionPreview(projectId, row.Name, row.Assessments, row.Findings, row.Sources, row.Scans);
+    }
+
+    public Task<ProjectDeletionResult> DeleteAsync(string projectId, CancellationToken cancellationToken = default) =>
+        db.WriteAsync(async (c, tx) =>
+        {
+            var preview = await PreviewAsync(c, tx, projectId, cancellationToken).ConfigureAwait(false);
+            var storedPaths = await ReadStringsAsync(c, tx,
+                "SELECT DISTINCT s.stored_path FROM assessment_sources s JOIN assessments a ON a.id = s.assessment_id WHERE a.project_id = $p", projectId, cancellationToken).ConfigureAwait(false);
+            var scanIds = await ReadStringsAsync(c, tx, "SELECT id FROM scan_runs WHERE project_id = $p", projectId, cancellationToken).ConfigureAwait(false);
+            await ExecAsync(c, tx, "UPDATE purge_guard SET allow_purge = 1 WHERE singleton = 1", null, cancellationToken).ConfigureAwait(false);
+            await ExecAsync(c, tx, "DELETE FROM projects WHERE id = $p", projectId, cancellationToken).ConfigureAwait(false);
+            await ExecAsync(c, tx, "UPDATE purge_guard SET allow_purge = 0 WHERE singleton = 1", null, cancellationToken).ConfigureAwait(false);
+            var stillUsed = await ReadStringsAsync(c, tx, "SELECT DISTINCT stored_path FROM assessment_sources", null, cancellationToken).ConfigureAwait(false);
+            // audit_logs tidak memiliki FK ke projects dan tidak ikut cascade, sehingga jejak audit (termasuk baris ini) tetap ada.
+            var details = System.Text.Json.JsonSerializer.Serialize(new { name = preview.Name, assessments = preview.AssessmentCount, findings = preview.FindingCount, sources = preview.SourceCount, scan_runs = preview.ScanRunCount });
+            await db.AuditAsync(c, tx, clock, "project.deleted", "project", projectId, projectId, details, cancellationToken).ConfigureAwait(false);
+            var unreferenced = storedPaths.Except(stillUsed, StringComparer.Ordinal).ToList();
+            return new ProjectDeletionResult(preview, unreferenced, scanIds.Select(id => $"scans/{id}").ToList());
+        }, cancellationToken);
+
+    private static async Task<List<string>> ReadStringsAsync(SqliteConnection c, SqliteTransaction tx, string sql, string? projectId, CancellationToken cancellationToken)
+    {
+        await using var cmd = c.Command(sql, tx);
+        if (projectId is not null)
+        {
+            cmd.With("$p", projectId);
+        }
+        return [.. await cmd.ReadAllAsync(r => r.GetString(0), cancellationToken).ConfigureAwait(false)];
+    }
+
+    private static async Task ExecAsync(SqliteConnection c, SqliteTransaction tx, string sql, string? projectId, CancellationToken cancellationToken)
+    {
+        await using var cmd = c.Command(sql, tx);
+        if (projectId is not null)
+        {
+            cmd.With("$p", projectId);
+        }
+        await cmd.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
+    }
+
     internal static async Task ExecuteUniqueAsync(SqliteCommand cmd, string duplicateMessage, CancellationToken cancellationToken)
     {
         try

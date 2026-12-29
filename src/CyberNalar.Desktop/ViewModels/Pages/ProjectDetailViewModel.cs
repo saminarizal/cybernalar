@@ -154,6 +154,39 @@ public sealed partial class ProjectDetailViewModel(
     }
 
     [RelayCommand]
+    private async Task UnarchiveAsync()
+    {
+        if (!await dialogs.ConfirmAsync("Reactivate project?", "The project becomes editable again: new assets, scope, assessments, imports, and scans are allowed. You can archive it again later.", "Reactivate").ConfigureAwait(true))
+        {
+            return;
+        }
+        if (await errors.RunAsync(() => projects.UnarchiveAsync(_projectId), "Project reactivated.").ConfigureAwait(true))
+        {
+            await ReloadAsync().ConfigureAwait(true);
+        }
+    }
+
+    /// <summary>Hapus permanen seluruh proyek setelah konfirmasi; berfungsi walau proyek diarsipkan.</summary>
+    [RelayCommand]
+    private async Task DeleteProjectAsync()
+    {
+        ProjectDeletionPreview? preview = null;
+        if (!await errors.RunAsync(async () => preview = await projects.PreviewDeletionAsync(_projectId).ConfigureAwait(true)).ConfigureAwait(true) || preview is null)
+        {
+            return;
+        }
+        var message = $"\"{preview.Name}\" will be deleted permanently, including {Counted.Of(preview.AssessmentCount, "assessment")}, {Counted.Of(preview.FindingCount, "finding")}, {Counted.Of(preview.SourceCount, "imported report")} and {Counted.Of(preview.ScanRunCount, "scan record")}, together with its assets, scope rules, authorizations, remediation tasks and reports. The audit log keeps a record of the deletion. This cannot be undone; make a backup first if you may need the data (Settings > Backup).";
+        if (!await dialogs.ConfirmAsync("Delete project?", message, "Delete permanently", destructive: true).ConfigureAwait(true))
+        {
+            return;
+        }
+        if (await errors.RunAsync(() => projects.DeleteAsync(_projectId), $"Project \"{preview.Name}\" deleted.").ConfigureAwait(true))
+        {
+            await navigation.NavigateAsync<ProjectListViewModel>().ConfigureAwait(true);
+        }
+    }
+
+    [RelayCommand]
     private async Task AddAssetAsync()
     {
         if (await dialogs.ShowAsync(new AssetDialogViewModel(assets, _projectId)).ConfigureAwait(true))

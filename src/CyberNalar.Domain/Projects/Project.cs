@@ -55,6 +55,17 @@ public sealed class Project
         UpdatedAt = now;
     }
 
+    public void Unarchive(DateTimeOffset now)
+    {
+        if (!IsArchived)
+        {
+            throw new DomainRuleException("The project is not archived.");
+        }
+        Status = ProjectStatus.Active;
+        ArchivedAt = null;
+        UpdatedAt = now;
+    }
+
     public void EnsureActive()
     {
         if (IsArchived)
