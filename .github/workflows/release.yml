@@ -46,7 +46,10 @@ jobs:
         include:
           - { rid: win-x64, os: windows-2025, arch: x64 }
           # macos-15 (Apple Silicon) = versi minimum yang didukung (LSMinimumSystemVersion 15.0).
-          - { rid: osx-arm64, os: macos-15, arch: arm64 }
+          # DISKIP SEMENTARA (rc.6, 2026-12-29): runner macOS Apple Silicon tidak tersedia/di-cancel,
+          # memblokir pembuatan draft. Draft rc.6 diterbitkan dengan paket Windows lebih dulu; paket
+          # .dmg macOS menyusul dengan mengaktifkan kembali baris di bawah saat runner pulih.
+          # - { rid: osx-arm64, os: macos-15, arch: arm64 }
           # macOS Intel tidak dikirim: ADR-0008 menetapkan Apple Silicon saja dan engines/security/uv.lock tidak
           # memuat darwin x86_64. Evaluasi kelayakan: docs/release/README.md#macos-intel.
     runs-on: ${{ matrix.os }}
