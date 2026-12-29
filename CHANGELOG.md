@@ -11,11 +11,14 @@ Branch `feat/auto-scan` (belum dirilis). Rancangan: [docs/19](docs/19-pemindaian
 - Izin jaringan per proyek (unduhan alat dan data alat, kontak ke host target, kueri OSV), semuanya mati secara bawaan dan diaudit.
 - Setelah pemindaian: peringkat TOPSIS dan analisis AI opsional untuk 10 temuan teratas (hipotesis untuk ditinjau).
 - Workflow `scanner-tools`: manifest dari checksum resmi dan tanda tangan cosign, uji asap unduh-pindai-impor di Windows, macOS, dan Linux.
+- Aktifkan kembali proyek (unarchive): proyek terarsip dapat dibuka lagi dari halaman proyek dan menerima pekerjaan baru; dicatat sebagai `project.reactivated` di audit.
+- Hapus proyek permanen: membuang satu proyek beserta seluruh asesmen, temuan, impor, pemindaian, aset, cakupan, otorisasi, remediasi, dan laporannya dalam satu transaksi purge; berkas impor yang tidak lagi dirujuk dan folder keluaran pemindaian ikut dihapus; dicatat sebagai `project.deleted` (jejak audit tetap ada). Berfungsi walau proyek diarsipkan.
 
 ### Diubah
 - Kontrak IPC 1.4 (aditif): job `tools.install` dan `scan.run`, status alat terkelola di `/v1/tools`. Engine 0.5.0.
 - Migrasi `0006_automated_scans`: tabel `project_scan_settings` dan `scan_runs`.
 - ADR-0002 (hanya impor) digantikan sebagian oleh ADR-0025.
+- Proyek terarsip tidak lagi menghalangi penghapusan asesmen: pembersihan temuan tetap diizinkan walau proyek diarsipkan (penghalang integritas data lain tetap berlaku).
 
 ## [0.2.0] - 2026-12-24
 Rilis kedua: importer untuk 17 alat baru dan perbaikan 11 dari 12 cacat QA (semua Mayor); lihat [catatan rilis](docs/release/notes/v0.2.0.md) ([English](docs/release/notes/en/v0.2.0.md)). Rencana dan status importer: [docs/18](docs/18-rencana-importer-0.2.0.md).

@@ -108,10 +108,8 @@ public sealed class AssessmentRepository(WorkspaceDatabase db, IClock clock) : I
         }
         var row = rows[0];
         var blockers = new List<string>();
-        if (row.Status != "active")
-        {
-            blockers.Add("The project is archived and read-only.");
-        }
+        // Catatan: proyek terarsip TIDAK lagi menghalangi penghapusan asesmen — pembersihan tetap diizinkan
+        // (permintaan pengguna 2026-12-29). Penghalang di bawah hanya menjaga integritas data yang dipakai di tempat lain.
         foreach (var (sql, message) in Blockers)
         {
             await using var cmd = c.Command(sql, tx).With("$a", assessmentId);
